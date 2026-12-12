@@ -1,5 +1,16 @@
-requests>=2.31.0
+# Keep this file ASCII-only: pip on Korean Windows reads it as cp949 and fails on Korean comments.
+
+# Image generation (ComfyUI client)
 websocket-client>=1.7.0
 pillow>=10.0.0
 pydantic>=2.0.0
-tqdm>=4.66.0
+
+# Web studio (installs FastAPI and Starlette too)
+nicegui>=3.18,<4
+
+# Auto-QC detectors (without these, images are saved as "unchecked")
+# onnxruntime must be listed: imgutils silently pip-installs it at import time otherwise.
+dghs-imgutils>=0.19,<0.20
+onnxruntime>=1.17
+numpy>=1.24,<2
+psutil>=5.9
