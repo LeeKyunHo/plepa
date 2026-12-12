@@ -64,6 +64,12 @@ def _get_select_options(discovered: list, current_val: str) -> List[str]:
     return opts
 
 
+def _resolve_roster_options(form: Dict[str, Any], rosters: List[str]) -> List[str]:
+    """저장된 기본 로스터가 legacy 등으로 목록에서 빠졌어도 선택지에 포함합니다 (ui.select 값 불일치 500 방지)."""
+    form["default_roster"] = form.get("default_roster") or DEFAULT_ROSTER
+    return _get_select_options(rosters, form["default_roster"])
+
+
 def _render_runtime_section(form: Dict[str, Any], available_rosters: List[str]) -> None:
     """1. 기본 런타임 및 ComfyUI 호스트 섹션을 렌더링합니다."""
     ui.label("🌐 시스템 및 ComfyUI 기본 연결").classes("text-sm font-bold text-indigo-700 mb-2")
@@ -83,7 +89,7 @@ def _render_runtime_section(form: Dict[str, Any], available_rosters: List[str]) 
 
         ui.select(
             options=available_rosters,
-            value=form.get("default_roster", DEFAULT_ROSTER),
+            value=form["default_roster"],
             label="기본 로스터",
             on_change=lambda e: form.update({"default_roster": e.value}),
         ).props("outlined dense options-dense").classes("w-40")
@@ -174,9 +180,9 @@ def render_settings_page() -> None:
     render_header("/settings")
 
     config = default_config_service.get_config()
-    available_rosters = get_available_rosters()
     discovered_models = ComfyClient(host=config.get("comfy_host", COMFY_HOST)).get_available_models()
     form = dict(config)
+    available_rosters = _resolve_roster_options(form, get_available_rosters())
 
     ckpt_options = _get_select_options(discovered_models.get("checkpoints", []), form.get("sdxl_ckpt", DEFAULT_SDXL_CKPT))
     upscaler_options = _get_select_options(discovered_models.get("upscalers", []), form.get("upscaler", "4x-UltraSharp.pth"))

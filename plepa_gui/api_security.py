@@ -13,19 +13,54 @@ from typing import Optional
 from urllib.parse import urlparse
 
 from fastapi import HTTPException, Request
+from starlette.requests import HTTPConnection
 
 from plepa_engine.config import PROJECTS_DIR
 
 _SAFE_ROSTER_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
 _COOKIE_NAME = "plepa_token"
+TOKEN_ENV = "PLEPA_MOBILE_TOKEN"
+# run_gui.bat처럼 PC에서 직접 켠 경우에만 설정됩니다. 원격 터널 실행에서는 사용하지 않습니다.
+LOCAL_BYPASS_ENV = "PLEPA_LOCAL_BYPASS"
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "::ffff:127.0.0.1"}
+_PROXY_HEADERS = ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-real-ip", "cf-connecting-ip", "cf-ray")
 
 
 def get_optional_mobile_token() -> str:
     """환경변수 PLEPA_MOBILE_TOKEN 반환 (미설정 시 빈 문자열 — 로컬 무인증 호환)."""
-    return os.environ.get("PLEPA_MOBILE_TOKEN", "").strip()
+    return os.environ.get(TOKEN_ENV, "").strip()
 
 
-def verify_optional_request_auth(request: Request, *, check_origin: bool = False) -> None:
+def tokens_match(candidate: str, expected: str) -> bool:
+    """상수 시간 토큰 비교 (비ASCII 입력도 예외 없이 불일치 처리)."""
+    return bool(candidate) and hmac.compare_digest(candidate.encode("utf-8", "replace"), expected.encode("utf-8", "replace"))
+
+
+def is_loopback_host(host: str) -> bool:
+    """이 PC 자신을 가리키는 주소인지 판별합니다."""
+    return (host or "").strip().lower() in _LOOPBACK_HOSTS
+
+
+def is_trusted_local_request(request: HTTPConnection) -> bool:
+    """이 PC의 브라우저가 직접 보낸 요청인지 판별합니다.
+
+    터널·프록시 요청도 127.0.0.1에서 들어오므로 접속 주소(Host)와 중계 헤더까지 확인합니다.
+    Host 확인은 외부 사이트가 도메인을 127.0.0.1로 바꿔 접근하는 공격(DNS 리바인딩)도 막습니다.
+    """
+    if os.environ.get(LOCAL_BYPASS_ENV) != "1":
+        return False
+    if request.client is None or not is_loopback_host(request.client.host):
+        return False
+    if any(name in request.headers for name in _PROXY_HEADERS):
+        return False
+    try:
+        hostname = urlparse(f"//{request.headers.get('Host', '')}").hostname or ""
+    except ValueError:
+        return False
+    return is_loopback_host(hostname)
+
+
+def verify_optional_request_auth(request: HTTPConnection, *, check_origin: bool = False) -> None:
     """
     PLEPA_MOBILE_TOKEN이 설정된 경우에만 토큰 및 Origin을 검증합니다.
     미설정(로컬 PC 단독 구동·오프라인 단위 테스트) 시에는 즉시 통과합니다.
@@ -44,7 +79,7 @@ def verify_optional_request_auth(request: Request, *, check_origin: bool = False
     if not token:
         token = (request.query_params.get("token") or "").strip()
 
-    if not token or not hmac.compare_digest(token, expected):
+    if not tokens_match(token, expected) and not is_trusted_local_request(request):
         raise HTTPException(status_code=401, detail="유효하지 않은 모바일 인증 토큰입니다.")
 
     if check_origin:

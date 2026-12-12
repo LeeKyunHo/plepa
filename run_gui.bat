@@ -6,7 +6,7 @@ echo   [PLEPA] Asset Studio GUI
 echo   URL: http://127.0.0.1:8080
 echo ======================================================
 
-netstat -ano | findstr "127.0.0.1:8080" | findstr "LISTENING" > nul
+netstat -ano | findstr /C:":8080 " | findstr "LISTENING" > nul
 if %errorlevel%==0 (
     echo [INFO] Port 8080 is already in use - GUI server is already running.
     echo [INFO] Opening browser only.
