@@ -1199,6 +1199,32 @@
       "partner_pos": "between_thighs",
       "mob_shadow": false,
       "sort_order": 1160
+    },
+    "139": {
+      "label": "W펠라",
+      "description": "두 명의 로스터 캐릭터(--co-char 지정)가 나란히 무릎을 꿇고 하나의 남성기를 함께 구강 봉사하는 3P 씬",
+      "prompt": "upper body close-up, pov crotch, two girls kneeling side by side closely on bed, double blowjob, (single penis shared between two girls at bottom center:1.15), both girls licking the same single penis together from left and right, looking up at viewer with flushed cheeks, moist glistening skin, hands resting on thighs",
+      "prompt_otokonoko": "upper body close-up, pov crotch, two otokonoko boys kneeling side by side closely on bed, double blowjob, (single penis shared between two boys at bottom center:1.15), both boys licking the same single penis together from left and right, looking up at viewer with flushed cheeks, moist glistening skin, hands resting on thighs",
+      "negative_add": "(full body:1.25), (wide shot:1.25), (detailed male face:1.25), (visible male eyes:1.25), (standing male:1.25), (standing boy:1.25), (background male:1.25), (extra male body:1.25), (male torso:1.25), (warm bedside lamp:1.2), (yellow lighting:1.2), (amber lighting:1.2), (purple lamp:1.2), (magenta tint:1.2)",
+      "required_outfit": "nude",
+      "section": "h_scenes",
+      "mob_tier": 3,
+      "partner_pos": "offscreen",
+      "mob_shadow": false,
+      "sort_order": 1170,
+      "flags": {
+        "multi_char": true,
+        "expected_girls": 2,
+        "include_male": true,
+        "is_otokonoko_pair": false,
+        "char_roles": [
+          "on left side kneeling facing right toward center, tongue out, looking up",
+          "on right side kneeling facing left toward center, tongue out, looking up"
+        ],
+        "male_prompt": "(pov:1.1), (male hips only at bottom foreground edge:1.15), (partner upper body out of frame:1.15), (male head out of frame:1.15)",
+        "region_strength": 0.7,
+        "region_end": 0.65
+      }
     }
   },
   "special_h": {
@@ -1649,6 +1675,32 @@
       "partner_pos": "between_thighs",
       "mob_shadow": false,
       "sort_order": 1895
+    },
+    "209": {
+      "label": "W펠라",
+      "description": "두 명의 오토코노코 캐릭터(--co-char 지정)가 나란히 무릎을 꿇고 하나의 남성기를 함께 구강 봉사하는 3P 씬 (139 대칭)",
+      "prompt": "upper body close-up, pov crotch, two otokonoko boys kneeling side by side closely on bed, double blowjob, (single penis shared between two boys at bottom center:1.15), both boys licking the same single penis together from left and right, looking up at viewer with flushed cheeks, moist glistening skin, hands resting on thighs",
+      "prompt_otokonoko": "upper body close-up, pov crotch, two otokonoko boys kneeling side by side closely on bed, double blowjob, (single penis shared between two boys at bottom center:1.15), both boys licking the same single penis together from left and right, looking up at viewer with flushed cheeks, moist glistening skin, hands resting on thighs",
+      "negative_add": "(full body:1.25), (wide shot:1.25), (detailed male face:1.25), (visible male eyes:1.25), (standing male:1.25), (standing boy:1.25), (background male:1.25), (extra male body:1.25), (male torso:1.25), (warm bedside lamp:1.2), (yellow lighting:1.2), (amber lighting:1.2), (purple lamp:1.2), (magenta tint:1.2)",
+      "required_outfit": "nude",
+      "section": "scenes_otokonoko",
+      "mob_tier": 3,
+      "partner_pos": "offscreen",
+      "mob_shadow": false,
+      "sort_order": 1898,
+      "flags": {
+        "multi_char": true,
+        "expected_girls": 2,
+        "include_male": true,
+        "is_otokonoko_pair": true,
+        "char_roles": [
+          "on left side kneeling facing right toward center, tongue out, looking up",
+          "on right side kneeling facing left toward center, tongue out, looking up"
+        ],
+        "male_prompt": "(pov:1.1), (male hips only at bottom foreground edge:1.15), (partner upper body out of frame:1.15), (male head out of frame:1.15)",
+        "region_strength": 0.7,
+        "region_end": 0.65
+      }
     }
   },
   "special_otokonoko": {
