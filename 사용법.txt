@@ -7,7 +7,7 @@
   • 기본값: CFG 4.0 | Steps 28 | Sampler dpmpp_2m | Scheduler karras | FreeU ON
   • 해상도: 하이브리드 자동 (000~024 세로 832x1216 / 025+ 가로 1216x832)
             (--width / --height 명시 시 사용자 지정 해상도 고정)
-  • 포즈 SSOT: data/sdxl_pose_database.json (175키: 활성 151 + 구형보존 24)
+  • 포즈 SSOT: data/sdxl_pose_database.json (178키: 활성 154 + 구형보존 24)
   • 단일 매핑표: POSE_MAPPING.md (포즈·라벨·모브·배경·deprecated 전체 조회)
 
 [활성 로스터 7종 + 구형 보존 5종]
@@ -112,7 +112,10 @@
     --hand-detailer / --no-hand-detailer : 손 디테일러 (기본: OFF)
     --freeu / --no-freeu                 : FreeU 화질 부스팅 (기본: ON)
     --upscale                            : 4x-UltraSharp AI 초해상화 (기본: OFF)
-    --auto-qc / --no-qc                  : Auto-QC 자동 품질 판정 토글 (기본: ON)
+    --controlnet / --no-controlnet       : OpenPose/Depth ControlNet 구도 가이드 토글 (기본: ON)
+    --controlnet-model <파일명>          : 슬롯 model 미지정 시 기본 ControlNet 모델 파일명
+    --controlnet-strength-scale <배율>   : ControlNet 슬롯 strength 전역 배율 (기본: 1.0)
+    --auto-qc / --no-qc                  : Auto-QC 자동 품질 판정 토글 (기본: ON, 비활성화/경고 억제: PLEPA_TAG_QC=0)
     --retry-qc-failed / --no-retry-qc-failed : QC 불량 이력 자동 재시도 토글 (기본: ON)
     --max-retries <횟수>                 : Auto-QC 실패 시 최대 리롤 횟수 (기본: 3)
     --prompt-alert-threshold <횟수>      : 연속 불량 시 프롬프트 점검 경고 임계치 (기본: 2)

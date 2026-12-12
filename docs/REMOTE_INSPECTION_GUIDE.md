@@ -12,7 +12,7 @@
 | **기동 스크립트** | `.\.venv\Scripts\python.exe scripts/start_remote.py` (`plepa_gui/app.py` 내장 기동) |
 | **모바일 · PC 경로** | `/mobile` (단축 `/m`) · `/otoko` (`/o`) · `/compare` (`/c`) · PC 갤러리 `/gallery` |
 | **UI 구현 위치** | `plepa_gui/pages/mobile_viewer.py` + `plepa_gui/static/mobile_viewer.{css,html,js}` |
-| **보안 인증** | `PLEPA_MOBILE_TOKEN` 자동 발급 (`?token=` ➔ `HttpOnly` 쿠키 + `Host`/`Origin`/`Referer` 검증, `api_security.py`) |
+| **보안 인증** | `PLEPA_MOBILE_TOKEN` 자동 발급 (`?token=` ➔ `HttpOnly` 쿠키 + `Host`/`Origin`/`Referer` 검증, `api_security.py` + `plepa_gui/token_middleware.py` 전 경로·WebSocket 보호 + `plepa_gui/lan_access.py` LAN 자동 보호) |
 | **수동 덧칠 API** | `POST /api/assets/retouch` (`retouch_editor.py` 공용, 본체 WebP 원자적 교체) |
 | **재검열 · 원본 복원** | `POST /api/assets/reapply-censor` / `POST /api/assets/restore-origin` (`api_file_ops.py`) |
 | **비동기 FIFO 리롤** | `GlobalJobManager` (`POST /api/assets/reroll` · `POST /api/assets/fill-missing` · `GET /api/assets/job-status`) |
@@ -27,7 +27,7 @@
 ```powershell
 .\.venv\Scripts\python.exe scripts/start_remote.py
 ```
-1. 포트 `8080` NiceGUI 스튜디오가 닫혀 있으면 `PLEPA_MOBILE_TOKEN` 무작위 토큰을 생성해 자동 기동합니다.
+1. 포트 `8080` NiceGUI 스튜디오가 닫혀 있으면 `PLEPA_MOBILE_TOKEN` 무작위 토큰을 생성해 자동 기동합니다. 이미 기동 중인 서버는 `find_auth_problem`으로 사전 인증 상태를 검증해 토큰 없이 열린 `:8080` 서버의 터널 노출을 차단합니다.
 2. `cloudflared.exe tunnel --url http://127.0.0.1:8080`으로 공인 HTTPS Quick Tunnel을 열어 `?token=...`이 포함된 `/mobile`, `/otoko`, PC 스튜디오 링크를 출력합니다.
 3. 로컬 전용·오프라인 테스트 시에는 `PLEPA_MOBILE_TOKEN` 미설정 상태로 무인증 즉시 호환됩니다.
 

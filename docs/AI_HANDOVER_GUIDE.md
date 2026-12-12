@@ -1,6 +1,6 @@
 # 🧠 플에파(PLEPA) 시스템 아키텍처 & 에이전트 인계 핵심 가이드 (Active SSOT)
 
-> **역할**: 신규 에이전트·저사양 모델·외부 Gemini 노트북이 프로젝트의 **현재 골든 스테이트(15대 불변식)**와 **최근 주요 의사결정(ADR-80 ~ ADR-123)**을 200줄 이내로 즉시 숙지하는 최우선 인계 문서입니다.  
+> **역할**: 신규 에이전트·저사양 모델·외부 Gemini 노트북이 프로젝트의 **현재 골든 스테이트(15대 불변식)**와 **최근 주요 의사결정(ADR-80 ~ ADR-124)**을 200줄 이내로 즉시 숙지하는 최우선 인계 문서입니다.  
 > **포즈 단일 매핑표**: [`POSE_MAPPING.md`](../POSE_MAPPING.md) · **제작 규칙**: [`캐릭터_포즈_제작_규칙.md`](캐릭터_포즈_제작_규칙.md) · **운영 런북**: [`RUNBOOK.md`](RUNBOOK.md)  
 > **과거 전체 아카이브 (`ADR-01 ~ ADR-107` 상세 원문 & FLUX/V1~V2 초기 이력)**: [`docs/archive/ADR_HISTORY_FULL.md`](archive/ADR_HISTORY_FULL.md)
 
@@ -24,16 +24,16 @@
 7. **2인 모브 4-Tier(`mob_tier 0~3`), `partner_pos` 및 상안부 그림자 음영**: 마네킹(`bald`/`faceless`) 및 앞머리 가림(`male hair over eyes`)을 영구 퇴출하고 `_MOB_SHADOW_EYES_POS`(뒤통수·상안부 그림자 음영) + 여성 한정 `(clear visible female eyes:1.15)`을 적용합니다. (`mob_tier 1/3` 등 미주입 포즈는 DB 엔트리에 직접 3종 세트 명기)
 8. **검열 엔진 `Phase P2.5` 동결(`ADR-99`) & 터치 협업**: [`plepa_engine/censor/`](../plepa_engine/censor/__init__.py) 서브패키지(19모듈 `<=322L`)는 `deepghs` + `models/censor_seg.pt` (`YOLO11s-seg`) + `sam2.1_s.pt` 하이브리드 및 `white_silhouette` 기본(총 11종, `enable_anchor_fallback=False`)으로 프로덕션 동결되었습니다. 미세 보정은 웹/모바일 `✏️ 터치 덧칠`(`retouch_editor.py`)로 처리합니다.
 9. **오토코노코(`oto`) 검열 & 톤 동기화**: `150~209` H-씬 전수 스캔 + 탈의 일상(`030,038,039,043~045,049`) `is_nude` 컨텍스트 전파를 강제하며, `oto` 배경·네거티브는 `campus` 중립 색감에 동기화됩니다.
-10. **Auto-QC 딥러닝 자동 검증 (`qa_validator.py` + `qa_checks.py`)**: 인원·얼굴·머리·손·눈·Color Burn·상반신 화각 드리프트(`_check_closeup_aspect_drift`)·Laplacian 흐림 검사를 수행하며 `strict_censor_qc`는 `mob_tier not in (0, 1, 2)`에서만 작동합니다.
-11. **CLI · Engine · GUI 삼위일체 동기화 (`Trinity Sync`)**: 생성 옵션 추가 시 [`generation_options.py`](../plepa_engine/services/generation_options.py) `GENERATION_OPTION_SPECS`(29종) ↔ `GenerationParams` ↔ `batch_generator.py` CLI ↔ `plepa_gui` (`option_controls.py`) ↔ `tests/test_cli_gui_sync.py` + `tests/test_contract_guards.py`를 1세트로 유지합니다.
-12. **비동기 FIFO 대기열 & 원격 토큰 보안**: `:8080` 스튜디오(`/generate`, `/gallery`, `/mobile`, `/api`)는 `GlobalJobManager`(`enqueue_job`/`enqueue_censor_only`) 단일 워커 FIFO로 GPU 경합을 차단하며, `start_remote.py` 원격 구동 시 `PLEPA_MOBILE_TOKEN` 쿠키·Origin 검증이 활성화됩니다.
+10. **Auto-QC 딥러닝 자동 검증 (`qa_validator.py` + `qa_checks.py` + `qa_tags.py`)**: 인원·얼굴·머리·손·눈·Color Burn·상반신 화각 드리프트(`_check_closeup_aspect_drift`)·Laplacian 흐림 검사를 수행하며 `strict_censor_qc`는 `mob_tier not in (0, 1, 2)`에서만 작동합니다. 최선 시도 보존(`qc_attempts.py`)·ComfyUI 1건 선제출(`prefetch.py`)·3단계 매니페스트 판정(합격/불량/미검사)을 지원하며, `qa_tags.py`(`PLEPA_TAG_QC`)는 동작·색 쏠림 경고를 기록하되 비기본 의상/특수 구간에서는 `skip_garments`로 의상 오탐 경고를 스킵합니다.
+11. **CLI · Engine · GUI 삼위일체 동기화 (`Trinity Sync`)**: 생성 옵션 추가 시 [`generation_options.py`](../plepa_engine/services/generation_options.py) `GENERATION_OPTION_SPECS` **32종**(`controlnet_options.py` 분리) ↔ `GenerationParams` ↔ `batch_generator.py` CLI ↔ `plepa_gui` (`option_controls.py`) ↔ `tests/test_cli_gui_sync.py` + `tests/test_contract_guards.py`를 1세트로 유지합니다. OpenPose/Depth ControlNet([`controlnet.py`](../plepa_engine/controlnet.py)) 슬롯이 정의된 포즈는 KSampler 컨디셔닝에만 구도 가이드를 적용합니다.
+12. **비동기 FIFO 대기열 & 원격 토큰 보안**: `:8080` 스튜디오(`/generate`, `/gallery`, `/mobile`, `/api`)는 `GlobalJobManager`(`enqueue_job`/`enqueue_censor_only`) 단일 워커 FIFO로 GPU 경합을 차단하며, `token_middleware.py`(전 경로·WebSocket 보호), `lan_access.py`(비-루프백 LAN 바인딩 자동 토큰 보호) 및 `start_remote.py` 원격 구동 시 `PLEPA_MOBILE_TOKEN` 쿠키·Origin 검증이 활성화됩니다.
 13. **원자적 I/O & 안전 백업**: 모든 JSON·이미지 덮어쓰기는 임시 파일 생성 + `os.replace` 원자적 교체를 사용하며(선행 `unlink()` 금지), 수정·삭제 시 `.plepa_backup/`(20개 순환) 및 `_trash/`를 활용합니다.
 14. **Antigravity 레일형 거버넌스 & AST 래칫**: `.agents/hooks.json`(`plepa_guard.py`)이 에셋 직접 접근·레거시·`sync_to_kiro`·`scripts/{archive,benchmarks}/` 열람·민감 커밋을 물리 차단하고, `.agents/skills/` 6종이 작업 레일을 안내합니다. 전체 활성 코드베이스(`plepa_engine/`, `plepa_gui/`, 활성 `scripts/`, `batch_generator.py`)가 **`<= 350줄` / `<= 120줄` 및 AST·역방향 레이어·GUI 큐 Allowlist 0건**을 달성했습니다.
 15. **레거시 `kiro` 브릿지 차단 & 문서 규율**: `scripts/sync_to_kiro.py`는 `--force-unsafe` 없이 차단(`exit 2`)됩니다. 통계 과장 금지(Rule 8), 질문 후 승인 게이트(Rule 9), 비민감 한국어 커밋(Rule 2)을 상시 준수합니다.
 
 ---
 
-## 📋 3. Active ADR 핵심 요약 (`ADR-80 ~ ADR-123`, 상세 원문은 Archive 참조)
+## 📋 3. Active ADR 핵심 요약 (`ADR-80 ~ ADR-124`, 상세 원문은 Archive 참조)
 
 ### ADR-80 ~ ADR-89: 2섹터 통합 · 공통 봉사 대역 · 콤팩트 언더마스킹 & FIFO 큐
 - **ADR-80 (2026-10-28)**: 80인 작가 화풍 벤치마크(`art_*`, `.gitignore` 격리) & 웹 갤러리 마운트.
@@ -71,3 +71,4 @@
 - **ADR-121 (2026-11-28)**: 다회차 실증 배치 검증을 거쳐 2인 측면 밀착 포즈 `056`(`poses`, `partner_pos="side_cuddle"`, `mob_tier=2`, `mob_shadow=True`)과 `136`/`206`(`h_scenes`/`scenes_otokonoko` 대칭, `partner_pos="side_kiss"`, `mob_tier=2`, `mob_shadow=True`)을 정식 DB·로스터 배경 매핑·`POSE_MAPPING.md`에 편입함. 아울러 `qc_runner.py`➔`qa_validator.py`➔`qa_checks.py`에 `mob_shadow=True` & `partner_pos=="side_cuddle"` 전용 무회귀 `allow_partner_shadow_face` 분기(`faces <= 2`)와 `constants.py`/`schemas.py` 스펙을 추가하고, 기존 `allow_partner_head=True` 전역 판정은 그대로 보존함.
 - **ADR-122 (2026-11-28)**: 신규 포즈 공식 라벨(`056`=`앉아가슴희롱`, `136`/`206`=`밀착키스`)을 확정하고, 기존 코드 번호(`000~206`)·에셋 파일명·매핑·검열 정책은 100% 불변으로 보존한 채 `sdxl_pose_database.json` 전 178키에 10단위 간격의 `sort_order`를 부여하여 유사 군집순(`056`➔`031~034` 옆, `136`➔`060~061` 사이 등) 표시 정렬(`pose_display_sort_key` 및 웹/모바일 갤러리·포즈·포즈세트 UI 연동)을 구현함.
 - **ADR-123 (2026-11-28)**: Gen-IT v3.0 마스터 프롬프트 규격(`oto_v3_0.md`, `GENIT_MULTI_THEME_TEMPLATE_v3.0.md`, `젠잇_캐릭터채팅_제작법.md`, `genit_adapter.md`, `plepa-roster-character` 스킬)에 4대 렌더링 결함 방지 원칙(① 한 턴 최대 2장 & 동일 코드 중복 금지, ② 성인·밀착 구간 `000~020` 일반 표정 대체·대사 앞 표정 삽입 금지 및 전용 대역 미매칭 시 생략, ③ 말미 `[마지막 이미지]` 슬롯 제거, ④ `Talk` `log=` 시간순 누적 고정·최근 4~6개 유지)을 일괄 반영하고 `oto_v3_0.md` 12,000자 한도(`10,097자`) 정합성을 검증함.
+- **ADR-124 (2026-12-12)**: `plepa_safe` 검증 개선분(83~93차: Auto-QC 최선 시도 보존 `qc_attempts.py` · ComfyUI 선제출 `prefetch.py` · 재생성 회차 시드 · 3단계 QC 판정 · 전 경로/WS/LAN 토큰 인증 `token_middleware.py`/`lan_access.py` · WD14 경고 `qa_tags.py` + 비기본 의상 구간 `skip_garments` · 프롬프트 괄호/소품 보정 · OpenPose/Depth ControlNet `controlnet.py`/`controlnet_options.py` 분리)을 본진에 선별 이식하고, 본진 2인 웨딩 포즈 장갑 충돌(`plepa_engine/pipeline/mob_helpers.py`)을 해소했으며 기존 에셋·178포즈 DB·`plepa_engine/censor/`·`context.py`를 100% 무손실 보존함 (`pytest 454 passed`).
