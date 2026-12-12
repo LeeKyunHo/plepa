@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Tuple
 
 from plepa_engine.services.controlnet_options import CONTROLNET_OPTION_SPECS
+from plepa_engine.services.multi_char_options import MULTI_CHAR_OPTION_SPECS
 
 
 _DISABLED_LORA_TOKENS = {"none", "null", "off", "false"}
@@ -202,6 +203,7 @@ GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
         "step": 0.05,
     },
     *CONTROLNET_OPTION_SPECS,
+    *MULTI_CHAR_OPTION_SPECS,
     {
         "field": "lora",
         "cli_flag": "--lora",

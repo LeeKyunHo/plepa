@@ -14,6 +14,7 @@ from typing import Any, Callable, Dict, List, Tuple
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import COMFY_HOST, DEFAULT_SDXL_CKPT, resolve_default_mode
 from plepa_engine.models import CharacterConfig, PoseEntry
+from plepa_engine.multi_character import is_multi_char_pose
 from plepa_engine.services.config_service import default_config_service
 
 
@@ -32,6 +33,7 @@ class BatchPlan:
     total_items: int
     client: Any
     controlnet: Any = None  # plepa_engine.controlnet.ControlNetSession (run_batch에서 연결)
+    co_char: Optional[CharacterConfig] = None  # 다인 포즈 페어링(--co-char)용 2번째 캐릭터
 
 
 def is_portrait_emotion_pose(pose_obj: Any) -> bool:
@@ -191,13 +193,26 @@ def prepare_batch_plan(
             "ComfyUI의 run_nvidia_gpu.bat를 가동해 주십시오."
         )
 
-    char_pose_map = {
-        char.prefix: [
-            c for c in codes
-            if pose_svc.is_pose_allowed_for_character(db.get(c), char, roster=actual_roster, code=c)
-        ]
-        for char, actual_roster in target_chars
-    }
+    co_char_expr = str(getattr(params, "co_char", None) or "").strip()
+    co_char_obj: Optional[CharacterConfig] = None
+    if co_char_expr:
+        co_resolved = char_svc.resolve_characters(co_char_expr, roster=params.roster)
+        if co_resolved:
+            co_char_obj = co_resolved[0][0]
+
+    char_pose_map: Dict[str, List[str]] = {}
+    for char, actual_roster in target_chars:
+        allowed_codes: List[str] = []
+        for c in codes:
+            pose_obj = db.get(c)
+            if not pose_svc.is_pose_allowed_for_character(pose_obj, char, roster=actual_roster, code=c):
+                continue
+            if is_multi_char_pose(pose_obj) and co_char_obj is None:
+                if not quiet:
+                    print(f"  [안내] 다인 포즈 #{c}는 --co-char <캐릭터> 지정 시에만 생성됩니다 (스킵).")
+                continue
+            allowed_codes.append(c)
+        char_pose_map[char.prefix] = allowed_codes
     plan = BatchPlan(
         ckpt_name=ckpt_name,
         width=width,
@@ -211,6 +226,7 @@ def prepare_batch_plan(
         char_pose_map=char_pose_map,
         total_items=sum(len(poses) for poses in char_pose_map.values()),
         client=client,
+        co_char=co_char_obj,
     )
     if not quiet:
         _print_batch_banner(plan, params)

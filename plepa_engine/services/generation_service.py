@@ -108,6 +108,7 @@ class GenerationParams:
     controlnet: bool = True  # 포즈 DB에 controlnets 정의가 있는 포즈에만 ControlNet 적용
     controlnet_model: Optional[str] = None  # 슬롯 model 미지정 시 쓸 기본 ControlNet 모델 파일명
     controlnet_strength_scale: float = 1.0  # 모든 슬롯 strength에 곱하는 전역 배율
+    co_char: Optional[str] = None  # 다인 포즈(139/209) 생성 시 페어링할 2번째 캐릭터 prefix
 
 
 class GenerationService:

@@ -78,15 +78,18 @@ def _run_qc_checks_for_attempt(
     else:
         qc_is_solo, qc_is_two_person, qc_is_offscreen = pose.is_solo_scene, pose.is_two_person, pose.is_offscreen_partner
 
-    qc_prompt = pose.get_prompt(getattr(char, "gender", "female")) if callable(getattr(pose, "get_prompt", None)) else (pose.prompt or "")
+    expected_girls = int(getattr(item, "expected_girls", 1) or 1)
+    qc_prompt_raw = pose.get_prompt(getattr(char, "gender", "female")) if callable(getattr(pose, "get_prompt", None)) else (pose.prompt or "")
+    qc_prompt = (item.target.assembled_prompt or qc_prompt_raw) if expected_girls >= 2 else qc_prompt_raw
     pose_partner_pos = (getattr(pose, "partner_pos", None) or "").strip().lower()
     pose_mob_shadow = bool(getattr(pose, "mob_shadow", False))
     qc_allow_partner_head = (
         pose_mob_tier == 2
+        or (expected_girls >= 2 and pose_mob_tier == 3)
         or (qc_is_two_person and pose_partner_pos in ("behind", "above", "below", "side_kiss", "side_cuddle", "carry", "bury_chest", "between_thighs"))
     )
     is_kiss = "kiss" in qc_prompt.lower() or str(item.target.code) in ("060", "061", "019")
-    qc_allow_partner_shadow_face = pose_mob_shadow and pose_partner_pos == "side_cuddle"
+    qc_allow_partner_shadow_face = (pose_mob_shadow and pose_partner_pos == "side_cuddle") or (expected_girls >= 2)
 
     passed, fail_reason, unchecked_reason = _validate_with_retry(
         validate_fn,
@@ -97,6 +100,7 @@ def _run_qc_checks_for_attempt(
         is_kiss_scene=is_kiss,
         allow_partner_head=qc_allow_partner_head,
         allow_partner_shadow_face=qc_allow_partner_shadow_face,
+        expected_girls=expected_girls,
         section=item.target.section,
         prompt=qc_prompt,
     )

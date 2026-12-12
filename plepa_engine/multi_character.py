@@ -88,7 +88,7 @@ def _clean_comma_list(text: str) -> str:
 
 
 def extract_character_traits(char: CharacterConfig, *, nude: bool = True) -> str:
-    """캐릭터 설정에서 품질 헤더·1girl·solo·고정 표정을 제거한 외형(헤어/눈/체형/의상) 태그를 추출합니다."""
+    """캐릭터 설정에서 품질 헤더·1girl·1boy·solo·고정 표정을 제거한 외형(헤어/눈/체형/의상) 태그를 추출합니다."""
     if nude:
         raw = (getattr(char, "sdxl_nude_positive", None) or "").strip()
         if not raw:
@@ -100,9 +100,15 @@ def extract_character_traits(char: CharacterConfig, *, nude: bool = True) -> str
         _, body = raw.split(" BREAK ", 1)
     else:
         body = raw
-    body = _strip_tags_preserving_parens(body, r"\b(?:1girl|solo)\b")
+    body = _strip_tags_preserving_parens(body, r"\b(?:1girl|1boy|solo)\b")
     body = _EXPRESSION_STRIP_RE.sub("", body)
     return _clean_comma_list(body)
+
+
+def is_multi_char_pose(pose: Any) -> bool:
+    """포즈 DB flags에 multi_char=True가 지정된 다인 전용 포즈인지 반환합니다."""
+    flags = getattr(pose, "flags", None)
+    return bool(isinstance(flags, dict) and flags.get("multi_char"))
 
 
 def _collect_trait_markers(traits_text: str) -> set[str]:
@@ -142,6 +148,7 @@ def merge_multi_character_negative(
     nude: bool = True,
     extra_neg: str = "",
     expected_girls: Optional[int] = None,
+    is_otokonoko_pair: bool = False,
 ) -> str:
     """참여 캐릭터들의 네거티브를 병합하되 다인 억제·상호 헤어/체형 충돌을 자동 제거합니다."""
     parts: List[str] = []
@@ -186,7 +193,19 @@ def merge_multi_character_negative(
             neg, r"\b(?:see-through|nude|naked|completely nude|bare shoulders|bare arms|sleeveless|no sleeves)\b"
         )
 
-    if include_male:
+    n_girls = expected_girls if expected_girls is not None else len(chars)
+    if is_otokonoko_pair:
+        neg = _strip_tags_preserving_parens(
+            neg,
+            r"\b(?:1boy|2boys|3boys|masculine|erection|testicles)\b|\bmale\b(?!\s+(?:face|partner|body|head|eyes|pupils|eyelashes|side|hair|clothes))",
+        )
+        neg = (
+            f"{neg}, {_MOB_EYELESS_BANGS_NEG}, "
+            "(4boys, group sex, 1girl, 2girls, multiple girls, extra girl, female, breasts, cleavage, pussy:1.25)"
+        )
+        if include_male:
+            neg = f"{neg}, (two penises, 2penises, multiple penises, double penis, extra penis:1.25)"
+    elif include_male:
         neg = _strip_tags_preserving_parens(
             neg,
             r"\b(?:1boy|masculine|erection|testicles)\b|\bmale\b(?!\s+(?:face|partner|body|head|eyes|pupils|eyelashes|side|hair|clothes))",
@@ -199,8 +218,7 @@ def merge_multi_character_negative(
     else:
         neg = f"{neg}, (1boy, male, masculine, penis, beard, mustache:1.25)"
 
-    n_girls = expected_girls if expected_girls is not None else len(chars)
-    if n_girls == 2:
+    if n_girls == 2 and not is_otokonoko_pair:
         neg = f"{neg}, (3girls, 4girls, 3+girls, extra girl, crowd:1.25)"
     neg = f"{neg}, (purple background, purple lighting, purple tint, magenta tint:1.2)"
 
@@ -233,15 +251,20 @@ def assemble_multi_character_prompts(
     region_strength: float = 0.75,
     region_start: float = 0.0,
     region_end: float = 0.45,
+    is_otokonoko_pair: bool = False,
 ) -> MultiCharPromptResult:
-    """2명 이상의 로스터 여캐(+선택적 남캐 1명)용 전역·영역별 SDXL 프롬프트를 조립합니다."""
+    """2명 이상의 로스터 캐릭터(+선택적 남캐 1명)용 전역·영역별 SDXL 프롬프트를 조립합니다."""
     if len(chars) < 2:
         raise ValueError("다인 프롬프트 조립에는 최소 2명의 캐릭터가 필요합니다.")
     if char_roles is not None and len(char_roles) != len(chars):
         raise ValueError(f"char_roles 길이({len(char_roles)})가 캐릭터 수({len(chars)})와 다릅니다.")
 
     n_girls = len(chars)
-    count_tag = f"{n_girls}girls, 1boy" if include_male else f"{n_girls}girls, yuri"
+    if is_otokonoko_pair:
+        total_boys = n_girls + (1 if include_male else 0)
+        count_tag = f"{total_boys}boys, otokonoko"
+    else:
+        count_tag = f"{n_girls}girls, 1boy" if include_male else f"{n_girls}girls, yuri"
     nude_tag = "completely nude, naked" if nude else ""
 
     global_chunks = [p for p in (_QUALITY_HEADER, f"{count_tag}, {scene_prompt}", nude_tag, bg_prompt) if p and p.strip()]
@@ -268,7 +291,8 @@ def assemble_multi_character_prompts(
         )
 
     neg = merge_multi_character_negative(
-        chars, include_male=include_male, nude=nude, extra_neg=extra_neg, expected_girls=n_girls,
+        chars, include_male=include_male, nude=nude, extra_neg=extra_neg,
+        expected_girls=n_girls, is_otokonoko_pair=is_otokonoko_pair,
     )
     return MultiCharPromptResult(
         global_positive=_clean_comma_list(global_pos),
@@ -277,4 +301,43 @@ def assemble_multi_character_prompts(
         detailer_positive=_NEUTRAL_FACE_DETAILER_POS,
         expected_girls=n_girls,
         include_male=include_male,
+    )
+
+
+def assemble_pose_for_pair(
+    char1: CharacterConfig,
+    char2: CharacterConfig,
+    pose: Any,
+    *,
+    bg_prompt: str = "",
+    custom_pos: Optional[str] = None,
+    custom_neg: Optional[str] = None,
+) -> MultiCharPromptResult:
+    """다인 PoseEntry(flags 메타데이터)와 2인 로스터 캐릭터를 조합해 다인 워크플로우 프롬프트를 생성합니다."""
+    from plepa_engine.prompt_builder import resolve_pose_outfit_slot
+
+    flags = getattr(pose, "flags", None) or {}
+    is_oto = bool(flags.get("is_otokonoko_pair")) or (
+        (getattr(char1, "gender", "") or "").lower() == "otokonoko"
+        and (getattr(char2, "gender", "") or "").lower() == "otokonoko"
+    )
+    scene_prompt = pose.get_prompt("otokonoko" if is_oto else "female") if callable(getattr(pose, "get_prompt", None)) else (pose.prompt or "")
+    if custom_pos and custom_pos.strip():
+        scene_prompt = f"{scene_prompt}, {custom_pos.strip()}"
+    extra_neg = ", ".join(p for p in (getattr(pose, "negative_add", "") or "", custom_neg or "") if p and p.strip())
+    is_nude = resolve_pose_outfit_slot(pose) == "nude"
+    roles = flags.get("char_roles")
+    return assemble_multi_character_prompts(
+        [char1, char2],
+        scene_prompt=scene_prompt,
+        char_roles=tuple(roles) if isinstance(roles, (list, tuple)) and len(roles) == 2 else None,
+        include_male=bool(flags.get("include_male", False)),
+        male_prompt=str(flags.get("male_prompt") or ""),
+        bg_prompt=bg_prompt,
+        nude=is_nude,
+        extra_neg=extra_neg,
+        region_strength=float(flags.get("region_strength", 0.70)),
+        region_start=float(flags.get("region_start", 0.0)),
+        region_end=float(flags.get("region_end", 0.65)),
+        is_otokonoko_pair=is_oto,
     )

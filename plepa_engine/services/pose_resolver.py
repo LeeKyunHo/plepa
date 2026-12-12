@@ -163,6 +163,8 @@ def _resolve_all_codes(db: Dict[str, PoseEntry], roster: Optional[str]) -> List[
     def _allowed(entry: PoseEntry) -> bool:
         if not entry.is_active:
             return False
+        if isinstance(getattr(entry, "flags", None), dict) and entry.flags.get("multi_char"):
+            return False
         if entry.section in OPTIONAL_COSTUME_SECTIONS:
             return False
         if entry.section in THEME_ACTION_SECTIONS:

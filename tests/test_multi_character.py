@@ -6,10 +6,14 @@ from PIL import Image
 from plepa_engine import qa_validator
 from plepa_engine.multi_character import (
     assemble_multi_character_prompts,
+    assemble_pose_for_pair,
     extract_character_traits,
+    is_multi_char_pose,
     merge_multi_character_negative,
 )
 from plepa_engine.services.character_service import default_character_service
+from plepa_engine.services.generation_service import GenerationParams, GenerationService
+from plepa_engine.services.pose_service import default_pose_service
 from plepa_engine.workflow_templates import build_sdxl_workflow
 
 
@@ -163,3 +167,41 @@ def test_qa_validator_expected_girls_2_yuri_and_3p(monkeypatch, tmp_path):
         expected_girls=2, prompt="2girls, 1boy, male head out of frame, partner head out of frame", check_color_burn=False,
     )
     assert not ok and "인원 부족" in reason
+
+
+def test_pose_139_and_209_pair_assembly_and_all_exclusion(tmp_path):
+    db_campus = default_pose_service.load_pose_db(engine="sdxl", roster="campus")
+    assert "139" in db_campus and "209" in db_campus
+    assert is_multi_char_pose(db_campus["139"]) and is_multi_char_pose(db_campus["209"])
+
+    all_codes = default_pose_service.resolve_pose_codes("all", db_campus, roster="campus")
+    assert "139" not in all_codes and "209" not in all_codes
+
+    aya, yur = _load_aya_yur()
+    res_f = assemble_pose_for_pair(aya, yur, db_campus["139"], bg_prompt="cozy bedroom")
+    assert "2girls, 1boy" in res_f.global_positive
+    assert len(res_f.regional_prompts) == 2
+
+    kei = next(c for c, _ in default_character_service.resolve_characters("kei", roster="oto"))
+    mik = next(c for c, _ in default_character_service.resolve_characters("mik", roster="oto"))
+    res_o = assemble_pose_for_pair(kei, mik, db_campus["209"], bg_prompt="night room")
+    assert "3boys, otokonoko" in res_o.global_positive
+    assert "1girl" in res_o.negative_prompt and "4boys" in res_o.negative_prompt
+
+    # co_char 미지정 시 다인 포즈 139 자동 스킵
+    svc = GenerationService()
+    skipped = svc.run_batch(GenerationParams(
+        character_expr="aya", pose_expr="139", roster="campus",
+        mock=True, auto_qc=False, out_dir=str(tmp_path),
+    ), quiet=True)
+    assert skipped == []
+
+    # co_char=yur 지정 시 aya/02_h_scenes/aya_yur_139_W펠라.webp 생성
+    results = svc.run_batch(GenerationParams(
+        character_expr="aya", co_char="yur", pose_expr="139", roster="campus",
+        mock=True, auto_qc=False, out_dir=str(tmp_path),
+    ), quiet=True)
+    assert len(results) == 1 and results[0].success
+    assert results[0].image_path.name == "aya_yur_139_W펠라.webp"
+    assert results[0].image_path.parent.name == "02_h_scenes"
+    assert results[0].image_path.parent.parent.name == "aya"

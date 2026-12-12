@@ -12,6 +12,7 @@ from typing import Any, Callable, Dict, Optional, Set, Tuple
 from plepa_engine import controlnet
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
+from plepa_engine.multi_character import assemble_pose_for_pair, is_multi_char_pose
 from plepa_engine.prompt_builder import assemble_sdxl_prompt, resolve_pose_outfit_slot
 from plepa_engine.reporter import asset_filename, get_legacy_subfolder_for_code, get_subfolder_for_code
 from plepa_engine.services.generation.plan import BatchPlan
@@ -40,6 +41,7 @@ class PoseWorkItem:
     target: GenerationTarget
     header_line: str = ""
     prefetched_prompt_id: Optional[str] = None
+    expected_girls: int = 1
 
 
 def announce_pose_work_item(item: PoseWorkItem) -> None:
@@ -150,6 +152,32 @@ def _apply_seed_override_to_workflow(workflow: Dict[str, Any], seed_val: int) ->
                 inp["noise_seed"] = seed_val
 
 
+def _assemble_item_prompts(
+    char: CharacterConfig,
+    pose: PoseEntry,
+    effective_bg_prompt: str,
+    plan: BatchPlan,
+    params: Any,
+) -> Tuple[str, str, bool, Optional[Any], Optional[str], int, str]:
+    co_char = getattr(plan, "co_char", None)
+    if is_multi_char_pose(pose) and co_char is not None:
+        mres = assemble_pose_for_pair(
+            char, co_char, pose, bg_prompt=effective_bg_prompt,
+            custom_pos=params.custom_pos, custom_neg=params.custom_neg,
+        )
+        is_nude = resolve_pose_outfit_slot(pose) == "nude"
+        return (
+            mres.global_positive, mres.negative_prompt, is_nude,
+            mres.regional_prompts, mres.detailer_positive, mres.expected_girls,
+            f"{char.prefix}_{co_char.prefix}",
+        )
+    pos, neg, is_nude = assemble_sdxl_prompt(
+        char, pose, bg_prompt=effective_bg_prompt,
+        custom_pos=params.custom_pos, custom_neg=params.custom_neg, checkpoint_name=plan.ckpt_name,
+    )
+    return pos, neg, is_nude, None, None, 1, char.prefix
+
+
 def build_pose_work_item(
     *,
     idx: int,
@@ -174,10 +202,6 @@ def build_pose_work_item(
     existing_qc_failed: Optional[Set[str]] = None,
 ) -> PoseWorkItem:
     """단일 포즈의 3-Track 경로·배경·프롬프트·시드·워크플로우·Target을 조립합니다."""
-    out_path, legacy_path, sub_out_dir, sub_origin_dir, legacy_sub_origin = _resolve_3track_paths(
-        output_dir, origin_dir, char.prefix, code, pose.label, params.naming
-    )
-
     if params.bg:
         effective_bg_prompt = params.bg.strip()
     elif params.bg_preset and params.bg_preset not in ("default", "auto", ""):
@@ -186,10 +210,13 @@ def build_pose_work_item(
         pose_bg_key = pose_bg_svc.get_background_for_pose(actual_roster, code)
         effective_bg_prompt = bg_svc.get_preset(actual_roster, key=pose_bg_key, engine="sdxl")
 
-    pos_prompt, neg_prompt, is_nude = assemble_sdxl_prompt(
-        char, pose, bg_prompt=effective_bg_prompt,
-        custom_pos=params.custom_pos, custom_neg=params.custom_neg, checkpoint_name=plan.ckpt_name,
+    pos_prompt, neg_prompt, is_nude, regional_prompts, detailer_pos, expected_girls, file_prefix = _assemble_item_prompts(
+        char, pose, effective_bg_prompt, plan, params
     )
+    out_path, legacy_path, sub_out_dir, sub_origin_dir, legacy_sub_origin = _resolve_3track_paths(
+        output_dir, origin_dir, file_prefix, code, pose.label, params.naming
+    )
+    eff_ref_name = None if regional_prompts else ref_file_name
 
     p_low = pose.prompt.lower()
     outfit_slot = resolve_pose_outfit_slot(pose)
@@ -212,13 +239,14 @@ def build_pose_work_item(
     controlnets = controlnet.resolve_for_plan(plan, pose)
     workflow = build_sdxl_workflow(
         positive_prompt=pos_prompt, negative_prompt=neg_prompt,
-        output_prefix=f"{char.prefix}_{code}", seed=sdxl_seed,
+        output_prefix=f"{file_prefix}_{code}", seed=sdxl_seed,
         width=eff_w, height=eff_h, steps=plan.steps, cfg=plan.cfg,
         sampler=plan.sampler, scheduler=plan.scheduler, ckpt_name=plan.ckpt_name,
         use_face_detailer=params.face_detailer, use_hand_detailer=params.hand_detailer,
         use_freeu=params.freeu, use_upscale=params.upscale,
-        ref_image_name=ref_file_name, ref_weight=ref_weight, ref_mode=ref_mode,
+        ref_image_name=eff_ref_name, ref_weight=ref_weight, ref_mode=ref_mode,
         loras=resolve_workflow_loras(char, params), controlnets=controlnets or None,
+        regional_prompts=regional_prompts, detailer_positive_prompt=detailer_pos,
     )
 
     current_seed = None
@@ -253,7 +281,7 @@ def build_pose_work_item(
         character_prefix=char.prefix, character_name=char.name, regen_round=regen_round,
         controlnets=[cn.to_manifest() for cn in controlnets] or None,
     )
-    track_info = f" [IP-A: {ref_mode}]" if (params.engine == "sdxl" and ref_file_name) else ""
+    track_info = f" [IP-A: {ref_mode}]" if (params.engine == "sdxl" and eff_ref_name) else ""
     track_info += controlnet.describe(controlnets)
     item = PoseWorkItem(
         code=code, pose=pose, out_path=out_path, legacy_path=legacy_path,
@@ -261,6 +289,7 @@ def build_pose_work_item(
         legacy_sub_origin=legacy_sub_origin, is_nude=is_nude,
         workflow=workflow, target=target,
         header_line=f"  [{idx:02d}/{total_char_codes:02d}] #{code} {pose.label:<10} ({pose.section}){track_info} -> {out_path.name}",
+        expected_girls=expected_girls,
     )
     if not quiet:
         announce_pose_work_item(item)

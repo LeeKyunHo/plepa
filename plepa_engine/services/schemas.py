@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 class PoseFlags(BaseModel):
     """포즈 특성 명시적 메타데이터 (키워드 추측 휴리스틱 종식용)."""
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="allow")
 
     nude: Optional[bool] = Field(default=None, description="탈의/나체 여부 (True면 의상 스트리핑 및 nude 주입)")
     scene_type: Optional[Literal["solo", "interactive", "offscreen", "aftermath"]] = Field(
@@ -21,6 +21,7 @@ class PoseFlags(BaseModel):
     )
     wet: Optional[bool] = Field(default=None, description="물기/수증기 젖은 효과 유무")
     disabled: Optional[bool] = Field(default=False, description="소프트 삭제 여부 (True면 생성 목록에서 제외)")
+    multi_char: Optional[bool] = Field(default=None, description="2인 이상 다인 페어링(--co-char) 전용 포즈 여부")
 
 
 class PoseItemSchema(BaseModel):

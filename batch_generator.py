@@ -134,6 +134,7 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--include-legacy", action="store_true", help="status=legacy 구형 로스터까지 -r all 및 목록 대상에 포함")
     parser.add_argument("-l", "--list", action="store_true", help="로스터 내 등록된 캐릭터 프로필 목록을 콘솔 테이블로 출력")
     parser.add_argument("--profile", default=None, help="캐릭터 프로필/의상 선택 (JSON 내 profiles 섹션)")
+    parser.add_argument("--co-char", default=None, help="다인 포즈(3P/백합) 생성 시 페어링할 2번째 캐릭터 prefix (예: yur)")
     parser.add_argument("--engine", choices=["sdxl"], default=DEFAULT_ENGINE, help=f"이미지 생성 엔진 (기본: {DEFAULT_ENGINE} [SDXL 단일 파이프라인])")
     parser.add_argument("--ckpt", default=None, help=f"SDXL 체크포인트 파일명 (기본: 설정값 또는 {DEFAULT_SDXL_CKPT})")
     parser.add_argument("--ckpt-tag", default=None, dest="ckpt_tag", help="체크포인트 비교용 서브폴더 태그 (예: wai, unholy) - 지정 시 assets/prefix/ckpt_태그/ 폴더에 저장")
@@ -284,6 +285,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             strict_censor_qc=args.strict_censor_qc, anchor_fallback=args.anchor_fallback,
             seed=args.seed, out_dir=args.out_dir, controlnet=args.controlnet,
             controlnet_model=args.controlnet_model, controlnet_strength_scale=args.controlnet_strength_scale,
+            co_char=args.co_char,
         )
         try:
             all_results.extend(default_generation_service.run_batch(params))
