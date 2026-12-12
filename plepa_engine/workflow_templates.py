@@ -126,6 +126,7 @@ def build_sdxl_workflow(
     loras: Optional[Any] = None,
     lora_name: Optional[str] = None,
     lora_weight: float = 0.8,
+    controlnets: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """ComfyUI SDXL 워크플로우 그래프 생성 (LoRA 미지정 시 바이패스, IP-Adapter 2-Track 지원)."""
     if seed < 0:
@@ -154,6 +155,7 @@ def build_sdxl_workflow(
         positive_prompt=positive_prompt, negative_prompt=negative_prompt,
         ref_image_name=ref_image_name, ref_mode=ref_mode, width=width, height=height,
         seed=seed, steps=steps, cfg=cfg, sampler=sampler, scheduler=scheduler,
+        controlnets=controlnets,
     )
     detailer_model = ipa_model if ref_image_name else base_model
     current_image_output = append_detailers_and_upscale(

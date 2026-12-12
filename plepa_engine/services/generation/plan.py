@@ -31,6 +31,7 @@ class BatchPlan:
     char_pose_map: Dict[str, List[str]]
     total_items: int
     client: Any
+    controlnet: Any = None  # plepa_engine.controlnet.ControlNetSession (run_batch에서 연결)
 
 
 def is_portrait_emotion_pose(pose_obj: Any) -> bool:

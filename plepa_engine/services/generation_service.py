@@ -15,6 +15,7 @@ from typing import Callable, List, Optional
 
 from plepa_engine.censor import censor_file, is_pose_censor_required, unload_censor_models
 from plepa_engine.comfy_client import ComfyClient
+from plepa_engine.controlnet import attach_to_plan as attach_controlnet_session
 from plepa_engine.config import DEFAULT_ENGINE, DEFAULT_ROSTER, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationResult
 from plepa_engine.qa_validator import validate_generated_image
@@ -104,6 +105,9 @@ class GenerationParams:
     anchor_fallback: bool = False  # 검열 탐지 실패 시 포즈 기반 안전 앵커 폴백 마스킹 (기본 False)
     seed: Optional[int] = None  # 특정 난수 시드 고정 생성
     out_dir: Optional[str] = None  # 별도 테스트 출력 루트 폴더 (지정 시 out_dir/{roster}/{char}/에 저장)
+    controlnet: bool = True  # 포즈 DB에 controlnets 정의가 있는 포즈에만 ControlNet 적용
+    controlnet_model: Optional[str] = None  # 슬롯 model 미지정 시 쓸 기본 ControlNet 모델 파일명
+    controlnet_strength_scale: float = 1.0  # 모든 슬롯 strength에 곱하는 전역 배율
 
 
 class GenerationService:
@@ -176,6 +180,8 @@ class GenerationService:
             params=params, char_svc=self.char_svc, pose_svc=self.pose_svc,
             resolve_params_fn=resolve_effective_sdxl_params, comfy_client_cls=ComfyClient, quiet=quiet,
         )
+        if not getattr(params, "censor_only", False):
+            attach_controlnet_session(plan, params, quiet=quiet)  # 포즈별 가이드 이미지 사전 업로드 (없으면 무동작)
         current_item_index = 0
         all_results: List[GenerationResult] = []
         session_cm = plan.client.session() if (not params.dry_run and not params.mock and not params.censor_only) else nullcontext()

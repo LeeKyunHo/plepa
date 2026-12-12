@@ -156,6 +156,10 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--freeu", dest="freeu", action="store_true", default=True, help="ComfyUI FreeU_Advanced 노드로 SDXL 선명도 및 질감 부스팅 (기본: 활성화)")
     parser.add_argument("--no-freeu", dest="freeu", action="store_false", help="FreeU 선명도 부스팅 비활성화")
     parser.add_argument("--upscale", action="store_true", help="4x AI 초고화질 업스케일러 활성화")
+    parser.add_argument("--controlnet", dest="controlnet", action="store_true", default=True, help="포즈 DB에 controlnets 정의가 있는 포즈에 ControlNet 구도 가이드 적용 (기본: 활성화)")
+    parser.add_argument("--no-controlnet", dest="controlnet", action="store_false", help="ControlNet 구도 가이드 비활성화")
+    parser.add_argument("--controlnet-model", default=None, help="슬롯에 model이 없을 때 쓸 기본 ControlNet 모델 파일명")
+    parser.add_argument("--controlnet-strength-scale", type=float, default=1.0, help="모든 ControlNet 슬롯 strength에 곱하는 전역 배율 (기본: 1.0)")
     parser.add_argument("--steps", type=int, default=None, help=f"샘플링 스텝 수 (기본: {DEFAULT_SDXL_STEPS})")
     parser.add_argument("--cfg", type=float, default=None, help=f"CFG 스케일 (기본: {DEFAULT_SDXL_CFG})")
     parser.add_argument("--sampler", default=None, help=f"샘플러 알고리즘 (기본: {DEFAULT_SDXL_SAMPLER})")
@@ -278,7 +282,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             retry_qc_failed=args.retry_qc_failed, prompt_alert_threshold=args.prompt_alert_threshold,
             reuse_seed=args.reuse_seed, deterministic_pose_seed=args.deterministic_pose_seed,
             strict_censor_qc=args.strict_censor_qc, anchor_fallback=args.anchor_fallback,
-            seed=args.seed, out_dir=args.out_dir,
+            seed=args.seed, out_dir=args.out_dir, controlnet=args.controlnet,
+            controlnet_model=args.controlnet_model, controlnet_strength_scale=args.controlnet_strength_scale,
         )
         try:
             all_results.extend(default_generation_service.run_batch(params))

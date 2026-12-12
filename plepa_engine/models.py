@@ -31,6 +31,7 @@ class PoseEntry:
     mob_shadow: bool = False
     sort_order: Optional[int] = None
     flags: Optional[Dict[str, Any]] = None
+    controlnets: Optional[Any] = None  # 선택: ControlNet 가이드 슬롯 목록 (검증은 plepa_engine.controlnet)
 
     @classmethod
     def from_dict(
@@ -71,6 +72,7 @@ class PoseEntry:
             mob_shadow=bool(item.get("mob_shadow", False)),
             sort_order=int(item["sort_order"]) if item.get("sort_order") is not None else None,
             flags=flags_dict,
+            controlnets=item.get("controlnets") if isinstance(item.get("controlnets"), (list, dict)) else None,
         )
 
     @property
@@ -324,6 +326,7 @@ class GenerationTarget:
     character_prefix: Optional[str] = None
     character_name: Optional[str] = None
     regen_round: int = 0  # QC 불량 재생성 회차 (재시도 시드 대역 분리용)
+    controlnets: Optional[List[Dict[str, Any]]] = None  # 실제 적용된 ControlNet 슬롯 요약 (매니페스트 기록용)
 
 
 @dataclass

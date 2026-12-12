@@ -147,6 +147,7 @@ def save_batch_manifest_atomic(
             "qc_warnings": None if is_skipped else getattr(r, "qc_warnings", None),
             "retries": getattr(r, "retries", 0),
             "regen_round": getattr(t, "regen_round", 0),
+            "controlnets": getattr(t, "controlnets", None),
         }
 
     def _sort_key(k: str) -> Tuple[int, int, str]:

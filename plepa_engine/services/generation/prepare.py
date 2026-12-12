@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Set, Tuple
 
+from plepa_engine import controlnet
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
 from plepa_engine.prompt_builder import assemble_sdxl_prompt, resolve_pose_outfit_slot
@@ -208,6 +209,7 @@ def build_pose_work_item(
     elif sdxl_seed < 0 and params.deterministic_pose_seed:
         sdxl_seed = compute_det_seed_fn(code, char.prefix)
 
+    controlnets = controlnet.resolve_for_plan(plan, pose)
     workflow = build_sdxl_workflow(
         positive_prompt=pos_prompt, negative_prompt=neg_prompt,
         output_prefix=f"{char.prefix}_{code}", seed=sdxl_seed,
@@ -216,7 +218,7 @@ def build_pose_work_item(
         use_face_detailer=params.face_detailer, use_hand_detailer=params.hand_detailer,
         use_freeu=params.freeu, use_upscale=params.upscale,
         ref_image_name=ref_file_name, ref_weight=ref_weight, ref_mode=ref_mode,
-        loras=resolve_workflow_loras(char, params),
+        loras=resolve_workflow_loras(char, params), controlnets=controlnets or None,
     )
 
     current_seed = None
@@ -249,8 +251,10 @@ def build_pose_work_item(
         assembled_prompt=pos_prompt, is_nude=is_nude,
         output_filename=out_path.name, seed=current_seed,
         character_prefix=char.prefix, character_name=char.name, regen_round=regen_round,
+        controlnets=[cn.to_manifest() for cn in controlnets] or None,
     )
     track_info = f" [IP-A: {ref_mode}]" if (params.engine == "sdxl" and ref_file_name) else ""
+    track_info += controlnet.describe(controlnets)
     item = PoseWorkItem(
         code=code, pose=pose, out_path=out_path, legacy_path=legacy_path,
         sub_out_dir=sub_out_dir, sub_origin_dir=sub_origin_dir,

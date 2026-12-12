@@ -51,6 +51,7 @@ class PoseItemSchema(BaseModel):
     mob_shadow: bool = Field(default=False, description="상안부 그림자 음영 가드 활성화 여부")
     sort_order: Optional[int] = Field(default=None, description="UI/카탈로그 표시 정렬 순서 (10단위)")
     flags: Optional[PoseFlags] = Field(default=None, description="포즈 메타데이터 플래그")
+    controlnets: Optional[Any] = Field(default=None, description="선택: ControlNet 가이드 슬롯 목록")
 
     @model_validator(mode="before")
     @classmethod
@@ -103,6 +104,7 @@ class PoseItemSchema(BaseModel):
             "mob_shadow": entry.mob_shadow,
             "sort_order": entry.sort_order,
             "flags": entry.flags,
+            "controlnets": getattr(entry, "controlnets", None),
         })
 
 

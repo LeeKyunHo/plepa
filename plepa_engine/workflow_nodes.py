@@ -5,7 +5,7 @@ SDXL 워크플로우 그래프 조립용 IP-Adapter, Face/Hand Detailer, Upscale
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Sequence
 
 from plepa_engine.graph_builder import WorkflowGraph
 
@@ -46,6 +46,38 @@ def add_ipadapter_nodes(
         embeds_scaling="K+V w/ C penalty",
     )
     return graph.out(ipa_adv_id, 0)
+
+
+def add_controlnet_nodes(
+    graph: WorkflowGraph,
+    positive_ref: Any,
+    negative_ref: Any,
+    controlnets: Sequence[Any],
+    vae_ref: Any = None,
+) -> tuple[Any, Any]:
+    """검증된 ControlNet 슬롯을 순서대로 체이닝하고 (positive, negative) 컨디셔닝 출력을 반환합니다.
+
+    같은 모델 파일은 ControlNetLoader를 한 번만 만들고, is_union 슬롯은 SetUnionControlNetType을 거칩니다.
+    """
+    loaders: Dict[str, Any] = {}
+    for cn in controlnets:
+        if cn.model not in loaders:
+            loaders[cn.model] = graph.out(graph.add_node("ControlNetLoader", control_net_name=cn.model), 0)
+        control_ref = loaders[cn.model]
+        if cn.is_union:
+            union_id = graph.add_node("SetUnionControlNetType", control_net=control_ref, type=cn.union_type)
+            control_ref = graph.out(union_id, 0)
+        image_id = graph.add_node("LoadImage", image=cn.image_name)
+        inputs: Dict[str, Any] = dict(
+            positive=positive_ref, negative=negative_ref, control_net=control_ref,
+            image=graph.out(image_id, 0), strength=float(cn.strength),
+            start_percent=float(cn.start_percent), end_percent=float(cn.end_percent),
+        )
+        if vae_ref is not None:
+            inputs["vae"] = vae_ref
+        apply_id = graph.add_node("ControlNetApplyAdvanced", **inputs)
+        positive_ref, negative_ref = graph.out(apply_id, 0), graph.out(apply_id, 1)
+    return positive_ref, negative_ref
 
 
 def add_detailer_pass(
@@ -126,17 +158,24 @@ def append_sampler_and_decode(
     cfg: float,
     sampler: str,
     scheduler: str,
+    controlnets: Optional[Sequence[Any]] = None,
 ) -> tuple[str, str, Any]:
-    """CLIPTextEncode · EmptyLatentImage · KSampler · VAEDecode 노드를 순서대로 추가합니다."""
+    """CLIPTextEncode · (ControlNet) · EmptyLatentImage · KSampler · VAEDecode 노드를 순서대로 추가합니다.
+
+    ControlNet은 KSampler 컨디셔닝에만 걸고, 디테일러는 원래 pos_id/neg_id를 그대로 씁니다.
+    """
     pos_id = graph.add_node("CLIPTextEncode", clip=clip_ref, text=positive_prompt)
     neg_id = graph.add_node("CLIPTextEncode", clip=clip_ref, text=negative_prompt)
+    pos_ref, neg_ref = graph.out(pos_id, 0), graph.out(neg_id, 0)
+    if controlnets:
+        pos_ref, neg_ref = add_controlnet_nodes(graph, pos_ref, neg_ref, controlnets, vae_ref)
     latent_id = graph.add_node("EmptyLatentImage", width=width, height=height, batch_size=1)
     ksampler_model = ipa_model if (ref_image_name and ref_mode == "full") else base_model
     ksampler_id = graph.add_node(
         "KSampler",
         model=ksampler_model,
-        positive=graph.out(pos_id, 0),
-        negative=graph.out(neg_id, 0),
+        positive=pos_ref,
+        negative=neg_ref,
         latent_image=graph.out(latent_id, 0),
         seed=seed,
         steps=steps,
