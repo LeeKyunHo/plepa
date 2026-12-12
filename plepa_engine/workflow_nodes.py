@@ -80,6 +80,45 @@ def add_controlnet_nodes(
     return positive_ref, negative_ref
 
 
+def _apply_region_cond(
+    graph: WorkflowGraph, clip_ref: Any, text: str, spec: Any, strength: float, start: float, end: float
+) -> Any:
+    clip_id = graph.add_node("CLIPTextEncode", clip=clip_ref, text=text)
+    area_id = graph.add_node(
+        "ConditioningSetAreaPercentage",
+        conditioning=graph.out(clip_id, 0),
+        width=float(spec.width), height=float(spec.height), x=float(spec.x), y=float(spec.y),
+        strength=float(strength),
+    )
+    out = graph.out(area_id, 0)
+    if start > 0.0 or end < 1.0:
+        ts_id = graph.add_node("ConditioningSetTimestepRange", conditioning=out, start=float(start), end=float(end))
+        out = graph.out(ts_id, 0)
+    return out
+
+
+def add_regional_prompt_nodes(
+    graph: WorkflowGraph,
+    clip_ref: Any,
+    base_pos_ref: Any,
+    base_neg_ref: Any,
+    regional_prompts: Sequence[Any],
+) -> tuple[Any, Any]:
+    """캐릭터별 긍정·반대 네거티브 영역을 TimestepRange·AreaPercentage로 체이닝합니다."""
+    pos_acc, neg_acc = base_pos_ref, base_neg_ref
+    for spec in regional_prompts:
+        start = float(getattr(spec, "start", 0.0))
+        end = float(getattr(spec, "end", 1.0))
+        pos_reg = _apply_region_cond(graph, clip_ref, spec.prompt, spec, spec.strength, start, end)
+        pos_acc = graph.out(graph.add_node("ConditioningCombine", conditioning_1=pos_acc, conditioning_2=pos_reg), 0)
+        reg_neg_text = (getattr(spec, "negative_prompt", "") or "").strip()
+        if reg_neg_text:
+            neg_end = min(1.0, end + 0.1) if end < 1.0 else 1.0
+            neg_reg = _apply_region_cond(graph, clip_ref, reg_neg_text, spec, min(1.0, float(spec.strength)), 0.0, neg_end)
+            neg_acc = graph.out(graph.add_node("ConditioningCombine", conditioning_1=neg_acc, conditioning_2=neg_reg), 0)
+    return pos_acc, neg_acc
+
+
 def add_detailer_pass(
     graph: WorkflowGraph,
     image_ref: Any,
@@ -159,16 +198,25 @@ def append_sampler_and_decode(
     sampler: str,
     scheduler: str,
     controlnets: Optional[Sequence[Any]] = None,
+    regional_prompts: Optional[Sequence[Any]] = None,
+    detailer_positive_prompt: Optional[str] = None,
 ) -> tuple[str, str, Any]:
-    """CLIPTextEncode · (ControlNet) · EmptyLatentImage · KSampler · VAEDecode 노드를 순서대로 추가합니다.
+    """CLIPTextEncode · (Regional/ControlNet) · EmptyLatentImage · KSampler · VAEDecode 노드를 순서대로 추가합니다.
 
-    ControlNet은 KSampler 컨디셔닝에만 걸고, 디테일러는 원래 pos_id/neg_id를 그대로 씁니다.
+    ControlNet과 Regional Conditioning은 KSampler 컨디셔닝에만 걸고, 디테일러는 중립 또는 원래 pos_id/neg_id를 씁니다.
     """
     pos_id = graph.add_node("CLIPTextEncode", clip=clip_ref, text=positive_prompt)
     neg_id = graph.add_node("CLIPTextEncode", clip=clip_ref, text=negative_prompt)
     pos_ref, neg_ref = graph.out(pos_id, 0), graph.out(neg_id, 0)
+    if regional_prompts:
+        pos_ref, neg_ref = add_regional_prompt_nodes(graph, clip_ref, pos_ref, neg_ref, regional_prompts)
     if controlnets:
         pos_ref, neg_ref = add_controlnet_nodes(graph, pos_ref, neg_ref, controlnets, vae_ref)
+    detailer_pos_id = (
+        graph.add_node("CLIPTextEncode", clip=clip_ref, text=detailer_positive_prompt)
+        if detailer_positive_prompt
+        else pos_id
+    )
     latent_id = graph.add_node("EmptyLatentImage", width=width, height=height, batch_size=1)
     ksampler_model = ipa_model if (ref_image_name and ref_mode == "full") else base_model
     ksampler_id = graph.add_node(
@@ -185,7 +233,7 @@ def append_sampler_and_decode(
         denoise=1.0,
     )
     decode_id = graph.add_node("VAEDecode", samples=graph.out(ksampler_id, 0), vae=vae_ref)
-    return pos_id, neg_id, graph.out(decode_id, 0)
+    return detailer_pos_id, neg_id, graph.out(decode_id, 0)
 
 
 def append_detailers_and_upscale(
@@ -208,6 +256,7 @@ def append_detailers_and_upscale(
     default_upscaler: str,
     ref_image_name: Optional[str],
     ref_mode: str,
+    face_take_count: int = 1,
 ) -> Any:
     """FaceDetailer · HandDetailer · Upscale nodes 를 순서대로 체이닝합니다."""
     should_use_face_detailer = True if use_face_detailer is None else bool(use_face_detailer)
@@ -218,7 +267,7 @@ def append_detailers_and_upscale(
             target="area(=w*h)",
             order=True,
             take_start=0,
-            take_count=1,
+            take_count=max(1, int(face_take_count)),
         )
         current_image_output = add_detailer_pass(
             graph=graph,

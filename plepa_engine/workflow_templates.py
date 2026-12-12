@@ -127,6 +127,8 @@ def build_sdxl_workflow(
     lora_name: Optional[str] = None,
     lora_weight: float = 0.8,
     controlnets: Optional[Any] = None,
+    regional_prompts: Optional[Any] = None,
+    detailer_positive_prompt: Optional[str] = None,
 ) -> Dict[str, Any]:
     """ComfyUI SDXL 워크플로우 그래프 생성 (LoRA 미지정 시 바이패스, IP-Adapter 2-Track 지원)."""
     if seed < 0:
@@ -156,6 +158,8 @@ def build_sdxl_workflow(
         ref_image_name=ref_image_name, ref_mode=ref_mode, width=width, height=height,
         seed=seed, steps=steps, cfg=cfg, sampler=sampler, scheduler=scheduler,
         controlnets=controlnets,
+        regional_prompts=regional_prompts,
+        detailer_positive_prompt=detailer_positive_prompt,
     )
     detailer_model = ipa_model if ref_image_name else base_model
     current_image_output = append_detailers_and_upscale(
@@ -165,6 +169,7 @@ def build_sdxl_workflow(
         use_face_detailer=use_face_detailer, use_hand_detailer=use_hand_detailer,
         hand_detector_model=hand_detector_model, use_upscale=use_upscale,
         default_upscaler=DEFAULT_UPSCALER, ref_image_name=ref_image_name, ref_mode=ref_mode,
+        face_take_count=max(1, len(regional_prompts)) if regional_prompts else 1,
     )
     graph.add_node("SaveImage", filename_prefix=output_prefix, images=current_image_output)
     return graph.to_dict()

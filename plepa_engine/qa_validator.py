@@ -121,6 +121,7 @@ def validate_generated_image(
     check_color_burn: bool = True,
     max_color_burn_ratio: float = 0.22,
     require_subject: Optional[bool] = None,
+    expected_girls: int = 1,
     **kwargs: Any,
 ) -> Tuple[bool, str, Dict[str, Any]]:
     """
@@ -162,7 +163,7 @@ def validate_generated_image(
         if quality_err:
             return False, quality_err, metrics
 
-        is_solo = is_solo_scene or (not is_two_person)
+        is_solo = (expected_girls <= 1) and (is_solo_scene or (not is_two_person))
         is_kiss = bool(is_kiss_scene) or any(kw in p_text for kw in ("kiss", "french kiss", "deep kiss"))
         is_nursing = any(kw in p_text for kw in ("nursing handjob", "breastfeeding", "sucking on nipple", "mouth on breast"))
         is_close_up_focus = any(
@@ -174,6 +175,7 @@ def validate_generated_image(
             detect_person_fn=detect_person, img=img, conf_threshold=conf_threshold,
             is_solo=is_solo, eff_require_subject=eff_require_subject,
             headless_allowed=headless_allowed, metrics=metrics,
+            expected_girls=expected_girls, is_two_person=is_two_person,
         )
         if person_err:
             return False, person_err, metrics
@@ -183,6 +185,7 @@ def validate_generated_image(
             is_solo=is_solo, is_two_person=is_two_person, is_offscreen_partner=is_offscreen_partner,
             allow_partner_head=allow_partner_head, is_kiss=is_kiss, is_nursing=is_nursing,
             is_close_up_focus=is_close_up_focus, p_text=p_text, metrics=metrics,
+            expected_girls=expected_girls,
         )
         if head_err:
             return False, head_err, metrics
@@ -193,6 +196,7 @@ def validate_generated_image(
             is_close_up_focus=is_close_up_focus, allow_partner_shadow_face=allow_partner_shadow_face,
             eff_require_subject=eff_require_subject,
             headless_allowed=headless_allowed, p_text=p_text, metrics=metrics,
+            expected_girls=expected_girls,
         )
         if face_err:
             return False, face_err, metrics
@@ -204,6 +208,7 @@ def validate_generated_image(
 
         hand_err = check_hand_count(
             detect_hands_fn=detect_hands, img=img, is_solo=is_solo, p_text=p_text, metrics=metrics,
+            expected_girls=expected_girls, has_partner=is_two_person,
         )
         if hand_err:
             return False, hand_err, metrics

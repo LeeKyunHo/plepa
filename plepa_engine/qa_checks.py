@@ -174,12 +174,21 @@ def check_person_count(
     eff_require_subject: bool,
     headless_allowed: bool,
     metrics: Dict[str, Any],
+    expected_girls: int = 1,
+    is_two_person: bool = False,
 ) -> Optional[str]:
-    """1단계: 인원수 초과 및 피사체 증발 여부를 판정합니다."""
+    """1단계: 인원수 부족/초과 및 피사체 증발 여부를 판정합니다."""
     raw_persons = detect_person_fn(img)
     valid_persons = [p for p in raw_persons if p[2] >= conf_threshold]
     metrics["persons"] = len(valid_persons)
 
+    if expected_girls >= 2:
+        max_persons = expected_girls + (1 if is_two_person else 0)
+        if eff_require_subject and metrics["persons"] < expected_girls:
+            return f"다인 씬 인원 부족 감지 (인원: {metrics['persons']}명 < {expected_girls}명)"
+        if metrics["persons"] > max_persons:
+            return f"다인 씬 인원 초과 감지 (인원: {metrics['persons']}명 > {max_persons}명)"
+        return None
     if is_solo and metrics["persons"] > 1:
         return f"1인 씬 인원 초과 감지 (인원: {metrics['persons']}명)"
     if not is_solo and metrics["persons"] > 2:
@@ -203,8 +212,9 @@ def check_head_count(
     is_close_up_focus: bool,
     p_text: str,
     metrics: Dict[str, Any],
+    expected_girls: int = 1,
 ) -> Optional[str]:
-    """2단계: 머리 검출 수 및 오프스크린/밀착 구도 침범 여부를 판정합니다."""
+    """2단계: 머리 검출 수 및 오프스크린/밀착/다인 구도 침범 여부를 판정합니다."""
     raw_heads = detect_heads_fn(img)
     valid_heads = [h for h in raw_heads if h[2] >= conf_threshold]
     metrics["heads"] = len(valid_heads)
@@ -215,6 +225,11 @@ def check_head_count(
         or is_nursing
         or any(kw in p_text for kw in _HEAD_CONTACT_KEYWORDS)
     )
+    if expected_girls >= 2:
+        max_heads = expected_girls + (1 if (is_two_person and is_head_contact_allowed) else 0)
+        if metrics["heads"] > max_heads:
+            return f"다인 씬 머리 초과 감지 (머리: {metrics['heads']}개 > {max_heads}개)"
+        return None
 
     if is_solo:
         if metrics["heads"] > 1:
@@ -246,14 +261,24 @@ def check_face_count(
     p_text: str,
     metrics: Dict[str, Any],
     allow_partner_shadow_face: bool = False,
+    expected_girls: int = 1,
 ) -> Tuple[Optional[str], list]:
-    """3단계: 얼굴 검출 수 및 faceless·모브 얼굴 노출 위반 여부를 판정합니다."""
+    """3단계: 얼굴 검출 수 및 faceless·모브·다인 얼굴 노출 위반 여부를 판정합니다."""
     raw_faces = detect_faces_fn(img)
     valid_faces = [f for f in raw_faces if f[2] >= 0.65]
     metrics["faces"] = len(valid_faces)
 
     if eff_require_subject and not headless_allowed and metrics["heads"] == 0 and metrics["faces"] == 0:
         return "피사체 증발/구도 붕괴 감지 (머리·얼굴 동시 미검출)", valid_faces
+
+    if expected_girls >= 2:
+        max_faces = expected_girls + (1 if (is_two_person and (is_kiss or is_nursing or allow_partner_shadow_face)) else 0)
+        is_lower_only = any(kw in p_text for kw in ("crotch focus", "pussy focus", "ass focus", "foot focus", "feet focus"))
+        if not is_lower_only and metrics["faces"] < expected_girls:
+            return f"다인 씬 여캐 얼굴 부족 감지 (얼굴: {metrics['faces']}개 < {expected_girls}명)", valid_faces
+        if metrics["faces"] > max_faces:
+            return f"다인 씬 얼굴 과다 노출 감지 (얼굴: {metrics['faces']}개 > {max_faces}개)", valid_faces
+        return None, valid_faces
 
     if is_solo:
         if metrics["faces"] > 1:
@@ -285,11 +310,19 @@ def check_hand_count(
     is_solo: bool,
     p_text: str,
     metrics: Dict[str, Any],
+    expected_girls: int = 1,
+    has_partner: bool = False,
 ) -> Optional[str]:
     """4단계: 손 검출 수(신뢰도 0.60 이상) 기반 기형 손 증식 여부를 판정합니다."""
     raw_hands = detect_hands_fn(img)
     valid_hands = [h for h in raw_hands if h[2] >= 0.60]
     metrics["hands"] = len(valid_hands)
+
+    if expected_girls >= 2:
+        max_hands = expected_girls * 2 + (2 if has_partner else 0)
+        if metrics["hands"] > max_hands:
+            return f"다인 씬 손 증식({max_hands + 1}개 이상) 감지 (손: {metrics['hands']}개)"
+        return None
 
     if is_solo:
         is_headpat_scene = any(kw in p_text for kw in _HEADPAT_PHRASES)
