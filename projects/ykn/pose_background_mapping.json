@@ -12,6 +12,8 @@
     "150-199": "bedroom",
     "200-209": "bedroom",
     "A00-A32": "default",
-    "B01-B28": "default"
+    "B01-B28": "default",
+    "137": "bedroom",
+    "138": "bedroom"
   }
 }

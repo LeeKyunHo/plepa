@@ -1173,6 +1173,32 @@
       "partner_pos": "side_kiss",
       "mob_shadow": true,
       "sort_order": 610
+    },
+    "137": {
+      "label": "벽치기후배위",
+      "description": "벽에 양손을 짚고 상의는 입은 채 하의만 내린 상태로 뒤에서 맞물리는 착의 후배위 씬",
+      "prompt": "angled three-quarter rear view, from behind, head to thighs, upper three-quarter view, (centered composition:1.15), 1girl, standing pressed against wall, hands flat against wall, clothed top, wearing upper clothes, lower clothing pulled down around thighs, panties pulled down, bare buttocks, vaginal penetration, looking back over shoulder with intensely flushed face, parted lips, (clear visible female eyes:1.15), (clothed male partner wearing dark button shirt and fitted black belted pants standing close behind:1.15), (male partner upper shoulders and head cropped above top edge of frame:1.15)",
+      "prompt_otokonoko": "angled three-quarter rear view, from behind, head to thighs, upper three-quarter view, (centered composition:1.15), 2boys, otokonoko, standing pressed against wall, hands flat against wall, clothed top, wearing upper clothes, lower clothing pulled down around thighs, panties pulled down, bare buttocks, anal penetration, looking back over shoulder with intensely flushed face, parted lips, (clothed male partner wearing dark button shirt and fitted black belted pants standing close behind:1.15), (male partner upper shoulders and head cropped above top edge of frame:1.15)",
+      "negative_add": "(shirtless male:1.25), (bare male chest:1.25), (naked male torso:1.25), (exposed male buttocks:1.25), (male bare butt:1.25), (full male head:1.25), (male jaw:1.25), (male eyes:1.25), (extra arms, extra hands:1.25)",
+      "required_outfit": "default",
+      "section": "h_scenes",
+      "mob_tier": 2,
+      "partner_pos": "behind",
+      "mob_shadow": false,
+      "sort_order": 1115
+    },
+    "138": {
+      "label": "69자세",
+      "description": "위아래로 엇갈려 누운 채 서로 동시에 구강 애무를 주고받는 69 자세 씬",
+      "prompt": "side view, medium shot, (centered composition:1.15), 1girl, 1boy, completely nude, full nudity, bare skin, on bed, 69 position, sixty-nine, girl on top straddling upside-down over lying male partner, girl leaning down licking erect penis while partner's face is buried between her thighs, girl side profile looking down at shaft, heavy blush, moist glistening skin, male partner lying supine underneath, male head hidden between her thighs, cunnilingus, fellatio",
+      "prompt_otokonoko": "side view, medium shot, (centered composition:1.15), 2boys, otokonoko, completely nude, full nudity, bare skin, on bed, 69 position, sixty-nine, boy on top straddling upside-down over lying male partner, boy leaning down licking erect penis while partner's face is buried between raised thighs, side profile looking down at shaft, heavy blush, moist glistening skin, male partner lying supine underneath, male head hidden between thighs, fellatio",
+      "negative_add": "(visible male face:1.25), (visible male eyes:1.25), (detailed male head:1.25), (two penises:1.25), (extra arms, extra hands:1.25)",
+      "required_outfit": "nude",
+      "section": "h_scenes",
+      "mob_tier": 2,
+      "partner_pos": "between_thighs",
+      "mob_shadow": false,
+      "sort_order": 1160
     }
   },
   "special_h": {
@@ -1597,6 +1623,32 @@
       "partner_pos": "side_kiss",
       "mob_shadow": true,
       "sort_order": 1510
+    },
+    "207": {
+      "label": "벽치기후배위",
+      "description": "벽에 양손을 짚고 상의는 입은 채 하의만 내린 상태로 뒤에서 맞물리는 오토코노코 착의 후배위 씬 (137 대칭)",
+      "prompt": "angled three-quarter rear view, from behind, head to thighs, upper three-quarter view, (centered composition:1.15), 2boys, otokonoko, standing pressed against wall, hands flat against wall, clothed top, wearing upper clothes, lower clothing pulled down around thighs, panties pulled down, bare buttocks, anal penetration, looking back over shoulder with intensely flushed face, parted lips, (clothed male partner wearing dark button shirt and fitted black belted pants standing close behind:1.15), (male partner upper shoulders and head cropped above top edge of frame:1.15)",
+      "prompt_otokonoko": "angled three-quarter rear view, from behind, head to thighs, upper three-quarter view, (centered composition:1.15), 2boys, otokonoko, standing pressed against wall, hands flat against wall, clothed top, wearing upper clothes, lower clothing pulled down around thighs, panties pulled down, bare buttocks, anal penetration, looking back over shoulder with intensely flushed face, parted lips, (clothed male partner wearing dark button shirt and fitted black belted pants standing close behind:1.15), (male partner upper shoulders and head cropped above top edge of frame:1.15)",
+      "negative_add": "(shirtless male:1.25), (bare male chest:1.25), (naked male torso:1.25), (exposed male buttocks:1.25), (male bare butt:1.25), (full male head:1.25), (male jaw:1.25), (male eyes:1.25), (extra arms, extra hands:1.25)",
+      "required_outfit": "default",
+      "section": "scenes_otokonoko",
+      "mob_tier": 2,
+      "partner_pos": "behind",
+      "mob_shadow": false,
+      "sort_order": 1545
+    },
+    "208": {
+      "label": "69자세",
+      "description": "위아래로 엇갈려 누운 채 서로 동시에 구강 애무를 주고받는 오토코노코 69 자세 씬 (138 대칭)",
+      "prompt": "side view, medium shot, (centered composition:1.15), 2boys, otokonoko, completely nude, full nudity, bare skin, on bed, 69 position, sixty-nine, boy on top straddling upside-down over lying male partner, boy leaning down licking erect penis while partner's face is buried between raised thighs, side profile looking down at shaft, heavy blush, moist glistening skin, male partner lying supine underneath, male head hidden between thighs, fellatio",
+      "prompt_otokonoko": "side view, medium shot, (centered composition:1.15), 2boys, otokonoko, completely nude, full nudity, bare skin, on bed, 69 position, sixty-nine, boy on top straddling upside-down over lying male partner, boy leaning down licking erect penis while partner's face is buried between raised thighs, side profile looking down at shaft, heavy blush, moist glistening skin, male partner lying supine underneath, male head hidden between thighs, fellatio",
+      "negative_add": "(visible male face:1.25), (visible male eyes:1.25), (detailed male head:1.25), (two penises:1.25), (extra arms, extra hands:1.25)",
+      "required_outfit": "nude",
+      "section": "scenes_otokonoko",
+      "mob_tier": 2,
+      "partner_pos": "between_thighs",
+      "mob_shadow": false,
+      "sort_order": 1895
     }
   },
   "special_otokonoko": {
