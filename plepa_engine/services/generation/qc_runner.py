@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import copy
 import time
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from plepa_engine.comfy_client import ComfyClientError, _atomic_replace_with_retry
 from plepa_engine.models import CharacterConfig, GenerationResult, PoseEntry
+from plepa_engine.qa_tags import find_tag_warnings
 from plepa_engine.services.generation.manifest import QC_CHECK_FAILED_PREFIX
 from plepa_engine.services.generation.prepare import PoseWorkItem
 from plepa_engine.services.generation.qc_attempts import (
@@ -136,6 +137,23 @@ def _run_qc_checks_for_attempt(
     return None, None
 
 
+def _collect_tag_warnings(item: PoseWorkItem, quiet: bool) -> Optional[List[str]]:
+    """최종 저장된 이미지의 의상·구도 경고를 모읍니다. 합격 여부와 재시도에는 영향을 주지 않습니다."""
+    is_two_person = bool(getattr(item.pose, "is_two_person", False)) or getattr(item.pose, "mob_tier", None) in (1, 2, 3)
+    sec_low = str(getattr(item.target, "section", "") or "").strip().lower()
+    skip_garments = bool(getattr(item, "is_nude", False)) or sec_low in {
+        "h_scenes", "special_h", "special_female_h",
+        "scenes_otokonoko", "special_otokonoko", "special_otokonoko_h", "adult", "bdsm",
+    }
+    warnings = find_tag_warnings(
+        item.out_path, item.target.assembled_prompt,
+        two_person=is_two_person, skip_garments=skip_garments,
+    )
+    if warnings and not quiet:
+        print(f" [👗 확인 필요: {' / '.join(warnings)}]", end="", flush=True)
+    return warnings
+
+
 def recheck_preserved_item(
     *,
     item: PoseWorkItem,
@@ -155,7 +173,7 @@ def recheck_preserved_item(
     return GenerationResult(
         target=item.target, success=True, image_path=item.out_path, duration_sec=time.time() - start,
         qc_passed=None if unchecked else (fail_reason is None), qc_reason=unchecked or fail_reason,
-        skipped=True, qc_rechecked=True,
+        skipped=True, qc_rechecked=True, qc_warnings=_collect_tag_warnings(item, quiet=True),
     )
 
 
@@ -273,6 +291,7 @@ def execute_comfy_with_qc_and_censor(
         finally:
             best_attempt_path(item.out_path).unlink(missing_ok=True)
 
+        warnings = _collect_tag_warnings(item, quiet) if params.auto_qc else None
         duration = time.time() - item_start
         if not quiet:
             print(f" [완료: {duration:.1f}초]", end="")
@@ -287,7 +306,7 @@ def execute_comfy_with_qc_and_censor(
         return GenerationResult(
             target=item.target, success=True, image_path=item.out_path, duration_sec=duration,
             qc_passed=None if unchecked else (final_qc_fail is None),
-            qc_reason=unchecked or final_qc_fail, retries=attempt,
+            qc_reason=unchecked or final_qc_fail, retries=attempt, qc_warnings=warnings,
         )
     except ComfyClientError as ce:
         duration = time.time() - item_start

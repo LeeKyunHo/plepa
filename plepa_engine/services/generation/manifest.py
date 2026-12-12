@@ -62,7 +62,7 @@ def _recheck_fields(prior: Dict[str, Any], result: GenerationResult) -> Dict[str
     """보존 파일 재검사 결과를 기록 필드로 변환합니다. 이번에도 검사하지 못했으면 이전 기록을 그대로 둡니다."""
     if not result.qc_rechecked or result.qc_passed is None:
         return {}
-    fields: Dict[str, Any] = {"qc_passed": result.qc_passed, "qc_reason": result.qc_reason}
+    fields: Dict[str, Any] = {"qc_passed": result.qc_passed, "qc_reason": result.qc_reason, "qc_warnings": result.qc_warnings}
     # Auto-QC를 켜고 만든 이미지만 다음 실행의 자동 재생성 대상이 됩니다.
     if result.qc_passed is False and not str(prior.get("qc_reason") or "").startswith(QC_CHECK_FAILED_PREFIX):
         fields["qc_regen_hold"] = True
@@ -144,6 +144,7 @@ def save_batch_manifest_atomic(
             # 이전 기록이 없는 보존 파일은 검사한 적이 없으므로 합격으로 적지 않습니다.
             "qc_passed": None if is_skipped else getattr(r, "qc_passed", True),
             "qc_reason": "기존 파일 보존(검사 기록 없음)" if is_skipped else getattr(r, "qc_reason", None),
+            "qc_warnings": None if is_skipped else getattr(r, "qc_warnings", None),
             "retries": getattr(r, "retries", 0),
             "regen_round": getattr(t, "regen_round", 0),
         }
@@ -166,6 +167,7 @@ def save_batch_manifest_atomic(
         "success_count": sum(1 for item in items if item.get("success")),
         "failed_count": sum(1 for item in items if not item.get("success")),
         "qc_defect_count": sum(1 for item in items if item.get("qc_passed", True) is False),
+        "qc_warning_count": sum(1 for item in items if item.get("qc_warnings")),
         "qc_unchecked_count": sum(1 for item in items if item.get("qc_passed", True) is None),
         "items": items,
     }

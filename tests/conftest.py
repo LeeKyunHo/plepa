@@ -16,6 +16,9 @@ if str(ROOT_DIR) not in sys.path:
 
 import pytest
 
+# 의상·구도 감지 모델(수백 MB)을 테스트마다 열지 않도록 끕니다. 필요한 테스트만 직접 켭니다.
+os.environ["PLEPA_TAG_QC"] = "0"
+
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.models import PoseEntry
 from plepa_engine.services.character_service import default_character_service

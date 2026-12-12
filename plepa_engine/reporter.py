@@ -137,6 +137,11 @@ def print_batch_summary(
         print(f"- 미검사 이미지 재검사: {len(rechecked)}개 (합격 {passed_count}개, 불량 {len(recheck_defects)}개)")
         for r in recheck_defects:
             print(f"    - ⚠️ [{r.target.code}] {r.target.label}: {r.qc_reason}")
+    warned = [r for r in results if r.success and r.qc_warnings]
+    if warned:
+        print(f"- 👗 의상·구도 확인 필요: {len(warned)}개 (경고만 표시, 다시 만들지 않음)")
+        for r in warned:
+            print(f"    - [{r.target.code}] {r.target.label}: {' / '.join(r.qc_warnings)}")
     if skipped_count:
         print(f"- 기존 파일 보존: {skipped_count}개 (이번 실행에서 검사하지 않음)")
     print(f"- 총 소요 시간: {total_duration_sec:.1f}초 (평균 장당 {total_duration_sec/max(1, len(results)):.1f}초)")
@@ -199,6 +204,9 @@ def print_overall_batch_summary(
     if total_skipped:
         counts += f", 기존 보존: {total_skipped}개"
     print(f"- 총 생성 이미지: {total_images}개 ({counts})")
+    total_warned = sum(1 for r in results if r.success and r.qc_warnings)
+    if total_warned:
+        print(f"- 👗 의상·구도 확인 필요: {total_warned}개 (위 개수와 별도)")
     print(f"- 전체 소요 시간: {total_duration_sec:.1f}초")
 
     # 문제가 있는 캐릭터별 분류

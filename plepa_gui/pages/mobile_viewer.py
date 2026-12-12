@@ -64,6 +64,7 @@ def _load_manifest_qc_map(cdir: Path) -> Dict[str, Dict[str, Any]]:
                     manifest_qc_map[m_code] = {
                         "qc_passed": m_item.get("qc_passed", True),
                         "qc_reason": m_item.get("qc_reason"),
+                        "qc_warnings": m_item.get("qc_warnings") or [],
                     }
         except Exception:
             pass
@@ -118,6 +119,7 @@ def _collect_char_items(
             "mtime": mtime,
             "qc_passed": qc_meta.get("qc_passed", True),
             "qc_reason": qc_meta.get("qc_reason"),
+            "qc_warnings": qc_meta.get("qc_warnings") or [],
         })
     c_info["count"] = len(char_items)
     return char_items

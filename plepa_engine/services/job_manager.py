@@ -213,6 +213,7 @@ class GlobalJobManager:
                 "seed": getattr(res.target, "seed", None),
                 "duration_sec": round(float(res.duration_sec or 0.0), 1), "success": bool(res.success),
                 "qc_passed": getattr(res, "qc_passed", None), "qc_reason": getattr(res, "qc_reason", None),
+                "qc_warnings": getattr(res, "qc_warnings", None),
                 "error_message": getattr(res, "error_message", None), "timestamp": now_ts,
             }
             if rec is not None:

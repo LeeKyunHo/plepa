@@ -338,3 +338,4 @@ class GenerationResult:
     retries: int = 0
     skipped: bool = False  # 새로 생성하지 않고 기존 파일을 보존한 경우
     qc_rechecked: bool = False  # 보존한 미검사 파일을 이번 실행에서 다시 검사한 경우
+    qc_warnings: Optional[List[str]] = None  # 의상·구도 경고(합격 여부와 무관) / None 검사 안 함
