@@ -146,7 +146,13 @@ def _load_manifest_pools(manifest_path: Optional[Path]) -> Optional[Dict[str, Se
         return None
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     chars_raw = data.get("characters", {})
-    return {k: set(v.get("pools", {}).keys()) for k, v in chars_raw.items()}
+    pools_map: Dict[str, Set[str]] = {}
+    for k, v in chars_raw.items():
+        pool_keys = set(v.get("pools", {}).keys())
+        pools_map[k] = pool_keys
+        if isinstance(v, dict) and v.get("name"):
+            pools_map[str(v["name"]).strip()] = pool_keys
+    return pools_map
 
 
 def _validate_intros(

@@ -34,8 +34,16 @@ def main() -> int:
     )
     parser.add_argument("--trim-to-limit", action="store_true", help="상한 초과 시 우선순위/균등 트리밍")
     parser.add_argument("--pool-config", type=Path, help="커스텀 호출어 풀 JSON 경로")
+    parser.add_argument("--assets-dir", type=Path, help="외부 원본 에셋 루트 직접 지정 (예: Kiro sea assets)")
+    parser.add_argument("--char-names", nargs="*", help="캐릭터 이름 매핑 (예: mar=마리 rin=린)")
     parser.add_argument("--dry-run", action="store_true", help="파일 생성 없이 집계 및 예산 트리밍만 시뮬레이션")
     args = parser.parse_args()
+
+    char_names = {}
+    for pair in args.char_names or []:
+        if "=" in pair:
+            k, v = pair.split("=", 1)
+            char_names[k.strip()] = v.strip()
 
     exporter = NovelchatExporter()
     try:
@@ -48,6 +56,8 @@ def main() -> int:
             trim_to_limit=args.trim_to_limit,
             pool_config=args.pool_config,
             dry_run=args.dry_run,
+            assets_dir=args.assets_dir,
+            char_names=char_names or None,
         )
     except Exception as exc:
         print(f"[ERROR] 패키징 실패: {exc}", file=sys.stderr)

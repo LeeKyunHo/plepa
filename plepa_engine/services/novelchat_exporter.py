@@ -72,12 +72,13 @@ def load_pose_pools(pool_config: Optional[Path] = None) -> Tuple[Dict[str, Dict[
 
 
 def parse_asset_filename(filename: str) -> Optional[Tuple[str, str, str]]:
-    """원본 에셋 파일명({prefix}_{code}_{label}.webp)을 파싱한다."""
+    """원본 에셋 파일명({prefix}_{code}_{label}.webp 또는 {prefix}_{code}.webp)을 파싱한다."""
     stem = Path(filename).stem
     parts = stem.split("_", 2)
-    if len(parts) < 3:
+    if len(parts) < 2:
         return None
-    prefix, code, label = parts[0], parts[1], parts[2]
+    prefix, code = parts[0], parts[1]
+    label = parts[2] if len(parts) >= 3 else ""
     if not (re.match(r"^\d{3}$", code) or re.match(r"^[A-Za-z]\d{2,3}$", code)):
         return None
     return prefix, code.upper(), label
@@ -120,10 +121,11 @@ class NovelchatExporter:
         chars: Optional[Sequence[str]] = None,
         include_adult: bool = False,
         pool_config: Optional[Path] = None,
+        assets_dir: Optional[Path] = None,
     ) -> Tuple[List[AssetCandidate], List[str]]:
         """로스터 에셋 디렉토리에서 유효한 패키징 후보를 수집한다."""
         code_map, _ = load_pose_pools(pool_config)
-        assets_root = self.projects_dir / roster / "assets"
+        assets_root = Path(assets_dir) if assets_dir else (self.projects_dir / roster / "assets")
         if not assets_root.is_dir():
             raise FileNotFoundError(f"로스터 에셋 폴더를 찾을 수 없습니다: {assets_root}")
 
@@ -223,10 +225,13 @@ class NovelchatExporter:
         trim_to_limit: bool = False,
         pool_config: Optional[Path] = None,
         dry_run: bool = False,
+        assets_dir: Optional[Path] = None,
+        char_names: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """로스터 에셋을 노벨챗 규격으로 패키징하고 manifest/csv를 생성한다."""
         candidates, warnings = self.collect_candidates(
-            roster=roster, chars=chars, include_adult=include_adult, pool_config=pool_config
+            roster=roster, chars=chars, include_adult=include_adult,
+            pool_config=pool_config, assets_dir=assets_dir,
         )
         total_found = len(candidates)
         excluded: List[AssetCandidate] = []
@@ -287,6 +292,7 @@ class NovelchatExporter:
             "include_adult": include_adult,
             "characters": {
                 prefix: {
+                    **({"name": char_names[prefix]} if char_names and prefix in char_names else {}),
                     "default_image": char_defaults.get(prefix),
                     "pools": pools,
                     "total": sum(pools.values()),
