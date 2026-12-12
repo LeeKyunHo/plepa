@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 from plepa_engine.config import DEFAULT_ROSTER, PROJECTS_DIR
+from plepa_engine.models import CharacterConfig
 from plepa_engine.precheck_rules import (
     _FORBIDDEN_LEAK_TOKENS_IN_NUDE,
     _SIGNATURE_OUTFIT_TOKENS,
@@ -68,11 +69,20 @@ def run_pregeneration_check(roster: str = "campus", check_comfy: bool = False) -
     bg_file = PROJECTS_DIR / roster / "background.json"
     check_default_background_rules(roster, bg_file, report)
 
-    for _, char, _ in chars:
+    for _, char, char_path in chars:
         pfx = char.prefix
         check_character_json_rules(char, pfx, report)
         sig_tokens = extract_char_signature_tokens(char, pfx)
         simulate_prompt_combinations(char, pfx, sig_tokens, sdxl_db, report)
+        profiles = getattr(char, "profiles", {}) or {}
+        if profiles:
+            base_cfg = CharacterConfig.from_dict(char.model_dump(), file_path=char_path)
+            for prof_key in profiles:
+                prof_char = base_cfg.with_profile(prof_key)
+                prof_tag = f"{pfx}[{prof_key}]"
+                check_character_json_rules(prof_char, prof_tag, report)
+                prof_sig = extract_char_signature_tokens(prof_char, pfx)
+                simulate_prompt_combinations(prof_char, prof_tag, prof_sig, sdxl_db, report)
 
     # [6단계] 로스터별 포즈 배경 매핑 무결성 검사 + (선택) ComfyUI 노드 사전 검증
     check_pose_background_mapping(roster, bg_file, PROJECTS_DIR / roster / "pose_background_mapping.json", report)
@@ -107,12 +117,19 @@ if __name__ == "__main__":
 
     rep = run_pregeneration_check(args.roster, check_comfy=args.check_comfy)
     print("=" * 68)
-    print(f"  [플에파] 이미지 생산 6단계 사전 점검 보고서 (로스터: {rep.roster})")
+    print(f"  [플에파] 이미지 생산 7단계 사전 점검 보고서 (로스터: {rep.roster})")
     print("=" * 68)
     print(f"• 점검 캐릭터 수 : {rep.total_characters}명")
     print(f"• 점검 포즈 DB 수: {rep.total_poses}종 (SDXL V2)")
     print(f"• 조립 시뮬레이션: 총 {rep.total_combinations_checked}개 조합 (착의 고정 / H씬 알몸 전환 / 테마 스왑)")
     print("-" * 68)
+    if rep.warnings:
+        print(f"⚠ [WARN] 권고/주의 사항 {len(rep.warnings)}건:")
+        for warn in rep.warnings[:25]:
+            print(f"  - {warn}")
+        if len(rep.warnings) > 25:
+            print(f"  ... 외 {len(rep.warnings) - 25}건")
+        print("-" * 68)
     if rep.passed:
         print("✔ [PASS] 위반 사항 0건! 모든 캐릭터와 포즈가 이미지 생산 표준을 100% 준수합니다.")
         sys.exit(0)

@@ -15,6 +15,7 @@ from plepa_engine.services.asset_helpers import (
     restore_file_from_origin,
     restore_trash_bundle,
     scan_character_assets,
+    scan_character_variant_groups,
     scan_misc_assets_in_roster,
 )
 from plepa_engine.services.repository import Repository, default_repo
@@ -78,6 +79,58 @@ class AssetService:
                 if c in matrix[prefix]:
                     matrix[prefix][c] = a["path"]
         return matrix
+
+    def list_character_variant_groups(
+        self,
+        prefix: str,
+        roster: str = DEFAULT_ROSTER,
+        profile_order: Optional[List[str]] = None,
+    ) -> List[tuple[str, List[Dict[str, Any]]]]:
+        """캐릭터의 `ckpt_*` 멀티 프로필/변형별 에셋 그룹 목록을 반환합니다."""
+        asset_dir = self.get_character_asset_dir(prefix, roster)
+        origin_dir = PROJECTS_DIR / roster / "assets" / f"{prefix}_origin"
+        return scan_character_variant_groups(asset_dir, origin_dir, prefix, profile_order=profile_order)
+
+    def get_variant_matrix_rows(
+        self,
+        prefixes: List[str],
+        codes: List[str],
+        roster: str = DEFAULT_ROSTER,
+        char_profiles_map: Optional[Dict[str, Dict[str, Any]]] = None,
+    ) -> List[Dict[str, Any]]:
+        """매트릭스 뷰용 행 목록을 구성합니다 (`ckpt_*` 다중 프로필 보유 시 의상별 행으로 자동 전개)."""
+        rows: List[Dict[str, Any]] = []
+        code_set = set(codes)
+        profiles_by_char = char_profiles_map or {}
+
+        for prefix in prefixes:
+            prof_dict = profiles_by_char.get(prefix, {})
+            groups = self.list_character_variant_groups(
+                prefix, roster=roster, profile_order=list(prof_dict.keys())
+            )
+            if not groups:
+                rows.append({
+                    "prefix": prefix,
+                    "variant_key": "",
+                    "variant_desc": "",
+                    "cells": {c: None for c in codes},
+                })
+                continue
+
+            for vkey, items in groups:
+                cells: Dict[str, Optional[Path]] = {c: None for c in codes}
+                for it in items:
+                    if it["code"] in code_set:
+                        cells[it["code"]] = it["path"]
+                prof_meta = prof_dict.get(vkey, {}) if vkey else {}
+                vdesc = str(prof_meta.get("description") or "").strip() if isinstance(prof_meta, dict) else ""
+                rows.append({
+                    "prefix": prefix,
+                    "variant_key": vkey,
+                    "variant_desc": vdesc,
+                    "cells": cells,
+                })
+        return rows
 
     def delete_asset(self, file_path: Path) -> Optional[Path]:
         """에셋 파일을 휴지통으로 안전하게 이동합니다."""

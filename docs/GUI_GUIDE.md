@@ -14,10 +14,11 @@
 .\.venv\Scripts\python.exe scripts/start_remote.py
 ```
 
-* **공통 상단 네비게이션바 (`plepa_gui/components/header.py`)**:
+* **공통 상단 네비게이션바 (`plepa_gui/components/header.py`, `plepa_gui/components/theme.py`)**:
+  - **라이트 스튜디오 테마 (`apply_light_studio_theme`)**: 전 페이지에 밝은 중립 스튜디오 팔레트와 CSS 변수 기반 공통 UI 톤을 적용합니다.
   - **로고 (`⚡ PLEPA`)**: 클릭 시 메인 대시보드(`/gallery`) 이동.
   - **8대 메뉴 탭**: `캐릭터 관리` (`/characters`), `포즈 DB` (`/poses`), `배경 프리셋` (`/backgrounds`), `포즈 세트` (`/pose-sets`), `배치 생성` (`/generate`), `갤러리` (`/gallery`), `📱 모바일 뷰어` (`/mobile`), `환경 설정` (`/settings`).
-  - **전역 활성 로스터 셀렉터**: 현역 활성 로스터(`campus`, `spy`, `oto` 등 7개, `status=legacy` 구형 5종 기본 분리)를 전 페이지에 실시간 동기화.
+  - **전역 활성 로스터 셀렉터**: 현역 활성 로스터(`campus`, `spy`, `oto` 등 현역 로스터, `status=legacy` 구형 5종 기본 분리)를 전 페이지에 실시간 동기화하며, 앱 초기 기동 시에는 `detect_latest_generated_roster()`로 최근 생성 파일이 존재하는 로스터를 자동 선택합니다.
   - **우측 상태 뱃지**: `🩺 진단`(HealthService 10단계 무결성 자가 진단), 백그라운드 배치 진행률(`GlobalJobManager` FIFO), ComfyUI(`127.0.0.1:8188`) 연결 감시.
 
 ---
@@ -46,8 +47,14 @@
 * **FIFO 대기열 일원화**: `/generate` 및 `/gallery`의 누락 채우기·리롤 요청은 모두 `GlobalJobManager.enqueue_job()` FIFO 대기열을 통해 ComfyUI 경합 없이 순차 실행됩니다.
 
 ### ⑥ 에셋 갤러리 & 통합 작업실 (`/gallery`)
-* **모듈 아키텍처 (`gallery.py` + `gallery_parts/`)**: `data_helpers`, `dialogs`, `queue_panel`, `controls`, `views`, `lightbox`, `lightbox_actions`로 책임 분리되어 모든 모듈 `<=350L` · 함수 `<=120L` 규격을 준수합니다.
-* **최신 생성순/포즈순 정렬 & 서브필터**: `NEW` 뱃지, 성별·섹션·미생성 필터, 라이트박스 확대 및 `📦 Genit 내보내기` (`GenitExporter.export_roster()` — 로컬 원본 100% 보존 + 패키지용 `1024×1536` Lanczos 중앙 크롭 통일).
+* **모듈 아키텍처 (`gallery.py` + `gallery_parts/` + `plepa_gui/thumb_cache.py`)**: `cache`, `filter_logic`, `gallery_persist`, `html_grid`, `pose_picker`, `data_helpers`, `dialogs`, `queue_panel`, `controls`, `views`, `lightbox`, `lightbox_actions`로 책임 분리되어 모든 모듈이 단일 책임 구조를 유지합니다.
+* **경량 HTML 매트릭스 & `/api/thumb` 디스크 썸네일 캐시**:
+  - 매트릭스·단일 그리드는 `html_grid`의 단일 `ui.html()` 테이블(`loading="lazy"`, `content-visibility: auto`, 부모 이벤트 위임)로 대용량 에셋을 DOM 부하 없이 렌더링하며, `GET /api/thumb`(`plepa_gui/thumb_cache.py`)가 280px WebP 썸네일을 `temp/thumb_cache/`에 캐싱해 초기 로딩 지연을 제거합니다.
+  - 로스터 단위 파일 인덱스는 `cache`의 메모리 스냅샷으로 재스캔을 줄이고, 파일 변경(생성/삭제/리터치/리롤) 시 즉시 무효화합니다.
+* **하이브리드 탐색·필터 & `localStorage` 영속성**:
+  - 섹션 칩(`전체`/`일상`/`친밀` 등)·키워드/포즈코드 검색(`020,024` 쉼표 다중 검색 포함)·`포즈 피커`(`pose_picker` 멀티 선택 + 로스터별 커스텀 프리셋 저장)·`📌 핀` 고정·페이지네이션(`12/16/24`)·썸네일 크기 토글(`작게 sm`/`보통 md`/`크게 lg`, `object-fit: contain` 가로/세로 무왜곡)·최신 생성순/포즈순(`NEW` 뱃지)·성별·미생성 필터를 제공하며 `gallery_persist`가 브라우저 `localStorage`에 상태를 자동 저장·복원합니다.
+* **2D 키보드 라이트박스 & 패키징**:
+  - 라이트박스(`lightbox`)에서 `←/→/↑/↓` 2D 방향키로 캐릭터·포즈 셀을 직접 이동하며 확대 검수하고, `📦 Genit 내보내기` (`GenitExporter.export_roster()` — 로컬 원본 100% 보존 + 패키지용 `1024×1536` Lanczos 중앙 크롭 통일)를 지원합니다.
 * **인라인 3대 액션**:
   - `✏️ 터치 덧칠` (`plepa_gui/components/retouch_editor.py` + `plepa_gui/static/retouch_editor.{css,html,js}`): 현재 이미지 또는 `🧹 검열 제거(원본 로드)` 후 `🖌️ 화이트 덧칠` / `🩹 지우개(원본 복원)` 편집 ➔ `POST /api/assets/retouch`로 본체 WebP 원자적 교체(`_origin` 보호).
   - `⚡ 재검열` (`POST /api/assets/reapply-censor`) · `🔄 원본 복원` (`POST /api/assets/restore-origin`) · `🎲 리롤` (`POST /api/assets/reroll`) · `휴지통` (`POST /api/assets/delete` / `undo`).

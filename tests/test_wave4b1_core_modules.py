@@ -248,3 +248,58 @@ def test_precheck_rules_and_comfy_node_patch_compatibility():
         assert report.passed is True
         assert report.total_characters >= 6
         assert report.total_poses >= 170
+
+
+def test_profile_nude_override_and_buttock_defense_lifecycle():
+    """프로필의 sdxl_nude_positive/outfits 병합과 착의 하체방어 자동주입/성인씬 자동해제를 검증."""
+    base = _make_char()
+    base.sdxl_negative = "lowres, (exposed buttocks, bare buttocks, bottomless, pantyless:1.25)"
+    base.outfits = {"default": "white shirt, pleated skirt"}
+    base.profiles = {
+        "pony": {
+            "sdxl_positive": "masterpiece BREAK 1girl, solo, ponytail, blue eyes, crop top, shorts",
+            "sdxl_nude_positive": "masterpiece BREAK 1girl, solo, ponytail, blue eyes, healthy fair skin",
+            "outfits": {"swimsuit": "navy bikini"},
+        }
+    }
+    cloned = base.with_profile("pony")
+    assert "ponytail" in (cloned.sdxl_nude_positive or "")
+    assert "ponytail" not in (base.sdxl_nude_positive or "")
+    assert cloned.outfits.get("swimsuit") == "navy bikini"
+
+    from plepa_engine.prompt_builder import assemble_sdxl_prompt
+
+    pose_daily = PoseEntry(code="020", section="poses", label="윙크브이", prompt="1girl, wink", required_outfit="default")
+    _, neg_daily, is_nude_d = assemble_sdxl_prompt(cloned, pose_daily)
+    assert is_nude_d is False
+    assert "exposed buttocks" in neg_daily.lower()
+    assert "pantyless" in neg_daily.lower()
+
+    pose_h = PoseEntry(code="088", section="h_scenes", label="후배위", prompt="1girl, 1boy, sex, doggystyle", required_outfit="nude")
+    _, neg_h, is_nude_h = assemble_sdxl_prompt(cloned, pose_h)
+    assert is_nude_h is True
+    assert "exposed buttocks" not in neg_h.lower()
+    assert "bottomless" not in neg_h.lower()
+
+
+def test_precheck_rules_profiles_errors_and_warnings():
+    """precheck_rules가 보디수트 내 dress 혼용·bow front를 Error로, 표정·홍채누락을 Warning으로 분리하는지 검증."""
+    from plepa_engine.precheck_rules import check_character_json_rules
+
+    ch = CharacterConfig(
+        prefix="chk",
+        name="체크",
+        gender="female",
+        appearance=CharacterAppearance(face_and_hair="silver hair", physique="slender", outfit="bodysuit"),
+        sdxl_positive="masterpiece, best quality, finely detailed beautiful eyes BREAK 1girl, solo, silver hair, cute smile, bodysuit, asymmetrical dress, bow front",
+        sdxl_nude_positive="masterpiece BREAK 1girl, solo, silver hair, pale skin",
+        sdxl_negative="lowres, bad anatomy",
+    )
+    rep = PrecheckReport(roster="test")
+    check_character_json_rules(ch, "chk[bad]", rep)
+    joined_err = "\n".join(rep.errors)
+    joined_warn = "\n".join(rep.warnings)
+    assert "bow front" in joined_err
+    assert "dress 어휘 혼용 금지" in joined_err
+    assert "홍채(눈동자) 색상 태그 누락" in joined_warn
+    assert "고정 표정 태그 포함" in joined_warn

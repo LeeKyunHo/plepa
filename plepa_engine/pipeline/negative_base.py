@@ -29,7 +29,8 @@ _THEME_NEG_STRIP_RE = re.compile(
 )
 
 _ADULT_NEG_STRIP_RE = re.compile(
-    r",?\s*\b(visible penis|large penis|erection|testicles|pantyshot|exposed panties|visible panties|see-through)\b",
+    r",?\s*\b(visible penis|large penis|erection|testicles|pantyshot|exposed panties|visible panties|see-through|"
+    r"exposed buttocks|bare buttocks|bottomless|pantyless)\b",
     flags=re.IGNORECASE,
 )
 
@@ -39,6 +40,12 @@ class NegativeBaseMutator(PromptMutator):
 
     def mutate(self, ctx: PromptContext) -> None:
         neg = ctx.char.sdxl_negative.strip() if ctx.char.sdxl_negative else DEFAULT_SDXL_NEGATIVE
+        char_neg = str(getattr(ctx.char, "character_negative", "") or "").strip()
+        if char_neg:
+            neg = f"{neg}, {char_neg}"
+        outfit_neg = str(getattr(ctx.char, "outfit_negative", "") or "").strip()
+        if outfit_neg and not ctx.nude and ctx.slot == "default":
+            neg = f"{neg}, {outfit_neg}"
 
         if ctx.slot != "default":
             neg = _THEME_NEG_STRIP_RE.sub("", neg)

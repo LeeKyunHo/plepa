@@ -28,12 +28,12 @@ def _open_rename_confirm_dialog(
     on_saved: Callable[[], None],
 ) -> None:
     """라벨 변경에 따른 연관 에셋 파일명 리네임 확인 다이얼로그를 엽니다."""
-    with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg p-6 bg-slate-900 border border-slate-700"):
-        ui.label("⚠️ 에셋 파일명 동기화 알림").classes("text-lg font-bold text-amber-400 mb-2")
-        ui.label(f"라벨이 '{old_label}' -> '{new_label}'(으)로 변경됩니다.").classes("text-sm text-slate-200")
-        ui.label(f"연관된 기존 생성 파일 {len(plan)}개의 파일명을 함께 변경하시겠습니까?").classes("text-xs text-slate-400 mt-2 mb-4")
+    with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg p-6 bg-white border border-slate-300"):
+        ui.label("⚠️ 에셋 파일명 동기화 알림").classes("text-lg font-bold text-indigo-700 mb-2")
+        ui.label(f"라벨이 '{old_label}' -> '{new_label}'(으)로 변경됩니다.").classes("text-sm text-slate-800")
+        ui.label(f"연관된 기존 생성 파일 {len(plan)}개의 파일명을 함께 변경하시겠습니까?").classes("text-xs text-slate-600 mt-2 mb-4")
 
-        with ui.column().classes("w-full max-h-48 overflow-y-auto bg-slate-950 p-2 rounded text-xs font-mono text-slate-400 mb-4"):
+        with ui.column().classes("w-full max-h-48 overflow-y-auto bg-slate-50 p-2 rounded text-xs font-mono text-slate-600 mb-4"):
             for src, dst in plan:
                 ui.label(f"• {src.name} -> {dst.name}")
 
@@ -57,9 +57,9 @@ def _open_rename_confirm_dialog(
                 ui.notify(f"처리 실패: {ex}", type="negative")
 
         with ui.row().classes("w-full justify-end gap-2"):
-            ui.button("포즈만 변경 (파일 유지)", on_click=lambda: execute_save_and_rename(False)).props("flat color=slate-400")
+            ui.button("포즈만 변경 (파일 유지)", on_click=lambda: execute_save_and_rename(False)).props("flat color=grey-7")
             ui.button("포즈 및 파일 동시 변경", icon="sync", on_click=lambda: execute_save_and_rename(True)).props(
-                "unelevated color=amber-500 text-color=slate-950 font-bold"
+                "unelevated color=indigo-6 text-color=white font-bold"
             )
 
     dialog.open()
@@ -99,37 +99,37 @@ def _render_pose_detail_panel(
         open_prompt_inspector_dialog(sample_char, p_entry)
 
     with detail_card:
-        with ui.row().classes("w-full justify-between items-center mb-6 pb-4 border-b border-slate-800"):
+        with ui.row().classes("w-full justify-between items-center mb-6 pb-4 border-b border-slate-200"):
             with ui.row().classes("items-center gap-3"):
-                ui.icon("tune", size="28px").classes("text-amber-400")
+                ui.icon("tune", size="28px").classes("text-indigo-700")
                 with ui.column().classes("gap-0"):
-                    ui.label(f"#{code} {details['label']}").classes("text-xl font-bold text-slate-100")
-                    ui.label(f"섹션: {SECTION_LABELS.get(details['section'], details['section'])}").classes("text-xs text-slate-400")
+                    ui.label(f"#{code} {details['label']}").classes("text-xl font-bold text-slate-900")
+                    ui.label(f"섹션: {SECTION_LABELS.get(details['section'], details['section'])}").classes("text-xs text-slate-600")
 
             with ui.row().classes("items-center gap-2"):
                 ui.button("프롬프트 검사기", icon="search", on_click=inspect_prompt).props("outline color=info dense size=sm")
                 ui.button("저장", icon="save", on_click=lambda: on_save_pose(code, fields, details["label"])).props(
-                    "unelevated color=amber-500 text-color=slate-950 font-bold px-4"
+                    "unelevated color=indigo-6 text-color=white font-bold px-4"
                 )
 
         with ui.row().classes("w-full gap-4 mb-3"):
-            ui.input("라벨 (권장 6글자 이하)", value=fields["label"], on_change=lambda e: fields.update({"label": e.value})).props("outlined dark dense").classes("w-1/3")
-            ui.input("한글 상세 설명", value=fields["description"], on_change=lambda e: fields.update({"description": e.value})).props("outlined dark dense").classes("flex-1")
+            ui.input("라벨 (권장 6글자 이하)", value=fields["label"], on_change=lambda e: fields.update({"label": e.value})).props("outlined dense").classes("w-1/3")
+            ui.input("한글 상세 설명", value=fields["description"], on_change=lambda e: fields.update({"description": e.value})).props("outlined dense").classes("flex-1")
 
-        ui.label("🚩 포즈 특성 플래그 (명시적 메타데이터)").classes("text-xs font-bold text-amber-400 mt-2 mb-2")
-        with ui.row().classes("w-full items-center gap-6 p-3 bg-slate-800/40 rounded-lg border border-slate-700/50 mb-4"):
-            ui.checkbox("탈의/나체 (nude)", value=fields["nude"], on_change=lambda e: fields.update({"nude": e.value})).props("dark dense")
+        ui.label("🚩 포즈 특성 플래그 (명시적 메타데이터)").classes("text-xs font-bold text-indigo-700 mt-2 mb-2")
+        with ui.row().classes("w-full items-center gap-6 p-3 bg-slate-50 rounded-lg border border-slate-200 mb-4"):
+            ui.checkbox("탈의/나체 (nude)", value=fields["nude"], on_change=lambda e: fields.update({"nude": e.value})).props("dense")
             ui.select(
                 options=["solo", "interactive", "offscreen", "aftermath"],
                 value=fields["scene_type"],
                 on_change=lambda e: fields.update({"scene_type": e.value}),
                 label="씬 유형",
-            ).props("outlined dark dense options-dense").classes("w-40 text-xs")
-            ui.checkbox("수증기/젖은 질감 (wet)", value=fields["wet"], on_change=lambda e: fields.update({"wet": e.value})).props("dark dense")
-            ui.checkbox("소프트 삭제 (disabled)", value=fields["disabled"], on_change=lambda e: fields.update({"disabled": e.value})).props("dark dense")
+            ).props("outlined dense options-dense").classes("w-40 text-xs")
+            ui.checkbox("수증기/젖은 질감 (wet)", value=fields["wet"], on_change=lambda e: fields.update({"wet": e.value})).props("dense")
+            ui.checkbox("소프트 삭제 (disabled)", value=fields["disabled"], on_change=lambda e: fields.update({"disabled": e.value})).props("dense")
 
-        ui.label("🏷️ SDXL 프롬프트 (Danbooru 순수 쉼표 태그)").classes("text-xs font-bold text-emerald-400 mt-3 mb-1")
-        ui.textarea(value=fields["sdxl_prompt"], on_change=lambda e: fields.update({"sdxl_prompt": e.value})).props("outlined dark autogrow rows=4").classes("w-full font-mono text-xs mb-4")
+        ui.label("🏷️ SDXL 프롬프트 (Danbooru 순수 쉼표 태그)").classes("text-xs font-bold text-emerald-700 mt-3 mb-1")
+        ui.textarea(value=fields["sdxl_prompt"], on_change=lambda e: fields.update({"sdxl_prompt": e.value})).props("outlined autogrow rows=4").classes("w-full font-mono text-xs mb-4")
 
 
 def _render_pose_items_column(
@@ -150,7 +150,7 @@ def _render_pose_items_column(
             entry = sdxl_db[code]
             is_selected = code == state["selected_code"]
             card_classes = "w-full p-2.5 rounded-lg cursor-pointer transition-all border "
-            card_classes += "bg-amber-500/20 text-amber-300 border-amber-500/60" if is_selected else "bg-slate-800/60 text-slate-200 border-transparent hover:bg-slate-800"
+            card_classes += "bg-indigo-50 text-indigo-700 border-indigo-300" if is_selected else "bg-slate-50 text-slate-800 border-transparent hover:bg-slate-100"
 
             with ui.row().classes(card_classes).on("click", lambda c=code: on_select(c)):
                 with ui.column().classes("gap-0.5 flex-1"):
@@ -161,7 +161,7 @@ def _render_pose_items_column(
                             ui.badge("비활성", color="negative").props("dense text-xs")
                         elif flags.get("wet"):
                             ui.badge("수증기/젖음", color="info").props("dense text-xs")
-                    ui.label(entry.description or entry.prompt[:40] + "..").classes("text-xs text-slate-400 truncate max-w-[340px]")
+                    ui.label(entry.description or entry.prompt[:40] + "..").classes("text-xs text-slate-600 truncate max-w-[340px]")
 
 
 def render_poses_page() -> None:
@@ -175,14 +175,14 @@ def render_poses_page() -> None:
     sample_char, _ = default_character_service.find_character("sample_character", roster="default")
 
     with ui.row().classes("w-full max-w-7xl mx-auto p-6 gap-6 items-start"):
-        with ui.card().classes("w-[420px] bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-lg"):
-            ui.label("🧘 포즈 데이터베이스").classes("text-lg font-bold text-slate-100 mb-2")
-            with ui.tabs(value=state["current_section"]).classes("w-full text-amber-400 text-xs flex-wrap") as section_tabs:
+        with ui.card().classes("w-[420px] bg-white border border-slate-200 p-4 rounded-xl shadow-lg"):
+            ui.label("🧘 포즈 데이터베이스").classes("text-lg font-bold text-slate-900 mb-2")
+            with ui.tabs(value=state["current_section"]).classes("w-full text-indigo-700 text-xs flex-wrap") as section_tabs:
                 for sec in active_sections:
                     ui.tab(sec["id"], label=f"{sec['short_label']} ({sec['count']})")
             items_container = ui.column().classes("w-full gap-2 max-h-[620px] overflow-y-auto pr-1 mt-3")
 
-        detail_card = ui.card().classes("flex-1 bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-lg min-h-[700px]")
+        detail_card = ui.card().classes("flex-1 bg-white border border-slate-200 p-6 rounded-xl shadow-lg min-h-[700px]")
 
     def refresh_items_list() -> None:
         _render_pose_items_column(items_container, state, select_code)

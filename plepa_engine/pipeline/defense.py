@@ -86,8 +86,14 @@ def _apply_common_defect_guards(ctx: PromptContext, neg: str) -> str:
             )
         )
 
+    defect_prefix = _COMMON_DEFECT_PREFIX
+    if re.search(r"\b(?:face|surgical)\s+mask\b", ctx.positive_prompt or "", flags=re.IGNORECASE):
+        defect_prefix = _strip_tags_preserving_parens(
+            defect_prefix,
+            r"\(\s*(?:mask|white mask|face mask)\s*:[0-9\.]+\s*\)",
+        )
     neg = (
-        f"{neg}, {_COMMON_DEFECT_PREFIX}{covered_eye_guard}, "
+        f"{neg}, {defect_prefix}{covered_eye_guard}, "
         f"{hair_eye_guard}, {face_obscure_guard}, {eye_defect_guard}, {_COMMON_DEFECT_LIMBS}"
     )
     char_desc = f"{ctx.char.appearance.face_and_hair} {ctx.char.sdxl_positive or ''}".lower()
@@ -197,6 +203,14 @@ def _apply_clothed_h_defenses(ctx: PromptContext, neg: str, pose_tag: str) -> st
         pos_low = ctx.positive_prompt.lower()
         if "tucked into" in pos_low and "belt" in pos_low:
             neg = f"{neg}, (untucked shirt, shirt over belt, belt over shirt, long untucked hem:1.25)"
+        if (
+            ctx.slot == "default"
+            and not is_clothed_h_scene
+            and not ctx.is_steamy_h_scene
+            and not getattr(ctx.pose, "is_h_scene", False)
+            and not any(k in pos_low for k in ("exposed buttocks", "bare buttocks", "bottomless", "pantyless", "bare ass"))
+        ):
+            neg = f"{neg}, (exposed buttocks, bare buttocks, bottomless, pantyless:1.25)"
     return neg
 
 

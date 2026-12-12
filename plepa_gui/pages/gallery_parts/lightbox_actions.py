@@ -21,6 +21,7 @@ from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.generation_service import GenerationParams
 from plepa_engine.services.job_manager import global_job_manager
 from plepa_engine.services.upscale_service import default_upscale_service
+from plepa_gui.pages.gallery_parts.cache import invalidate_roster_cache
 from plepa_gui.pages.gallery_parts.data_helpers import parse_manifest_items_map, safe_notify
 
 logger = logging.getLogger(__name__)
@@ -67,11 +68,19 @@ def render_lightbox_meta(meta_box: Any, curr_path: Path, manifest_cache: Dict[Pa
     ts_val = manifest_item.get("timestamp", "-")
     with meta_box:
         with ui.row().classes("items-center gap-3"):
-            ui.label(f"🔒 골든 시드: {seed_val}").classes("text-amber-300 font-bold")
-            ui.label(f"🕒 생성시각: {ts_val}").classes("text-slate-400")
+            ui.label(f"🔒 골든 시드: {seed_val}").classes("text-indigo-700 font-bold")
+            ui.label(f"🕒 생성시각: {ts_val}").classes("text-slate-600")
             ui.label(f"📁 {curr_path.name}").classes("text-slate-500 truncate max-w-sm")
         with ui.row().classes("items-center gap-2"):
-            ui.label("단축키: ← 이전 | → 다음 | Space 원본/검열 토글").classes("text-[11px] text-slate-500")
+            ui.label("단축키: ←/→ 포즈 | ↑/↓ 캐릭터 | Space 원본/검열 | Del 삭제 | Esc 닫기").classes("text-[11px] text-slate-500")
+
+
+def _extract_profile_tag(file_path: Path) -> Optional[str]:
+    """파일 경로에 `ckpt_<profile>` 폴더가 있으면 해당 프로필/태그명을 추출합니다."""
+    for part in file_path.parts:
+        if part.startswith("ckpt_") and len(part) > 5:
+            return part[5:]
+    return None
 
 
 async def enqueue_lightbox_reroll(
@@ -84,10 +93,13 @@ async def enqueue_lightbox_reroll(
     """라이트박스에서 단독 리롤 작업을 GlobalJobManager FIFO 큐에 등록하고 결과를 UI에 반영합니다."""
     try:
         state = ctx["state"]
+        prof_tag = _extract_profile_tag(target_item_path)
         r_params = GenerationParams(
             character_expr=prefix_val,
             pose_expr=code_val,
             roster=state["roster"],
+            profile=prof_tag,
+            ckpt_tag=prof_tag,
             overwrite=True,
             censor=True,
             censor_style=state["censor_style"],
@@ -127,10 +139,8 @@ async def enqueue_lightbox_reroll(
         res_img = results[0].image_path
         rel = res_img.relative_to(PROJECTS_DIR).as_posix()
         ts_val = int(time.time())
-        if rel in ctx["image_widgets_by_rel"]:
-            ctx["refresh_single_thumbnail"](rel, ts_val)
-        else:
-            ctx["retouched_versions"][rel] = ts_val
+        invalidate_roster_cache(state["roster"])
+        ctx["refresh_single_thumbnail"](rel, ts_val)
         ui.notify(f"🎉 [{prefix_val}] #{code_val} 리롤 완료!", type="positive")
 
         items, nav_state = ctx["items"], ctx["nav_state"]
@@ -185,7 +195,7 @@ def add_origin_and_retouch_buttons(
     async def open_manual_retouch():
         await ui.run_javascript(f"openRetouchEditor({json.dumps(retouch_payload, ensure_ascii=False)});")
 
-    ui.button("✏️ 직접 검열", icon="brush", on_click=open_manual_retouch).props(
+    ui.button("직접 검열", icon="brush", on_click=open_manual_retouch).props(
         "unelevated dense size=sm color=emerald-700 text-white font-bold"
     ).tooltip("기존 검열 제거(원본 로드) 후 직접 화이트 브러시/지우개로 편집하고 파일을 즉시 교체합니다")
 
@@ -198,15 +208,15 @@ def add_origin_and_retouch_buttons(
         target_f = origin_cand if ctx["showing_origin"]["val"] else main_asset_p
         ctx["curr"]["path"] = target_f
         ctx["curr"]["url"] = ctx["get_cached_url"](target_f)
-        toggle_btn.text = "🛡️ 검열본" if ctx["showing_origin"]["val"] else "👁️ 원본"
+        toggle_btn.text = "검열본" if ctx["showing_origin"]["val"] else "원본"
         ctx["refresh_img"]()
 
     ctx["toggle_origin_holder"]["fn"] = on_toggle_origin
     toggle_btn = ui.button(
-        "🛡️ 검열본" if ctx["showing_origin"]["val"] else "👁️ 원본",
+        "검열본" if ctx["showing_origin"]["val"] else "원본",
         icon="visibility",
         on_click=on_toggle_origin,
-    ).props("unelevated dense size=sm color=slate-700 text-amber-300 border border-amber-500/40").tooltip("무검열 원본과 검열본을 번갈아 비교합니다 (단축키: Space)")
+    ).props("outline dense size=sm color=amber-8").classes("bg-amber-50").tooltip("무검열 원본과 검열본을 번갈아 비교합니다 (단축키: Space)")
 
     async def on_restore_origin():
         ok = await run.io_bound(default_asset_service.restore_from_origin, prefix_val, code_val, state["roster"])
@@ -223,7 +233,7 @@ def add_origin_and_retouch_buttons(
         ctx["refresh_single_thumbnail"](rel, ts_val)
         ctx["refresh_all"]()
 
-    ui.button("⏪ 원본 복원", icon="undo", on_click=on_restore_origin).props("flat dense size=sm color=rose-400").tooltip(
+    ui.button("원본 복원", icon="undo", on_click=on_restore_origin).props("flat dense size=sm color=negative").tooltip(
         "assets/{char}_origin/의 무검열 원본을 본 폴더로 복사해 검열을 해제합니다"
     )
 
@@ -257,7 +267,7 @@ def add_upscale_and_utility_buttons(p: Path, is_already: bool, ctx: Dict[str, An
             upscale_btn.props(remove="loading")
 
     upscale_btn = ui.button(
-        "4K 완료 (재연산)" if is_already else "✨ 4K AI 업스케일",
+        "4K 완료 (재연산)" if is_already else "4K AI 업스케일",
         icon="auto_fix_high",
         on_click=on_upscale_click,
     ).props(f"unelevated dense size=sm color={'emerald-700' if is_already else 'purple-600'} text-white").tooltip(
@@ -266,12 +276,12 @@ def add_upscale_and_utility_buttons(p: Path, is_already: bool, ctx: Dict[str, An
 
     view_url = f"/view_image?src={ctx['curr']['url']}&name={p.name}"
     ui.button("새 탭", icon="open_in_new", on_click=lambda u=view_url: ui.navigate.to(u, new_tab=True)).props(
-        f'flat dense size=sm color=amber-400 href="{view_url}" target="_blank"'
+        f'flat dense size=sm color=amber-9 href="{view_url}" target="_blank"'
     ).tooltip("새 탭에서 고화질 뷰어로 보기")
 
     def handle_open_folder():
         open_in_explorer(ctx["curr"]["path"])
         safe_notify(f"🖥️ PC 파일 탐색기를 열었습니다: {ctx['curr']['path'].name}", type="positive")
 
-    ui.button(icon="folder", on_click=handle_open_folder).props("flat dense size=sm color=slate-300").tooltip("호스트 PC 파일 탐색기에서 해당 파일 위치 열기")
-    ui.button(icon="close", on_click=ctx["dialog"].close).props("flat round dense color=slate-300")
+    ui.button(icon="folder", on_click=handle_open_folder).props("flat dense size=sm color=grey-8").tooltip("호스트 PC 파일 탐색기에서 해당 파일 위치 열기")
+    ui.button(icon="close", on_click=ctx["dialog"].close).props("flat round dense color=grey-8")

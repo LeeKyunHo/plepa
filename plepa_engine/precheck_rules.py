@@ -84,12 +84,25 @@ _FORBIDDEN_CHAR_WORDS = (
     "front tie",
     "front button",
     "wrap front",
+    "bow front",
     "front cleavage",
     "exposed cleavage",
     "heavy cleavage",
     "mermaid",
     "clean background",
     "soft lighting",
+    "pom poms",
+    "shoulder bag",
+)
+
+_CHAR_EYE_COLOR_RE = re.compile(
+    r"\b(?:blue|red|amber|grey|gray|violet|purple|green|brown|hazel|black|dark|golden|gold|"
+    r"pink|crimson|ruby|silver|emerald|teal|cyan|yellow|orange|aqua|heterochromia)\b"
+    r"(?:\s+[a-z\-]+){0,3}\s+eyes?\b"
+)
+_CHAR_EXPR_WARN_RE = re.compile(
+    r"\b(?:cute smile|gentle [a-z\s]+ smile|smile|smirk|yandere smile|heart eyes|"
+    r"cool expression|cool calm expression|calm expression|alluring [a-z\s]+ expression)\b"
 )
 
 
@@ -188,26 +201,66 @@ def extract_char_signature_tokens(char: Any, pfx: str) -> Tuple[str, ...]:
     return tuple(extracted[:3])
 
 
+def _check_character_style_warnings(pos: str, nude_pos: str, neg: str, pfx: str, report: Any) -> None:
+    """기존 로스터 호환을 유지하며 캐릭터 표정·피부 혈색·홍채색·고정 문신 권고사항을 Warning으로 수집합니다."""
+    pos_low, nude_low, neg_low = pos.lower(), nude_pos.lower(), neg.lower()
+    char_chunk = pos_low.split(" break ", 1)[1] if " break " in pos_low else pos_low
+
+    expr_m = _CHAR_EXPR_WARN_RE.search(f"{char_chunk} {nude_low.split(' break ', 1)[-1]}")
+    if expr_m:
+        report.warnings.append(f"[캐릭터권고] {pfx}: 고정 표정 태그 포함 ({expr_m.group(0)!r}) — 포즈 표정과 충돌할 수 있습니다")
+
+    if "porcelain skin" in pos_low or "paper white skin" in pos_low or "porcelain skin" in nude_low or "paper white skin" in nude_low:
+        report.warnings.append(f"[캐릭터권고] {pfx}: 석고 피부 유발 태그(porcelain/paper white skin) 감지")
+    elif any(k in char_chunk for k in ("white hair", "silver hair", "pale skin")):
+        has_peach = any(k in char_chunk for k in ("healthy peach skin", "healthy complexion", "natural fair skin"))
+        has_guard = "chalky white skin" in neg_low
+        if not has_peach or not has_guard:
+            report.warnings.append(f"[캐릭터권고] {pfx}: 백발/창백 피부 혈색 태그 또는 chalky white skin 네거티브 가드 보완 권장")
+
+    if char_chunk and not _CHAR_EYE_COLOR_RE.search(char_chunk):
+        report.warnings.append(f"[캐릭터권고] {pfx}: BREAK 뒷단에 구체적인 홍채(눈동자) 색상 태그 누락")
+
+    tat_m = re.search(r"\b(?:arm|chest|leg|neck|face|shoulder|thigh)\s+tattoo\b", f"{pos_low} {nude_low}")
+    if tat_m:
+        report.warnings.append(f"[캐릭터권고] {pfx}: 일관성 유지가 어려운 부위 고정 문신 포함 ({tat_m.group(0)!r})")
+
+
 def check_character_json_rules(char: Any, pfx: str, report: Any) -> None:
-    """[2단계] 개별 캐릭터 JSON의 BREAK 구분자·비율·금지어·네거티브 무결성을 검사합니다."""
+    """[2단계] 개별 캐릭터 JSON 및 프로필의 BREAK 구분자·비율·실루엣·금지어·네거티브 무결성을 검사합니다."""
     pos = char.sdxl_positive or ""
     nude_pos = getattr(char, "sdxl_nude_positive", "") or ""
-    neg = char.sdxl_negative or ""
+    neg = " ".join(
+        part for part in (
+            char.sdxl_negative or "",
+            getattr(char, "character_negative", "") or "",
+            getattr(char, "outfit_negative", "") or "",
+        )
+        if part
+    )
+    pos_low = pos.lower()
+    char_chunk = pos_low.split(" break ", 1)[1] if " break " in pos_low else pos_low
 
     if " BREAK " not in pos:
         report.errors.append(f"[캐릭터규칙] {pfx}: sdxl_positive에 ' BREAK ' 구분자 누락")
     if not nude_pos or " BREAK " not in nude_pos:
         report.errors.append(f"[캐릭터규칙] {pfx}: sdxl_nude_positive 누락 또는 ' BREAK ' 구분자 누락")
-    if "long slender limbs" in pos.lower() or "long slender limbs" in nude_pos.lower():
+    if "long slender limbs" in pos_low or "long slender limbs" in nude_pos.lower():
         report.errors.append(f"[캐릭터규칙] {pfx}: 9~10등신 기형 유발 태그 'long slender limbs' 잔류")
+    if re.search(r"\b(?:plump buttocks|exposed buttocks|bare buttocks|bare ass)\b", pos_low):
+        report.errors.append(f"[캐릭터규칙] {pfx}: 착의 sdxl_positive에 엉덩이 직접 노출 어휘 포함")
+    if any(k in char_chunk for k in ("bodysuit", "leotard", "buruma")) and re.search(r"\b(?:minidress|dress)\b(?!\s+shirt)", char_chunk):
+        report.errors.append(f"[캐릭터규칙] {pfx}: 보디수트/레오타드 의상에 dress 어휘 혼용 금지")
 
     for bad_char in _FORBIDDEN_CHAR_WORDS:
-        if bad_char in pos.lower() or bad_char in nude_pos.lower():
+        if bad_char in pos_low or bad_char in nude_pos.lower():
             report.errors.append(f"[캐릭터규칙] {pfx}: 캐릭터 JSON 금지어 포함 ({bad_char!r})")
 
     for bad_neg in ("sweat,", "liquid", "splatter"):
         if bad_neg in neg.lower():
             report.errors.append(f"[캐릭터규칙] {pfx}: sdxl_negative에 체액 차단 금지어 포함 ({bad_neg!r})")
+
+    _check_character_style_warnings(pos, nude_pos, neg, pfx, report)
 
 
 def simulate_prompt_combinations(

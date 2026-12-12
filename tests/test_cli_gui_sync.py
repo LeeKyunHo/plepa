@@ -134,12 +134,29 @@ def test_sample10_pose_set_integration():
     )
 
 
-def test_header_active_roster_sync():
-    """상단 헤더의 전역 활성 로스터 상태 관리 헬퍼 정상 동작 검증."""
+def test_header_active_roster_sync(tmp_path, monkeypatch):
+    """상단 헤더의 전역 활성 로스터 상태 및 최근 이미지 생성 로스터 자동 선택 헬퍼 검증."""
+    import os
+    import plepa_gui.components.header as hdr
+
     original = get_active_roster()
     try:
         set_active_roster("campus")
         assert get_active_roster() == "campus"
+
+        p_dir = tmp_path / "projects"
+        old_img = p_dir / "alpha" / "assets" / "a" / "01_normal" / "a_000_평상.webp"
+        new_img = p_dir / "beta" / "assets" / "b" / "01_normal" / "b_000_평상.webp"
+        origin_newer = p_dir / "alpha" / "assets" / "a" / "_origin" / "a_000_평상.webp"
+        for f in (old_img, new_img, origin_newer):
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(b"RIFF")
+        os.utime(old_img, (1000, 1000))
+        os.utime(new_img, (2000, 2000))
+        os.utime(origin_newer, (3000, 3000))
+
+        monkeypatch.setattr(hdr, "PROJECTS_DIR", p_dir)
+        assert hdr.detect_latest_generated_roster(["alpha", "beta"]) == "beta"
     finally:
         set_active_roster(original)
 

@@ -19,23 +19,23 @@ def _update_queue_drawer_button(queue_drawer_btn: Any, is_running: bool, q_len: 
     """진행·대기·완료 건수에 따라 리롤 대기열 토글 버튼의 텍스트와 색상을 갱신합니다."""
     if is_running:
         queue_drawer_btn.set_text(
-            f"⏳ 진행 1 · 대기 {q_len} · 완료 {done_len}" if q_len > 0 else f"⚡ 진행 1 · 완료 {done_len}"
+            f"진행 1 · 대기 {q_len} · 완료 {done_len}" if q_len > 0 else f"진행 1 · 완료 {done_len}"
         )
         queue_drawer_btn.props(
             remove="outline",
-            add="unelevated color=sky-400 text-color=slate-950 dense size=sm font-bold",
+            add="unelevated color=blue-7 text-color=white dense size=sm",
         )
     elif done_len > 0:
-        queue_drawer_btn.set_text(f"✅ 새 완성 {done_len}건 확인")
+        queue_drawer_btn.set_text(f"새 완성 {done_len}건 확인")
         queue_drawer_btn.props(
             remove="outline",
-            add="unelevated color=teal-500 text-color=white dense size=sm font-bold",
+            add="unelevated color=teal-7 text-color=white dense size=sm",
         )
     else:
-        queue_drawer_btn.set_text("📋 리롤·대기열 (0)")
+        queue_drawer_btn.set_text("리롤·대기열 (0)")
         queue_drawer_btn.props(
             remove="unelevated text-color",
-            add="outline color=sky-400 dense size=sm font-bold",
+            add="outline color=blue-7 dense size=sm",
         )
 
 
@@ -47,7 +47,7 @@ def _render_completed_cards(
     """새로 완성된 이미지 카드 스크롤 스트립을 렌더링합니다."""
     if not completed_items:
         ui.label("아직 리롤/생성으로 새로 완성된 이미지 기록이 없습니다. 이미지를 둘러보며 리롤을 걸면 여기에 차곡차곡 쌓입니다.").classes(
-            "text-xs text-slate-400 py-2"
+            "text-xs text-slate-500 py-2"
         )
         return
 
@@ -70,16 +70,16 @@ def _render_completed_cards(
                 except Exception:
                     has_file = False
 
-            with ui.card().classes("w-36 shrink-0 bg-slate-800/80 border border-slate-700/70 p-2 rounded-lg hover:border-emerald-400 transition-all"):
+            with ui.card().classes("w-36 shrink-0 bg-white border border-slate-200 p-2 rounded-lg shadow-sm hover:border-emerald-500 transition-all"):
                 if has_file and web_u and p_obj is not None:
                     idx_in_list = completed_paths.index(p_obj) if p_obj in completed_paths else 0
                     ui.image(web_u).classes("w-full h-40 object-cover rounded cursor-pointer").on(
                         "click",
                         lambda u=web_u, fp=p_obj, paths=completed_paths, idx=idx_in_list: open_lightbox_cb(u, fp, paths, idx),
                     )
-                ui.label(f"[{c_item.get('char', '')}] #{c_item.get('code', '')}").classes("text-[11px] font-mono font-bold text-amber-300 mt-1 truncate w-full")
-                ui.label(str(c_item.get("label") or c_item.get("filename") or "")).classes("text-xs font-bold text-slate-100 truncate w-full")
-                with ui.row().classes("w-full items-center justify-between text-[10px] text-slate-400 font-mono"):
+                ui.label(f"[{c_item.get('char', '')}] #{c_item.get('code', '')}").classes("text-[11px] font-mono font-bold text-indigo-700 mt-1 truncate w-full")
+                ui.label(str(c_item.get("label") or c_item.get("filename") or "")).classes("text-xs font-bold text-slate-900 truncate w-full")
+                with ui.row().classes("w-full items-center justify-between text-[10px] text-slate-500 font-mono"):
                     ui.label(f"{c_item.get('duration_sec', 0)}s")
                     ui.label(str(c_item.get("timestamp") or ""))
 
@@ -138,38 +138,38 @@ def sync_queue_panel_state(
 
     queue_panel.clear()
     with queue_panel:
-        with ui.row().classes("w-full items-center justify-between mb-3 pb-2 border-b border-slate-800 flex-wrap gap-2"):
+        with ui.row().classes("w-full items-center justify-between mb-3 pb-2 border-b border-slate-200 flex-wrap gap-2"):
             with ui.row().classes("items-center gap-2 flex-wrap"):
-                ui.icon("history", size="22px").classes("text-sky-400")
-                ui.label("📋 리롤 대기열 & 새로 완성된 이미지 기록").classes("text-base font-bold text-slate-100")
+                ui.icon("history", size="22px").classes("text-blue-600")
+                ui.label("📋 리롤 대기열 & 새로 완성된 이미지 기록").classes("text-base font-bold text-slate-900")
                 if is_running:
-                    ui.badge(f"진행 중 ({status.get('current', 0)}/{status.get('total', 0)})", color="amber-600").props("dense text-xs")
+                    ui.badge(f"진행 중 ({status.get('current', 0)}/{status.get('total', 0)})", color="primary").props("dense text-xs")
                 if q_len > 0:
-                    ui.badge(f"대기 {q_len}건", color="sky-700").props("dense text-xs")
-                ui.badge(f"완료 {done_len}건", color="emerald-700").props("dense text-xs")
+                    ui.badge(f"대기 {q_len}건", color="sky-7").props("dense text-xs")
+                ui.badge(f"완료 {done_len}건", color="emerald-7").props("dense text-xs")
 
             with ui.row().classes("items-center gap-2"):
                 if is_running or q_len > 0:
                     ui.button("🛑 대기열 중단", on_click=lambda: (global_job_manager.cancel_job(), sync_queue_panel_state(
                         queue_panel, queue_drawer_btn, queue_panel_state, retouched_versions,
                         refresh_thumb_cb, toggle_cb, clear_history_cb, open_lightbox_cb, force=True,
-                    ))).props("outline color=rose-400 dense size=xs")
+                    ))).props("outline color=rose-7 dense size=xs")
                 if done_len > 0 or job_history:
-                    ui.button("🧹 기록 비우기", on_click=clear_history_cb).props("flat color=slate-300 dense size=xs")
-                ui.button(icon="close", on_click=toggle_cb).props("flat round dense size=xs color=slate-400")
+                    ui.button("🧹 기록 비우기", on_click=clear_history_cb).props("outline color=grey-7 dense size=xs")
+                ui.button(icon="close", on_click=toggle_cb).props("flat round dense size=xs color=grey-7")
 
         if active_job or queued_jobs:
-            with ui.row().classes("w-full items-center gap-2 flex-wrap mb-3 p-2.5 bg-slate-950/70 rounded-lg border border-slate-800"):
+            with ui.row().classes("w-full items-center gap-2 flex-wrap mb-3 p-2.5 bg-slate-50 rounded-lg border border-slate-200"):
                 if active_job:
-                    ui.chip(f"⚡ 실행 중: {active_job.get('label', '')} ({active_job.get('started_at', '')})", color="amber-700", text_color="white").props("dense text-xs font-bold")
+                    ui.chip(f"⚡ 실행 중: {active_job.get('label', '')} ({active_job.get('started_at', '')})", color="primary", text_color="white").props("dense text-xs font-bold")
                 for idx, qj in enumerate(queued_jobs, start=1):
-                    ui.chip(f"⏳ 대기 #{idx}: {qj.get('label', '')} ({qj.get('queued_at', '')})", color="slate-800", text_color="slate-200").props("dense text-xs")
+                    ui.chip(f"⏳ 대기 #{idx}: {qj.get('label', '')} ({qj.get('queued_at', '')})", color="grey-3", text_color="grey-9").props("dense text-xs")
 
         failed_jobs = [j for j in job_history if j.get("status") in ("failed", "cancelled")]
         if failed_jobs:
             with ui.row().classes("w-full items-center gap-2 flex-wrap mb-3"):
                 for fj in failed_jobs[:8]:
                     tag_lbl = "✖ 실패" if fj.get("status") == "failed" else "⏹ 취소"
-                    ui.badge(f"{tag_lbl}: {fj.get('label', '')} ({fj.get('finished_at', '')})", color="rose-800" if fj.get("status") == "failed" else "slate-700").props("dense text-[11px]").tooltip(fj.get("error") or "")
+                    ui.badge(f"{tag_lbl}: {fj.get('label', '')} ({fj.get('finished_at', '')})", color="negative" if fj.get("status") == "failed" else "grey-6").props("dense text-[11px]").tooltip(fj.get("error") or "")
 
         _render_completed_cards(completed_items, retouched_versions, open_lightbox_cb)

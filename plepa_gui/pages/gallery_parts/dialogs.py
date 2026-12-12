@@ -70,9 +70,9 @@ def open_genit_export_dialog(state: Dict[str, Any]) -> None:
         ui.notify(f"로스터 '{state['roster']}'에 캐릭터가 없습니다.", type="warning")
         return
 
-    with ui.dialog() as dlg, ui.card().classes("w-[540px] max-w-[95vw] p-6 bg-slate-900 border border-indigo-700/60 rounded-xl shadow-2xl"):
-        ui.label("📦 Genit 상용 규격 에셋 내보내기").classes("text-lg font-bold text-indigo-300 mb-1")
-        ui.label("로컬 원본 에셋은 100% 무손실 보존하고, dist/genit/ 폴더로 규격 변환·해상도 통일하여 내보냅니다.").classes("text-xs text-slate-400 mb-4")
+    with ui.dialog() as dlg, ui.card().classes("w-[540px] max-w-[95vw] p-6 bg-white text-slate-900 border border-indigo-200 rounded-xl shadow-2xl"):
+        ui.label("📦 Genit 상용 규격 에셋 내보내기").classes("text-lg font-bold text-indigo-700 mb-1")
+        ui.label("로컬 원본 에셋은 100% 무손실 보존하고, dist/genit/ 폴더로 규격 변환·해상도 통일하여 내보냅니다.").classes("text-xs text-slate-600 mb-4")
 
         char_opts = {"__ALL__": f"🌟 로스터 전체 일괄 내보내기 ({len(chars)}명)"}
         for _, c, _ in chars:
@@ -97,10 +97,10 @@ def open_genit_export_dialog(state: Dict[str, Any]) -> None:
                 code_input_state["val"] = new_code
             _sync_code_visibility()
 
-        ui.label("1. 대상 캐릭터 선택").classes("text-xs font-bold text-amber-400 mb-1")
-        ui.select(options=char_opts, value="__ALL__", on_change=lambda e: on_dialog_char_change(e.value)).props("dense outlined dark options-dense").classes("w-full mb-3")
+        ui.label("1. 대상 캐릭터 선택").classes("text-xs font-bold text-indigo-700 mb-1")
+        ui.select(options=char_opts, value="__ALL__", on_change=lambda e: on_dialog_char_change(e.value)).props("dense outlined options-dense").classes("w-full mb-3")
 
-        ui.label("2. 경로·파일명 규격").classes("text-xs font-bold text-amber-400 mb-1")
+        ui.label("2. 경로·파일명 규격").classes("text-xs font-bold text-indigo-700 mb-1")
         ui.select(
             options={
                 "original_name": "✨ 폴더/원본파일명 유지 (예: aya/aya_000_평상.webp — v2.2 권장)",
@@ -108,15 +108,15 @@ def open_genit_export_dialog(state: Dict[str, Any]) -> None:
             },
             value="original_name",
             on_change=lambda e: (naming_state.update({"val": e.value}), _sync_code_visibility()),
-        ).props("dense outlined dark options-dense").classes("w-full mb-3")
+        ).props("dense outlined options-dense").classes("w-full mb-3")
 
         code_box = ui.column().classes("w-full mb-3 gap-1")
         with code_box:
-            ui.label("2-1. 캐릭터 코드 (2글자 대문자)").classes("text-xs font-bold text-amber-400")
-            code_input = ui.input(value=init_export_code, on_change=lambda e: code_input_state.update({"val": e.value.upper()})).props("dense outlined dark").classes("w-full font-mono font-bold")
+            ui.label("2-1. 캐릭터 코드 (2글자 대문자)").classes("text-xs font-bold text-indigo-700")
+            code_input = ui.input(value=init_export_code, on_change=lambda e: code_input_state.update({"val": e.value.upper()})).props("dense outlined").classes("w-full font-mono font-bold")
         code_box.set_visibility(False)
 
-        ui.label("3. 출력 해상도 통일").classes("text-xs font-bold text-amber-400 mb-1")
+        ui.label("3. 출력 해상도 통일").classes("text-xs font-bold text-indigo-700 mb-1")
         ui.select(
             options={
                 "1024x1536": "✨ 1024×1536 / 가로 1536×1024 통일 (권장 · 방향 자동 감지 고해상도)",
@@ -125,7 +125,7 @@ def open_genit_export_dialog(state: Dict[str, Any]) -> None:
             },
             value="1024x1536",
             on_change=lambda e: size_state.update({"val": e.value}),
-        ).props("dense outlined dark options-dense").classes("w-full mb-6")
+        ).props("dense outlined options-dense").classes("w-full mb-6")
 
         async def do_export():
             dlg.close()
@@ -134,38 +134,38 @@ def open_genit_export_dialog(state: Dict[str, Any]) -> None:
                 naming_state["val"], size_state["val"], code_input_state["val"],
             )
 
-        with ui.row().classes("w-full justify-end gap-2"):
-            ui.button("취소", on_click=dlg.close).props("flat color=slate-400")
-            ui.button("내보내기 실행", icon="check", on_click=do_export).props("unelevated color=indigo-500 font-bold")
+        with ui.row().classes("w-full justify-end gap-2 pt-3 border-t border-slate-200"):
+            ui.button("취소", on_click=dlg.close).props("outline color=grey-7 dense size=sm")
+            ui.button("내보내기 실행", icon="check", on_click=do_export).props("unelevated color=indigo-6 text-color=white dense size=sm font-bold")
     dlg.open()
 
 
 def _render_audit_row(r: Dict[str, Any], state: Dict[str, Any], dlg: Any, sync_queue_cb: Callable[[bool], None]) -> None:
     """에셋 전수 감사 테이블의 단일 캐릭터 행을 렌더링합니다."""
-    with ui.element("tr").classes("border-b border-slate-800/70 hover:bg-slate-800/40"):
-        ui.element("td").classes("p-2.5 font-mono font-bold text-amber-300")._text = r["prefix"]
-        ui.element("td").classes("p-2.5 text-slate-200 font-semibold")._text = r["name"]
-        ui.element("td").classes("p-2.5 font-mono text-slate-300")._text = f"{r['present_count']} / {r['expected_count']}"
+    with ui.element("tr").classes("border-b border-slate-200 hover:bg-slate-50"):
+        ui.element("td").classes("p-2.5 font-mono font-bold text-indigo-700")._text = r["prefix"]
+        ui.element("td").classes("p-2.5 text-slate-900 font-semibold")._text = r["name"]
+        ui.element("td").classes("p-2.5 font-mono text-slate-700")._text = f"{r['present_count']} / {r['expected_count']}"
 
         with ui.element("td").classes("p-2.5"):
             rate = r["completion_rate"]
-            color = "emerald" if rate >= 100 else ("amber" if rate >= 50 else "rose")
+            color = "emerald-7" if rate >= 100 else ("amber-7" if rate >= 50 else "rose-7")
             ui.badge(f"{rate}%", color=color).props("dense text-[10px]")
 
         with ui.element("td").classes("p-2.5"):
             orig_cnt = r["origin_count"]
             if orig_cnt > 0:
-                ui.badge(f"{orig_cnt}장 백업", color="cyan-800").props("dense text-[10px]")
+                ui.badge(f"{orig_cnt}장 백업", color="cyan-8").props("dense text-[10px]")
             else:
-                ui.label("-").classes("text-slate-500")
+                ui.label("-").classes("text-slate-400")
 
         missing: List[str] = r["missing_codes"]
         with ui.element("td").classes("p-2.5"):
             if not missing:
-                ui.label("✔ 완벽").classes("text-emerald-400 font-bold")
+                ui.label("✔ 완벽").classes("text-emerald-700 font-bold")
             else:
                 m_text = ",".join(missing[:4]) + (f".. (+{len(missing)-4})" if len(missing) > 4 else "")
-                ui.label(m_text).classes("font-mono text-rose-300 text-[11px]").tooltip(",".join(missing))
+                ui.label(m_text).classes("font-mono text-rose-600 text-[11px]").tooltip(",".join(missing))
 
         with ui.element("td").classes("p-2.5 text-right"):
             if missing:
@@ -180,7 +180,7 @@ def _render_audit_row(r: Dict[str, Any], state: Dict[str, Any], dlg: Any, sync_q
                     sync_queue_cb(True)
 
                 ui.button("⚡ 누락분 즉시 생성", on_click=trigger_missing).props(
-                    "unelevated dense size=xs color=amber-500 text-color=slate-950 font-bold"
+                    "unelevated dense size=xs color=amber-6 text-color=white font-bold"
                 ).tooltip("누락된 포즈들만 묶어서 즉시 생성합니다")
             else:
                 ui.label("완비").classes("text-slate-500 text-[11px]")
@@ -193,22 +193,22 @@ def open_audit_dialog(state: Dict[str, Any], sync_queue_cb: Callable[[bool], Non
         ui.notify(f"로스터 '{state['roster']}'에 감사할 캐릭터가 없습니다.", type="warning")
         return
 
-    with ui.dialog() as dlg, ui.card().classes("w-[900px] max-w-[95vw] max-h-[85vh] p-6 bg-slate-900 border border-emerald-700/60 rounded-xl shadow-2xl overflow-y-auto"):
-        with ui.row().classes("w-full justify-between items-center mb-4 pb-2 border-b border-slate-800"):
+    with ui.dialog() as dlg, ui.card().classes("w-[900px] max-w-[95vw] max-h-[85vh] p-6 bg-white text-slate-900 border border-emerald-200 rounded-xl shadow-2xl overflow-y-auto"):
+        with ui.row().classes("w-full justify-between items-center mb-4 pb-2 border-b border-slate-200"):
             with ui.row().classes("items-center gap-2"):
-                ui.icon("assessment", size="26px").classes("text-emerald-400")
-                ui.label(f"📊 '{state['roster']}' 에셋 전수 감사 리포트 (총 {len(reports)}명)").classes("text-lg font-bold text-slate-100")
-            ui.button(icon="close", on_click=dlg.close).props("flat dense round color=slate-400")
+                ui.icon("assessment", size="26px").classes("text-emerald-600")
+                ui.label(f"📊 '{state['roster']}' 에셋 전수 감사 리포트 (총 {len(reports)}명)").classes("text-lg font-bold text-slate-900")
+            ui.button(icon="close", on_click=dlg.close).props("flat dense round color=grey-7")
 
         with ui.element("table").classes("w-full border-collapse text-left text-xs mb-2"):
             with ui.element("thead"):
-                with ui.element("tr").classes("border-b border-slate-700 bg-slate-800/80"):
+                with ui.element("tr").classes("border-b-2 border-slate-300 bg-slate-100"):
                     for col_title, extra_cls in (
                         ("식별자", ""), ("이름", ""), ("보유 / 기대", ""),
                         ("완비율", ""), ("무검열 백업(_origin)", ""),
                         ("누락 포즈 코드", ""), ("원클릭 액션", " text-right"),
                     ):
-                        ui.element("th").classes(f"p-2.5 text-slate-300 font-bold{extra_cls}")._text = col_title
+                        ui.element("th").classes(f"p-2.5 text-slate-700 font-bold{extra_cls}")._text = col_title
             with ui.element("tbody"):
                 for r in reports:
                     _render_audit_row(r, state, dlg, sync_queue_cb)

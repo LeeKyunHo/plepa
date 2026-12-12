@@ -167,6 +167,8 @@ class CharacterSchema(BaseModel):
     sdxl_positive: Optional[str] = Field(default=None, description="SDXL 전용 추가 긍정 태그")
     sdxl_nude_positive: Optional[str] = Field(default=None, description="SDXL 탈의/누드 전용 긍정 태그")
     sdxl_negative: Optional[str] = Field(default=None, description="SDXL 전용 추가 부정 태그")
+    character_negative: Optional[str] = Field(default=None, description="캐릭터 공통 추가 부정 태그")
+    outfit_negative: Optional[str] = Field(default=None, description="기본 의상 전용 추가 부정 태그")
     ref_weight: float = Field(default=0.7, ge=0.0, le=1.0, description="IP-Adapter 참조 이미지 가중치")
     default_mode: Optional[str] = Field(default=None, description="기본 엔진 모드 (sdxl, flux, fast, quality 등)")
     outfits: Dict[str, str] = Field(default_factory=dict, description="테마 슬롯별 의상 프롬프트 맵")

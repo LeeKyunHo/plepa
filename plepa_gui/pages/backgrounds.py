@@ -23,10 +23,10 @@ def _update_bg_warnings(warning_box: Any, text: str) -> None:
     if not warnings:
         return
     with warning_box:
-        with ui.column().classes("w-full p-3 bg-amber-950/60 border border-amber-600/70 rounded-lg"):
-            ui.label("⚠️ 프롬프트 화질 저하 주의 경고").classes("text-xs font-bold text-amber-400")
+        with ui.column().classes("w-full p-3 bg-amber-50 border border-amber-300/70 rounded-lg"):
+            ui.label("⚠️ 프롬프트 화질 저하 주의 경고").classes("text-xs font-bold text-indigo-700")
             for warn_msg in warnings:
-                ui.label(f"• {warn_msg}").classes("text-xs text-amber-200")
+                ui.label(f"• {warn_msg}").classes("text-xs text-amber-800")
 
 
 def _open_new_preset_dialog(
@@ -34,9 +34,9 @@ def _open_new_preset_dialog(
     on_created: Callable[[], None],
 ) -> None:
     """신규 배경 프리셋 추가 모달 다이얼로그를 엽니다."""
-    with ui.dialog() as dialog, ui.card().classes("w-full max-w-md p-6 bg-slate-900 border border-slate-700"):
-        ui.label("✨ 신규 배경 프리셋").classes("text-lg font-bold text-amber-400 mb-3")
-        k_input = ui.input("프리셋 키 (예: shower, bedroom)").props("outlined dark dense").classes("w-full mb-4")
+    with ui.dialog() as dialog, ui.card().classes("w-full max-w-md p-6 bg-white border border-slate-300"):
+        ui.label("✨ 신규 배경 프리셋").classes("text-lg font-bold text-indigo-700 mb-3")
+        k_input = ui.input("프리셋 키 (예: shower, bedroom)").props("outlined dense").classes("w-full mb-4")
 
         def execute_add():
             k = k_input.value.strip().lower()
@@ -50,8 +50,8 @@ def _open_new_preset_dialog(
             on_created()
 
         with ui.row().classes("w-full justify-end gap-2"):
-            ui.button("취소", on_click=dialog.close).props("flat color=slate-400")
-            ui.button("추가", on_click=execute_add).props("unelevated color=amber-500 text-color=slate-950 font-bold")
+            ui.button("취소", on_click=dialog.close).props("flat color=grey-7")
+            ui.button("추가", on_click=execute_add).props("unelevated color=indigo-6 text-color=white font-bold")
 
     dialog.open()
 
@@ -71,15 +71,15 @@ def _render_preset_detail_card(
     state["current_prompt"] = prompt
 
     with detail_card:
-        with ui.row().classes("w-full justify-between items-center mb-4 pb-4 border-b border-slate-800"):
+        with ui.row().classes("w-full justify-between items-center mb-4 pb-4 border-b border-slate-200"):
             with ui.row().classes("items-center gap-3"):
-                ui.icon("wallpaper", size="28px").classes("text-amber-400")
+                ui.icon("wallpaper", size="28px").classes("text-indigo-700")
                 with ui.column().classes("gap-0"):
                     with ui.row().classes("items-center gap-2"):
-                        ui.label(f"배경 프리셋: '{key}'").classes("text-xl font-bold text-slate-100")
+                        ui.label(f"배경 프리셋: '{key}'").classes("text-xl font-bold text-slate-900")
                         if key in common_presets:
                             ui.badge("🌐 전체 프로젝트 공용", color="emerald-700").props("dense text-xs")
-                    ui.label(f"로스터: {state['selected_roster']}").classes("text-xs text-slate-400")
+                    ui.label(f"로스터: {state['selected_roster']}").classes("text-xs text-slate-600")
 
             with ui.row().classes("items-center gap-2"):
                 if key not in ("default", "none", "white_studio", "grey_studio"):
@@ -87,15 +87,15 @@ def _render_preset_detail_card(
                         "outline color=negative dense size=sm"
                     )
                 ui.button("저장", icon="save", on_click=lambda: on_save(key, prompt_input.value)).props(
-                    "unelevated color=amber-500 text-color=slate-950 font-bold px-4"
+                    "unelevated color=indigo-6 text-color=white font-bold px-4"
                 )
 
         if key in common_presets:
-            with ui.row().classes("w-full p-2.5 bg-emerald-950/40 border border-emerald-600/40 rounded-lg items-center gap-2 mb-3"):
-                ui.icon("info", size="18px").classes("text-emerald-400")
-                ui.label(f"공용 프리셋 안내: {common_presets[key].get('description', '')} (모든 로스터 공용)").classes("text-xs text-emerald-200")
+            with ui.row().classes("w-full p-2.5 bg-emerald-50 border border-emerald-300 rounded-lg items-center gap-2 mb-3"):
+                ui.icon("info", size="18px").classes("text-emerald-700")
+                ui.label(f"공용 프리셋 안내: {common_presets[key].get('description', '')} (모든 로스터 공용)").classes("text-xs text-emerald-800")
 
-        prompt_input = ui.textarea("배경 프롬프트 내용", value=prompt).props("outlined dark autogrow rows=5").classes("w-full font-mono text-sm mb-4")
+        prompt_input = ui.textarea("배경 프롬프트 내용", value=prompt).props("outlined autogrow rows=5").classes("w-full font-mono text-sm mb-4")
         warning_box = ui.column().classes("w-full")
         prompt_input.on("input", lambda e: _update_bg_warnings(warning_box, prompt_input.value))
         _update_bg_warnings(warning_box, prompt)
@@ -110,26 +110,26 @@ def render_backgrounds_page() -> None:
     common_presets = default_background_service.get_common_presets()
 
     with ui.row().classes("w-full max-w-7xl mx-auto p-6 gap-6 items-start"):
-        with ui.card().classes("w-80 bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-lg"):
-            ui.label("🖼️ 배경 프리셋").classes("text-lg font-bold text-slate-100 mb-2")
+        with ui.card().classes("w-80 bg-white border border-slate-200 p-4 rounded-xl shadow-lg"):
+            ui.label("🖼️ 배경 프리셋").classes("text-lg font-bold text-slate-900 mb-2")
             with ui.row().classes("w-full items-center justify-between mb-4"):
-                ui.label("로스터:").classes("text-xs text-slate-400 font-semibold")
+                ui.label("로스터:").classes("text-xs text-slate-600 font-semibold")
                 ui.select(
                     options=available_rosters,
                     value=state["selected_roster"],
                     on_change=lambda e: change_roster(e.value),
-                ).props("dense outlined dark options-dense").classes("w-44 text-sm")
+                ).props("dense outlined options-dense").classes("w-44 text-sm")
 
             presets_container = ui.column().classes("w-full gap-2 max-h-[500px] overflow-y-auto pr-1")
-            with ui.row().classes("w-full mt-4 pt-4 border-t border-slate-800 justify-between"):
+            with ui.row().classes("w-full mt-4 pt-4 border-t border-slate-200 justify-between"):
                 ui.button("신규 프리셋", icon="add", on_click=lambda: _open_new_preset_dialog(state, lambda: (refresh_presets(), render_detail()))).props(
-                    "outline color=amber-400 dense size=sm"
+                    "outline color=indigo-7 dense size=sm"
                 )
                 ui.button("새로고침", icon="refresh", on_click=lambda: refresh_presets()).props(
-                    "flat color=slate-400 dense size=sm"
+                    "flat color=grey-7 dense size=sm"
                 )
 
-        detail_card = ui.card().classes("flex-1 bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-lg min-h-[500px]")
+        detail_card = ui.card().classes("flex-1 bg-white border border-slate-200 p-6 rounded-xl shadow-lg min-h-[500px]")
 
     def change_roster(r_name: str) -> None:
         state["selected_roster"] = r_name
@@ -149,7 +149,7 @@ def render_backgrounds_page() -> None:
             for k in bgs.keys():
                 is_selected = k == state["selected_key"]
                 classes = "w-full p-2.5 rounded-lg cursor-pointer transition-all border justify-between items-center "
-                classes += "bg-amber-500/20 text-amber-300 border-amber-500/60 font-bold" if is_selected else "bg-slate-800/60 text-slate-200 border-transparent hover:bg-slate-800"
+                classes += "bg-indigo-50 text-indigo-700 border-indigo-300 font-bold" if is_selected else "bg-slate-50 text-slate-800 border-transparent hover:bg-slate-100"
                 with ui.row().classes(classes).on("click", lambda key=k: select_key(key)):
                     with ui.row().classes("items-center gap-2"):
                         ui.label(k).classes("text-sm")

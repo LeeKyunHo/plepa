@@ -1190,3 +1190,47 @@ def test_cunnilingus_and_sym_oral_between_thighs_backhead_composition():
             prompt=pose_109.prompt,
         )
         assert ok is True, reason
+
+
+def test_character_and_outfit_negative_injection():
+    """character_negative(항시)와 outfit_negative/negative_add(착의 기본 슬롯 한정) 병합·누드 격리를 검증합니다."""
+    base = CharacterConfig.from_dict({
+        "prefix": "tst",
+        "name": "Test",
+        "gender": "female",
+        "appearance": {
+            "face_and_hair": "long silver-white hair, straight long hair",
+            "physique": "slender, medium breasts",
+            "outfit": "pure white sweater, black shorts",
+        },
+        "sdxl_positive": "masterpiece BREAK 1girl, solo, long silver-white hair, pure white sweater, black shorts",
+        "sdxl_nude_positive": "masterpiece BREAK 1girl, solo, long silver-white hair, healthy natural fair skin",
+        "sdxl_negative": "lowres, worst quality",
+        "character_negative": "blue hair, ponytail",
+        "outfit_negative": "blue sweater, light blue",
+        "profiles": {
+            "p1": {
+                "description": "치어",
+                "outfit": "dark purple cheerleader top, white pleated miniskirt",
+                "sdxl_positive": "masterpiece BREAK 1girl, solo, long silver-white hair, (dark purple cropped cheerleader top:1.2), (white pleated miniskirt:1.2)",
+                "outfit_negative": "ponytail, text, blue skirt",
+            }
+        },
+    })
+    db = default_pose_service.load_pose_db(engine="sdxl", roster="campus")
+    pose_020 = db["020"]
+    pose_080 = db["080"]
+
+    p1 = base.with_profile("p1")
+    pos_clothed, neg_clothed, is_nude_c = assemble_sdxl_prompt(char=p1, pose=pose_020, bg_prompt="studio")
+    assert is_nude_c is False
+    assert "blue hair" in neg_clothed
+    assert "ponytail" in neg_clothed
+    assert "blue skirt" in neg_clothed
+    assert "blue sweater" not in neg_clothed
+    assert ":1.15)" in pos_clothed
+
+    _, neg_nude, is_nude_n = assemble_sdxl_prompt(char=p1, pose=pose_080, bg_prompt="bedroom")
+    assert is_nude_n is True
+    assert "blue hair" in neg_nude
+    assert "blue skirt" not in neg_nude

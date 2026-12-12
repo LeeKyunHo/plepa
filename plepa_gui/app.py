@@ -48,6 +48,8 @@ from plepa_gui.api_routes import (
     verify_optional_request_auth,
 )
 from plepa_gui.components.header import get_active_roster
+from plepa_gui.components.theme import apply_light_studio_theme
+from plepa_gui.thumb_cache import thumb_router
 from plepa_gui.pages.backgrounds import render_backgrounds_page
 from plepa_gui.pages.characters import render_characters_page
 from plepa_gui.pages.gallery import render_gallery_page
@@ -112,39 +114,40 @@ def setup_routes():
     register_optional_token_middleware(app)
     app.add_static_files("/projects_static", str(PROJECTS_DIR))
     app.include_router(api_router)
+    app.include_router(thumb_router)
     @ui.page("/")
     def index():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_gallery_page()
 
     @ui.page("/characters")
     def page_characters():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_characters_page()
 
     @ui.page("/poses")
     def page_poses():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_poses_page()
 
     @ui.page("/backgrounds")
     def page_backgrounds():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_backgrounds_page()
 
     @ui.page("/pose-sets")
     def page_pose_sets():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_pose_sets_page()
 
     @ui.page("/generate")
     def page_generate():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_generate_page()
 
     @ui.page("/gallery")
     def page_gallery():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_gallery_page()
 
     @app.get("/mobile", response_class=HTMLResponse)
@@ -176,17 +179,17 @@ def setup_routes():
 
     @ui.page("/settings")
     def page_settings():
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         render_settings_page()
 
     @ui.page("/view_image")
     def page_view_image(src: str = "", name: str = ""):
         """새 탭 전용 무손실 이미지 뷰어 (모바일 다운로드 튕김 방지 및 줌 지원)."""
-        ui.dark_mode().enable()
+        apply_light_studio_theme()
         ui.add_head_html("""
         <style>
-            body { margin: 0; background: #07090e; display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow: auto; }
-            .img-stage { max-width: 96vw; max-height: 92vh; width: auto; height: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8); cursor: zoom-in; }
+            body { margin: 0; background: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow: auto; }
+            .img-stage { max-width: 96vw; max-height: 92vh; width: auto; height: auto; object-fit: contain; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 20px 40px -12px rgba(15,23,42,0.18); cursor: zoom-in; background: #ffffff; }
             .img-stage.zoomed { max-width: none; max-height: none; cursor: zoom-out; }
         </style>
         <script>
@@ -197,13 +200,13 @@ def setup_routes():
         is_allowed_src = safe_src.startswith("/projects_static/") and ".." not in safe_src
         with ui.column().classes("w-full min-h-screen items-center justify-center p-2 gap-2"):
             if name:
-                ui.label(name).classes("text-xs text-slate-400 font-mono")
+                ui.label(name).classes("text-xs text-slate-600 font-mono font-semibold")
             if is_allowed_src:
                 escaped_src = html.escape(safe_src, quote=True)
                 escaped_name = html.escape(name, quote=True)
                 ui.html(f'<img src="{escaped_src}" alt="{escaped_name}" class="img-stage" onclick="toggleZoom(this)" title="클릭하여 확대/축소 토글" />')
             else:
-                ui.label("유효하지 않은 이미지 경로입니다.").classes("text-xs text-rose-400")
+                ui.label("유효하지 않은 이미지 경로입니다.").classes("text-xs text-rose-600")
 
 
 setup_routes()
@@ -216,7 +219,7 @@ def start_server(host: str = "0.0.0.0", port: int = 8080, reload: bool = False):
         port=port,
         title="PLEPA - 플에파 에셋 스튜디오",
         favicon="⚡",
-        dark=True,
+        dark=False,
         reload=reload,
         show=False,
     )

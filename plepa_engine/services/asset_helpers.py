@@ -11,7 +11,7 @@ import re
 import shutil
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from plepa_engine.services.repository import Repository
 
@@ -27,15 +27,18 @@ def _code_sort_key(k: str) -> Tuple[int, Any, Any]:
     return (2, k, 0)
 
 
-def scan_character_assets(asset_dir: Path, origin_dir: Path, prefix: str) -> List[Dict[str, Any]]:
-    """캐릭터 에셋 디렉터리를 스캔해 코드별 정렬된 메타데이터 목록을 반환합니다."""
-    if not asset_dir.is_dir():
-        return []
-
+def _collect_code_items(
+    files: Sequence[Path],
+    origin_dir: Path,
+    prefix: str,
+    *,
+    variant_key: str = "",
+) -> List[Dict[str, Any]]:
+    """파일 목록에서 코드별 최신 에셋 메타데이터 리스트를 구성합니다."""
     items_by_code: Dict[str, Dict[str, Any]] = {}
     pattern = re.compile(rf"^{re.escape(prefix)}_([A-Za-z0-9]+)(?:_(.*?))?(?:_censored)?\.(webp|png)$")
 
-    for f in sorted(asset_dir.rglob(f"{prefix}_*")):
+    for f in files:
         if not f.is_file():
             continue
         m = pattern.match(f.name)
@@ -49,6 +52,7 @@ def scan_character_assets(asset_dir: Path, origin_dir: Path, prefix: str) -> Lis
             items_by_code[code] = {
                 "code": code,
                 "label": raw_label,
+                "variant": variant_key,
                 "path": None,
                 "censored_path": None,
                 "origin_path": None,
@@ -76,6 +80,48 @@ def scan_character_assets(asset_dir: Path, origin_dir: Path, prefix: str) -> Lis
                         items_by_code[code]["censored_path"] = f
 
     return [v for _, v in sorted(items_by_code.items(), key=lambda x: _code_sort_key(x[0])) if v["path"] is not None]
+
+
+def scan_character_assets(asset_dir: Path, origin_dir: Path, prefix: str) -> List[Dict[str, Any]]:
+    """캐릭터 에셋 디렉터리를 스캔해 코드별 정렬된 메타데이터 목록을 반환합니다."""
+    if not asset_dir.is_dir():
+        return []
+    return _collect_code_items(sorted(asset_dir.rglob(f"{prefix}_*")), origin_dir, prefix)
+
+
+def scan_character_variant_groups(
+    asset_dir: Path,
+    origin_dir: Path,
+    prefix: str,
+    profile_order: Optional[Sequence[str]] = None,
+) -> List[Tuple[str, List[Dict[str, Any]]]]:
+    """`ckpt_*` 변형(멀티 의상·체크포인트)별로 에셋을 분리 스캔해 정렬된 `(variant_key, items)` 목록을 반환합니다."""
+    if not asset_dir.is_dir():
+        return []
+    buckets: Dict[str, List[Path]] = {}
+    for f in sorted(asset_dir.rglob(f"{prefix}_*")):
+        if not f.is_file():
+            continue
+        rel_parts = f.relative_to(asset_dir).parts
+        v_key = rel_parts[0][5:] if (len(rel_parts) > 1 and rel_parts[0].startswith("ckpt_")) else ""
+        buckets.setdefault(v_key, []).append(f)
+
+    ordered_keys: List[str] = []
+    if "" in buckets:
+        ordered_keys.append("")
+    for pk in (profile_order or ()):
+        if pk in buckets and pk not in ordered_keys:
+            ordered_keys.append(pk)
+    for k in sorted(buckets):
+        if k not in ordered_keys:
+            ordered_keys.append(k)
+
+    out: List[Tuple[str, List[Dict[str, Any]]]] = []
+    for k in ordered_keys:
+        items = _collect_code_items(buckets[k], origin_dir, prefix, variant_key=k)
+        if items:
+            out.append((k, items))
+    return out
 
 
 def move_asset_bundle_to_trash(repo: Repository, file_path: Path) -> Dict[str, Any]:

@@ -50,17 +50,17 @@ def render_option_controls(
     numeric_specs = [s for s in specs if s.get("widget") in ("int", "float")]
     text_specs = [s for s in specs if s.get("widget") == "text"]
 
-    with ui.row().classes("w-full items-center gap-3 p-3 bg-slate-800/40 rounded-lg border border-slate-700/50 mb-3 flex-wrap"):
+    with ui.row().classes("w-full items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200 mb-3 flex-wrap"):
         for spec in checkbox_specs:
             f = spec["field"]
             ui.checkbox(
                 spec["label"],
                 value=bool(state.get(f, spec["default"])),
                 on_change=lambda e, field=f: on_change(field, e.value, False),
-            ).props("dark dense").tooltip(spec["tooltip"])
+            ).props("dense").classes("text-slate-800").tooltip(spec["tooltip"])
 
     if select_specs or numeric_specs:
-        with ui.row().classes("w-full items-center gap-3 p-2.5 bg-slate-800/30 rounded-lg border border-slate-700/40 mb-3 flex-wrap"):
+        with ui.row().classes("w-full items-center gap-3 p-2.5 bg-slate-50 rounded-lg border border-slate-200 mb-3 flex-wrap"):
             for spec in select_specs:
                 f = spec["field"]
                 ui.select(
@@ -68,7 +68,7 @@ def render_option_controls(
                     value=state.get(f, spec["default"]),
                     label=spec["label"],
                     on_change=lambda e, field=f: on_change(field, e.value, True),
-                ).props("dense outlined dark options-dense").classes("w-44 text-xs").tooltip(spec["tooltip"])
+                ).props("dense outlined options-dense").classes("w-44 text-xs").tooltip(spec["tooltip"])
 
             for spec in numeric_specs:
                 f = spec["field"]
@@ -82,11 +82,11 @@ def render_option_controls(
                     step=step,
                     placeholder="자동/미지정",
                     on_change=lambda e, field=f: on_change(field, e.value, False),
-                ).props("dense outlined dark clearable").classes("w-36 text-xs").tooltip(spec["tooltip"])
+                ).props("dense outlined clearable").classes("w-36 text-xs").tooltip(spec["tooltip"])
 
     if text_specs:
         with ui.expansion("고급 프롬프트 · LoRA · 태그 오버라이드", icon="tune").classes(
-            "w-full bg-slate-800/30 rounded-lg border border-slate-700/40 mb-6 text-xs text-slate-300"
+            "w-full bg-slate-50 rounded-lg border border-slate-200 mb-6 text-xs text-slate-700"
         ):
             with ui.row().classes("w-full gap-3 p-2 flex-wrap"):
                 for spec in text_specs:
@@ -96,4 +96,4 @@ def render_option_controls(
                         value=state.get(f) or "",
                         placeholder=spec.get("placeholder", ""),
                         on_change=lambda e, field=f: on_change(field, e.value or None, False),
-                    ).props("dense outlined dark clearable").classes("w-56 text-xs").tooltip(spec["tooltip"])
+                    ).props("dense outlined clearable").classes("w-56 text-xs").tooltip(spec["tooltip"])

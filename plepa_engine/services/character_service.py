@@ -223,6 +223,8 @@ class CharacterService:
                 "sdxl_positive": src_char.sdxl_positive,
                 "sdxl_nude_positive": src_char.sdxl_nude_positive,
                 "sdxl_negative": src_char.sdxl_negative,
+                "character_negative": src_char.character_negative,
+                "outfit_negative": src_char.outfit_negative,
                 "ref_weight": src_char.ref_weight,
                 "default_mode": src_char.default_mode,
                 "outfits": dict(src_char.outfits),

@@ -15,6 +15,7 @@ from plepa_engine.config import DEFAULT_ROSTER, PROJECTS_DIR
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.job_manager import global_job_manager
+from plepa_gui.pages.gallery_parts.cache import invalidate_roster_cache
 from plepa_gui.api_file_ops import (
     atomic_copy_file as _atomic_copy_file,
     atomic_save_webp as _atomic_save_webp,
@@ -74,6 +75,7 @@ async def api_delete_asset(req: DeleteAssetRequest) -> Dict[str, Any]:
     if not target_path.is_file():
         raise HTTPException(status_code=404, detail=f"에셋 파일을 찾을 수 없습니다: {req.rel_path}")
     res = default_asset_service.delete_asset_bundle(target_path)
+    invalidate_roster_cache(req.rel_path.split("/")[0] if "/" in req.rel_path else None)
     return {"success": res["success"], "data": res}
 
 
@@ -83,6 +85,8 @@ async def api_undo_delete(req: UndoAssetRequest) -> Dict[str, Any]:
     ok = default_asset_service.restore_asset_bundle(req.moved)
     if not ok and req.moved:
         raise HTTPException(status_code=400, detail="복원할 수 없는 경로 또는 존재하지 않는 파일입니다.")
+    if ok:
+        invalidate_roster_cache()
     return {"success": ok}
 
 
@@ -127,6 +131,7 @@ async def api_restore_origin(req: RestoreOriginAssetRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail=f"원본(_origin) 파일을 찾을 수 없습니다: {req.rel_path}")
 
     _atomic_copy_file(origin_path, target_path)
+    invalidate_roster_cache(req.roster or (req.rel_path.split("/")[0] if "/" in req.rel_path else None))
     return {
         "success": True,
         "rel_path": req.rel_path,
@@ -147,7 +152,9 @@ async def api_reapply_censor(req: ReapplyCensorAssetRequest) -> Dict[str, Any]:
     if origin_path is None:
         raise HTTPException(status_code=404, detail=f"원본(_origin) 파일을 찾을 수 없습니다: {req.rel_path}")
 
-    return execute_reapply_censor(req, target_path, origin_path, PROJECTS_DIR)
+    result = execute_reapply_censor(req, target_path, origin_path, PROJECTS_DIR)
+    invalidate_roster_cache(req.roster or (req.rel_path.split("/")[0] if "/" in req.rel_path else None))
+    return result
 
 
 @api_router.post("/retouch")
@@ -159,7 +166,9 @@ async def api_retouch_asset(req: RetouchAssetRequest) -> Dict[str, Any]:
     _ensure_not_origin_target(target_path)
     if not target_path.is_file():
         raise HTTPException(status_code=404, detail=f"에셋 파일을 찾을 수 없습니다: {req.rel_path}")
-    return execute_retouch_asset(req, target_path)
+    result = execute_retouch_asset(req, target_path)
+    invalidate_roster_cache(req.roster or (req.rel_path.split("/")[0] if "/" in req.rel_path else None))
+    return result
 
 
 __all__ = [

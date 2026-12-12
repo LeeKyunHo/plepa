@@ -167,6 +167,8 @@ class CharacterConfig:
     sdxl_positive: Optional[str] = None
     sdxl_nude_positive: Optional[str] = None
     sdxl_negative: Optional[str] = None
+    character_negative: str = ""
+    outfit_negative: str = ""
     ref_weight: float = 0.7
     outfits: Dict[str, str] = field(default_factory=dict)
     profiles: Dict[str, Dict[str, Any]] = field(default_factory=dict)
@@ -224,9 +226,22 @@ class CharacterConfig:
         pos_override = prof.get("sdxl_positive") or prof.get("positive")
         if pos_override:
             self.sdxl_positive = str(pos_override).strip()
+        nude_override = prof.get("sdxl_nude_positive") or prof.get("nude_positive")
+        if nude_override:
+            self.sdxl_nude_positive = str(nude_override).strip()
         neg_override = prof.get("sdxl_negative") or prof.get("negative")
         if neg_override:
             self.sdxl_negative = str(neg_override).strip()
+        char_neg_add = str(prof.get("character_negative") or "").strip()
+        if char_neg_add:
+            self.character_negative = f"{self.character_negative}, {char_neg_add}" if self.character_negative else char_neg_add
+        outfit_neg_add = str(prof.get("outfit_negative") or prof.get("negative_add") or "").strip()
+        if outfit_neg_add:
+            self.outfit_negative = outfit_neg_add
+        elif "outfit" in prof or pos_override:
+            self.outfit_negative = ""
+        if "outfits" in prof and isinstance(prof["outfits"], dict):
+            self.outfits = {**self.outfits, **{str(k): str(v) for k, v in prof["outfits"].items()}}
             
         # 3. LoRA / 가중치 오버라이드
         if "ref_weight" in prof:
@@ -265,6 +280,8 @@ class CharacterConfig:
         sdxl_pos = data.get("sdxl_positive") or data.get("positive")
         sdxl_nude_pos = data.get("sdxl_nude_positive")
         sdxl_neg = data.get("sdxl_negative") or data.get("negative")
+        char_neg = str(data.get("character_negative") or "").strip()
+        outfit_neg = str(data.get("outfit_negative") or data.get("negative_add") or "").strip()
         ref_weight = float(data.get("ref_weight", 0.7))
         profiles_raw = data.get("profiles") or data.get("_profiles") or {}
         default_mode = data.get("default_mode")
@@ -283,6 +300,8 @@ class CharacterConfig:
             sdxl_positive=sdxl_pos,
             sdxl_nude_positive=sdxl_nude_pos,
             sdxl_negative=sdxl_neg,
+            character_negative=char_neg,
+            outfit_negative=outfit_neg,
             ref_weight=ref_weight,
             outfits=outfits_raw,
             profiles=dict(profiles_raw) if isinstance(profiles_raw, dict) else {},

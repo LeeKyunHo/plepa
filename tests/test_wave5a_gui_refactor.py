@@ -171,3 +171,107 @@ def test_gui_public_facade_exports_intact():
     ):
         for fn_name in fn_names:
             assert hasattr(mod, fn_name), f"{mod.__name__} 공개 심볼 누락: {fn_name}"
+
+
+def test_gallery_thumb_cache_filter_html_grid_and_2d_nav(tmp_path, monkeypatch):
+    """/api/thumb 280px 캐시·경로 검증, 하이브리드 포즈 필터, 단일 HTML 그리드, 2D 라이트박스 이동을 검증합니다."""
+    import asyncio
+    from fastapi import HTTPException
+    from PIL import Image
+    import plepa_gui.thumb_cache as tc
+    from plepa_engine.models import PoseEntry
+    from plepa_gui.pages.gallery_parts.filter_logic import (
+        apply_persisted_filter_state,
+        extract_persisted_filter_state,
+        filter_matrix_pose_codes,
+        paginate_items,
+        resolve_visible_matrix_codes,
+    )
+    from plepa_gui.pages.gallery_parts.html_grid import build_matrix_html
+    from plepa_gui.pages.gallery_parts.lightbox import _step_nav_grid
+
+    # 1. /api/thumb 리사이즈 + 캐시 + 경로 탈출 차단 검증
+    proj_dir = tmp_path / "projects"
+    cache_dir = tmp_path / "thumb_cache"
+    img_dir = proj_dir / "demo" / "assets" / "aya" / "01_normal"
+    img_dir.mkdir(parents=True)
+    img_p = img_dir / "aya_020_윙크브이.webp"
+    Image.new("RGB", (832, 1216), (220, 120, 140)).save(img_p, "WEBP")
+
+    monkeypatch.setattr(tc, "PROJECTS_DIR", proj_dir)
+    monkeypatch.setattr(tc, "THUMB_CACHE_DIR", cache_dir)
+    out_thumb = asyncio.run(tc.get_or_create_thumbnail("demo/assets/aya/01_normal/aya_020_윙크브이.webp", width=280))
+    assert out_thumb.is_file()
+    with Image.open(out_thumb) as th:
+        assert th.width == 280
+        assert th.height == 409
+    try:
+        asyncio.run(tc.get_or_create_thumbnail("../secret.webp", width=280))
+        raise AssertionError("경로 탈출 차단 실패")
+    except HTTPException as exc:
+        assert exc.status_code == 400
+
+    # 2. 하이브리드 포즈 필터·핀·페이지네이션·localStorage 직렬화 검증
+    all_poses = {
+        "000": PoseEntry(code="000", section="emotions", label="평상", prompt="neutral"),
+        "020": PoseEntry(code="020", section="poses", label="윙크브이", prompt="wink"),
+        "025": PoseEntry(code="025", section="poses", label="소파유혹", prompt="sofa"),
+        "088": PoseEntry(code="088", section="h_scenes", label="후배위", prompt="doggy"),
+    }
+    scope = {
+        "char_counts": {"aya": 2},
+        "existing_codes": ["000", "020"],
+        "matched_codes_by_set": {"all": ["000", "020"]},
+        "set_options": {"all": "전체 (2종)"},
+    }
+    st = {
+        "selected_chars": ["aya"],
+        "pose_set": "all",
+        "pose_section": "all",
+        "search_query": "020,088",
+        "picked_codes": [],
+        "pinned_codes": ["020"],
+        "pin_only": False,
+        "status_filter": "all",
+        "thumb_size": "lg",
+    }
+    assert filter_matrix_pose_codes(st, scope, all_poses) == ["020", "088"]
+    st["status_filter"] = "missing"
+    missing_candidates = filter_matrix_pose_codes(st, scope, all_poses)
+    assert missing_candidates == ["020", "088"]
+    assert resolve_visible_matrix_codes(missing_candidates, [{"prefix": "aya", "cells": {"020": img_p}}], st) == ["088"]
+    st.update({"status_filter": "generated", "search_query": "", "pin_only": True})
+    assert filter_matrix_pose_codes(st, scope, all_poses) == ["020"]
+    page_items, cur_p, tot_p = paginate_items(["000", "020", "025", "088"], page=2, page_size=2)
+    assert (page_items, cur_p, tot_p) == (["025", "088"], 2, 2)
+
+    persisted = extract_persisted_filter_state(st)
+    restored = {"selected_chars": [], "pinned_codes": [], "pin_only": False}
+    assert apply_persisted_filter_state(restored, persisted, scope) is True
+    assert restored["pinned_codes"] == ["020"]
+    assert restored["thumb_size"] == "lg"
+
+    # 3. 단일 HTML 매트릭스 + lazy/content-visibility + 2D 네비게이션 검증
+    img_025 = img_dir / "aya_025_소파유혹.webp"
+    img_b_020 = proj_dir / "demo" / "assets" / "har" / "01_normal" / "har_020_윙크브이.webp"
+    img_b_020.parent.mkdir(parents=True, exist_ok=True)
+    img_025.write_bytes(img_p.read_bytes())
+    img_b_020.write_bytes(img_p.read_bytes())
+
+    monkeypatch.setattr("plepa_gui.pages.gallery_parts.html_grid.PROJECTS_DIR", proj_dir)
+    monkeypatch.setattr("plepa_gui.pages.gallery_parts.data_helpers.PROJECTS_DIR", proj_dir)
+    rows = [
+        {"prefix": "aya", "variant_key": "", "variant_desc": "", "cells": {"020": img_p, "025": img_025}},
+        {"prefix": "har", "variant_key": "", "variant_desc": "", "cells": {"020": img_b_020}},
+    ]
+    html_str, paths, _ = build_matrix_html(rows, ["020", "025"], all_poses, {"aya": "아야", "har": "하루"}, {}, "code_asc", ["020"], {}, thumb_size="lg")
+    assert len(paths) == 3
+    assert "thumb-lg" in html_str
+    assert 'loading="lazy" decoding="async"' in html_str
+    assert "/api/thumb?rel=" in html_str
+    assert 'data-cell-idx="0"' in html_str
+    assert 'data-pin-code="020"' in html_str
+
+    nav_grid = {"rows": rows, "codes": ["020", "025"]}
+    assert _step_nav_grid(nav_grid, img_p, 0, 1) == img_025
+    assert _step_nav_grid(nav_grid, img_p, 1, 0) == img_b_020

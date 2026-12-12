@@ -100,8 +100,8 @@ def resolve_state_pose_codes(state: Dict[str, Any]) -> List[str]:
 
 def render_pose_quick_pack_bar(select_genit_set: Callable[[str, str], None]) -> None:
     """V3 상용 표준 퀵 셀렉트 버튼 바를 렌더링합니다."""
-    with ui.row().classes("w-full items-center gap-1.5 p-1.5 bg-indigo-950/40 border border-indigo-700/50 rounded-lg mb-2 flex-wrap"):
-        ui.label("👑 V3 표준 팩:").classes("text-[11px] font-bold text-indigo-300 mr-1")
+    with ui.row().classes("w-full items-center gap-1.5 p-1.5 bg-indigo-50 border border-indigo-700/50 rounded-lg mb-2 flex-wrap"):
+        ui.label("👑 V3 표준 팩:").classes("text-[11px] font-bold text-indigo-700 mr-1")
         ui.button("🎀 오토코노코 108", on_click=lambda: select_genit_set("oto_108", "오토코노코 108종 풀패키지")).props("unelevated dense size=xs color=pink-600 text-color=white font-bold").tooltip("000~052, 060~079(활성), 150~194, 200~202 (오토코노코 108종 표준)")
         ui.button("☀️ 일상 53종", on_click=lambda: select_genit_set("v3_daily_53", "일상·감정·이벤트 53종 (000~052)")).props("unelevated dense size=xs color=sky-600 text-color=white font-bold").tooltip("감정(20) + 일상포즈(20) + 이벤트(13)")
         ui.button("여성 100종", on_click=lambda: select_genit_set("unified_100", "여성 100종 표준 패키지")).props("unelevated dense size=xs color=indigo-500 text-color=white font-bold").tooltip("감정(20) + 일상(20) + 이벤트(8) + 로맨스/봉사(14) + H씬(38)")
@@ -115,25 +115,25 @@ def render_pose_quick_pack_bar(select_genit_set: Callable[[str, str], None]) -> 
 
 def build_status_preview_widgets() -> Dict[str, Any]:
     """우측 실시간 진행 현황 및 라이브 프리뷰 위젯 딕셔너리를 생성합니다."""
-    ui.label("📊 실시간 생성 현황 & 라이브 프리뷰").classes("text-xl font-bold text-slate-100 mb-3")
+    ui.label("📊 실시간 생성 현황 & 라이브 프리뷰").classes("text-xl font-bold text-slate-900 mb-3")
     with ui.row().classes("w-full items-center justify-between mb-2"):
-        status_label = ui.label("대기 중").classes("text-sm font-semibold text-slate-400")
-        progress_text = ui.label("0 / 0 (0%)").classes("text-sm font-mono text-amber-400")
+        status_label = ui.label("대기 중").classes("text-sm font-semibold text-slate-600")
+        progress_text = ui.label("0 / 0 (0%)").classes("text-sm font-mono text-indigo-700")
 
-    progress_bar = ui.linear_progress(value=0.0).props("color=amber-400 size=10px stripe").classes("rounded mb-4")
-    preview_container = ui.card().classes("w-full bg-slate-950/70 border border-slate-800 p-3 rounded-lg mb-4 flex flex-row items-center gap-4")
-    preview_img = ui.image().classes("w-28 h-40 object-cover rounded shadow border border-slate-700")
+    progress_bar = ui.linear_progress(value=0.0).props("color=indigo-7 size=10px stripe").classes("rounded mb-4")
+    preview_container = ui.card().classes("w-full bg-slate-50 border border-slate-200 p-3 rounded-lg mb-4 flex flex-row items-center gap-4")
+    preview_img = ui.image().classes("w-28 h-40 object-cover rounded shadow border border-slate-300")
     with ui.column().classes("flex-1 gap-1 text-xs"):
         with ui.row().classes("w-full justify-between items-center"):
-            preview_title = ui.label("생성 대기 중").classes("text-sm font-bold text-amber-300")
-            ui.button("🎨 갤러리 열기 (최신순)", icon="collections", on_click=lambda: ui.navigate.to("/gallery")).props("flat dense size=xs color=amber-400 font-bold").tooltip("새로 생성된 이미지를 최신순으로 갤러리에서 즉시 검수합니다.")
-        preview_seed = ui.label("Seed: -").classes("font-mono text-slate-400")
-        preview_file = ui.label("파일명: -").classes("font-mono text-slate-400 truncate max-w-[280px]")
-        preview_time = ui.label("소요 시간: -").classes("text-emerald-400")
+            preview_title = ui.label("생성 대기 중").classes("text-sm font-bold text-indigo-700")
+            ui.button("🎨 갤러리 열기 (최신순)", icon="collections", on_click=lambda: ui.navigate.to("/gallery")).props("flat dense size=xs color=indigo-7 font-bold").tooltip("새로 생성된 이미지를 최신순으로 갤러리에서 즉시 검수합니다.")
+        preview_seed = ui.label("Seed: -").classes("font-mono text-slate-600")
+        preview_file = ui.label("파일명: -").classes("font-mono text-slate-600 truncate max-w-[280px]")
+        preview_time = ui.label("소요 시간: -").classes("text-emerald-700")
     preview_container.set_visibility(False)
 
-    ui.label("생성 로그:").classes("text-xs font-semibold text-slate-400 mb-1")
-    log_box = ui.column().classes("w-full h-80 overflow-y-auto bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-xs text-slate-300 gap-1")
+    ui.label("생성 로그:").classes("text-xs font-semibold text-slate-600 mb-1")
+    log_box = ui.column().classes("w-full h-80 overflow-y-auto bg-slate-50 p-3 rounded-lg border border-slate-200 font-mono text-xs text-slate-700 gap-1")
     return {
         "status_label": status_label,
         "progress_text": progress_text,
@@ -188,7 +188,7 @@ def sync_generate_status_widgets(widgets: Dict[str, Any], rendered_log_count: in
         with widgets["log_box"]:
             for entry in logs[rendered_log_count:]:
                 ui.label(f"[{entry['timestamp']}] {entry['text']}").classes(
-                    "text-emerald-400" if entry["success"] else "text-rose-400"
+                    "text-emerald-700" if entry["success"] else "text-rose-600"
                 )
         return len(logs)
     return rendered_log_count

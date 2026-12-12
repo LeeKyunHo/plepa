@@ -65,7 +65,7 @@ def _create_selection_callbacks(
                     f"{c.name} ({c.prefix})",
                     value=(c.prefix in state["selected_chars"]),
                     on_change=lambda e, p=c.prefix: _on_char_checkbox_change(p, bool(e.value)),
-                ).props("dark dense").classes("text-xs text-slate-200")
+                ).props("dense").classes("text-xs text-slate-800")
 
     def auto_match_background() -> None:
         try:
@@ -98,14 +98,14 @@ def _create_selection_callbacks(
                     options=set_options,
                     value=state["selected_pose_set"],
                     on_change=lambda e: (state.update({"selected_pose_set": e.value}), auto_match_background()),
-                ).props("outlined dark dense options-dense").classes("w-full text-sm")
+                ).props("outlined dense options-dense").classes("w-full text-sm")
             else:
                 state["pose_selection_mode"] = "custom"
                 ui.input(
                     "포즈 표현식 (예: all, 000..019, 020,027,080, sample10)",
                     value=state["custom_pose_expr"],
                     on_change=lambda e: state.update({"custom_pose_expr": e.value}),
-                ).props("outlined dark dense").classes("w-full text-sm")
+                ).props("outlined dense").classes("w-full text-sm")
 
     def select_all_chars(select: bool) -> None:
         chars = default_character_service.list_characters(roster=state["roster"])
@@ -142,7 +142,7 @@ def _create_selection_callbacks(
                 value=state["sdxl_ckpt"],
                 label=lbl,
                 on_change=lambda e: state.update({"sdxl_ckpt": e.value}),
-            ).props("dense outlined dark options-dense use-input new-value-mode=add-unique").classes("w-full text-xs").tooltip(
+            ).props("dense outlined options-dense use-input new-value-mode=add-unique").classes("w-full text-xs").tooltip(
                 "ComfyUI models/checkpoints 폴더 내 모델을 선택하거나 직접 입력합니다."
             )
         widgets["config_badge"].set_text(format_config_badge_text())
@@ -237,44 +237,44 @@ def render_generate_page() -> None:
     cbs = _create_generate_callbacks(state, widgets, discovered_models, ckpt_options, log_state)
 
     with ui.row().classes("w-full max-w-7xl mx-auto p-6 gap-6 items-start"):
-        with ui.card().classes("w-[520px] bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-lg"):
-            ui.label("⚡ 배치 생성 설정").classes("text-xl font-bold text-slate-100 mb-4")
+        with ui.card().classes("w-[520px] bg-white border border-slate-200 p-6 rounded-xl shadow-lg"):
+            ui.label("⚡ 배치 생성 설정").classes("text-xl font-bold text-slate-900 mb-4")
             with ui.row().classes("w-full items-center justify-between mb-1"):
-                ui.label("1. 대상 캐릭터 선택").classes("text-xs font-bold text-amber-400")
+                ui.label("1. 대상 캐릭터 선택").classes("text-xs font-bold text-indigo-700")
                 with ui.row().classes("gap-1"):
-                    ui.button("전체 선택", icon="done_all", on_click=lambda: cbs["select_all_chars"](True)).props("flat dense size=xs color=amber-400").tooltip("현재 로스터의 모든 캐릭터 선택")
-                    ui.button("선택 해제", icon="remove_done", on_click=lambda: cbs["select_all_chars"](False)).props("flat dense size=xs color=slate-400").tooltip("선택 해제")
+                    ui.button("전체 선택", icon="done_all", on_click=lambda: cbs["select_all_chars"](True)).props("flat dense size=xs color=indigo-7").tooltip("현재 로스터의 모든 캐릭터 선택")
+                    ui.button("선택 해제", icon="remove_done", on_click=lambda: cbs["select_all_chars"](False)).props("flat dense size=xs color=grey-7").tooltip("선택 해제")
 
             with ui.row().classes("w-full items-center justify-between mb-2"):
-                ui.label("로스터:").classes("text-xs text-slate-400")
-                ui.select(options=available_rosters, value=state["roster"], on_change=lambda e: cbs["on_roster_changed"](e.value)).props("dense outlined dark options-dense").classes("w-48 text-sm")
+                ui.label("로스터:").classes("text-xs text-slate-600")
+                ui.select(options=available_rosters, value=state["roster"], on_change=lambda e: cbs["on_roster_changed"](e.value)).props("dense outlined options-dense").classes("w-48 text-sm")
 
-            widgets["chars_box"] = ui.column().classes("w-full max-h-36 overflow-y-auto bg-slate-800/40 p-2 rounded border border-slate-700/50 mb-4")
+            widgets["chars_box"] = ui.column().classes("w-full max-h-36 overflow-y-auto bg-slate-50 p-2 rounded border border-slate-200 mb-4")
 
             with ui.row().classes("w-full items-center justify-between mb-1"):
-                ui.label("2. 포즈 선택").classes("text-xs font-bold text-amber-400")
+                ui.label("2. 포즈 선택").classes("text-xs font-bold text-indigo-700")
                 with ui.row().classes("gap-1"):
-                    ui.button("🌟 10대 골든 (sample10)", icon="star", on_click=lambda: cbs["select_genit_set"]("sample10", "10대 대표 골든 샘플러")).props("unelevated dense size=xs color=amber-500 text-color=slate-950 font-bold").tooltip("000, 020, 034, 044, 048, 060, 067, 088, 130, 131 (10대 대표 골든 샘플러)")
+                    ui.button("🌟 10대 골든 (sample10)", icon="star", on_click=lambda: cbs["select_genit_set"]("sample10", "10대 대표 골든 샘플러")).props("unelevated dense size=xs color=indigo-6 text-color=white font-bold").tooltip("000, 020, 034, 044, 048, 060, 067, 088, 130, 131 (10대 대표 골든 샘플러)")
                     ui.button("🏫 캠퍼스 108종", icon="school", on_click=lambda: cbs["select_genit_set"]("campus_108", "캠퍼스 108종 풀패키지")).props("unelevated dense size=xs color=amber-500/20 text-color=amber-300 border border-amber-500/40").tooltip("000~052, 060~079(활성), 080~124, 130~132 (108종 풀패키지, 오토코노코 자동 +70 대칭)")
 
             render_pose_quick_pack_bar(cbs["select_genit_set"])
 
             with ui.row().classes("w-full gap-4 mb-2"):
-                widgets["mode_set_btn"] = ui.radio(["포즈 세트 사용", "코드 직접 입력"], value="포즈 세트 사용", on_change=lambda e: cbs["on_pose_mode_changed"](e.value)).props("dark inline dense")
+                widgets["mode_set_btn"] = ui.radio(["포즈 세트 사용", "코드 직접 입력"], value="포즈 세트 사용", on_change=lambda e: cbs["on_pose_mode_changed"](e.value)).props("inline dense")
             widgets["pose_mode_container"] = ui.column().classes("w-full mb-3")
 
-            with ui.row().classes("w-full p-2.5 bg-emerald-950/40 border border-emerald-600/40 rounded-lg items-center gap-2 mb-4"):
-                ui.icon("check_circle", size="18px").classes("text-emerald-400")
-                ui.label("기본 동작: 이미 있는 이미지는 자동 건너뛰고 누락된 포즈만 채웁니다.").classes("text-[11px] text-emerald-200")
+            with ui.row().classes("w-full p-2.5 bg-emerald-50 border border-emerald-300 rounded-lg items-center gap-2 mb-4"):
+                ui.icon("check_circle", size="18px").classes("text-emerald-700")
+                ui.label("기본 동작: 이미 있는 이미지는 자동 건너뛰고 누락된 포즈만 채웁니다.").classes("text-[11px] text-emerald-800")
 
             with ui.row().classes("w-full items-center justify-between mb-1"):
-                ui.label("3. 모델 및 보정 옵션").classes("text-xs font-bold text-amber-400")
-                widgets["config_badge"] = ui.label("").classes("text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30")
+                ui.label("3. 모델 및 보정 옵션").classes("text-xs font-bold text-indigo-700")
+                widgets["config_badge"] = ui.label("").classes("text-xs font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-amber-500/30")
 
             with ui.row().classes("w-full gap-4 mb-2 items-center"):
                 ui.badge("SDXL 공식 엔진", color="emerald-700").props("dense text-xs")
-                widgets["bg_sel"] = ui.select(options=bg_options, value=state["bg_preset"], label="배경 프리셋", on_change=lambda e: state.update({"bg_preset": e.value})).props("dense outlined dark options-dense").classes("flex-1")
-                ui.button("🎯", on_click=lambda: cbs["auto_match_background"]()).props("flat dense color=amber-400").tooltip("선택된 포즈에 맞는 배경 자동 매칭 (로스터별 최적화)")
+                widgets["bg_sel"] = ui.select(options=bg_options, value=state["bg_preset"], label="배경 프리셋", on_change=lambda e: state.update({"bg_preset": e.value})).props("dense outlined options-dense").classes("flex-1")
+                ui.button("🎯", on_click=lambda: cbs["auto_match_background"]()).props("flat dense color=indigo-7").tooltip("선택된 포즈에 맞는 배경 자동 매칭 (로스터별 최적화)")
 
             widgets["model_select_container"] = ui.column().classes("w-full mb-3")
 
@@ -286,11 +286,11 @@ def render_generate_page() -> None:
             render_option_controls(GENERATION_OPTION_SPECS, state, _on_option_changed)
 
             with ui.row().classes("w-full justify-between items-center"):
-                widgets["start_btn"] = ui.button("배치 생성 시작", icon="play_arrow", on_click=lambda: cbs["start_generation"]()).props("unelevated color=amber-500 text-color=slate-950 font-bold px-6 py-2")
+                widgets["start_btn"] = ui.button("배치 생성 시작", icon="play_arrow", on_click=lambda: cbs["start_generation"]()).props("unelevated color=indigo-6 text-color=white font-bold px-6 py-2")
                 widgets["cancel_btn"] = ui.button("중단(취소)", icon="stop", on_click=lambda: cbs["request_cancel"]()).props("outline color=negative dense px-4")
                 widgets["cancel_btn"].disable()
 
-        with ui.card().classes("flex-1 bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-lg min-h-[600px]"):
+        with ui.card().classes("flex-1 bg-white border border-slate-200 p-6 rounded-xl shadow-lg min-h-[600px]"):
             widgets.update(build_status_preview_widgets())
 
     ui.timer(0.8, cbs["sync_job_status"])

@@ -38,26 +38,26 @@ def render_characters_page() -> None:
     }
 
     with ui.row().classes("w-full max-w-7xl mx-auto p-6 gap-6 items-start"):
-        with ui.card().classes("w-80 bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-lg"):
-            ui.label("👥 캐릭터 목록").classes("text-lg font-bold text-slate-100 mb-2")
+        with ui.card().classes("w-80 bg-white border border-slate-200 p-4 rounded-xl shadow-lg"):
+            ui.label("👥 캐릭터 목록").classes("text-lg font-bold text-slate-900 mb-2")
             with ui.row().classes("w-full items-center justify-between mb-4"):
-                ui.label("로스터:").classes("text-xs text-slate-400 font-semibold")
+                ui.label("로스터:").classes("text-xs text-slate-600 font-semibold")
                 ui.select(
                     options=available_rosters,
                     value=state["selected_roster"],
                     on_change=lambda e: change_roster(e.value),
-                ).props("dense outlined dark options-dense").classes("w-44 text-sm")
+                ).props("dense outlined options-dense").classes("w-44 text-sm")
 
             char_list_container = ui.column().classes("w-full gap-2 max-h-[620px] overflow-y-auto pr-1")
-            with ui.row().classes("w-full mt-4 pt-4 border-t border-slate-800 justify-between"):
+            with ui.row().classes("w-full mt-4 pt-4 border-t border-slate-200 justify-between"):
                 ui.button("신규 캐릭터", icon="add", on_click=lambda: open_new_character_dialog(state, select_character)).props(
-                    "outline color=amber-400 dense size=sm"
+                    "outline color=indigo-7 dense size=sm"
                 )
                 ui.button("새로고침", icon="refresh", on_click=lambda: refresh_char_list()).props(
-                    "flat color=slate-400 dense size=sm"
+                    "flat color=grey-7 dense size=sm"
                 )
 
-        form_card = ui.card().classes("flex-1 bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-lg min-h-[700px]")
+        form_card = ui.card().classes("flex-1 bg-white border border-slate-200 p-6 rounded-xl shadow-lg min-h-[700px]")
 
     def change_roster(roster_name: str) -> None:
         state["selected_roster"] = roster_name
@@ -79,11 +79,11 @@ def render_characters_page() -> None:
             for _, char, file_path in chars:
                 is_selected = char.prefix == state["selected_prefix"]
                 btn_classes = "w-full justify-start text-left px-3 py-2 rounded-lg transition-all "
-                btn_classes += "bg-amber-500/20 text-amber-300 border border-amber-500/50 font-bold" if is_selected else "bg-slate-800/60 text-slate-200 hover:bg-slate-800 border border-transparent"
+                btn_classes += "bg-indigo-50 text-indigo-700 border border-indigo-300 font-bold" if is_selected else "bg-slate-50 text-slate-800 hover:bg-slate-100 border border-slate-200"
                 with ui.row().classes(btn_classes).on("click", lambda c=char, f=file_path: select_character(c, f)):
                     with ui.column().classes("gap-0"):
                         ui.label(f"{char.name}").classes("text-sm font-semibold")
-                        ui.label(f"[{char.prefix}] {char.gender}").classes("text-[11px] text-slate-400")
+                        ui.label(f"[{char.prefix}] {char.gender}").classes("text-[11px] text-slate-600")
 
         if state["selected_prefix"] is None and chars:
             select_character(chars[0][1], chars[0][2])

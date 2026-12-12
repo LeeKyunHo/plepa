@@ -58,50 +58,50 @@ def _render_reference_banner(char: CharacterSchema, roster: str) -> None:
     ref_path = default_asset_service.find_reference_image(char.prefix, roster=roster)
     if not ref_path:
         return
-    with ui.row().classes("w-full items-center gap-4 p-3 bg-slate-800/40 rounded-lg mb-6 border border-slate-700/50"):
+    with ui.row().classes("w-full items-center gap-4 p-3 bg-slate-50 rounded-lg mb-6 border border-slate-200"):
         app.add_static_files(f"/ref_imgs_{char.prefix}", str(ref_path.parent))
-        ui.image(f"/ref_imgs_{char.prefix}/{ref_path.name}").classes("w-16 h-16 object-cover rounded shadow border border-slate-600")
+        ui.image(f"/ref_imgs_{char.prefix}/{ref_path.name}").classes("w-16 h-16 object-cover rounded shadow border border-slate-300")
         with ui.column().classes("gap-0"):
-            ui.label("IP-Adapter 레퍼런스 이미지").classes("text-xs font-semibold text-slate-300")
+            ui.label("IP-Adapter 레퍼런스 이미지").classes("text-xs font-semibold text-slate-700")
             ui.label(f"{ref_path.name} (가중치: {char.ref_weight})").classes("text-xs text-slate-500 font-mono")
 
 
 def _render_char_form_inputs(char: CharacterSchema, fields: Dict[str, Any]) -> None:
     """캐릭터 기본 식별·외형·SDXL/LoRA 입력 위젯들을 렌더링합니다."""
     with ui.row().classes("w-full gap-4 mb-4"):
-        ui.input("식별자 (Prefix, 영문/소문자/숫자)", value=fields["prefix"], on_change=lambda e: fields.update({"prefix": e.value})).props("outlined dark dense").classes("w-1/3")
-        ui.input("캐릭터 이름 (한글/영문)", value=fields["name"], on_change=lambda e: fields.update({"name": e.value})).props("outlined dark dense").classes("w-1/3")
-        ui.select(options=["female", "male", "otokonoko"], value=fields["gender"], on_change=lambda e: fields.update({"gender": e.value})).props("outlined dark dense").classes("w-1/4")
+        ui.input("식별자 (Prefix, 영문/소문자/숫자)", value=fields["prefix"], on_change=lambda e: fields.update({"prefix": e.value})).props("outlined dense").classes("w-1/3")
+        ui.input("캐릭터 이름 (한글/영문)", value=fields["name"], on_change=lambda e: fields.update({"name": e.value})).props("outlined dense").classes("w-1/3")
+        ui.select(options=["female", "male", "otokonoko"], value=fields["gender"], on_change=lambda e: fields.update({"gender": e.value})).props("outlined dense").classes("w-1/4")
 
     with ui.row().classes("w-full gap-4 mb-4 items-center"):
-        ui.label("⚡ 기본 엔진 모드 (default_mode):").classes("text-xs font-semibold text-slate-400 w-48")
+        ui.label("⚡ 기본 엔진 모드 (default_mode):").classes("text-xs font-semibold text-slate-600 w-48")
         ui.select(
             options=["", "sdxl", "fast"],
             value=fields["default_mode"],
             on_change=lambda e: fields.update({"default_mode": e.value}),
-        ).props("outlined dark dense clearable").classes("flex-1").tooltip("빈칸: 시스템 기본값 | sdxl/fast: SDXL 단일 파이프라인")
+        ).props("outlined dense clearable").classes("flex-1").tooltip("빈칸: 시스템 기본값 | sdxl/fast: SDXL 단일 파이프라인")
 
-    ui.label("🎨 외형 묘사 (Appearance)").classes("text-sm font-bold text-amber-400 mt-4 mb-2")
+    ui.label("🎨 외형 묘사 (Appearance)").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
     with ui.column().classes("w-full gap-3"):
-        ui.textarea("얼굴 및 헤어스타일 (face_and_hair)", value=fields["face_and_hair"], on_change=lambda e: fields.update({"face_and_hair": e.value})).props("outlined dark autogrow rows=2").classes("w-full")
-        ui.textarea("체형 및 신체 묘사 (physique: 슬랜더, 글래머, 키 등)", value=fields["physique"], on_change=lambda e: fields.update({"physique": e.value})).props("outlined dark autogrow rows=2").classes("w-full")
-        ui.textarea("기본 착용 의상 (outfit)", value=fields["outfit"], on_change=lambda e: fields.update({"outfit": e.value})).props("outlined dark autogrow rows=2").classes("w-full")
+        ui.textarea("얼굴 및 헤어스타일 (face_and_hair)", value=fields["face_and_hair"], on_change=lambda e: fields.update({"face_and_hair": e.value})).props("outlined autogrow rows=2").classes("w-full")
+        ui.textarea("체형 및 신체 묘사 (physique: 슬랜더, 글래머, 키 등)", value=fields["physique"], on_change=lambda e: fields.update({"physique": e.value})).props("outlined autogrow rows=2").classes("w-full")
+        ui.textarea("기본 착용 의상 (outfit)", value=fields["outfit"], on_change=lambda e: fields.update({"outfit": e.value})).props("outlined autogrow rows=2").classes("w-full")
 
-    ui.label("⚙️ 엔진 및 프롬프트 세부 설정").classes("text-sm font-bold text-amber-400 mt-4 mb-2")
+    ui.label("⚙️ 엔진 및 프롬프트 세부 설정").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
     with ui.row().classes("w-full gap-4"):
-        ui.input("LoRA 파일명 (확장자 포함)", value=fields["lora_name"], on_change=lambda e: fields.update({"lora_name": e.value})).props("outlined dark dense").classes("flex-1")
+        ui.input("LoRA 파일명 (확장자 포함)", value=fields["lora_name"], on_change=lambda e: fields.update({"lora_name": e.value})).props("outlined dense").classes("flex-1")
         with ui.column().classes("w-48 gap-0"):
-            ui.label(f"LoRA 강도: {fields['lora_weight']}").classes("text-xs text-slate-400")
-            ui.slider(min=0.0, max=1.5, step=0.05, value=fields["lora_weight"], on_change=lambda e: fields.update({"lora_weight": e.value})).props("dark dense")
+            ui.label(f"LoRA 강도: {fields['lora_weight']}").classes("text-xs text-slate-600")
+            ui.slider(min=0.0, max=1.5, step=0.05, value=fields["lora_weight"], on_change=lambda e: fields.update({"lora_weight": e.value})).props("dense")
         with ui.column().classes("w-48 gap-0"):
-            ui.label(f"IP-Adapter 가중치: {fields['ref_weight']}").classes("text-xs text-slate-400")
-            ui.slider(min=0.0, max=1.0, step=0.05, value=fields["ref_weight"], on_change=lambda e: fields.update({"ref_weight": e.value})).props("dark dense")
+            ui.label(f"IP-Adapter 가중치: {fields['ref_weight']}").classes("text-xs text-slate-600")
+            ui.slider(min=0.0, max=1.0, step=0.05, value=fields["ref_weight"], on_change=lambda e: fields.update({"ref_weight": e.value})).props("dense")
 
     with ui.column().classes("w-full gap-3 mt-3"):
-        ui.textarea("화풍 및 공통 스타일 (style_keywords)", value=fields["style_keywords"], on_change=lambda e: fields.update({"style_keywords": e.value})).props("outlined dark autogrow rows=2").classes("w-full")
-        ui.textarea("SDXL 전용 긍정 태그 (sdxl_positive)", value=fields["sdxl_positive"], on_change=lambda e: fields.update({"sdxl_positive": e.value})).props("outlined dark autogrow rows=2").classes("w-full")
-        ui.textarea("SDXL 탈의/누드 전용 긍정 태그 (sdxl_nude_positive)", value=fields["sdxl_nude_positive"], on_change=lambda e: fields.update({"sdxl_nude_positive": e.value})).props("outlined dark autogrow rows=2").classes("w-full")
-        ui.textarea("SDXL 전용 부정 태그 (sdxl_negative)", value=fields["sdxl_negative"], on_change=lambda e: fields.update({"sdxl_negative": e.value})).props("outlined dark autogrow rows=2").classes("w-full")
+        ui.textarea("화풍 및 공통 스타일 (style_keywords)", value=fields["style_keywords"], on_change=lambda e: fields.update({"style_keywords": e.value})).props("outlined autogrow rows=2").classes("w-full")
+        ui.textarea("SDXL 전용 긍정 태그 (sdxl_positive)", value=fields["sdxl_positive"], on_change=lambda e: fields.update({"sdxl_positive": e.value})).props("outlined autogrow rows=2").classes("w-full")
+        ui.textarea("SDXL 탈의/누드 전용 긍정 태그 (sdxl_nude_positive)", value=fields["sdxl_nude_positive"], on_change=lambda e: fields.update({"sdxl_nude_positive": e.value})).props("outlined autogrow rows=2").classes("w-full")
+        ui.textarea("SDXL 전용 부정 태그 (sdxl_negative)", value=fields["sdxl_negative"], on_change=lambda e: fields.update({"sdxl_negative": e.value})).props("outlined autogrow rows=2").classes("w-full")
 
 
 def render_character_detail_form(
@@ -152,17 +152,17 @@ def render_character_detail_form(
             ui.notify(f"저장 실패: {ex}", type="negative")
 
     with form_card:
-        with ui.row().classes("w-full justify-between items-center mb-6 pb-4 border-b border-slate-800"):
+        with ui.row().classes("w-full justify-between items-center mb-6 pb-4 border-b border-slate-200"):
             with ui.row().classes("items-center gap-3"):
-                ui.icon("badge", size="28px").classes("text-amber-400")
+                ui.icon("badge", size="28px").classes("text-indigo-700")
                 with ui.column().classes("gap-0"):
-                    ui.label(f"{char.name} ({char.prefix})").classes("text-xl font-bold text-slate-100")
+                    ui.label(f"{char.name} ({char.prefix})").classes("text-xl font-bold text-slate-900")
                     ui.label(f"저장 위치: {state['current_file'].resolve() if state['current_file'] else '-'}").classes("text-xs text-slate-500 font-mono")
 
             with ui.row().classes("items-center gap-2"):
                 ui.button("복제 마법사", icon="content_copy", on_click=lambda: on_clone(char)).props("outline color=info dense size=sm").tooltip("이 캐릭터를 복제하여 새 체형/의상 버전 만들기")
                 ui.button("삭제", icon="delete", on_click=lambda: on_delete(char)).props("outline color=negative dense size=sm").tooltip("캐릭터를 휴지통으로 이동")
-                ui.button("저장", icon="save", on_click=save_current_form).props("unelevated color=amber-500 text-color=slate-950 font-bold px-4")
+                ui.button("저장", icon="save", on_click=save_current_form).props("unelevated color=indigo-6 text-color=white font-bold px-4")
 
         _render_reference_banner(char, state["selected_roster"])
         _render_char_form_inputs(char, fields)
@@ -174,13 +174,13 @@ def open_clone_character_dialog(
     on_cloned: Callable[[CharacterSchema, Path], None],
 ) -> None:
     """캐릭터 복제 마법사 다이얼로그를 엽니다."""
-    with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg p-6 bg-slate-900 border border-slate-700"):
-        ui.label("🧙 캐릭터 복제 마법사 (Clone Wizard)").classes("text-lg font-bold text-amber-400 mb-1")
-        ui.label(f"'{src_char.name}'({src_char.prefix}) 설정을 기반으로 변형 캐릭터를 생성합니다.").classes("text-xs text-slate-400 mb-4")
+    with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg p-6 bg-white border border-slate-300"):
+        ui.label("🧙 캐릭터 복제 마법사 (Clone Wizard)").classes("text-lg font-bold text-indigo-700 mb-1")
+        ui.label(f"'{src_char.name}'({src_char.prefix}) 설정을 기반으로 변형 캐릭터를 생성합니다.").classes("text-xs text-slate-600 mb-4")
 
-        c_prefix = ui.input("새 식별자 (Prefix, 예: ykn_mat)", value=f"{src_char.prefix}_new").props("outlined dark dense").classes("w-full mb-3")
-        c_name = ui.input("새 이름 (예: 유키노 성인)", value=f"{src_char.name} 변형").props("outlined dark dense").classes("w-full mb-3")
-        c_physique = ui.textarea("신체/체형 묘사 변경 (physique)", value=src_char.appearance.physique).props("outlined dark autogrow rows=2").classes("w-full mb-4")
+        c_prefix = ui.input("새 식별자 (Prefix, 예: ykn_mat)", value=f"{src_char.prefix}_new").props("outlined dense").classes("w-full mb-3")
+        c_name = ui.input("새 이름 (예: 유키노 성인)", value=f"{src_char.name} 변형").props("outlined dense").classes("w-full mb-3")
+        c_physique = ui.textarea("신체/체형 묘사 변경 (physique)", value=src_char.appearance.physique).props("outlined autogrow rows=2").classes("w-full mb-4")
 
         def execute_clone():
             try:
@@ -205,8 +205,8 @@ def open_clone_character_dialog(
                 ui.notify(f"복제 실패: {ce}", type="negative")
 
         with ui.row().classes("w-full justify-end gap-2"):
-            ui.button("취소", on_click=dialog.close).props("flat color=slate-400")
-            ui.button("복제 생성", icon="auto_fix_high", on_click=execute_clone).props("unelevated color=amber-500 text-color=slate-950 font-bold")
+            ui.button("취소", on_click=dialog.close).props("flat color=grey-7")
+            ui.button("복제 생성", icon="auto_fix_high", on_click=execute_clone).props("unelevated color=indigo-6 text-color=white font-bold")
 
     dialog.open()
 
@@ -216,10 +216,10 @@ def open_new_character_dialog(
     on_created: Callable[[CharacterSchema, Path], None],
 ) -> None:
     """신규 캐릭터 등록 다이얼로그를 엽니다."""
-    with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg p-6 bg-slate-900 border border-slate-700"):
-        ui.label("✨ 신규 캐릭터 등록").classes("text-lg font-bold text-amber-400 mb-4")
-        n_prefix = ui.input("식별자 (Prefix, 예: new_char)").props("outlined dark dense").classes("w-full mb-3")
-        n_name = ui.input("캐릭터 이름 (예: 신규 캐릭터)").props("outlined dark dense").classes("w-full mb-3")
+    with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg p-6 bg-white border border-slate-300"):
+        ui.label("✨ 신규 캐릭터 등록").classes("text-lg font-bold text-indigo-700 mb-4")
+        n_prefix = ui.input("식별자 (Prefix, 예: new_char)").props("outlined dense").classes("w-full mb-3")
+        n_name = ui.input("캐릭터 이름 (예: 신규 캐릭터)").props("outlined dense").classes("w-full mb-3")
 
         def execute_create():
             try:
@@ -240,8 +240,8 @@ def open_new_character_dialog(
                 ui.notify(f"생성 실패: {ce}", type="negative")
 
         with ui.row().classes("w-full justify-end gap-2"):
-            ui.button("취소", on_click=dialog.close).props("flat color=slate-400")
-            ui.button("생성", on_click=execute_create).props("unelevated color=amber-500 text-color=slate-950 font-bold")
+            ui.button("취소", on_click=dialog.close).props("flat color=grey-7")
+            ui.button("생성", on_click=execute_create).props("unelevated color=indigo-6 text-color=white font-bold")
 
     dialog.open()
 
@@ -252,10 +252,10 @@ def confirm_delete_character_dialog(
     on_deleted: Callable[[], None],
 ) -> None:
     """캐릭터 휴지통 이동 확인 다이얼로그를 엽니다."""
-    with ui.dialog() as dialog, ui.card().classes("w-full max-w-md p-6 bg-slate-900 border border-slate-700"):
-        ui.label("🗑️ 캐릭터 삭제").classes("text-lg font-bold text-rose-400 mb-2")
-        ui.label(f"'{char.name}'({char.prefix}) 캐릭터를 삭제하시겠습니까?").classes("text-sm text-slate-200")
-        ui.label("※ 파일은 영구 삭제되지 않고 _trash/ 폴더로 안전하게 이동됩니다.").classes("text-xs text-slate-400 mt-2 mb-4")
+    with ui.dialog() as dialog, ui.card().classes("w-full max-w-md p-6 bg-white border border-slate-300"):
+        ui.label("🗑️ 캐릭터 삭제").classes("text-lg font-bold text-rose-600 mb-2")
+        ui.label(f"'{char.name}'({char.prefix}) 캐릭터를 삭제하시겠습니까?").classes("text-sm text-slate-800")
+        ui.label("※ 파일은 영구 삭제되지 않고 _trash/ 폴더로 안전하게 이동됩니다.").classes("text-xs text-slate-600 mt-2 mb-4")
 
         def execute_delete():
             trash_path = default_character_service.delete_character(state["selected_roster"], char.prefix)
@@ -264,7 +264,7 @@ def confirm_delete_character_dialog(
             on_deleted()
 
         with ui.row().classes("w-full justify-end gap-2"):
-            ui.button("취소", on_click=dialog.close).props("flat color=slate-400")
+            ui.button("취소", on_click=dialog.close).props("flat color=grey-7")
             ui.button("휴지통 이동", color="negative", on_click=execute_delete).props("unelevated font-bold")
 
     dialog.open()
