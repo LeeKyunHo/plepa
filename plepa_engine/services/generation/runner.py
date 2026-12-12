@@ -10,12 +10,16 @@ import shutil
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Set
 
 from plepa_engine.models import CharacterConfig, GenerationResult
 from plepa_engine.services.generation.plan import BatchPlan, generate_mock_image
+from plepa_engine.services.generation.prefetch import cancel_unconsumed
 from plepa_engine.services.generation.prepare import PoseWorkItem
-from plepa_engine.services.generation.qc_runner import execute_comfy_with_qc_and_censor
+from plepa_engine.services.generation.qc_runner import (
+    execute_comfy_with_qc_and_censor,
+    recheck_preserved_item,
+)
 
 
 def resolve_origin_path_compat(
@@ -147,7 +151,7 @@ def handle_existing_or_legacy_item(
                 print(f" [검열본 적용: assets/{char.prefix}/{item.out_path.name} (원본: {char.prefix}_origin/)]", end="")
         if not quiet:
             print()
-        return GenerationResult(target=item.target, success=True, image_path=item.out_path, duration_sec=0.0)
+        return GenerationResult(target=item.target, success=True, image_path=item.out_path, duration_sec=0.0, skipped=True)
 
     if is_prev_qc_failed and not quiet and item.out_path.exists():
         print(" [이전 QC 불량 이력 감지 -> 자동 재생성]", end="")
@@ -168,7 +172,7 @@ def handle_existing_or_legacy_item(
                     print(f" [검열본 적용: assets/{char.prefix}/{item.out_path.name} (원본: {char.prefix}_origin/)]", end="")
             if not quiet:
                 print()
-            return GenerationResult(target=item.target, success=True, image_path=item.out_path, duration_sec=0.0)
+            return GenerationResult(target=item.target, success=True, image_path=item.out_path, duration_sec=0.0, skipped=True)
         except Exception as cpe:
             if not quiet:
                 print(f" [사본 복제 실패({cpe}) -> 신규 생성 진행]", end="")
@@ -188,6 +192,7 @@ def dispatch_pose_work_item(
     is_censor_req_fn: Callable[..., bool],
     apply_censor_fn: Callable[..., bool],
     quiet: bool,
+    unchecked_codes: Optional[Set[str]] = None,
 ) -> GenerationResult:
     """단건 포즈 작업을 censor_only / 기존보존 / dry_run / mock / ComfyUI 경로로 분기 실행합니다."""
     is_char_otokonoko = (
@@ -198,6 +203,9 @@ def dispatch_pose_work_item(
         pose_code=item.code, pose=item.pose, is_nude=item.is_nude,
         file_path=item.out_path, roster=actual_roster, is_otokonoko=is_char_otokonoko,
     )
+
+    if item.prefetched_prompt_id and (params.censor_only or params.dry_run or params.mock):
+        cancel_unconsumed(plan.client, [item])
 
     if params.censor_only:
         return handle_censor_only_item(
@@ -213,6 +221,10 @@ def dispatch_pose_work_item(
         params=params, apply_censor_fn=apply_censor_fn, quiet=quiet,
     )
     if preserved is not None:
+        cancel_unconsumed(plan.client, [item])
+        can_recheck = params.auto_qc and not params.dry_run and not params.mock
+        if can_recheck and str(item.code).strip() in (unchecked_codes or set()):
+            return recheck_preserved_item(item=item, char=char, params=params, validate_fn=validate_fn, quiet=quiet)
         return preserved
 
     if params.dry_run:

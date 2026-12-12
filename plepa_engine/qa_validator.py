@@ -131,6 +131,8 @@ def validate_generated_image(
         - is_valid: True(합격), False(불량 판정)
         - reject_reason: 불량 판정 사유 (합격 시 빈 문자열)
         - metrics: 감지된 인원/머리/손/얼굴 카운트 및 세부 정보
+          검사를 끝내지 못하면 is_valid=True와 함께 metrics["qc_bypassed"]=True, metrics["error"]=사유가 담깁니다.
+          호출부는 이 경우를 합격이 아닌 '미검사'로 다뤄야 합니다.
     """
     metrics: Dict[str, Any] = {
         "persons": 0, "heads": 0, "hands": 0, "faces": 0,
@@ -138,6 +140,8 @@ def validate_generated_image(
     }
     configure_qa_runtime()
     if not HAS_IMGUTILS:
+        metrics["error"] = "감지기(dghs-imgutils) 미설치"
+        metrics["qc_bypassed"] = True
         return True, "", metrics
 
     try:
@@ -207,6 +211,6 @@ def validate_generated_image(
         return True, "", metrics
     except Exception as e:
         logger.warning(f"[Auto-QC 판정 예외] {e}")
-        metrics["error"] = str(e)
+        metrics["error"] = str(e) or type(e).__name__
         metrics["qc_bypassed"] = True
         return True, "", metrics

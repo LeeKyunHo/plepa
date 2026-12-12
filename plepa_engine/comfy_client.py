@@ -28,6 +28,7 @@ except ImportError:
 
 from plepa_engine.comfy_transport import (
     build_image_upload_request,
+    delete_queued_prompts,
     download_and_save_webp,
     fetch_node_options,
     open_client_websocket,
@@ -74,6 +75,7 @@ class ComfyClient:
         self.ws_url = f"ws://{host}/ws"
         self.client_id = uuid.uuid4().hex
         self._shared_ws: Optional[Any] = None
+        self._event_stash: Dict[str, Tuple[str, Any]] = {}
 
     @contextmanager
     def session(self):
@@ -97,6 +99,7 @@ class ComfyClient:
         except Exception:
             pass
         self._shared_ws = ws
+        self._event_stash = {}
         try:
             yield self
         finally:
@@ -234,16 +237,33 @@ class ComfyClient:
             raise ComfyClientError("ComfyUI로부터 prompt_id를 수신하지 못했습니다.")
         return prompt_id
 
+    def can_prefetch(self) -> bool:
+        """공유 WebSocket 세션이 활성화되어 선제출(prefetch) 큐잉이 가능한지 여부."""
+        return self._shared_ws is not None and websocket is not None and Image is not None
+
+    def submit_prefetch(self, workflow: Dict[str, Any]) -> str:
+        """결과 대기 없이 워크플로우만 큐에 등록하고 prompt_id를 반환합니다 (session() 내부 전용)."""
+        if not self.can_prefetch():
+            raise ComfyClientError("선제출은 session() 공유 WebSocket 활성 상태에서만 가능합니다.")
+        return self._submit_workflow(workflow, self._shared_ws, True)
+
+    def cancel_prompts(self, prompt_ids: List[str]) -> bool:
+        """아직 실행되지 않은 선제출 prompt를 ComfyUI 대기열에서 제거합니다."""
+        for pid in prompt_ids:
+            self._event_stash.pop(pid, None)
+        return delete_queued_prompts(self.base_url, prompt_ids)
+
     def generate_image(
         self,
         workflow: Dict[str, Any],
         output_path: Path,
         progress_cb: Optional[Callable[[int, int, str], None]] = None,
         timeout_sec: float = 600.0,
+        prompt_id: Optional[str] = None,
     ) -> Path:
         """
         워크플로우를 전송하고 생성이 완료될 때까지 WebSocket으로 대기한 후 WebP 파일로 저장합니다.
-        session() 컨텍스트 매니저 활성화 시 WebSocket 연결을 재사용합니다.
+        session() 활성 시 WebSocket을 재사용하며, prompt_id 지정 시(선제출분) 전송 없이 결과만 대기합니다.
         """
         if websocket is None or Image is None:
             raise ComfyClientError(
@@ -266,7 +286,8 @@ class ComfyClient:
                 )
             ws = open_client_websocket(self.ws_url, self.client_id, timeout_sec, websocket)
 
-        prompt_id = self._submit_workflow(workflow, ws, is_shared)
+        if not (prompt_id and is_shared):
+            prompt_id = self._submit_workflow(workflow, ws, is_shared)
         output_image_info = wait_for_generation_result(
             ws=ws,
             base_url=self.base_url,
@@ -279,6 +300,7 @@ class ComfyClient:
             set_shared_ws=lambda new_ws: setattr(self, "_shared_ws", new_ws),
             ws_mod=websocket,
             error_cls=ComfyClientError,
+            stash=self._event_stash if is_shared else None,
         )
         if not output_image_info:
             raise ComfyClientError("생성된 이미지 정보를 수신하지 못했습니다.")

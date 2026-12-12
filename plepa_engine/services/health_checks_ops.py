@@ -90,10 +90,11 @@ def run_stage_7_auto_qc_manifest(validate_fn: Callable[..., Any]) -> DiagnosticR
     details: List[str] = []
     try:
         dummy_canvas = Image.new("RGB", (832, 1216), color=(200, 200, 200))
-        is_valid, reason, _ = validate_fn(dummy_canvas, is_solo_scene=True)
+        is_valid, reason, qc_metrics = validate_fn(dummy_canvas, is_solo_scene=True)
         if not is_valid:
             raise ValueError(f"더미 이미지 QC 검증 실패: {reason}")
-        details.append("Auto-QC 해상도/인원수/구도 검증기 유효")
+        qc_error = (qc_metrics or {}).get("error", "원인 미상") if (qc_metrics or {}).get("qc_bypassed") else None
+        details.append(f"Auto-QC 검증기 동작 불가: {qc_error}" if qc_error else "Auto-QC 해상도/인원수/구도 검증기 유효")
 
         with tempfile.TemporaryDirectory() as tmpdir:
             tmppath = Path(tmpdir)
@@ -123,8 +124,8 @@ def run_stage_7_auto_qc_manifest(validate_fn: Callable[..., Any]) -> DiagnosticR
             stage_index=7,
             category="Auto-QC & 매니페스트",
             name="품질 검증기 및 매니페스트 원자적 병합(골든 시드)",
-            status="PASS",
-            message="Auto-QC 및 시드 보존 매니페스트 증분 병합 정상",
+            status="WARN" if qc_error else "PASS",
+            message=f"Auto-QC가 동작하지 않아 이미지가 미검사로 저장됩니다: {qc_error}" if qc_error else "Auto-QC 및 시드 보존 매니페스트 증분 병합 정상",
             duration_ms=(time.perf_counter() - t0) * 1000.0,
             details=details,
         )

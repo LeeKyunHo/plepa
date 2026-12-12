@@ -7,13 +7,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Set, Tuple
 
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
 from plepa_engine.prompt_builder import assemble_sdxl_prompt, resolve_pose_outfit_slot
 from plepa_engine.reporter import asset_filename, get_legacy_subfolder_for_code, get_subfolder_for_code
 from plepa_engine.services.generation.plan import BatchPlan
+from plepa_engine.services.generation.qc_attempts import apply_regen_round, resolve_regen_round
 from plepa_engine.services.generation_options import resolve_workflow_loras
 from plepa_engine.workflow_templates import build_sdxl_workflow
 
@@ -36,6 +37,13 @@ class PoseWorkItem:
     is_nude: bool
     workflow: Dict[str, Any]
     target: GenerationTarget
+    header_line: str = ""
+    prefetched_prompt_id: Optional[str] = None
+
+
+def announce_pose_work_item(item: PoseWorkItem) -> None:
+    """작업 항목 진행 헤더(`[idx/total] #code ...`)를 결과 접미사가 이어지도록 개행 없이 출력합니다."""
+    print(item.header_line, end="", flush=True)
 
 
 def resolve_char_workspace_and_ref(
@@ -161,6 +169,8 @@ def build_pose_work_item(
     get_opt_res_fn: Callable[..., Tuple[int, int]],
     compute_det_seed_fn: Callable[[str, str], int],
     quiet: bool,
+    existing_regen_rounds: Optional[Dict[str, int]] = None,
+    existing_qc_failed: Optional[Set[str]] = None,
 ) -> PoseWorkItem:
     """단일 포즈의 3-Track 경로·배경·프롬프트·시드·워크플로우·Target을 조립합니다."""
     out_path, legacy_path, sub_out_dir, sub_origin_dir, legacy_sub_origin = _resolve_3track_paths(
@@ -228,19 +238,26 @@ def build_pose_work_item(
         _apply_seed_override_to_workflow(workflow, reused)
         current_seed = reused
 
+    regen_round = resolve_regen_round(code_key, existing_regen_rounds or {}, existing_qc_failed or set(), params)
+    if regen_round > 0 and params.seed is None and isinstance(current_seed, int):  # 명시 --seed는 존중
+        is_reused, prev_round = params.reuse_seed and code_key in existing_manifest_seeds, (existing_regen_rounds or {}).get(code_key, 0)
+        current_seed = apply_regen_round(current_seed, regen_round, prev_round, reused=is_reused)
+        _apply_seed_override_to_workflow(workflow, current_seed)
+
     target = GenerationTarget(
         code=code, section=pose.section, label=pose.label,
         assembled_prompt=pos_prompt, is_nude=is_nude,
         output_filename=out_path.name, seed=current_seed,
-        character_prefix=char.prefix, character_name=char.name,
+        character_prefix=char.prefix, character_name=char.name, regen_round=regen_round,
     )
-    if not quiet:
-        track_info = f" [IP-A: {ref_mode}]" if (params.engine == "sdxl" and ref_file_name) else ""
-        print(f"  [{idx:02d}/{total_char_codes:02d}] #{code} {pose.label:<10} ({pose.section}){track_info} -> {out_path.name}", end="", flush=True)
-
-    return PoseWorkItem(
+    track_info = f" [IP-A: {ref_mode}]" if (params.engine == "sdxl" and ref_file_name) else ""
+    item = PoseWorkItem(
         code=code, pose=pose, out_path=out_path, legacy_path=legacy_path,
         sub_out_dir=sub_out_dir, sub_origin_dir=sub_origin_dir,
         legacy_sub_origin=legacy_sub_origin, is_nude=is_nude,
         workflow=workflow, target=target,
+        header_line=f"  [{idx:02d}/{total_char_codes:02d}] #{code} {pose.label:<10} ({pose.section}){track_info} -> {out_path.name}",
     )
+    if not quiet:
+        announce_pose_work_item(item)
+    return item

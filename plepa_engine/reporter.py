@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 from plepa_engine.models import GenerationResult, PoseEntry
@@ -110,7 +111,11 @@ def print_batch_summary(
     """배치 생성 결과 요약 콘솔 출력."""
     success_count = sum(1 for r in results if r.success)
     fail_count = len(results) - success_count
-    qc_problem_results = [r for r in results if r.success and not r.qc_passed]
+    qc_problem_results = [r for r in results if r.success and r.qc_passed is False and not r.qc_rechecked]
+    rechecked = [r for r in results if r.qc_rechecked]
+    recheck_defects = [r for r in rechecked if r.qc_passed is False]
+    unchecked = [r for r in results if r.success and r.qc_passed is None]
+    skipped_count = sum(1 for r in results if r.skipped and not r.qc_rechecked)
     qc_problem_count = len(qc_problem_results)
     display_name = f"{char_name} ({prefix})" if char_name else prefix
 
@@ -121,8 +126,19 @@ def print_batch_summary(
     print(f"- 생성 결과: 성공 {success_count}개 / 실패 {fail_count}개 (총 {len(results)}개)")
     if qc_problem_count > 0:
         print(f"- ⚠️ Auto-QC 결함(재시도 한도 초과): {qc_problem_count}개 이미지에서 문제 발생")
-    else:
-        print(f"- Auto-QC 상태: 전수 정상 합격 (결함 0개)")
+    elif not unchecked and not skipped_count and not recheck_defects:
+        print("- Auto-QC 상태: 전수 정상 합격 (결함 0개)")
+    if unchecked:
+        print(f"- ❔ Auto-QC 미검사: {len(unchecked)}개 (합격 여부를 알 수 없음)")
+        for reason, count in Counter(r.qc_reason or "사유 미기록" for r in unchecked).items():
+            print(f"    - {reason}: {count}개")
+    if rechecked:
+        passed_count = sum(1 for r in rechecked if r.qc_passed is True)
+        print(f"- 미검사 이미지 재검사: {len(rechecked)}개 (합격 {passed_count}개, 불량 {len(recheck_defects)}개)")
+        for r in recheck_defects:
+            print(f"    - ⚠️ [{r.target.code}] {r.target.label}: {r.qc_reason}")
+    if skipped_count:
+        print(f"- 기존 파일 보존: {skipped_count}개 (이번 실행에서 검사하지 않음)")
     print(f"- 총 소요 시간: {total_duration_sec:.1f}초 (평균 장당 {total_duration_sec/max(1, len(results)):.1f}초)")
 
     if fail_count > 0:
@@ -162,8 +178,10 @@ def print_overall_batch_summary(
     total_images = len(results)
     total_success = sum(1 for r in results if r.success)
     total_fails = total_images - total_success
-    all_qc_problems = [r for r in results if r.success and not r.qc_passed]
+    all_qc_problems = [r for r in results if r.success and r.qc_passed is False]
     total_qc_problems = len(all_qc_problems)
+    total_unchecked = sum(1 for r in results if r.success and r.qc_passed is None)
+    total_skipped = sum(1 for r in results if r.skipped and not r.qc_rechecked)
 
     chars_desc = ", ".join(f"{char_names[p]}({p})" for p in by_char)
 
@@ -174,7 +192,13 @@ def print_overall_batch_summary(
     print("  [플에파] 전체 캐릭터 에셋 제작 최종 종합 보고서")
     print(banner)
     print(f"- 작업 대상 캐릭터: 총 {total_chars}명 ({chars_desc})")
-    print(f"- 총 생성 이미지: {total_images}개 (정상: {total_success - total_qc_problems}개, QC 결함 경고: {total_qc_problems}개, 생성 실패: {total_fails}개)")
+    total_ok = total_success - total_qc_problems - total_unchecked - total_skipped
+    counts = f"정상: {total_ok}개, QC 결함 경고: {total_qc_problems}개, 생성 실패: {total_fails}개"
+    if total_unchecked:
+        counts += f", QC 미검사: {total_unchecked}개"
+    if total_skipped:
+        counts += f", 기존 보존: {total_skipped}개"
+    print(f"- 총 생성 이미지: {total_images}개 ({counts})")
     print(f"- 전체 소요 시간: {total_duration_sec:.1f}초")
 
     # 문제가 있는 캐릭터별 분류
@@ -182,7 +206,7 @@ def print_overall_batch_summary(
     chars_with_failures: Dict[str, List[GenerationResult]] = {}
 
     for prefix, char_res in by_char.items():
-        qc_fails = [r for r in char_res if r.success and not r.qc_passed]
+        qc_fails = [r for r in char_res if r.success and r.qc_passed is False]
         if qc_fails:
             chars_with_qc_issues[prefix] = qc_fails
         fails = [r for r in char_res if not r.success]
@@ -200,19 +224,22 @@ def print_overall_batch_summary(
 
     if chars_with_qc_issues:
         print("\n" + sub_banner)
-        print(f"⚠️ [Auto-QC 리롤 한도 초과 결함 목록 (포즈 수정 강력 권장)] (총 {total_qc_problems}건)")
+        print(f"⚠️ [Auto-QC 결함 목록 (포즈 수정 강력 권장)] (총 {total_qc_problems}건)")
         for prefix, issues in chars_with_qc_issues.items():
             c_name = char_names.get(prefix, prefix)
             print(f"  - {c_name} ({prefix}) - 총 {len(issues)}건 결함 발생:")
             for r in issues:
-                print(f"    - [{r.target.code}] {r.target.label}: {r.qc_reason} (최대 재시도 초과 후 저장됨)")
+                print(f"    - [{r.target.code}] {r.target.label}: {r.qc_reason} ({'기존 이미지 재검사에서 확인' if r.qc_rechecked else '최대 재시도 초과 후 저장됨'})")
 
         print("\n" + sub_banner)
         print("📢 [에이전트 권장 조치사항]")
-        print("위에서 보고된 캐릭터별 포즈들은 3회 이상 자동 재시도(리롤) 후에도 Auto-QC 기준을 충족하지 못하고")
+        print("위에서 보고된 캐릭터별 포즈들은 Auto-QC 기준을 충족하지 못하고")
         print("결함(남성 모브 얼굴 노출, 색감 과포화, 성기 미탐지 등)이 있는 상태로 저장되었습니다.")
         print("해당 포즈의 프롬프트(`data/sdxl_pose_database.json` 또는 각 로스터의 `pose_overrides.json`)를")
         print("점검하고 충돌 태그를 수정하여 품질을 개선할 것을 강력히 권장합니다.")
+    elif not chars_with_failures and (total_unchecked or total_skipped):
+        print("\n" + sub_banner)
+        print(f"이번에 검사한 {total_ok}개에서는 결함이 없었습니다. 검사하지 않은 {total_unchecked + total_skipped}개는 직접 확인하세요.")
     elif not chars_with_failures:
         print("\n" + sub_banner)
         print("✨ 축하합니다! 모든 캐릭터의 에셋이 결함 없이 100% 정상 품질로 완성되었습니다! (QC 결함 0건)")

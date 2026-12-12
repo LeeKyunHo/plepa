@@ -316,6 +316,11 @@
                         warn.className = 'grid-qc-badge';
                         warn.textContent = '⚠️ QC';
                         thumbWrap.appendChild(warn);
+                    } else if (item.qc_passed === null) {
+                        const unchecked = document.createElement('span');
+                        unchecked.className = 'grid-qc-badge';
+                        unchecked.textContent = '❔ 미검사';
+                        thumbWrap.appendChild(unchecked);
                     }
 
                     const cap = document.createElement('div');
@@ -396,6 +401,11 @@
                 qcTag.className = 'qc-inline-badge';
                 qcTag.textContent = '⚠️ ' + (item.qc_reason || 'QC 경고');
                 subtitle.appendChild(qcTag);
+            } else if (item.qc_passed === null) {
+                const uncheckedTag = document.createElement('span');
+                uncheckedTag.className = 'qc-inline-badge';
+                uncheckedTag.textContent = '❔ 미검사: ' + (item.qc_reason || '사유 미기록');
+                subtitle.appendChild(uncheckedTag);
             }
 
             if (currentView !== 'slide') return;
@@ -780,7 +790,7 @@
             });
 
             completed.slice(0, 5).forEach(done => {
-                const icon = done.qc_passed === false ? '⚠️' : '✅';
+                const icon = done.qc_passed === false ? '⚠️' : (done.qc_passed === null ? '❔' : '✅');
                 const dur = done.duration_sec !== undefined && done.duration_sec !== null ? (done.duration_sec + '초') : '';
                 chunks.push(
                     '<div class="q-item">' +

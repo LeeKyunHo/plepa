@@ -323,6 +323,7 @@ class GenerationTarget:
     seed: Optional[int] = None
     character_prefix: Optional[str] = None
     character_name: Optional[str] = None
+    regen_round: int = 0  # QC 불량 재생성 회차 (재시도 시드 대역 분리용)
 
 
 @dataclass
@@ -332,6 +333,8 @@ class GenerationResult:
     image_path: Optional[Path] = None
     duration_sec: float = 0.0
     error_message: Optional[str] = None
-    qc_passed: bool = True
+    qc_passed: Optional[bool] = True  # True 합격 / False 불량 / None 미검사(사유는 qc_reason)
     qc_reason: Optional[str] = None
     retries: int = 0
+    skipped: bool = False  # 새로 생성하지 않고 기존 파일을 보존한 경우
+    qc_rechecked: bool = False  # 보존한 미검사 파일을 이번 실행에서 다시 검사한 경우

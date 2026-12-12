@@ -22,7 +22,11 @@ from plepa_engine.services.generation.prepare import (
     build_pose_work_item,
     resolve_char_workspace_and_ref,
 )
-from plepa_engine.services.generation.qc_runner import execute_comfy_with_qc_and_censor
+from plepa_engine.services.generation.qc_runner import (
+    execute_comfy_with_qc,
+    execute_comfy_with_qc_and_censor,
+    recheck_preserved_item,
+)
 from plepa_engine.services.generation.runner import (
     apply_censor_to_asset_atomic,
     dispatch_pose_work_item,
@@ -49,6 +53,8 @@ __all__ = [
     "apply_censor_to_asset_atomic",
     "handle_censor_only_item",
     "handle_existing_or_legacy_item",
+    "execute_comfy_with_qc",
     "execute_comfy_with_qc_and_censor",
+    "recheck_preserved_item",
     "dispatch_pose_work_item",
 ]

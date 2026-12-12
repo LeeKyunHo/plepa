@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import time
-from contextlib import nullcontext
+from contextlib import closing, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, List, Optional
@@ -22,7 +22,12 @@ from plepa_engine.reporter import print_batch_summary, print_overall_batch_summa
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.background_service import default_background_service
 from plepa_engine.services.character_service import default_character_service
-from plepa_engine.services.generation.manifest import load_manifest_state, save_batch_manifest_atomic
+from plepa_engine.services.generation.manifest import (
+    load_manifest_regen_rounds,
+    load_manifest_state,
+    load_manifest_unchecked,
+    save_batch_manifest_atomic,
+)
 from plepa_engine.services.generation.plan import (
     compute_deterministic_pose_seed,
     generate_mock_image,
@@ -31,6 +36,7 @@ from plepa_engine.services.generation.plan import (
     prepare_batch_plan,
     resolve_effective_sdxl_params,
 )
+from plepa_engine.services.generation.prefetch import iter_pose_work_items
 from plepa_engine.services.generation.prepare import (
     build_pose_work_item,
     resolve_char_workspace_and_ref,
@@ -102,6 +108,9 @@ class GenerationParams:
 
 class GenerationService:
     """배치 이미지 생성 파이프라인 서비스."""
+
+    # ComfyUI 대기열 1건 선제출: 현재 항목 다운로드·Auto-QC 동안 다음 항목을 GPU에서 미리 생성합니다.
+    prefetch_enabled: bool = True
 
     def __init__(
         self,
@@ -187,31 +196,44 @@ class GenerationService:
                 char_start = time.time()
                 char_codes = plan.char_pose_map[char.prefix]
                 manifest_seeds, manifest_qc_failed = load_manifest_state(output_dir)
+                manifest_regen_rounds = load_manifest_regen_rounds(output_dir)
+                manifest_unchecked = load_manifest_unchecked(output_dir)
 
-                for idx, code in enumerate(char_codes, 1):
-                    if is_cancelled and is_cancelled():
-                        if not quiet:
-                            print("\n[알림] 사용자에 의해 배치가 취소되었습니다.")
-                        break
-                    current_item_index += 1
-                    item = build_pose_work_item(
+                def _build_item(idx: int, code: str, item_quiet: bool):
+                    return build_pose_work_item(
                         idx=idx, total_char_codes=len(char_codes), code=code, pose=plan.db[code],
                         char=char, actual_roster=actual_roster, output_dir=output_dir, origin_dir=origin_dir,
                         ref_file_name=ref_file_name, ref_weight=ref_weight, existing_manifest_seeds=manifest_seeds,
                         plan=plan, params=params, bg_svc=self.bg_svc, pose_bg_svc=self.pose_bg_svc,
                         get_opt_res_fn=get_optimal_resolution_for_pose, compute_det_seed_fn=compute_deterministic_pose_seed,
-                        quiet=quiet,
+                        quiet=item_quiet,
+                        existing_regen_rounds=manifest_regen_rounds, existing_qc_failed=manifest_qc_failed,
                     )
-                    res = dispatch_pose_work_item(
-                        item=item, char=char, origin_dir=origin_dir, actual_roster=actual_roster,
-                        plan=plan, existing_manifest_qc_failed=manifest_qc_failed, params=params,
-                        validate_fn=validate_generated_image, is_censor_req_fn=is_pose_censor_required,
-                        apply_censor_fn=self._apply_censor_to_asset, quiet=quiet,
-                    )
-                    char_results.append(res)
-                    all_results.append(res)
-                    if on_progress:
-                        on_progress(current_item_index, plan.total_items, res)
+
+                work_iter = iter_pose_work_items(
+                    char_codes=char_codes, build_item=_build_item, client=plan.client,
+                    enabled=self.prefetch_enabled and not params.censor_only,
+                    existing_manifest_qc_failed=manifest_qc_failed,
+                    params=params, quiet=quiet,
+                )
+                with closing(work_iter):
+                    for idx, item in work_iter:
+                        if is_cancelled and is_cancelled():
+                            if not quiet:
+                                print("\n[알림] 사용자에 의해 배치가 취소되었습니다.")
+                            break
+                        current_item_index += 1
+                        res = dispatch_pose_work_item(
+                            item=item, char=char, origin_dir=origin_dir, actual_roster=actual_roster,
+                            plan=plan, existing_manifest_qc_failed=manifest_qc_failed, params=params,
+                            validate_fn=validate_generated_image, is_censor_req_fn=is_pose_censor_required,
+                            apply_censor_fn=self._apply_censor_to_asset, quiet=quiet,
+                            unchecked_codes=manifest_unchecked,
+                        )
+                        char_results.append(res)
+                        all_results.append(res)
+                        if on_progress:
+                            on_progress(current_item_index, plan.total_items, res)
 
                 if not quiet:
                     print_batch_summary(char.prefix, char_results, output_dir, time.time() - char_start, char_name=char.name)

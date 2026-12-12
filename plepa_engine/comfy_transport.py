@@ -150,31 +150,80 @@ def _reconnect_ws_after_drop(
         raise error_cls(f"ComfyUI WebSocket 재연결 실패: {re_err}") from re_err
 
 
+_EVENT_STASH_LIMIT = 64
+
+
+def _stash_foreign_event(stash: Optional[Dict[str, Tuple[str, Any]]], pid: Any, entry: Tuple[str, Any]) -> None:
+    """대기 중이 아닌 다른 prompt(선제출분)의 완료/에러 이벤트를 유실 없이 보관합니다."""
+    if stash is None or not pid or pid in stash:
+        return
+    if len(stash) >= _EVENT_STASH_LIMIT:
+        stash.pop(next(iter(stash)))
+    stash[pid] = entry
+
+
 def _handle_ws_text_event(
     msg: str,
     prompt_id: str,
     progress_cb: Optional[Callable[[int, int, str], None]],
     error_cls: type[Exception],
+    stash: Optional[Dict[str, Tuple[str, Any]]] = None,
 ) -> Optional[Dict[str, Any]]:
     event = json.loads(msg)
     msg_type = event.get("type")
     data = event.get("data", {})
+    event_pid = data.get("prompt_id")
 
     if msg_type == "progress" and progress_cb:
+        if event_pid not in (None, prompt_id):
+            return None
         val = data.get("value", 0)
         max_val = data.get("max", 0)
         node = data.get("node", "")
         progress_cb(val, max_val, node)
     elif msg_type == "executed":
-        if data.get("prompt_id") == prompt_id:
-            output_data = data.get("output", {})
-            if "images" in output_data and output_data["images"]:
-                return output_data["images"][0]
+        output_data = data.get("output", {}) or {}
+        images = output_data.get("images") if isinstance(output_data, dict) else None
+        if event_pid == prompt_id:
+            if images:
+                return images[0]
+        elif images:
+            _stash_foreign_event(stash, event_pid, ("ok", images[0]))
     elif msg_type == "execution_error":
-        if data.get("prompt_id") == prompt_id:
-            err_msg = data.get("exception_message", "알 수 없는 에러")
+        err_msg = data.get("exception_message", "알 수 없는 에러")
+        if event_pid == prompt_id:
             raise error_cls(f"ComfyUI 실행 에러: {err_msg}")
+        _stash_foreign_event(stash, event_pid, ("err", err_msg))
     return None
+
+
+def _pop_stashed_result(
+    stash: Optional[Dict[str, Tuple[str, Any]]], prompt_id: str, error_cls: type[Exception]
+) -> Optional[Dict[str, Any]]:
+    """이전 대기 중 미리 수신·보관된 이벤트가 있으면 즉시 결과를 반환(또는 에러 발생)합니다."""
+    if not stash or prompt_id not in stash:
+        return None
+    kind, payload = stash.pop(prompt_id)
+    if kind == "err":
+        raise error_cls(f"ComfyUI 실행 에러: {payload}")
+    return payload
+
+
+def delete_queued_prompts(base_url: str, prompt_ids: List[str]) -> bool:
+    """ComfyUI 대기열에서 아직 실행되지 않은 prompt를 제거합니다 (`POST /queue {"delete": [...]}`)."""
+    if not prompt_ids:
+        return True
+    req = urllib.request.Request(
+        f"{base_url}/queue",
+        data=json.dumps({"delete": list(prompt_ids)}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5.0):
+            return True
+    except Exception:
+        return False
 
 
 def wait_for_generation_result(
@@ -190,10 +239,14 @@ def wait_for_generation_result(
     set_shared_ws: Callable[[Any], None],
     ws_mod: Any,
     error_cls: type[Exception],
+    stash: Optional[Dict[str, Tuple[str, Any]]] = None,
 ) -> Optional[Dict[str, Any]]:
     """WebSocket 이벤트 수신, 타임아웃/단절 재연결 및 `/history` 복구 루프를 수행합니다."""
     start_time = time.time()
     output_image_info: Optional[Dict[str, Any]] = None
+    stashed = _pop_stashed_result(stash, prompt_id, error_cls)
+    if stashed is not None:
+        return stashed
     timeout_excs, closed_excs = _build_ws_exception_tuples(ws_mod)
     reconnect_attempts = 0
 
@@ -220,7 +273,7 @@ def wait_for_generation_result(
                 continue
 
             if isinstance(msg, str):
-                result_info = _handle_ws_text_event(msg, prompt_id, progress_cb, error_cls)
+                result_info = _handle_ws_text_event(msg, prompt_id, progress_cb, error_cls, stash)
                 if result_info is not None:
                     output_image_info = result_info
                     break
