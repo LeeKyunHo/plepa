@@ -31,6 +31,25 @@ def _strip_tags_preserving_parens(text: str, inner_pattern: str) -> str:
     return cleaned.strip(" ,")
 
 
+def balance_parens(text: str) -> str:
+    """짝이 맞지 않는 괄호를 제거합니다. 홀로 남은 닫는 괄호는 앞의 가중치(:1.2)까지 함께 지웁니다."""
+    out: List[str] = []
+    open_idx: List[int] = []
+    for ch in text:
+        if ch == ")" and not open_idx:
+            tail = re.sub(r":[0-9.]+$", "", "".join(out))
+            out = list(tail)
+            continue
+        if ch == "(":
+            open_idx.append(len(out))
+        elif ch == ")":
+            open_idx.pop()
+        out.append(ch)
+    for idx in reversed(open_idx):
+        del out[idx]
+    return re.sub(r"\(\s*(?::[0-9.]+)?\s*\)", "", "".join(out))
+
+
 def harmonize_character_expression(char_part: str, pose_tag: str) -> str:
     """포즈에 구체적인 표정/감정 태그가 있을 경우, 캐릭터 기본 정의의 상반된 무표정/기본 표정 태그를 억제하여 표정 충돌을 방지한다."""
     has_explicit_pose_expression = any(

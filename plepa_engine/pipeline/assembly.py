@@ -31,6 +31,17 @@ from plepa_engine.prompt_builder import (
     strip_sdxl_outfit_tags,
 )
 
+# 'flawless hourglass figure' → 'flawless figure'처럼 앞뒤 단어를 붙이지 않고 hourglass만 제거한다.
+_HOURGLASS_RE = re.compile(
+    r",\s*\(\s*hourglass(?:\s+(?:shape|figure))?\s*(?::[0-9\.]+)?\)|"
+    r",\s*hourglass(?:\s+(?:shape|figure))?\s*(?=,|$)|\bhourglass\s+(?:shape\b\s*)?",
+    flags=re.IGNORECASE,
+)
+# 테마 의상(웨딩 등)을 입힐 때 기본 실내복이 함께 그려지지 않도록 제거한다.
+_LOUNGEWEAR_RE = re.compile(
+    r",?\s*\b(?:cozy modest loungewear|soft cotton cardigan|relaxed casual pants)\b", flags=re.IGNORECASE
+)
+
 
 def _inject_style_positive_guard(quality_clean: str, ctx: PromptContext) -> str:
     """style_mode(legacy/balanced/glossy)에 따라 화풍 가드 태그를 중복 없이 주입한다."""
@@ -117,27 +128,33 @@ def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) 
 
 
 def _is_face_hair_accessory(tag: str) -> bool:
-    """탈의(nude) 상태에서도 유지할 얼굴/헤어 소품인지 판별합니다."""
+    """탈의(nude) 상태에서도 유지할 얼굴/헤어 소품이나 몸의 표식(타투·점)인지 판별합니다."""
     low = (tag or "").strip().lower()
     return any(kw in low for kw in _FACE_HAIR_ACCESSORY_KEYWORDS)
 
 
 def _strip_accessory_negative_conflicts(neg: str, accessories: List[str]) -> str:
-    """활성화된 signature_accessories와 충돌하는 네거티브 전체구문·핵심 소품 명사를 함께 제거합니다."""
+    """활성화된 signature_accessories와 충돌하는 네거티브 태그를 태그 단위로 제거합니다.
+
+    소품 문구 자체나 핵심 명사(earrings 등)와 정확히 같은 태그만 지웁니다.
+    'stud earrings'처럼 다른 모양을 막는 태그는 그대로 둡니다.
+    """
     if not accessories:
         return neg
     patterns: List[str] = []
     for sig_acc in accessories:
-        acc_core = normalize_tag(sig_acc)
-        if not acc_core:
-            continue
-        patterns.append(re.escape(acc_core))
-        for noun in _ACCESSORY_BASE_NOUNS:
-            if re.search(rf"\b{re.escape(noun)}\b", acc_core):
-                patterns.append(re.escape(noun))
+        for part in str(sig_acc).split(","):
+            acc_core = normalize_tag(part)
+            if not acc_core:
+                continue
+            patterns.append(re.escape(acc_core))
+            for noun in _ACCESSORY_BASE_NOUNS:
+                if re.search(rf"\b{re.escape(noun)}\b", acc_core):
+                    patterns.append(re.escape(noun))
     if not patterns:
         return neg
-    combined = r"\b(?:" + "|".join(sorted(set(patterns), key=len, reverse=True)) + r")\b(?::[0-9\.]+)?"
+    alts = "|".join(sorted(set(patterns), key=len, reverse=True))
+    combined = r"(?:^|(?<=[,(]))\s*(?:" + alts + r")(?::[0-9\.]+)?(?=\s*(?:[,)]|$))"
     return _strip_tags_preserving_parens(neg, combined)
 
 
@@ -203,14 +220,14 @@ class PositiveAssemblyMutator(PromptMutator):
             else:
                 theme_outfit = get_character_outfit_prompt(ctx.char, ctx.slot)
                 if theme_outfit:
-                    base_pos = f"{base_pos}, {theme_outfit}"
+                    base_pos = f"{_LOUNGEWEAR_RE.sub('', base_pos).strip(' ,')}, {theme_outfit}"
             base_pos = _inject_signature_accessories(base_pos, ctx)
             ctx.positive_prompt = _assemble_positive_prompt(base_pos, pose_tag, ctx)
             return
 
         if ctx.char.sdxl_positive:
             base_pos = ctx.char.sdxl_positive.strip()
-            base_pos = re.sub(r",?\s*\(?hourglass\s*(shape)?(:[0-9\.]+)?\)?", "", base_pos, flags=re.IGNORECASE)
+            base_pos = _HOURGLASS_RE.sub("", base_pos)
             if not ctx.is_steamy_h_scene:
                 base_pos = re.sub(r",?\s*(photorealistic(:[0-9\.]+)?|depth of field|soft shaded skin(:[0-9\.]+)?|smooth skin(:[0-9\.]+)?|wet skin|sweatdrop|\bsweat\b|volumetric lighting)", "", base_pos, flags=re.IGNORECASE)
             if ctx.nude:

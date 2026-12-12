@@ -132,12 +132,12 @@ _MOB_TIER_SPECS: Dict[int, Dict[str, Any]] = {
 
 _DAILY_AMBIENT_CLEANUP_RE = re.compile(
     r",?\s*(?:HDR|high contrast|cartoon|glossy skin|photorealistic(?::[0-9\.]+)?|"
-    r"depth of field|blurry background|fairy lights|warm afternoon sunlight(?:\s+through\s+sheer\s+white\s+curtains)?|"
+    r"(?:(?:strong|shallow)\s+)?depth of field|blurry background|fairy lights|warm afternoon sunlight(?:\s+through\s+sheer\s+white\s+curtains)?|"
     r"soft shaded skin(?::[0-9\.]+)?|smooth skin(?::[0-9\.]+)?|wet skin|sweatdrop|\bsweat\b|volumetric lighting)",
     flags=re.IGNORECASE,
 )
 _DAILY_POSE_LIGHT_CLEANUP_RE = re.compile(
-    r",?\s*(?:depth of field|blurry background|fairy lights|warm afternoon sunlight(?:\s+through\s+sheer\s+white\s+curtains)?)",
+    r",?\s*(?:(?:strong|shallow)\s+)?(?:depth of field|blurry background|fairy lights|warm afternoon sunlight(?:\s+through\s+sheer\s+white\s+curtains)?)",
     flags=re.IGNORECASE,
 )
 
@@ -145,6 +145,8 @@ _FACE_HAIR_ACCESSORY_KEYWORDS = (
     "glasses", "eyeglasses", "sunglasses", "monocle",
     "ribbon", "hair ribbon", "hairpin", "hair clip",
     "beret", "hat", "cap", "headband", "earring", "earrings", "hair ornament",
+    # 몸에 새겨진 표식은 옷이 바뀌어도 그대로 있어야 한다
+    "tattoo", "mole", "beauty mark", "piercing", "scar",
 )
 _ACCESSORY_BASE_NOUNS = _FACE_HAIR_ACCESSORY_KEYWORDS + (
     "necktie", "tie", "bowtie", "belt", "leather belt", "choker", "necklace",

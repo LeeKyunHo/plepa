@@ -21,6 +21,7 @@ from plepa_engine.pipeline.negative_base import NegativeBaseMutator
 from plepa_engine.pipeline.pose_prep import PoseTagPreparationMutator
 from plepa_engine.pipeline.tags import (
     _strip_tags_preserving_parens,
+    balance_parens,
     remove_conflicting_tags_from_negative,
 )
 from plepa_engine.prompt_builder import clamp_sdxl_weights
@@ -83,8 +84,11 @@ class SanitizerMutator(PromptMutator):
         neg = re.sub(r",\s*,+", ", ", neg)
         neg = re.sub(r"\s*,\s*", ", ", neg).strip().strip(",")
 
-        ctx.positive_prompt = pos
-        ctx.negative_prompt = neg
+        # 3. 붙어 버린 단어(voluptuousfigure)·짝 없는 괄호 정리
+        pos = re.sub(r"\bfigurefigure\b", "figure", pos, flags=re.IGNORECASE)
+        pos = re.sub(r"\b([a-z]{4,}(?<!con))figure\b", r"\1 figure", pos, flags=re.IGNORECASE)
+        ctx.positive_prompt = balance_parens(pos)
+        ctx.negative_prompt = balance_parens(neg)
 
 
 class SDXLPromptPipeline:

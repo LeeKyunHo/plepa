@@ -34,6 +34,26 @@ _ADULT_NEG_STRIP_RE = re.compile(
     flags=re.IGNORECASE,
 )
 
+# 웨딩 등 테마 의상을 입힐 때 기본 캐주얼 의상 차단 문구(드레스 금지 등)가 드레스까지 막지 않도록 해제한다.
+# 노출 차단 문구(see-through, exposed ..., cleavage)와 교복·속옷 차단은 그대로 둔다.
+_WEDDING_NEG_STRIP_PATTERN = (
+    r"(?<=[,(])\s*(?![^,():]*(?:see-through|exposed|lifted|school|maid|short|mini))"
+    r"[^,():]*\b(?:dress|sleeves?|covered shoulders|shoulder straps|gloves|veil|train|"
+    r"white (?:shirt|blouse|top|clothes))\b[^,():]*(?=[,:)]|$)"
+)
+
+_POSE_FURNITURE = ("sofa", "couch", "armchair", "chair", "bench", "desk", "table", "bookshelf")
+
+
+def _strip_pose_furniture(neg: str, pose_tag: str) -> str:
+    """포즈가 요구하는 가구(소파 휴식의 sofa 등)가 캐릭터 네거티브에 막히지 않도록 해제합니다."""
+    wanted = [f for f in _POSE_FURNITURE if re.search(rf"\b{f}\b", pose_tag, flags=re.IGNORECASE)]
+    if "sofa" in wanted or "couch" in wanted:
+        wanted = sorted({*wanted, "sofa", "couch"})
+    if not wanted:
+        return neg
+    return _strip_tags_preserving_parens(neg, r"(?<![a-z])(?<![a-z] )(?:" + "|".join(wanted) + r")(?=\s*[,:)]|$)")
+
 
 class NegativeBaseMutator(PromptMutator):
     """3단계: 기본 부정 프롬프트 로드, 테마 의상 시 의상 차단 해제, [패치 SOLO] 및 [패치 2BOYS] 적용."""
@@ -49,6 +69,9 @@ class NegativeBaseMutator(PromptMutator):
 
         if ctx.slot != "default":
             neg = _THEME_NEG_STRIP_RE.sub("", neg)
+            if ctx.slot == "wedding":
+                neg = _strip_tags_preserving_parens(neg, _WEDDING_NEG_STRIP_PATTERN)
+        neg = _strip_pose_furniture(neg, ctx.pose_tag)
 
         # 성인 인터랙티브 씬 또는 64번 이상의 씬에서는 파트너 노출 억제 태그 자동 정제 (바지 위 봉사 참사 방지)
         code_str = str(getattr(ctx.pose, "code", "")).strip()
@@ -64,7 +87,7 @@ class NegativeBaseMutator(PromptMutator):
             neg = re.sub(r",?\s*\b1boy\b", "", neg, flags=re.IGNORECASE)
             neg = re.sub(r",?\s*\bmale\b(?!\s+(?:face|partner|body|head|eyes|clothes|hair))", "", neg, flags=re.IGNORECASE)
             neg = re.sub(r",?\s*\bmasculine\b", "", neg, flags=re.IGNORECASE)
-            neg = re.sub(r",?\s*\(?multiple characters(:[0-9\.]+)?\)?", "", neg, flags=re.IGNORECASE)
+            neg = _strip_tags_preserving_parens(neg, r"(?<![a-z] )\bmultiple characters\b")
 
             # [패치 SOLO]
             solo_inhibit = "(solo:1.4), (single person:1.4), (one person:1.3)"

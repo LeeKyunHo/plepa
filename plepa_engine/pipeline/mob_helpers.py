@@ -30,13 +30,14 @@ def _build_common_interactive_negative_guard(ctx: PromptContext, is_multi_partne
         "(three hands:1.45), (four hands:1.45), (duplicate hands:1.45), (duplicate arms:1.45), "
         "(extra limbs:1.4), (fused hands:1.4), (poorly drawn hands:1.4), "
     )
+    gloves_guard = "" if ctx.slot in ("wedding", "combat") else "gloves, "
     return (
         f"(severed head:1.4), (decapitation:1.4), (headless:1.4), (floating head:1.4), (disembodied head:1.4), "
         f"(multiple heads:1.35), (two heads:1.35), (2girls:1.35), (multiple girls:1.35), (extra girl:1.35), "
         f"(two girls:1.35), (duplicate:1.35), (reaction face:1.35), (inset:1.35), "
         f"{multi_male_guard}{limb_guard}(extra head:1.35), own hand on face, own hand on chin, "
         f"resting chin on hand, holding own chin, touching own face, touching own chin, "
-        f"hand on own face, hand on own chin, gloves, orange skin, "
+        f"hand on own face, hand on own chin, {gloves_guard}orange skin, "
         f"(pitch black shadow on body:1.25), (burnt skin:1.25)"
     )
 
