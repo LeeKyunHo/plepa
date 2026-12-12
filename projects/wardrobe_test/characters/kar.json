@@ -1,0 +1,83 @@
+{
+  "prefix": "kar",
+  "name": "Karin (카린 / 1번 - 시크·퇴폐 오피스 누님)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "ref_weight": 0.0,
+  "faction": "wardrobe_catalog_test",
+  "role": "시크·퇴폐 오피스 누님. 겉으로는 빈틈없는 커리어우먼이지만 둘만 남으면 나른하게 주도권을 쥐는 장신 글래머",
+  "appearance": {
+    "face_and_hair": "long black hair, blue inner hair, sharp dark grey eyes, mole under eye",
+    "physique": "mature female, tall figure, large breasts, shapely legs, curvaceous silhouette",
+    "outfit": "unbuttoned white shirt, loose black necktie, black pencil miniskirt, high-waisted skirt, black pantyhose"
+  },
+  "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, mature female, tall figure, large breasts, shapely legs, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, (unbuttoned white shirt:1.12), (loose black necktie:1.12), (black pencil miniskirt:1.12), (high-waisted skirt:1.12), (black pantyhose:1.12)",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), blonde hair, silver hair, brown hair, short hair, twintails",
+  "sdxl_nude_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, mature female, tall figure, large breasts, shapely legs, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, healthy natural fair skin",
+  "outfits": {
+    "default": "unbuttoned white shirt, loose black necktie, black pencil miniskirt, high-waisted skirt, black pantyhose",
+    "underwear": "black lace lingerie set, black lace bra, black lace panties"
+  },
+  "signature_accessories": [
+    "mole under eye"
+  ],
+  "pose_restrictions": {
+    "wardrobe_test": [
+      "020",
+      "024",
+      "025",
+      "048",
+      "050"
+    ]
+  },
+  "profiles": {
+    "1_1_office": {
+      "description": "오픈 셔츠 & 넥타이 오피스룩",
+      "face_and_hair": "long black hair, blue inner hair, sharp dark grey eyes, mole under eye",
+      "outfit": "unbuttoned white shirt, loose black necktie, black pencil miniskirt, high-waisted skirt, black pantyhose",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, mature female, tall figure, large breasts, shapely legs, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, (unbuttoned white shirt:1.12), (loose black necktie:1.12), (black pencil miniskirt:1.12), (high-waisted skirt:1.12), (black pantyhose:1.12)",
+      "signature_accessories": [
+        "mole under eye"
+      ]
+    },
+    "1_2_underboob": {
+      "description": "화이트 언더붑 터틀넥 & 블랙 서스펜더 쇼츠",
+      "face_and_hair": "long black hair, blue inner hair, sharp dark grey eyes, mole under eye",
+      "outfit": "pure white cropped turtleneck, long sleeves, very short crop top, underboob, high neck, covered collarbone, black suspenders, high-waisted black shorts, silver buttons on shorts, midriff, black thighhighs",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, mature female, tall figure, large breasts, shapely legs, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, (pure white cropped turtleneck:1.25), long sleeves, very short crop top, (underboob:1.2), high neck, covered collarbone, black suspenders, high-waisted black shorts, silver buttons on shorts, midriff, black thighhighs",
+      "outfit_negative": "blue top, cyan, light blue, cleavage, open chest, pink suspenders, bra, exposed navel",
+      "signature_accessories": [
+        "mole under eye"
+      ]
+    },
+    "1_3_leotard": {
+      "description": "올블랙 하이레그 바디수트",
+      "face_and_hair": "long black hair, blue inner hair, sharp dark grey eyes, mole under eye",
+      "outfit": "all black glossy long-sleeve high-leg leotard, tight bodysuit, mock neck, sheer black pantyhose",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, mature female, tall figure, large breasts, shapely legs, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, (all black glossy long-sleeve high-leg leotard:1.12), tight bodysuit, mock neck, sheer black pantyhose",
+      "outfit_negative": "white collar, white cuffs, white leotard, white bodysuit, two-tone leotard",
+      "signature_accessories": [
+        "mole under eye"
+      ]
+    },
+    "1_4_bodycon": {
+      "description": "블랙 스트랩리스 바디콘 미니 원피스",
+      "face_and_hair": "long black hair, blue inner hair, sharp dark grey eyes, mole under eye",
+      "outfit": "strapless sleeveless black bodycon minidress, tight glossy dress, bare shoulders, sheer black pantyhose",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, mature female, tall figure, large breasts, shapely legs, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, (strapless sleeveless black bodycon minidress:1.12), tight glossy dress, bare shoulders, sheer black pantyhose",
+      "outfit_negative": "long sleeves, detached sleeves, off-shoulder sleeves, straps",
+      "signature_accessories": [
+        "mole under eye"
+      ]
+    },
+    "1_5_leather_l": {
+      "description": "블랙 레더 서스펜더 보디수트 (6-3 좌)",
+      "face_and_hair": "long black hair, blue inner hair, sharp dark grey eyes, mole under eye",
+      "outfit": "white collared dress shirt, backless, black leather suspender high-leg bodysuit, thigh boots",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, mature female, tall figure, large breasts, shapely legs, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, (white collared dress shirt:1.12), (backless:1.12), (black leather suspender high-leg bodysuit:1.12), (thigh boots:1.12)",
+      "signature_accessories": [
+        "mole under eye"
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "prefix": "sol",
+  "name": "Sol (솔 / 4번 - 쿨뷰티 애슬레저)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "ref_weight": 0.0,
+  "faction": "wardrobe_catalog_test",
+  "role": "쿨뷰티 스포티 하이 포니테일. 체대생·레이싱 모델 겸 트레이너로 무뚝뚝하지만 칭찬 한마디에 귀가 붉어지는 츤데레",
+  "appearance": {
+    "face_and_hair": "dark grey hair, long high ponytail, straight bangs, amber eyes",
+    "physique": "slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, fit thighs",
+    "outfit": "black cropped polo shirt, printed shirt, midriff, low-rise black pants, exposed waistband"
+  },
+  "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, (dark grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), (black cropped polo shirt:1.12), (printed shirt:1.12), (midriff:1.12), (low-rise black pants:1.12), (exposed waistband:1.12)",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), (six pack, defined abs, chiseled abs, muscular abs, ripped abs, bodybuilder, muscular female:1.25), blonde hair, silver hair, pink hair, short hair, bob cut, wavy hair, curly hair, twintails, hair bun, chubby",
+  "character_negative": "blue hair, short hair, bob cut",
+  "sdxl_nude_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, (dark grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), healthy natural fair skin",
+  "outfits": {
+    "default": "black cropped polo shirt, printed shirt, midriff, low-rise black pants, exposed waistband",
+    "underwear": "dark grey athletic sports bra, matching bikini panties"
+  },
+  "signature_accessories": [],
+  "pose_restrictions": {
+    "wardrobe_test": [
+      "020",
+      "024",
+      "025",
+      "048",
+      "050"
+    ]
+  },
+  "profiles": {
+    "4_1_polo": {
+      "description": "레터링 크롭 폴로 & 로우라이즈 팬츠",
+      "face_and_hair": "dark grey hair, long high ponytail, straight bangs, amber eyes",
+      "outfit": "black cropped polo shirt, printed shirt, midriff, low-rise black pants, exposed waistband",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, (dark grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), (black cropped polo shirt:1.12), (printed shirt:1.12), (midriff:1.12), (low-rise black pants:1.12), (exposed waistband:1.12)",
+      "signature_accessories": []
+    },
+    "4_2_fitness": {
+      "description": "슬레이트 블루 스포츠 브라 & 피트니스 쇼츠",
+      "face_and_hair": "dark grey hair, long high ponytail, straight bangs, amber eyes",
+      "outfit": "blue-grey sports bra, midriff, black fitness shorts, tight short shorts, white crew socks",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, (dark grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), (blue-grey sports bra:1.12), midriff, (black fitness shorts:1.12), (tight short shorts:1.12), (white crew socks:1.12)",
+      "signature_accessories": []
+    },
+    "4_3_cheer": {
+      "description": "블랙·옐로우 치어리더 유니폼",
+      "face_and_hair": "dark grey hair, high ponytail, bangs, amber eyes",
+      "outfit": "black cropped cheerleader top, yellow pleated miniskirt, yellow trim, black fingerless gloves, black thighhighs",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, (dark grey hair, high ponytail, bangs:1.15), (amber eyes:1.10), (black cropped cheerleader top:1.2), (yellow pleated miniskirt:1.25), yellow trim, black fingerless gloves, black thighhighs",
+      "outfit_negative": "blue skirt, light blue, white skirt, text, letters, logo",
+      "signature_accessories": [
+        "black fingerless gloves"
+      ]
+    },
+    "4_4_racing": {
+      "description": "원숄더 하이레그 레이싱 보디수트",
+      "face_and_hair": "dark grey hair, long high ponytail, straight bangs, amber eyes",
+      "outfit": "asymmetrical one-shoulder, jet black high-leg racing bodysuit, sleek skin-tight swimsuit cut, red trim, detached sleeves, black thighhighs",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, (dark grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), asymmetrical one-shoulder, (jet black high-leg racing bodysuit:1.3), (sleek skin-tight swimsuit cut:1.12), (red trim:1.12), (detached sleeves:1.12), (black thighhighs:1.12)",
+      "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), (six pack, defined abs, chiseled abs, muscular abs, ripped abs, bodybuilder, muscular female:1.25), blonde hair, silver hair, pink hair, short hair, bob cut, wavy hair, curly hair, twintails, hair bun, chubby, (dress, skirt, miniskirt, pleated skirt:1.25)",
+      "outfit_negative": "white bodysuit, silver bodysuit, grey bodysuit, metallic bodysuit, white top, grey top",
+      "signature_accessories": []
+    },
+    "4_5_black_susp": {
+      "description": "블랙 언더붑 터틀넥 & 브라운 서스펜더 쇼츠",
+      "face_and_hair": "dark grey hair, long high ponytail, straight bangs, amber eyes",
+      "outfit": "jet black cropped turtleneck, matte black top, ribbed knit, long sleeves, tight top, fabric folds, very short crop top, underboob, high neck, covered collarbone, brown suspenders, suspender straps, high-waisted black shorts, distressed denim shorts, silver buttons on shorts, midriff, covered navel, black thighhighs, zettai ryouiki",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender feminine body, slim waist, smooth flat stomach, subtle linea alba, soft ab lines, medium breasts, (dark grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), (jet black cropped turtleneck:1.3), matte black top, ribbed knit, long sleeves, tight top, fabric folds, very short crop top, (underboob:1.15), high neck, covered collarbone, (brown suspenders:1.12), suspender straps, (high-waisted black shorts:1.12), distressed denim shorts, silver buttons on shorts, midriff, covered navel, black thighhighs, zettai ryouiki",
+      "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), (six pack, defined abs, chiseled abs, muscular abs, ripped abs, bodybuilder, muscular female:1.25), blonde hair, silver hair, pink hair, short hair, bob cut, wavy hair, curly hair, twintails, hair bun, chubby, (cleavage, open chest, keyhole, collarbone, low-waisted, exposed navel, shirt tucked in, jacket, coat, bra, visible bra:1.15)",
+      "outfit_negative": "white turtleneck, white sweater, ivory sweater, beige sweater, cream top, grey turtleneck, light grey top, blue top",
+      "signature_accessories": []
+    }
+  }
+}

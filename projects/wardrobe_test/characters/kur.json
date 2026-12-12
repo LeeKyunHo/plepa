@@ -1,0 +1,74 @@
+{
+  "prefix": "kur",
+  "name": "Kuro (쿠로 / 6번 - 몽환 서브컬처·지뢰계)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "ref_weight": 0.0,
+  "faction": "wardrobe_catalog_test",
+  "role": "몽환 서브컬처·지뢰계 코스어/스트리머. 평소엔 나른하고 시니컬하지만 취향을 알아봐 주면 소매를 잡는 강한 애착",
+  "appearance": {
+    "face_and_hair": "mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails, crimson red eyes, sanpaku eyes, healthy peach skin tone, natural fair skin",
+    "physique": "petite, slender, small breasts, delicate frame",
+    "outfit": "school uniform, dark blazer, white collared shirt, ribbon necktie, pleated skirt"
+  },
+  "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small breasts, (mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails:1.15), (crimson red eyes, sanpaku eyes:1.10), healthy peach skin tone, natural fair skin, (school uniform:1.12), (dark blazer:1.12), (white collared shirt:1.12), (ribbon necktie:1.12), (pleated skirt:1.12)",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (chalky white skin, paper white skin, grey skin, blue skin, albino:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), blonde hair, brown hair, tan skin, large breasts",
+  "character_negative": "split-color hair, half black half white hair, asymmetrical hair color, cyan hair, aqua hair, mint hair, light blue hair, blue tint, predominantly black hair",
+  "sdxl_nude_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small breasts, (mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails:1.15), (crimson red eyes, sanpaku eyes:1.10), healthy peach skin tone, natural fair skin",
+  "outfits": {
+    "default": "school uniform, dark blazer, white collared shirt, ribbon necktie, pleated skirt",
+    "underwear": "black lace gothic bra, matching lace panties"
+  },
+  "signature_accessories": [],
+  "pose_restrictions": {
+    "wardrobe_test": [
+      "020",
+      "024",
+      "025",
+      "048",
+      "050"
+    ]
+  },
+  "profiles": {
+    "6_1_uniform": {
+      "description": "히든블랙 헤어 블레이저 교복",
+      "face_and_hair": "mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails, crimson red eyes, sanpaku eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "school uniform, dark blazer, white collared shirt, ribbon necktie, pleated skirt",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small breasts, (mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails:1.15), (crimson red eyes, sanpaku eyes:1.10), healthy peach skin tone, natural fair skin, (school uniform:1.12), (dark blazer:1.12), (white collared shirt:1.12), (ribbon necktie:1.12), (pleated skirt:1.12)",
+      "signature_accessories": []
+    },
+    "6_2_layered": {
+      "description": "레이어드 크롭 셔츠 & 로우라이즈 스커트",
+      "face_and_hair": "mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails, crimson red eyes, sanpaku eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "black choker, white collared shirt, layered black cropped cardigan, dark grey low-rise miniskirt, exposed waistband",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small breasts, (mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails:1.15), (crimson red eyes, sanpaku eyes:1.10), healthy peach skin tone, natural fair skin, black choker, (white collared shirt:1.12), (layered black cropped cardigan:1.12), (dark grey low-rise miniskirt:1.12), (exposed waistband:1.12)",
+      "signature_accessories": [
+        "black choker"
+      ]
+    },
+    "6_3_buruma": {
+      "description": "래글런 크롭티 & 블루마 체육복",
+      "face_and_hair": "mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails, crimson red eyes, sanpaku eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "navy and white short-sleeve raglan crop top, black buruma, gym shorts, white piping",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small breasts, (mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails:1.15), (crimson red eyes, sanpaku eyes:1.10), healthy peach skin tone, natural fair skin, (navy and white short-sleeve raglan crop top:1.12), (black buruma:1.12), (gym shorts:1.12), (white piping:1.12)",
+      "signature_accessories": []
+    },
+    "6_4_cheer": {
+      "description": "레드·화이트 치어리더 유니폼",
+      "face_and_hair": "mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails, crimson red eyes, sanpaku eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "hair ribbon, red and white cheerleader outfit, plain uniform, crop top, pleated miniskirt",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small breasts, (mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails:1.15), (crimson red eyes, sanpaku eyes:1.10), healthy peach skin tone, natural fair skin, hair ribbon, (red and white cheerleader outfit, plain uniform:1.12), (crop top:1.12), (pleated miniskirt:1.12)",
+      "outfit_negative": "text, letters, logo, mint, green",
+      "signature_accessories": [
+        "hair ribbon"
+      ]
+    },
+    "6_5_techwear": {
+      "description": "사이버 테크웨어 컷아웃 수트",
+      "face_and_hair": "mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails, crimson red eyes, sanpaku eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "techwear, white and grey sleeveless tactical top, red circular belt, hip cutout black pants, high-heeled tech boots",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small breasts, (mostly snow white hair, black inner hair, black streak in bangs, black hair tips, twintails:1.15), (crimson red eyes, sanpaku eyes:1.10), healthy peach skin tone, natural fair skin, (techwear:1.12), (white and grey sleeveless tactical top:1.12), (red circular belt:1.12), (hip cutout black pants:1.12), (high-heeled tech boots:1.12)",
+      "signature_accessories": []
+    }
+  }
+}

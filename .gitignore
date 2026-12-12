@@ -89,4 +89,7 @@ docs/archive/benchmarks/
 benchmarks/
 projects/*/assets_archive*/
 
+# Local thumbnail cache & wardrobe comparison sheets
+temp/
+projects/wardrobe_test/references/
 

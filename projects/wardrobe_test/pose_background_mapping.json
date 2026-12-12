@@ -1,0 +1,14 @@
+{
+  "_schema": "wardrobe_test 로스터 포즈별 배경 매핑 (V3)",
+  "default_background": "default",
+  "pose_mappings": {
+    "000-019": "default",
+    "020-050": "default",
+    "056-059": "default",
+    "060-079": "bedroom",
+    "080-129": "bedroom",
+    "130-135": "none",
+    "136": "bedroom",
+    "150-209": "bedroom"
+  }
+}

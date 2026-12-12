@@ -1,0 +1,71 @@
+{
+  "prefix": "mio",
+  "name": "Mio (미오 / 5번 - 러블리 소악마 큐트)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "ref_weight": 0.0,
+  "faction": "wardrobe_catalog_test",
+  "role": "러블리 소악마 큐트 여동생/후배 타입. 평소엔 다정하고 애교 넘치지만 방심하면 은근히 도발하는 장난기",
+  "appearance": {
+    "face_and_hair": "light brown hair, wavy medium hair, bright chestnut brown eyes, big expressive eyes",
+    "physique": "petite, slender, small-medium breasts, youthful charm",
+    "outfit": "cream cropped cardigan tied with ribbons, lettuce hem, black tiered frill miniskirt"
+  },
+  "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small-medium breasts, (light brown hair, wavy medium hair:1.15), (bright chestnut brown eyes, big expressive eyes:1.10), (cream cropped cardigan tied with ribbons:1.12), (lettuce hem:1.12), (black tiered frill miniskirt:1.12)",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), black hair, silver hair, large breasts, mature female",
+  "sdxl_nude_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small-medium breasts, (light brown hair, wavy medium hair:1.15), (bright chestnut brown eyes, big expressive eyes:1.10), healthy natural fair skin",
+  "outfits": {
+    "default": "cream cropped cardigan tied with ribbons, lettuce hem, black tiered frill miniskirt",
+    "underwear": "pastel pink cotton bralette, ribbon panties"
+  },
+  "signature_accessories": [],
+  "pose_restrictions": {
+    "wardrobe_test": [
+      "020",
+      "024",
+      "025",
+      "048",
+      "050"
+    ]
+  },
+  "profiles": {
+    "5_1_cardigan": {
+      "description": "아이보리 리본 가디건 & 캉캉 프릴 스커트",
+      "face_and_hair": "light brown hair, wavy medium hair, bright chestnut brown eyes, big expressive eyes",
+      "outfit": "cream cropped cardigan tied with ribbons, lettuce hem, black tiered frill miniskirt",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small-medium breasts, (light brown hair, wavy medium hair:1.15), (bright chestnut brown eyes, big expressive eyes:1.10), (cream cropped cardigan tied with ribbons:1.12), (lettuce hem:1.12), (black tiered frill miniskirt:1.12)",
+      "signature_accessories": []
+    },
+    "5_2_bolero": {
+      "description": "핑크 볼레로 & 화이트 돌핀 쇼츠",
+      "face_and_hair": "light brown hair, wavy medium hair, bright chestnut brown eyes, big expressive eyes",
+      "outfit": "pink sleeveless crop top, white long-sleeve bolero shrug, white dolphin shorts, grey trim",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small-medium breasts, (light brown hair, wavy medium hair:1.15), (bright chestnut brown eyes, big expressive eyes:1.10), (pink sleeveless crop top:1.12), (white long-sleeve bolero shrug:1.12), (white dolphin shorts:1.12), (grey trim:1.12)",
+      "signature_accessories": []
+    },
+    "5_3_henley": {
+      "description": "파스텔 블루 헨리넥 크롭 & 플리츠 스커트",
+      "face_and_hair": "light brown hair, wavy medium hair, bright chestnut brown eyes, big expressive eyes",
+      "outfit": "light blue ribbed henley long-sleeve crop top, matching light blue low-rise pleated miniskirt, midriff",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small-medium breasts, (light brown hair, wavy medium hair:1.15), (bright chestnut brown eyes, big expressive eyes:1.10), (light blue ribbed henley long-sleeve crop top:1.12), (matching light blue low-rise pleated miniskirt:1.12), (midriff:1.12)",
+      "signature_accessories": []
+    },
+    "5_4_maidsailor": {
+      "description": "메이드 세일러 크롭 & 체크 스커트",
+      "face_and_hair": "light brown hair, wavy medium hair, bright chestnut brown eyes, big expressive eyes",
+      "outfit": "maid headdress, white cropped sailor shirt, large red ribbon, red plaid pleated miniskirt",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small-medium breasts, (light brown hair, wavy medium hair:1.15), (bright chestnut brown eyes, big expressive eyes:1.10), maid headdress, (white cropped sailor shirt:1.12), (large red ribbon:1.12), (red plaid pleated miniskirt:1.12)",
+      "signature_accessories": [
+        "maid headdress"
+      ]
+    },
+    "5_5_oversized_knit": {
+      "description": "오버사이즈 크림 오프숄더 니트 원피스",
+      "face_and_hair": "light brown hair, wavy medium hair, bright chestnut brown eyes, big expressive eyes",
+      "outfit": "oversized cream off-shoulder knit sweater, loose long sleeves, sweater dress, bare thighs, black thighhighs, zettai ryouiki",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, petite, slender, small-medium breasts, (light brown hair, wavy medium hair:1.15), (bright chestnut brown eyes, big expressive eyes:1.10), oversized cream off-shoulder knit sweater, loose long sleeves, sweater dress, bare thighs, black thighhighs, zettai ryouiki",
+      "outfit_negative": "suspenders, shorts, blue sweater, cyan, underboob",
+      "signature_accessories": []
+    }
+  }
+}

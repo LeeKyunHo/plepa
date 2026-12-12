@@ -1,0 +1,73 @@
+{
+  "prefix": "cel",
+  "name": "Celine (셀린 / 2번 - 청순·우아 영애)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "ref_weight": 0.0,
+  "faction": "wardrobe_catalog_test",
+  "role": "청순·우아 영애. 단아한 온실 속 화초처럼 예의 바르지만 둘만의 순간엔 과감한 옷을 꺼내 입는 반전 갭",
+  "appearance": {
+    "face_and_hair": "long silver-white hair, straight long hair, parted bangs, soft blue eyes, healthy peach skin tone, natural fair skin",
+    "physique": "curvy waist, slender waist, wide hips, medium-large breasts, rounded hips",
+    "outfit": "open pink tweed cropped jacket, simple white bustier crop top, black high-waisted shorts, sheer black pantyhose"
+  },
+  "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender waist, wide hips, medium-large breasts, (long silver-white hair, straight long hair, parted bangs:1.15), (soft blue eyes:1.10), healthy peach skin tone, natural fair skin, (open pink tweed cropped jacket:1.15), simple white bustier crop top, (black high-waisted shorts:1.25), sheer black pantyhose",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (chalky white skin, paper white skin, grey skin, blue skin, albino:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), black hair, blonde hair, pink hair, short hair, dark skin, tan skin",
+  "character_negative": "blue hair, cyan hair, aqua hair, short hair, bob cut, ponytail, hair bun",
+  "sdxl_nude_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender waist, wide hips, medium-large breasts, (long silver-white hair, straight long hair, parted bangs:1.15), (soft blue eyes:1.10), healthy peach skin tone, natural fair skin",
+  "outfits": {
+    "default": "open pink tweed cropped jacket, simple white bustier crop top, black high-waisted shorts, sheer black pantyhose",
+    "underwear": "pure white silk bra, matching white silk panties"
+  },
+  "signature_accessories": [],
+  "pose_restrictions": {
+    "wardrobe_test": [
+      "020",
+      "024",
+      "025",
+      "048",
+      "050"
+    ]
+  },
+  "profiles": {
+    "2_1_tweed": {
+      "description": "핑크 트위드 크롭 자켓 & 화이트 뷔스티에 쇼츠",
+      "face_and_hair": "long silver-white hair, straight long hair, parted bangs, soft blue eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "pink tweed cropped jacket, simple white bustier crop top, black high-waisted shorts, sheer black pantyhose",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender waist, wide hips, medium-large breasts, (long silver-white hair, straight long hair, parted bangs:1.15), (soft blue eyes:1.10), healthy peach skin tone, natural fair skin, (pink tweed cropped jacket:1.25), simple white bustier crop top, (black high-waisted shorts:1.25), sheer black pantyhose",
+      "outfit_negative": "blue shorts, light blue shorts, white shorts, denim shorts, corset lacing, hoodie, blue jacket, cyan jacket, teal jacket, green jacket, blue outerwear",
+      "signature_accessories": []
+    },
+    "2_2_rib_knit": {
+      "description": "화이트 오프숄더 니트 & 돌핀 쇼츠",
+      "face_and_hair": "long silver-white hair, straight long hair, parted bangs, soft blue eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "pure white off-shoulder ribbed sweater, black dolphin shorts, sheer black pantyhose",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender waist, wide hips, medium-large breasts, (long silver-white hair, straight long hair, parted bangs:1.15), (soft blue eyes:1.10), healthy peach skin tone, natural fair skin, (pure white off-shoulder ribbed sweater:1.25), black dolphin shorts, sheer black pantyhose",
+      "outfit_negative": "blue sweater, light blue, cyan, blue top",
+      "signature_accessories": []
+    },
+    "2_3_yoga": {
+      "description": "화이트 크롭 & 블랙 요가 레깅스",
+      "face_and_hair": "long silver-white hair, straight long hair, parted bangs, soft blue eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "white deep-neck short-sleeve crop top, jet black high-waisted yoga leggings, midriff, athletic fit",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender waist, wide hips, medium-large breasts, (long silver-white hair, straight long hair, parted bangs:1.15), (soft blue eyes:1.10), healthy peach skin tone, natural fair skin, (white deep-neck short-sleeve crop top:1.2), (jet black high-waisted yoga leggings:1.3), midriff, athletic fit",
+      "outfit_negative": "blue top, blue leggings, cyan, light blue, bodysuit, denim, jeans, light blue leggings, blue pants, grey leggings",
+      "signature_accessories": []
+    },
+    "2_4_cheer": {
+      "description": "퍼플·화이트 치어리더 유니폼",
+      "face_and_hair": "long silver-white hair, straight long hair, parted bangs, soft blue eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "dark purple cropped cheerleader top, white pleated miniskirt, plain cheerleader uniform, midriff",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender waist, wide hips, medium-large breasts, (long silver-white hair, straight long hair, parted bangs:1.15), (soft blue eyes:1.10), healthy peach skin tone, natural fair skin, (dark purple cropped cheerleader top:1.2), (white pleated miniskirt:1.2), plain cheerleader uniform, midriff",
+      "outfit_negative": "ponytail, text, english text, letters, logo, blue skirt, pom poms",
+      "signature_accessories": []
+    },
+    "2_5_keyhole": {
+      "description": "화이트 더블 키홀 오프숄더 원피스",
+      "face_and_hair": "long silver-white hair, straight long hair, parted bangs, soft blue eyes, healthy peach skin tone, natural fair skin",
+      "outfit": "white off-shoulder long-sleeve minidress, double keyhole cutout, white garter stockings",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, slender waist, wide hips, medium-large breasts, (long silver-white hair, straight long hair, parted bangs:1.15), (soft blue eyes:1.10), healthy peach skin tone, natural fair skin, (white off-shoulder long-sleeve minidress:1.12), (double keyhole cutout:1.12), (white garter stockings:1.12)",
+      "signature_accessories": []
+    }
+  }
+}

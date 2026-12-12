@@ -1,0 +1,74 @@
+{
+  "prefix": "gyu",
+  "name": "Gyuri (규리 / 3번 - Y2K 파티 갸루)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "ref_weight": 0.0,
+  "faction": "wardrobe_catalog_test",
+  "role": "화려한 Y2K 인플루언서·파티 갸루. 자극적 스타일을 당당히 소화하지만 진심 어린 애정엔 잘 붉히는 반전 순정",
+  "appearance": {
+    "face_and_hair": "blonde hair, pink ombre hair, long wavy hair, bright hazel eyes, glossy lips",
+    "physique": "gyaru, glamorous body, large breasts, narrow waist, plump hips",
+    "outfit": "choker, black sports bra, midriff, low-rise denim shorts, visible thong straps"
+  },
+  "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, gyaru, glamorous body, large breasts, (blonde hair, pink ombre hair, long wavy hair:1.15), (bright hazel eyes:1.10), glossy lips, choker, (black sports bra:1.12), (midriff:1.12), (low-rise denim shorts:1.12), (visible thong straps:1.12)",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, horns:1.25), black hair, silver hair, short hair, flat chest",
+  "sdxl_nude_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, gyaru, glamorous body, large breasts, (blonde hair, pink ombre hair, long wavy hair:1.15), (bright hazel eyes:1.10), glossy lips, healthy natural fair skin",
+  "outfits": {
+    "default": "choker, black sports bra, midriff, low-rise denim shorts, visible thong straps",
+    "underwear": "black lace lingerie, thong, garter belt"
+  },
+  "signature_accessories": [
+    "choker"
+  ],
+  "pose_restrictions": {
+    "wardrobe_test": [
+      "020",
+      "024",
+      "025",
+      "048",
+      "050"
+    ]
+  },
+  "profiles": {
+    "3_1_street": {
+      "description": "스포츠 브라톱 & 핫팬츠",
+      "face_and_hair": "blonde hair, pink ombre hair, long wavy hair, bright hazel eyes, glossy lips",
+      "outfit": "choker, black sports bra, midriff, low-rise denim shorts, visible thong straps",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, gyaru, glamorous body, large breasts, (blonde hair, pink ombre hair, long wavy hair:1.15), (bright hazel eyes:1.10), glossy lips, choker, (black sports bra:1.12), (midriff:1.12), (low-rise denim shorts:1.12), (visible thong straps:1.12)",
+      "signature_accessories": [
+        "choker"
+      ]
+    },
+    "3_2_cargo": {
+      "description": "화이트 크롭 후드집업 & 카고 데님 쇼츠",
+      "face_and_hair": "blonde hair, pink ombre hair, long wavy hair, bright hazel eyes, glossy lips",
+      "outfit": "white cropped hoodie, drawstring, grey tube top, low-rise denim cargo shorts, thigh strap",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, gyaru, glamorous body, large breasts, (blonde hair, pink ombre hair, long wavy hair:1.15), (bright hazel eyes:1.10), glossy lips, (white cropped hoodie:1.12), (drawstring:1.12), (grey tube top:1.12), (low-rise denim cargo shorts:1.12), (thigh strap:1.12)",
+      "signature_accessories": []
+    },
+    "3_3_furclub": {
+      "description": "퍼 코트 & 크리스탈 홀터넥 파티룩",
+      "face_and_hair": "blonde hair, pink ombre hair, long wavy hair, bright hazel eyes, glossy lips",
+      "outfit": "white fur coat worn off-shoulder, sparkling crystal rhinestone halter top, bare midriff, black leather micro shorts",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, gyaru, glamorous body, large breasts, (blonde hair, pink ombre hair, long wavy hair:1.15), (bright hazel eyes:1.10), glossy lips, (white fur coat worn off-shoulder:1.12), (sparkling crystal rhinestone halter top:1.12), bare midriff, (black leather micro shorts:1.12)",
+      "signature_accessories": []
+    },
+    "3_4_bunny_r": {
+      "description": "바니걸 시스루 매쉬 홀터넥 미니드레스 (6-3 우)",
+      "face_and_hair": "blonde hair, pink ombre hair, long wavy hair, bright hazel eyes, glossy lips",
+      "outfit": "bunny ears, lace-up black leather and sheer mesh halterneck minidress, garter straps, black thighhighs",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, gyaru, glamorous body, large breasts, (blonde hair, pink ombre hair, long wavy hair:1.15), (bright hazel eyes:1.10), glossy lips, bunny ears, (lace-up black leather and sheer mesh halterneck minidress:1.12), (garter straps:1.12), (black thighhighs:1.12)",
+      "signature_accessories": [
+        "bunny ears"
+      ]
+    },
+    "3_5_bikini": {
+      "description": "옐로우 집업 후드 & 방사능 마이크로 비키니",
+      "face_and_hair": "blonde hair, pink ombre hair, long wavy hair, bright hazel eyes, glossy lips",
+      "outfit": "unzipped yellow hooded zip-up jacket, black belt, yellow micro bikini top, radioactive symbol, matching yellow bikini bottom",
+      "sdxl_positive": "masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, gyaru, glamorous body, large breasts, (blonde hair, pink ombre hair, long wavy hair:1.15), (bright hazel eyes:1.10), glossy lips, (unzipped yellow hooded zip-up jacket:1.12), (black belt:1.12), (yellow micro bikini top:1.12), (radioactive symbol:1.12), (yellow bikini bottom:1.12)",
+      "signature_accessories": []
+    }
+  }
+}
