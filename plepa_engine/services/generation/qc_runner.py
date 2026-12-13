@@ -101,6 +101,7 @@ def _run_qc_checks_for_attempt(
         allow_partner_head=qc_allow_partner_head,
         allow_partner_shadow_face=qc_allow_partner_shadow_face,
         expected_girls=expected_girls,
+        char_hair_descs=tuple(getattr(item, "char_hair_descs", ()) or ()),
         section=item.target.section,
         prompt=qc_prompt,
     )

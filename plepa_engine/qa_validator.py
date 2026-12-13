@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 
 from PIL import Image
 
@@ -123,6 +123,7 @@ def validate_generated_image(
     max_color_burn_ratio: float = 0.22,
     require_subject: Optional[bool] = None,
     expected_girls: int = 1,
+    char_hair_descs: Sequence[str] = (),
     **kwargs: Any,
 ) -> Tuple[bool, str, Dict[str, Any]]:
     """
@@ -136,10 +137,7 @@ def validate_generated_image(
           검사를 끝내지 못하면 is_valid=True와 함께 metrics["qc_bypassed"]=True, metrics["error"]=사유가 담깁니다.
           호출부는 이 경우를 합격이 아닌 '미검사'로 다뤄야 합니다.
     """
-    metrics: Dict[str, Any] = {
-        "persons": 0, "heads": 0, "hands": 0, "faces": 0,
-        "blur_score": 0.0, "color_burn_ratio": 0.0,
-    }
+    metrics: Dict[str, Any] = {"persons": 0, "heads": 0, "hands": 0, "faces": 0, "blur_score": 0.0, "color_burn_ratio": 0.0}
     configure_qa_runtime()
     if not HAS_IMGUTILS:
         metrics["error"] = "감지기(dghs-imgutils) 미설치"
@@ -181,7 +179,7 @@ def validate_generated_image(
         if person_err:
             return False, person_err, metrics
 
-        heads_fn, faces_fn = crop_aware_detectors(detect_heads, detect_faces, p_text=p_text, expected_girls=expected_girls, img_height=img.size[1], head_conf=conf_threshold, metrics=metrics)
+        heads_fn, faces_fn = crop_aware_detectors(detect_heads, detect_faces, p_text=p_text, expected_girls=expected_girls, img_height=img.size[1], head_conf=conf_threshold, metrics=metrics, hair_descs=char_hair_descs)
         head_err = check_head_count(
             detect_heads_fn=heads_fn, img=img, conf_threshold=conf_threshold,
             is_solo=is_solo, is_two_person=is_two_person, is_offscreen_partner=is_offscreen_partner,

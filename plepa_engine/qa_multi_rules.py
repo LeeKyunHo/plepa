@@ -12,12 +12,16 @@ plepa_engine.qa_multi_rules
 
 같은 장면에서 남은 머리는 모두 캐릭터 머리이므로, 가장 작은 머리가 가장 큰 머리보다 지나치게 작으면
 캐릭터 하나가 축소되어 그려진 것으로 봅니다(위 가장자리에 걸친 머리는 잘려서 작으므로 비교에서 제외).
+캐릭터 머리색 설명이 주어지면 남은 머리들의 머리색 부류도 비교합니다(qa_hair_color).
 """
 
 from __future__ import annotations
 
 import re
+import logging
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+
+from plepa_engine.qa_hair_color import FACE_MASK_CONF, check_hair_colors, expected_hair_classes
 
 _OFFSCREEN_HEAD_RE = re.compile(
     r"\b(?:head|face)\s+(?:out\s+of\s+(?:the\s+)?(?:frame|view|shot)|cropped|cut\s+off|off[\s-]?screen)\b"
@@ -32,6 +36,7 @@ FACE_MIN_CONF = 0.65  # qa_checks.check_face_count와 같은 기준
 HEAD_SIZE_MIN_RATIO = 0.55
 
 Detection = Tuple[Sequence[float], Any, float]
+logger = logging.getLogger(__name__)
 
 
 def prompt_crops_partner_head(prompt: str) -> bool:
@@ -66,6 +71,18 @@ def head_size_ratio(dets: List[Detection], img_height: int, min_conf: float) -> 
     return round(min(heights) / max(heights), 3)
 
 
+def _record_hair_check(img: Any, heads: List[Detection], faces: list, expected: Sequence[str], head_conf: float, metrics: Dict[str, Any]) -> None:
+    """위 가장자리 잘린 머리를 뺀 유효 머리들의 머리색을 재서 metrics에 기록합니다. 측정 오류는 검사 생략으로 둡니다."""
+    height = img.size[1]
+    head_boxes = [d[0] for d in heads if d[2] >= head_conf and not is_cropped_top_sliver(d[0], height)]
+    face_boxes = [f[0] for f in faces if f[2] >= FACE_MASK_CONF]
+    try:
+        metrics["hair_classes"], metrics["hair_color_error"] = check_hair_colors(img, head_boxes, face_boxes, expected)
+    except Exception as exc:  # 머리색 측정 실패가 다른 검사 결과를 미검사로 만들지 않게 합니다
+        logger.warning("[Auto-QC 머리색 검사 생략] %s", exc)
+        metrics["hair_check_skipped"] = str(exc) or type(exc).__name__
+
+
 def crop_aware_detectors(
     detect_heads_fn: Callable[..., list],
     detect_faces_fn: Callable[..., list],
@@ -75,17 +92,27 @@ def crop_aware_detectors(
     img_height: int,
     head_conf: float,
     metrics: Dict[str, Any],
+    hair_descs: Sequence[str] = (),
 ) -> Tuple[Callable[..., list], Callable[..., list]]:
-    """머리 크롭 지시 다인 장면이면 잘린 머리 박스를 빼는 검출 함수로 감싸고, 아니면 그대로 돌려줍니다."""
+    """머리 크롭 지시 다인 장면이면 잘린 머리 박스를 빼는 검출 함수로 감싸고, 아니면 그대로 돌려줍니다.
+
+    hair_descs(캐릭터별 face_and_hair)가 캐릭터 수와 같고 색을 모두 읽을 수 있으면 얼굴 검출 뒤 머리색도 잽니다.
+    """
     if expected_girls < 2 or not prompt_crops_partner_head(p_text):
         return detect_heads_fn, detect_faces_fn
+    expected_hair = expected_hair_classes(hair_descs) if len(hair_descs) == expected_girls else None
+    kept_heads: List[Detection] = []
 
     def _wrap(fn: Callable[..., list], min_conf: float, key: str) -> Callable[..., list]:
         def wrapped(img: Any) -> list:
-            kept, dropped = drop_excess_top_slivers(list(fn(img)), img_height, expected_girls, min_conf)
+            raw = list(fn(img))
+            kept, dropped = drop_excess_top_slivers(raw, img_height, expected_girls, min_conf)
             metrics[key] = dropped
             if key == "cropped_top_heads":
                 metrics["head_size_ratio"] = head_size_ratio(kept, img_height, min_conf)
+                kept_heads[:] = kept
+            elif expected_hair is not None:
+                _record_hair_check(img, kept_heads, raw, expected_hair, head_conf, metrics)
             return kept
         return wrapped
 
@@ -105,4 +132,4 @@ def check_offscreen_head_scene(p_text: str, metrics: Dict[str, Any], expected_gi
     ratio = metrics.get("head_size_ratio")
     if ratio is not None and ratio < HEAD_SIZE_MIN_RATIO:
         return f"다인 씬 캐릭터 크기 불균형 감지 (머리 크기 비율: {ratio:.2f} < {HEAD_SIZE_MIN_RATIO:.2f})"
-    return None
+    return metrics.get("hair_color_error")

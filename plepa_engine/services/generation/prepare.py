@@ -42,6 +42,7 @@ class PoseWorkItem:
     header_line: str = ""
     prefetched_prompt_id: Optional[str] = None
     expected_girls: int = 1
+    char_hair_descs: Tuple[str, ...] = ()  # 다인 씬 캐릭터별 face_and_hair (머리색 QC용)
 
 
 def announce_pose_work_item(item: PoseWorkItem) -> None:
@@ -178,6 +179,13 @@ def _assemble_item_prompts(
     return pos, neg, is_nude, None, None, 1, char.prefix
 
 
+def _multi_char_hair_descs(char: CharacterConfig, plan: BatchPlan, expected_girls: int) -> Tuple[str, ...]:
+    co_char = getattr(plan, "co_char", None)
+    if expected_girls < 2 or co_char is None:
+        return ()
+    return tuple(str(getattr(getattr(c, "appearance", None), "face_and_hair", "") or "") for c in (char, co_char))
+
+
 def build_pose_work_item(
     *,
     idx: int,
@@ -289,7 +297,7 @@ def build_pose_work_item(
         legacy_sub_origin=legacy_sub_origin, is_nude=is_nude,
         workflow=workflow, target=target,
         header_line=f"  [{idx:02d}/{total_char_codes:02d}] #{code} {pose.label:<10} ({pose.section}){track_info} -> {out_path.name}",
-        expected_girls=expected_girls,
+        expected_girls=expected_girls, char_hair_descs=_multi_char_hair_descs(char, plan, expected_girls),
     )
     if not quiet:
         announce_pose_work_item(item)
