@@ -13,6 +13,7 @@ from typing import Any, Dict, Optional, Tuple, Union
 
 from PIL import Image
 
+from plepa_engine.qa_multi_rules import check_offscreen_head_scene
 from plepa_engine.qa_checks import (
     _CLOSEUP_ASPECT_KEYWORDS,
     _HEADLESS_LOCAL_KEYWORDS,
@@ -200,6 +201,9 @@ def validate_generated_image(
         )
         if face_err:
             return False, face_err, metrics
+        offscreen_err = check_offscreen_head_scene(p_text, metrics, expected_girls)
+        if offscreen_err:
+            return False, offscreen_err, metrics
 
         if not headless_allowed:
             aspect_err = _check_closeup_aspect_drift(img.size[1], valid_faces, p_text, metrics)
