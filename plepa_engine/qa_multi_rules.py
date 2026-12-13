@@ -9,6 +9,9 @@ plepa_engine.qa_multi_rules
 
 단, 잘린 머리의 턱·입만 화면 위 가장자리에 걸친 것은 허용 구도입니다. 이런 검출은 위 가장자리에
 붙은 얇은 박스로 나오므로, 머리·얼굴 수가 캐릭터 수를 넘을 때 넘는 개수만큼만 세지 않습니다.
+
+같은 장면에서 남은 머리는 모두 캐릭터 머리이므로, 가장 작은 머리가 가장 큰 머리보다 지나치게 작으면
+캐릭터 하나가 축소되어 그려진 것으로 봅니다(위 가장자리에 걸친 머리는 잘려서 작으므로 비교에서 제외).
 """
 
 from __future__ import annotations
@@ -25,6 +28,8 @@ _OFFSCREEN_HEAD_RE = re.compile(
 TOP_EDGE_RATIO = 0.02
 SLIVER_MAX_HEIGHT_RATIO = 0.20
 FACE_MIN_CONF = 0.65  # qa_checks.check_face_count와 같은 기준
+# 캐릭터 축소 판정: 위 가장자리에 걸치지 않은 머리 중 (가장 작은 높이 / 가장 큰 높이)가 이 값 미만이면 불량
+HEAD_SIZE_MIN_RATIO = 0.55
 
 Detection = Tuple[Sequence[float], Any, float]
 
@@ -53,6 +58,14 @@ def drop_excess_top_slivers(
     return [d for d in dets if id(d) not in drop_ids], len(drop_ids)
 
 
+def head_size_ratio(dets: List[Detection], img_height: int, min_conf: float) -> Optional[float]:
+    """위 가장자리에 걸치지 않은 유효 머리 박스들의 (가장 작은 높이 / 가장 큰 높이). 2개 미만이면 None."""
+    heights = [d[0][3] - d[0][1] for d in dets if d[2] >= min_conf and d[0][1] > img_height * TOP_EDGE_RATIO]
+    if len(heights) < 2 or max(heights) <= 0:
+        return None
+    return round(min(heights) / max(heights), 3)
+
+
 def crop_aware_detectors(
     detect_heads_fn: Callable[..., list],
     detect_faces_fn: Callable[..., list],
@@ -71,6 +84,8 @@ def crop_aware_detectors(
         def wrapped(img: Any) -> list:
             kept, dropped = drop_excess_top_slivers(list(fn(img)), img_height, expected_girls, min_conf)
             metrics[key] = dropped
+            if key == "cropped_top_heads":
+                metrics["head_size_ratio"] = head_size_ratio(kept, img_height, min_conf)
             return kept
         return wrapped
 
@@ -87,4 +102,7 @@ def check_offscreen_head_scene(p_text: str, metrics: Dict[str, Any], expected_gi
         return f"다인 씬 화면 밖 지시 인물의 머리 노출 또는 추가 머리 감지 (머리: {heads}개 > {expected_girls}개)"
     if faces > expected_girls:
         return f"다인 씬 화면 밖 지시 인물의 얼굴 노출 또는 추가 얼굴 감지 (얼굴: {faces}개 > {expected_girls}개)"
+    ratio = metrics.get("head_size_ratio")
+    if ratio is not None and ratio < HEAD_SIZE_MIN_RATIO:
+        return f"다인 씬 캐릭터 크기 불균형 감지 (머리 크기 비율: {ratio:.2f} < {HEAD_SIZE_MIN_RATIO:.2f})"
     return None

@@ -132,3 +132,33 @@ def test_slivers_counted_when_no_crop_instruction(monkeypatch, tmp_path):
     _patch_detectors(monkeypatch, heads, [])
     _ok, _reason, metrics = qa_validator.validate_generated_image(img_path, prompt="2girls, 1boy, sofa", **_KW)
     assert metrics["heads"] == 3 and "cropped_top_heads" not in metrics
+
+
+# ── 캐릭터 축소(머리 크기 불균형) ─────────────────────────────────────
+from plepa_engine.qa_multi_rules import HEAD_SIZE_MIN_RATIO, head_size_ratio  # noqa: E402
+
+
+def test_head_size_ratio_excludes_top_edge_and_low_conf():
+    assert head_size_ratio([_det(50, 448), _det(118, 312)], H, 0.55) == pytest.approx(194 / 398, abs=1e-3)
+    assert head_size_ratio([_det(88, 305), _det(0, 89)], H, 0.55) is None, "위 가장자리에 걸친 잘린 여캐 머리는 비교 제외"
+    assert head_size_ratio([_det(50, 448), _det(118, 200, conf=0.4)], H, 0.55) is None, "저신뢰 박스는 비교 제외"
+    assert head_size_ratio([_det(50, 448)], H, 0.55) is None
+
+
+def test_rule_rejects_shrunken_character_only_below_threshold():
+    p = "2girls, 1boy, male head out of frame"
+    assert "크기 불균형" in check_offscreen_head_scene(p, {"heads": 2, "faces": 2, "head_size_ratio": 0.49}, 2)
+    assert check_offscreen_head_scene(p, {"heads": 2, "faces": 2, "head_size_ratio": HEAD_SIZE_MIN_RATIO}, 2) is None
+    assert check_offscreen_head_scene(p, {"heads": 2, "faces": 2, "head_size_ratio": None}, 2) is None
+    assert check_offscreen_head_scene("2girls, 1boy", {"heads": 2, "faces": 2, "head_size_ratio": 0.3}, 2) is None
+
+
+def test_validator_rejects_shrunken_character(monkeypatch, tmp_path):
+    img_path = tmp_path / "s2.png"
+    Image.new("RGB", (1216, H), (200, 200, 200)).save(img_path)
+    heads = [_det(50, 448, x0=327), _det(118, 312, x0=900), _det(0, 120, x0=416)]
+    faces = [((412, 219, 651, 450), "face", 0.86), ((944, 188, 1064, 313), "face", 0.86), ((482, 0, 779, 134), "face", 0.82)]
+    _patch_detectors(monkeypatch, heads, faces)
+    ok, reason, metrics = qa_validator.validate_generated_image(img_path, prompt="2girls, 1boy, male head out of frame", **_KW)
+    assert not ok and "크기 불균형" in reason
+    assert metrics["head_size_ratio"] < HEAD_SIZE_MIN_RATIO
