@@ -41,9 +41,10 @@
 * `data/pose_sets.json`의 V3 표준 세트(`sample10`, `v3_daily_53`, `campus_108`, `oto_108`, `unified_100`, `unified_152` 등 142종 포함) 생성·수정·영숫자 정렬 저장.
 
 ### ⑤ 배치 생성 (`/generate`)
-* **V3 표준 퀵바 & 옵션 동적 렌더링 (`GENERATION_OPTION_SPECS`, 29종)**:
+* **V3 표준 퀵바 & 옵션 동적 렌더링 (`GENERATION_OPTION_SPECS`, 33종)**:
   - **퀵 프리셋**: `sample10`, `v3_daily_53`, `campus_108`, `oto_108`, `unified_152` 등 원클릭 선택.
-  - **29종 삼위일체 동기화 옵션 (`option_controls.py`)**: 체크박스(`Face Detailer`, `Hand Detailer`, `FreeU`, `4x AI 업스케일`, `Auto-QC`, `QC 재시도`, `검열`, `엄격 검열 리롤`, `골든 시드`, `포즈 시드`, `앵커 폴백`, `소급 검열`, `Mock`, `Dry-Run`), 선택형(`검열 스타일 11종`, `검열 대상`, `파일명 규칙`), 수치형(`최대 리롤`, `경고 임계치`, `시드`, `IP-Adapter/LoRA 가중치`), 고급 접이식 텍스트(`LoRA 체이닝`, `즉석 배경`, `추가 긍정/부정`, `ckpt_tag`).
+  - **33종 삼위일체 동기화 옵션 (`option_controls.py`)**: 체크박스(`Face Detailer`, `Hand Detailer`, `FreeU`, `4x AI 업스케일`, `Auto-QC`, `QC 재시도`, `검열`, `엄격 검열 리롤`, `골든 시드`, `포즈 시드`, `앵커 폴백`, `소급 검열`, `Mock`, `Dry-Run`), 선택형(`검열 스타일 11종`, `검열 대상`, `파일명 규칙`), 수치형(`최대 리롤`, `경고 임계치`, `시드`, `IP-Adapter/LoRA 가중치`), 고급 접이식 텍스트(`LoRA 체이닝`, `즉석 배경`, `추가 긍정/부정`, `ckpt_tag`).
+  - **다인 포즈 페어 캐릭터 (`--co-char`)**: 다인 포즈(`139`/`209`)에 함께 등장할 2번째 캐릭터 prefix를 텍스트 칸에 입력합니다(예: `yur`). 비워 두면 다인 포즈는 자동 스킵됩니다.
 * **FIFO 대기열 일원화**: `/generate` 및 `/gallery`의 누락 채우기·리롤 요청은 모두 `GlobalJobManager.enqueue_job()` FIFO 대기열을 통해 ComfyUI 경합 없이 순차 실행됩니다.
 
 ### ⑥ 에셋 갤러리 & 통합 작업실 (`/gallery`)

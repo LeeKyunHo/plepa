@@ -115,6 +115,9 @@
     --controlnet / --no-controlnet       : OpenPose/Depth ControlNet 구도 가이드 토글 (기본: ON)
     --controlnet-model <파일명>          : 슬롯 model 미지정 시 기본 ControlNet 모델 파일명
     --controlnet-strength-scale <배율>   : ControlNet 슬롯 strength 전역 배율 (기본: 1.0)
+    --co-char <캐릭터>                   : 다인 포즈(139/209)에 함께 등장할 2번째 캐릭터 prefix (예: -c aya -p 139 --co-char yur)
+                                           미지정 시 다인 포즈는 자동 스킵, -p all에는 미포함 (코드를 직접 지정)
+                                           저장: -c 캐릭터 폴더에 {c}_{co}_139_라벨.webp, 페어 생성 시 IP-Adapter 참조 미사용
     --auto-qc / --no-qc                  : Auto-QC 자동 품질 판정 토글 (기본: ON, 비활성화/경고 억제: PLEPA_TAG_QC=0)
     --retry-qc-failed / --no-retry-qc-failed : QC 불량 이력 자동 재시도 토글 (기본: ON)
     --max-retries <횟수>                 : Auto-QC 실패 시 최대 리롤 횟수 (기본: 3)

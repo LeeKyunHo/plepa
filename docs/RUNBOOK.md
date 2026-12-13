@@ -51,6 +51,10 @@ cd C:\Users\rbsgh\plepa
 # 실서버 생성 (하이브리드 해상도: 000~024 832x1216, 025+ 1216x832 / white_silhouette 검열)
 .\.venv\Scripts\python.exe batch_generator.py -r campus -c aya -p sample10 --censor --deterministic-pose-seed
 
+# 다인 포즈(139/209) 페어 생성: --co-char로 2번째 캐릭터 지정 (미지정 시 자동 스킵, -p all에는 미포함)
+# 결과는 -c 캐릭터(aya) 폴더에 aya_yur_139_*.webp로 저장. 먼저 --dry-run으로 점검
+.\.venv\Scripts\python.exe batch_generator.py -r campus -c aya -p 139 --co-char yur --dry-run
+
 # 기존 원본({_origin}) 유지한 채 검열 마스크만 0.2초 일괄 재적용
 .\.venv\Scripts\python.exe batch_generator.py -r oto --all-chars -p all --censor-only
 
