@@ -13,7 +13,7 @@ from typing import Any, Dict, Optional, Tuple, Union
 
 from PIL import Image
 
-from plepa_engine.qa_multi_rules import check_offscreen_head_scene
+from plepa_engine.qa_multi_rules import check_offscreen_head_scene, crop_aware_detectors
 from plepa_engine.qa_checks import (
     _CLOSEUP_ASPECT_KEYWORDS,
     _HEADLESS_LOCAL_KEYWORDS,
@@ -181,8 +181,9 @@ def validate_generated_image(
         if person_err:
             return False, person_err, metrics
 
+        heads_fn, faces_fn = crop_aware_detectors(detect_heads, detect_faces, p_text=p_text, expected_girls=expected_girls, img_height=img.size[1], head_conf=conf_threshold, metrics=metrics)
         head_err = check_head_count(
-            detect_heads_fn=detect_heads, img=img, conf_threshold=conf_threshold,
+            detect_heads_fn=heads_fn, img=img, conf_threshold=conf_threshold,
             is_solo=is_solo, is_two_person=is_two_person, is_offscreen_partner=is_offscreen_partner,
             allow_partner_head=allow_partner_head, is_kiss=is_kiss, is_nursing=is_nursing,
             is_close_up_focus=is_close_up_focus, p_text=p_text, metrics=metrics,
@@ -192,7 +193,7 @@ def validate_generated_image(
             return False, head_err, metrics
 
         face_err, valid_faces = check_face_count(
-            detect_faces_fn=detect_faces, img=img, is_solo=is_solo, is_two_person=is_two_person,
+            detect_faces_fn=faces_fn, img=img, is_solo=is_solo, is_two_person=is_two_person,
             is_offscreen_partner=is_offscreen_partner, is_kiss=is_kiss, is_nursing=is_nursing,
             is_close_up_focus=is_close_up_focus, allow_partner_shadow_face=allow_partner_shadow_face,
             eff_require_subject=eff_require_subject,

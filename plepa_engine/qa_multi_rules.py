@@ -4,25 +4,77 @@ plepa_engine.qa_multi_rules
 
 프롬프트가 특정 인물(예: 남캐)의 머리를 화면 밖으로 자르라고 지시한 다인 장면에서는,
 보여야 할 머리·얼굴 수가 캐릭터 수(expected_girls)와 같아야 합니다. 그보다 많으면
-잘려야 할 머리가 보였거나(턱·얼굴 노출), 추가 인물·기생 머리·분열된 인물이 생긴 것입니다.
+추가 인물·기생 머리·분열된 인물이 생긴 것입니다.
 호출부의 allow_partner_head 설정과 관계없이 프롬프트 지시를 기준으로 판정합니다.
+
+단, 잘린 머리의 턱·입만 화면 위 가장자리에 걸친 것은 허용 구도입니다. 이런 검출은 위 가장자리에
+붙은 얇은 박스로 나오므로, 머리·얼굴 수가 캐릭터 수를 넘을 때 넘는 개수만큼만 세지 않습니다.
 """
 
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 _OFFSCREEN_HEAD_RE = re.compile(
     r"\b(?:head|face)\s+(?:out\s+of\s+(?:the\s+)?(?:frame|view|shot)|cropped|cut\s+off|off[\s-]?screen)\b"
     r"|\bhead\s+(?:is\s+)?(?:cropped|cut)\s+(?:above|at|by)\b",
     flags=re.IGNORECASE,
 )
+# 잘린 머리 판정: 박스 위쪽이 화면 높이의 2% 이내에서 시작하고, 박스 높이가 화면 높이의 20% 이하
+TOP_EDGE_RATIO = 0.02
+SLIVER_MAX_HEIGHT_RATIO = 0.20
+FACE_MIN_CONF = 0.65  # qa_checks.check_face_count와 같은 기준
+
+Detection = Tuple[Sequence[float], Any, float]
 
 
 def prompt_crops_partner_head(prompt: str) -> bool:
     """프롬프트에 인물 머리를 화면 밖으로 자르라는 지시가 있는지 확인합니다."""
     return bool(_OFFSCREEN_HEAD_RE.search(prompt or ""))
+
+
+def is_cropped_top_sliver(box: Sequence[float], img_height: int) -> bool:
+    """검출 박스가 화면 위 가장자리에 붙은 얇은 박스(잘린 머리의 턱·입)인지 판정합니다."""
+    _x0, y0, _x1, y1 = box
+    return y0 <= img_height * TOP_EDGE_RATIO and (y1 - y0) <= img_height * SLIVER_MAX_HEIGHT_RATIO
+
+
+def drop_excess_top_slivers(
+    dets: List[Detection], img_height: int, expected: int, min_conf: float
+) -> Tuple[List[Detection], int]:
+    """유효 검출 수가 expected를 넘으면, 넘는 개수까지만 위 가장자리 얇은 박스를 (얇은 순으로) 뺍니다."""
+    valid = [d for d in dets if d[2] >= min_conf]
+    excess = len(valid) - expected
+    if excess <= 0:
+        return list(dets), 0
+    slivers = sorted((d for d in valid if is_cropped_top_sliver(d[0], img_height)), key=lambda d: d[0][3] - d[0][1])
+    drop_ids = {id(d) for d in slivers[:excess]}
+    return [d for d in dets if id(d) not in drop_ids], len(drop_ids)
+
+
+def crop_aware_detectors(
+    detect_heads_fn: Callable[..., list],
+    detect_faces_fn: Callable[..., list],
+    *,
+    p_text: str,
+    expected_girls: int,
+    img_height: int,
+    head_conf: float,
+    metrics: Dict[str, Any],
+) -> Tuple[Callable[..., list], Callable[..., list]]:
+    """머리 크롭 지시 다인 장면이면 잘린 머리 박스를 빼는 검출 함수로 감싸고, 아니면 그대로 돌려줍니다."""
+    if expected_girls < 2 or not prompt_crops_partner_head(p_text):
+        return detect_heads_fn, detect_faces_fn
+
+    def _wrap(fn: Callable[..., list], min_conf: float, key: str) -> Callable[..., list]:
+        def wrapped(img: Any) -> list:
+            kept, dropped = drop_excess_top_slivers(list(fn(img)), img_height, expected_girls, min_conf)
+            metrics[key] = dropped
+            return kept
+        return wrapped
+
+    return _wrap(detect_heads_fn, head_conf, "cropped_top_heads"), _wrap(detect_faces_fn, FACE_MIN_CONF, "cropped_top_faces")
 
 
 def check_offscreen_head_scene(p_text: str, metrics: Dict[str, Any], expected_girls: int) -> Optional[str]:
