@@ -13,7 +13,7 @@ description: >-
 ## 1. 허용 파일 (Whitelist)
 - [`plepa_engine/prompt_pipeline.py`](../../../plepa_engine/prompt_pipeline.py) (78L 호환 파사드) & [`plepa_engine/pipeline/`](../../../plepa_engine/pipeline/__init__.py) 서브패키지 (11모듈: `__init__` · `constants` · `context` · `tags` · `pose_prep` · `assembly` · `negative_base` · `defense` · `mob_helpers` · `mob` · `sanitizer` — 전 모듈 `<=285L` · 함수 `<=89L`)
 - [`plepa_engine/prompt_builder.py`](../../../plepa_engine/prompt_builder.py)
-- [`plepa_engine/qa_validator.py`](../../../plepa_engine/qa_validator.py) & [`plepa_engine/qa_checks.py`](../../../plepa_engine/qa_checks.py)
+- [`plepa_engine/qa_validator.py`](../../../plepa_engine/qa_validator.py) & [`plepa_engine/qa_checks.py`](../../../plepa_engine/qa_checks.py) & [`plepa_engine/qa_multi_rules.py`](../../../plepa_engine/qa_multi_rules.py) (다인 머리 크롭 장면 규칙)
 - [`plepa_engine/precheck.py`](../../../plepa_engine/precheck.py) & [`plepa_engine/precheck_rules.py`](../../../plepa_engine/precheck_rules.py)
 - [`plepa_engine/censor/`](../../../plepa_engine/censor/__init__.py) 서브패키지 (`__init__` 파사드 · `_runtime` · `constants` · `policy` · `models` · `geometry` · `protection` · `detection` · `lineart` · `mask_refinement` · `segmentation` · `silhouette_prompts` · `silhouette_sam` · `silhouette` · `styles_basic` · `styles` · `hybrid_gates` · `hybrid` · `pipeline` — 전 모듈 `<=350L` · 함수 `<=120L`)
 - [`plepa_engine/workflow_templates.py`](../../../plepa_engine/workflow_templates.py) & [`plepa_engine/workflow_nodes.py`](../../../plepa_engine/workflow_nodes.py), [`plepa_engine/comfy_client.py`](../../../plepa_engine/comfy_client.py), [`plepa_engine/comfy_transport.py`](../../../plepa_engine/comfy_transport.py)
