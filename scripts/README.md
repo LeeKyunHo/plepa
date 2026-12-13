@@ -11,6 +11,7 @@
 | `validate_novelchat_work.py` + `novelchat_asset_mapper.py` | 노벨챗 6탭 원고·500장 에셋 매핑 검증/매핑 CLI |
 | `audit_asset_alignment.py` + `audit_alignment_helpers.py` | 포즈 DB ↔ 에셋 라벨·누락·고아 전수 정합성 감사 CLI |
 | `audit_sector_assets.py` | 6대 섹터별 검열·`_origin` 백업·Auto-QC 감사 CLI |
+| `render_controlnet_guides.py` | OpenPose(`controlnet_aux` 규격)·Depth 명암 층 ControlNet 가이드 렌더러 |
 | `plepa_upscaler.py` | 단독 4x AI 업스케일 CLI 래퍼 |
 | `sync_to_kiro.py` | 레거시 `kiro` 덮어쓰기 브릿지 (**기본 `exit 2` 차단, `--force-unsafe` 전용**) |
 
