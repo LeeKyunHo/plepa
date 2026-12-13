@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Sequence, Tuple
 
 from plepa_engine.models import CharacterConfig
+from plepa_engine.multi_char_roles import merge_moved_interactions, split_interaction_roles
 from plepa_engine.pipeline.constants import _MOB_EYELESS_BANGS_NEG
 from plepa_engine.pipeline.negative_base import _ADULT_NEG_STRIP_RE
 from plepa_engine.pipeline.tags import _strip_tags_preserving_parens, balance_parens
@@ -258,6 +259,8 @@ def assemble_multi_character_prompts(
         raise ValueError("다인 프롬프트 조립에는 최소 2명의 캐릭터가 필요합니다.")
     if char_roles is not None and len(char_roles) != len(chars):
         raise ValueError(f"char_roles 길이({len(char_roles)})가 캐릭터 수({len(chars)})와 다릅니다.")
+    char_roles, moved_roles = split_interaction_roles(char_roles)  # 상호작용 문구는 영역이 아닌 전역에만
+    scene_prompt = merge_moved_interactions(scene_prompt, moved_roles)
 
     n_girls = len(chars)
     if is_otokonoko_pair:
