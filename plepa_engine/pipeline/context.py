@@ -12,6 +12,7 @@ from typing import List, Optional
 
 from plepa_engine.models import CharacterConfig, PoseEntry
 from plepa_engine.pipeline.constants import _INTERACTIVE_POSE_KEYWORDS, _MOB_TIER_SPECS
+from plepa_engine.pipeline.scene_class import is_steamy_scene
 from plepa_engine.prompt_builder import _is_no_background, resolve_pose_outfit_slot
 
 
@@ -56,15 +57,7 @@ class PromptContext:
         char_skin_desc = f"{self.char.appearance.face_and_hair} {self.char.appearance.physique} {self.char.sdxl_positive or ''} {getattr(self.char, 'sdxl_nude_positive', '') or ''}".lower()
         self.is_dark_skin = any(kw in char_skin_desc for kw in ("dark tan", "dark skin", "tanned skin", "sun-kissed skin", "tan skin", "bronze skin"))
 
-        code_str = str(getattr(self.pose, "code", "") or "").strip()
-        code_digits = re.sub(r"\D", "", code_str)
-        code_num = int(code_digits) if code_digits else 0
-        sec_low = (getattr(self.pose, "section", "") or "").strip().lower()
-        self.is_steamy_h_scene = (
-            (code_num >= 60)
-            or (sec_low in ("romance", "h_scenes", "special_h", "special_female_h", "scenes_otokonoko", "special_otokonoko", "special_otokonoko_h", "adult", "bdsm"))
-            or (code_str.zfill(3) in ("038", "039"))
-        )
+        self.is_steamy_h_scene = is_steamy_scene(self.pose)
 
         _ckpt_lower = (self.checkpoint_name or "").lower()
         _is_illustrious = any(k in _ckpt_lower for k in ("flatbread", "wai", "illustrious", "animagine", "animefull"))
