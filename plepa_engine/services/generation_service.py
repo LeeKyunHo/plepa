@@ -100,6 +100,7 @@ class GenerationParams:
     prompt_alert_threshold: int = 2  # 연속 불량 시 프롬프트 점검 경고 발령 임계치
     reuse_seed: bool = False  # _batch_manifest.json의 이전 골든 시드 고정 재생성
     deterministic_pose_seed: bool = False  # 포즈 코드·캐릭터 기반 결정론적 시드 자동 고정
+    include_unstable: bool = False  # 포즈 팩 작품에서 unstable 포즈도 전체·그룹·범위 생성에 포함
     strict_censor_qc: bool = False  # 필수 성인 노출 씬에서 성기 미탐지 시 자동 리롤
     retry_qc_failed: bool = True  # _batch_manifest.json 내 qc_passed=False 항목 overwrite=False 시 자동 재시도
     anchor_fallback: bool = False  # 검열 탐지 실패 시 포즈 기반 안전 앵커 폴백 마스킹 (기본 False)

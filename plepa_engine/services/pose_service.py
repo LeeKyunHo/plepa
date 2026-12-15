@@ -112,9 +112,10 @@ class PoseService:
         expr: str,
         db: Dict[str, PoseEntry],
         roster: Optional[str] = None,
+        include_unstable: bool = False,
     ) -> List[str]:
         """사용자가 지정한 포즈 표현식(all, emotions, swim, 00..19, D01,D02 등)을 코드 목록으로 해석 (기존 CLI 호환)."""
-        return resolve_pose_codes_expr(expr, db, self.load_pose_sets, roster=roster)
+        return resolve_pose_codes_expr(expr, db, self.load_pose_sets, roster=roster, include_unstable=include_unstable)
 
     def get_pose_details(self, code: str) -> Dict[str, Any]:
         """SDXL 단일 진실 공급원(SSOT) DB 및 테마 JSON에서 해당 코드의 상세 정보를 읽어 반환합니다."""

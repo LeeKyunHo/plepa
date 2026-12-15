@@ -92,7 +92,9 @@ def resolve_state_pose_codes(state: Dict[str, Any]) -> List[str]:
             expr = state["custom_pose_expr"].strip()
             if expr:
                 db = default_pose_service.load_pose_db(engine=state["engine"], roster=state["roster"])
-                return default_pose_service.resolve_pose_codes(expr, db, roster=state["roster"])
+                return default_pose_service.resolve_pose_codes(
+                    expr, db, roster=state["roster"], include_unstable=bool(state.get("include_unstable"))
+                )
     except Exception:
         pass
     return []

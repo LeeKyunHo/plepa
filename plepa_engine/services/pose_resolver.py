@@ -212,8 +212,14 @@ def resolve_pose_codes_expr(
     db: Dict[str, PoseEntry],
     load_pose_sets_fn: Callable[[], List[PoseSetSchema]],
     roster: Optional[str] = None,
+    include_unstable: bool = False,
 ) -> List[str]:
-    """포즈 표현식(all, 섹션명, 쉼표 나열, 세트 ID, 범위, 단일 코드)을 활성 코드 목록으로 해석합니다."""
+    """포즈 표현식(all, 섹션명, 쉼표 나열, 세트 ID, 범위, 단일 코드)을 활성 코드 목록으로 해석합니다.
+    팩 작품의 포즈 목록이면 팩 규칙(pose_pack_selection)으로 해석합니다."""
+    from plepa_engine.services.pose_pack_selection import is_pack_db, resolve_pack_expr
+
+    if is_pack_db(db):
+        return resolve_pack_expr(expr, db, include_unstable=include_unstable)
     expr = expr.strip()
     expr_lower = expr.lower()
 

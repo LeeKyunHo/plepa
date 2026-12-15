@@ -23,6 +23,8 @@ from plepa_engine.precheck_rules import (
     extract_char_signature_tokens,
     simulate_prompt_combinations,
 )
+from plepa_engine.precheck_pack import run_pack_precheck
+from plepa_engine.services.pose_packs import roster_has_pack
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.pose_service import default_pose_service
 
@@ -52,6 +54,8 @@ def check_pose_doc_sync(
 def run_pregeneration_check(roster: str = "campus", check_comfy: bool = False) -> PrecheckReport:
     """지정된 로스터와 SDXL V2 포즈 DB에 대해 이미지 생산 사전 점검을 수행합니다."""
     report = PrecheckReport(roster=roster)
+    if roster_has_pack(roster):
+        return run_pack_precheck(roster, report, default_character_service.list_characters(roster=roster))
 
     sdxl_db = default_pose_service.load_pose_db(engine="sdxl", roster=roster)
     report.total_poses = len(sdxl_db)

@@ -185,7 +185,8 @@ def prepare_batch_plan(
 
     db = pose_svc.load_pose_db(engine="sdxl", roster=params.roster)
     target_chars = char_svc.resolve_characters(params.character_expr, roster=params.roster)
-    codes = pose_svc.resolve_pose_codes(params.pose_expr, db, roster=params.roster)
+    unstable_kw = {"include_unstable": True} if getattr(params, "include_unstable", False) else {}
+    codes = pose_svc.resolve_pose_codes(params.pose_expr, db, roster=params.roster, **unstable_kw)
     if params.profile:
         target_chars = [(c.with_profile(params.profile), r) for c, r in target_chars]
 

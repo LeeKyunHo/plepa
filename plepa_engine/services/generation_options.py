@@ -136,6 +136,14 @@ GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
         "widget": "checkbox",
     },
     {
+        "field": "include_unstable",
+        "cli_flag": "--include-unstable",
+        "label": "🧪 불안정 포즈 포함",
+        "tooltip": "포즈 팩 작품에서 stability가 unstable인 포즈도 전체·그룹·범위 생성에 포함 (코드를 하나씩 지정하면 옵션 없이도 생성)",
+        "default": False,
+        "widget": "checkbox",
+    },
+    {
         "field": "deterministic_pose_seed",
         "cli_flag": "--deterministic-pose-seed",
         "label": "🧭 포즈 고정 시드",

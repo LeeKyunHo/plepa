@@ -93,9 +93,11 @@ def load_background_preset(roster: str, key: str = "default") -> str:
     return default_background_service.get_preset(roster=roster, key=key)
 
 
-def resolve_pose_codes(expr: str, db: Dict[str, PoseEntry], roster: Optional[str] = None) -> List[str]:
+def resolve_pose_codes(
+    expr: str, db: Dict[str, PoseEntry], roster: Optional[str] = None, include_unstable: bool = False
+) -> List[str]:
     """사용자가 지정한 포즈 표현식(all, emotions, 00..19, 01,02 등)을 코드 목록으로 해석."""
-    return default_pose_service.resolve_pose_codes(expr=expr, db=db, roster=roster)
+    return default_pose_service.resolve_pose_codes(expr=expr, db=db, roster=roster, include_unstable=include_unstable)
 
 
 def print_roster_characters(roster: str = DEFAULT_ROSTER) -> int:
@@ -193,6 +195,7 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=None, help="생성에 사용할 난수 시드 값 고정 (미지정 시 무작위)")
     parser.add_argument("--out-dir", default=None, help="별도 출력 루트 폴더 (지정 시 {out_dir}/{roster}/{char}/ 하위에 저장, 기존 에셋 미간섭)")
     parser.add_argument("--reuse-seed", action="store_true", help="_batch_manifest.json에 기록된 기존 골든 시드를 재사용하여 동일 구도로 의상/프롬프트 재생성")
+    parser.add_argument("--include-unstable", action="store_true", help="포즈 팩 작품에서 stability가 unstable인 포즈도 전체·그룹·범위 생성에 포함")
     parser.add_argument("--deterministic-pose-seed", action="store_true", help="포즈 코드 및 캐릭터 식별자 기반 결정론적 시드를 자동 산출하여 구도 편차 억제")
     parser.add_argument("--strict-censor-qc", action="store_true", help="필수 성인 결합/노출 씬에서 성기 미탐지 시 구도 불량으로 판정하여 자동 리롤")
     parser.add_argument("--audit", action="store_true", help="지정된 로스터의 캐릭터별 에셋 완비율, 누락 포즈, 검열 원본 백업 여부 1초 전수 감사 리포트 출력")
@@ -282,6 +285,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             auto_qc=args.auto_qc, max_retries=args.max_retries,
             retry_qc_failed=args.retry_qc_failed, prompt_alert_threshold=args.prompt_alert_threshold,
             reuse_seed=args.reuse_seed, deterministic_pose_seed=args.deterministic_pose_seed,
+            include_unstable=args.include_unstable,
             strict_censor_qc=args.strict_censor_qc, anchor_fallback=args.anchor_fallback,
             seed=args.seed, out_dir=args.out_dir, controlnet=args.controlnet,
             controlnet_model=args.controlnet_model, controlnet_strength_scale=args.controlnet_strength_scale,
