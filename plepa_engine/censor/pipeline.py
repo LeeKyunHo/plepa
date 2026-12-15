@@ -21,6 +21,7 @@ from .constants import _normalize_censor_targets
 from .detection import _load_pil_image
 from .geometry import get_skin_mask
 from .hybrid import _resolve_hybrid_targets_with_priors
+from .pack_policy import infer_pack_roster
 from .policy import get_pose_anchor_box, get_pose_category, is_pose_censor_required
 from .styles import _render_censored_style
 
@@ -269,8 +270,9 @@ def run_batch_censor(
     targets: Sequence[str] = ("penis",),
     min_confidence: float = 0.22,
     enable_anchor_fallback: bool = False,
+    roster: Optional[str] = None,
 ) -> int:
-    """폴더 내의 모든 일러스트 에셋을 스캔하여 일괄 검열을 수행합니다."""
+    """폴더 내의 모든 일러스트 에셋을 스캔하여 일괄 검열을 수행합니다. 팩 작품은 roster 또는 경로에서 작품을 찾아 넘깁니다."""
     base_dir = Path(folder_path).resolve()
     if not base_dir.exists():
         logger.error(f"[오류] 대상 폴더를 찾을 수 없습니다: {base_dir}")
@@ -300,7 +302,9 @@ def run_batch_censor(
             pose_code = int(raw_code) if raw_code.isdigit() else raw_code.upper()
 
         # 3. V3 대역 체계 기반 검열 대상 여부 엄격 판정: 비검열 대역은 100% 바이패스
-        if not req_fn(pose_code=pose_code, file_path=file_path):
+        eff_roster = roster or infer_pack_roster(file_path)
+        roster_kw = {"roster": eff_roster} if eff_roster else {}
+        if not req_fn(pose_code=pose_code, file_path=file_path, **roster_kw):
             continue
 
         try:
@@ -313,6 +317,7 @@ def run_batch_censor(
                 min_confidence=min_confidence,
                 pose_code=pose_code,
                 enable_anchor_fallback=enable_anchor_fallback,
+                **roster_kw,
             )
             if saved is not None:
                 processed_count += 1

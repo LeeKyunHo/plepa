@@ -20,6 +20,8 @@ from .constants import (
     ROMANCE_NON_EXPOSURE_CODES,
     _get_cached_pose_db,
 )
+from .pack_policy import lookup_pack_pose, pack_censor_decision
+from plepa_engine.pipeline.pack_rules import pack_scene
 
 
 def _is_otokonoko_context(
@@ -71,6 +73,10 @@ def is_pose_censor_required(
       * 080~139 (여성 H씬): 여성 단독/비노출 NON_EXPOSURE_H_POSES는 False, 나머지 True
       * 150~209 (오토코노코 H씬): 본인 남성기 노출 가능성을 포착하기 위해 면제 없이 전수 True
     """
+    pack_decision = pack_censor_decision(pose, pose_code, file_path, roster, is_nude)
+    if pack_decision is not None:
+        return pack_decision
+
     if file_path is not None:
         p_str = str(file_path).replace("\\", "/")
         if "/01_emotions/" in p_str or "/03_events/" in p_str:
@@ -138,11 +144,53 @@ def is_pose_censor_required(
     return False
 
 
+def _category_from_entry(entry: Any) -> str:
+    """포즈 라벨·프롬프트 키워드로 체위 카테고리를 판정합니다(해당 없으면 default_h)."""
+    label = (entry.label or "").lower()
+    prompt = (entry.prompt or "").lower()
+    combined = f"{label} {prompt}"
+
+    if any(kw in combined for kw in ("piledriver", "upside-down", "inverted position", "파일드라이버")):
+        return "piledriver"
+    if ("paizuri" in combined or "titfuck" in combined or "파이즈리" in label or "가슴사정" in label) and "fellatio" not in combined and "펠라" not in label:
+        return "paizuri"
+    if any(kw in combined for kw in ("fellatio", "blowjob", "deepthroat", "licking shaft", "licking penis", "펠라", "딥스로트", "남근핥기", "수유대딸", "가슴애무대딸")):
+        return "fellatio"
+    if any(kw in combined for kw in ("doggystyle", "sex from behind", "anal doggystyle", "후배위", "교배프레스", "뒷스마타", "빈강의실")):
+        return "doggystyle"
+    if any(kw in combined for kw in ("cowgirl", "straddling", "riding partner", "기승위", "보건실")):
+        return "cowgirl"
+    if any(kw in combined for kw in ("side by side sex", "측위", "들박")):
+        return "side"
+    if any(kw in combined for kw in ("standing sex", "입위", "들박")):
+        return "standing"
+    if any(kw in combined for kw in ("shower sex", "샤워", "욕실")):
+        return "shower"
+    if any(kw in combined for kw in ("cunnilingus", "fingering", "보지애무", "구강애무", "후방애무", "커닐링구스")):
+        return "cunnilingus"
+    if any(kw in combined for kw in ("handjob", "대딸", "핸드잡", "백허그대딸")):
+        return "handjob"
+    if any(kw in combined for kw in ("footjob", "풋잡")):
+        return "footjob"
+    if any(kw in combined for kw in ("spanking", "스팽킹")):
+        return "spanking"
+    if any(kw in combined for kw in ("missionary", "정상위", "대면좌위", "삽입조르기", "웨딩섹스", "알몸섹스절정", "m자개각", "밀착절정")):
+        return "missionary"
+
+    return "default_h"
+
+
 def get_pose_category(pose_code: Union[str, int], roster: Optional[str] = None) -> Optional[str]:
     """
     포즈 DB의 프롬프트 및 라벨 메타데이터를 기반으로 체위 카테고리를 동적으로 판정합니다.
     포즈 DB가 수정되면 별도 하드코딩 수정 없이 자동으로 연동됩니다.
     """
+    is_pack, pack_entry = lookup_pack_pose(pose_code, roster)
+    if is_pack:
+        if pack_entry is None or pack_scene(pack_entry) != "adult":
+            return None
+        return _category_from_entry(pack_entry)
+
     code_str = str(pose_code).zfill(3)
     if code_str in facade_get("NON_EXPOSURE_H_POSES", NON_EXPOSURE_H_POSES):
         return None
@@ -157,39 +205,7 @@ def get_pose_category(pose_code: Union[str, int], roster: Optional[str] = None) 
 
     db = facade_get("_get_cached_pose_db", _get_cached_pose_db)(roster=roster)
     entry = db.get(code_str)
-    if entry is not None:
-        label = (entry.label or "").lower()
-        prompt = (entry.prompt or "").lower()
-        combined = f"{label} {prompt}"
-
-        if any(kw in combined for kw in ("piledriver", "upside-down", "inverted position", "파일드라이버")):
-            return "piledriver"
-        if ("paizuri" in combined or "titfuck" in combined or "파이즈리" in label or "가슴사정" in label) and "fellatio" not in combined and "펠라" not in label:
-            return "paizuri"
-        if any(kw in combined for kw in ("fellatio", "blowjob", "deepthroat", "licking shaft", "licking penis", "펠라", "딥스로트", "남근핥기", "수유대딸", "가슴애무대딸")):
-            return "fellatio"
-        if any(kw in combined for kw in ("doggystyle", "sex from behind", "anal doggystyle", "후배위", "교배프레스", "뒷스마타", "빈강의실")):
-            return "doggystyle"
-        if any(kw in combined for kw in ("cowgirl", "straddling", "riding partner", "기승위", "보건실")):
-            return "cowgirl"
-        if any(kw in combined for kw in ("side by side sex", "측위", "들박")):
-            return "side"
-        if any(kw in combined for kw in ("standing sex", "입위", "들박")):
-            return "standing"
-        if any(kw in combined for kw in ("shower sex", "샤워", "욕실")):
-            return "shower"
-        if any(kw in combined for kw in ("cunnilingus", "fingering", "보지애무", "구강애무", "후방애무", "커닐링구스")):
-            return "cunnilingus"
-        if any(kw in combined for kw in ("handjob", "대딸", "핸드잡", "백허그대딸")):
-            return "handjob"
-        if any(kw in combined for kw in ("footjob", "풋잡")):
-            return "footjob"
-        if any(kw in combined for kw in ("spanking", "스팽킹")):
-            return "spanking"
-        if any(kw in combined for kw in ("missionary", "정상위", "대면좌위", "삽입조르기", "웨딩섹스", "알몸섹스절정", "m자개각", "밀착절정")):
-            return "missionary"
-
-    return "default_h"
+    return _category_from_entry(entry) if entry is not None else "default_h"
 
 
 def get_pose_anchor_box(
@@ -207,7 +223,7 @@ def get_pose_anchor_box(
     exact_anchors = facade_get("POSE_EXACT_ANCHORS", POSE_EXACT_ANCHORS)
     safe_anchors = facade_get("POSE_SAFE_ANCHORS", POSE_SAFE_ANCHORS)
 
-    if code_key in exact_anchors:
+    if code_key in exact_anchors and not lookup_pack_pose(pose_code, roster)[0]:
         x0_pct, y0_pct, x1_pct, y1_pct = exact_anchors[code_key]
         return (
             int(round(x0_pct * img_width)),

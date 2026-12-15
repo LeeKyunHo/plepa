@@ -9,7 +9,7 @@ plepa_engine.pipeline.pack_rules
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 PACK_FLAG_KEY = "pack"
 
@@ -100,3 +100,45 @@ def pack_outfit_negative(char: Any, pose: Any, slot: str) -> str:
         return ""
     table = getattr(char, "outfit_negatives", None)
     return str(table.get(slot, "") or "").strip() if isinstance(table, dict) else ""
+
+
+PACK_SUBFOLDERS = {"daily": "01_normal", "romance": "02_h_scenes", "adult": "02_h_scenes"}
+
+
+def pack_subfolder(pose: Any) -> Optional[str]:
+    """팩 포즈의 저장 폴더(scene 기준). 팩 포즈가 아니면 None."""
+    scene = pack_scene(pose)
+    return PACK_SUBFOLDERS.get(scene) if scene else None
+
+
+def pack_background_text(pose: Any) -> Optional[str]:
+    """팩 포즈의 배경 문구(작품 background_overrides 반영). background=none이면 빈 문자열, 팩 포즈가 아니면 None."""
+    meta = pack_meta(pose)
+    if meta is None:
+        return None
+    return "" if meta.get("background") == "none" else str(meta.get("background_text") or "")
+
+
+def pack_size(pose: Any, default_w: int, default_h: int) -> Optional[Tuple[int, int]]:
+    """팩 포즈의 생성 크기. 팩 generation 크기가 있으면 그 값, 없으면 기본 크기를 orientation 방향으로 맞춘다."""
+    orient = pack_orientation(pose)
+    if orient is None:
+        return None
+    sizes = (pack_meta(pose) or {}).get("sizes") or {}
+    if orient in sizes:
+        w, h = sizes[orient]
+        return int(w), int(h)
+    short_side, long_side = min(default_w, default_h), max(default_w, default_h)
+    return (short_side, long_side) if orient == "portrait" else (long_side, short_side)
+
+
+def pack_censor_required(pose: Any, is_nude: bool = False) -> Optional[bool]:
+    """팩 포즈의 검열 의무. none=면제, required=대상, auto=누드 칸(또는 호출자가 누드라고 알린 경우)일 때만 대상."""
+    censor = pack_censor(pose)
+    if censor is None:
+        return None
+    if censor == "none":
+        return False
+    if censor == "required":
+        return True
+    return bool(is_nude or pack_is_nude(pose))

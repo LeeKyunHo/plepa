@@ -15,6 +15,7 @@ from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import COMFY_HOST, DEFAULT_SDXL_CKPT, resolve_default_mode
 from plepa_engine.models import CharacterConfig, PoseEntry
 from plepa_engine.multi_character import is_multi_char_pose
+from plepa_engine.pipeline.pack_rules import pack_size
 from plepa_engine.services.config_service import default_config_service
 
 
@@ -57,6 +58,9 @@ def get_optimal_resolution_for_pose(
     del engine
     if user_specified:
         return default_w, default_h
+    pack_wh = pack_size(pose_obj, default_w, default_h)
+    if pack_wh is not None:
+        return pack_wh
     short_side, long_side = min(default_w, default_h), max(default_w, default_h)
     return (short_side, long_side) if is_portrait_emotion_pose(pose_obj) else (long_side, short_side)
 

@@ -13,6 +13,7 @@ from plepa_engine import controlnet
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
 from plepa_engine.multi_character import assemble_pose_for_pair, is_multi_char_pose
+from plepa_engine.pipeline.pack_rules import pack_background_text, pack_subfolder
 from plepa_engine.prompt_builder import assemble_sdxl_prompt, resolve_pose_outfit_slot
 from plepa_engine.reporter import asset_filename, get_legacy_subfolder_for_code, get_subfolder_for_code
 from plepa_engine.services.generation.plan import BatchPlan
@@ -117,14 +118,15 @@ def _resolve_3track_paths(
     code: str,
     label: str,
     naming: str,
+    subfolder_override: Optional[str] = None,
 ) -> Tuple[Path, Path, Path, Path, Path]:
-    subfolder = get_subfolder_for_code(code)
+    subfolder = subfolder_override or get_subfolder_for_code(code)
     sub_out_dir = output_dir / subfolder
     sub_origin_dir = origin_dir / subfolder
     out_name = asset_filename(prefix, code, label=label, naming=naming)
     legacy_name = asset_filename(prefix, code, naming="code")
 
-    legacy_subfolder = get_legacy_subfolder_for_code(code)
+    legacy_subfolder = subfolder_override or get_legacy_subfolder_for_code(code)
     legacy_sub_out = output_dir / legacy_subfolder
     legacy_sub_origin = origin_dir / legacy_subfolder
 
@@ -214,6 +216,8 @@ def build_pose_work_item(
         effective_bg_prompt = params.bg.strip()
     elif params.bg_preset and params.bg_preset not in ("default", "auto", ""):
         effective_bg_prompt = bg_svc.get_preset(actual_roster, key=params.bg_preset, engine="sdxl")
+    elif pack_background_text(pose) is not None:
+        effective_bg_prompt = pack_background_text(pose)
     else:
         pose_bg_key = pose_bg_svc.get_background_for_pose(actual_roster, code)
         effective_bg_prompt = bg_svc.get_preset(actual_roster, key=pose_bg_key, engine="sdxl")
@@ -222,7 +226,7 @@ def build_pose_work_item(
         char, pose, effective_bg_prompt, plan, params
     )
     out_path, legacy_path, sub_out_dir, sub_origin_dir, legacy_sub_origin = _resolve_3track_paths(
-        output_dir, origin_dir, file_prefix, code, pose.label, params.naming
+        output_dir, origin_dir, file_prefix, code, pose.label, params.naming, subfolder_override=pack_subfolder(pose)
     )
     eff_ref_name = None if regional_prompts else ref_file_name
 

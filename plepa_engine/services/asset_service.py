@@ -178,12 +178,17 @@ class AssetService:
     def restore_from_origin(self, prefix: str, code: str, roster: str = DEFAULT_ROSTER) -> bool:
         """assets/{prefix}_origin/ 폴더의 원본 파일을 assets/{prefix}/로 덮어써서 무검열 원본으로 복원합니다."""
         from plepa_engine.reporter import get_subfolder_for_code
+        from plepa_engine.services.pose_packs import roster_has_pack
         from plepa_engine.services.pose_service import default_pose_service
 
         origin_dir = PROJECTS_DIR / roster / "assets" / f"{prefix}_origin"
         asset_dir = self.get_character_asset_dir(prefix, roster)
         code_str = default_pose_service.normalize_code(code)
         subfolder = get_subfolder_for_code(code_str)
+        if roster_has_pack(roster):
+            from plepa_engine.pipeline.pack_rules import pack_subfolder
+
+            subfolder = pack_subfolder(default_pose_service.load_pose_db(roster=roster).get(code_str)) or subfolder
         return restore_file_from_origin(origin_dir, asset_dir, prefix, code_str, subfolder)
 
     def audit_roster_assets(self, roster: str = DEFAULT_ROSTER) -> List[Dict[str, Any]]:

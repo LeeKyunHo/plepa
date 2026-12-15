@@ -108,9 +108,10 @@ def validate_pack(data: Dict[str, Any], pack_id: str, version: int) -> List[str]
     if not isinstance(slots, list) or not all(isinstance(s, str) and s for s in slots):
         errors.append("'outfit_slots'는 문자열 목록이어야 합니다")
         slots = []
-    if not isinstance(backgrounds, dict):
-        errors.append("'backgrounds'는 객체여야 합니다")
+    if not isinstance(backgrounds, dict) or not all(isinstance(v, str) for v in backgrounds.values()):
+        errors.append("'backgrounds'는 {이름: 배경 문구} 객체여야 합니다")
         backgrounds = {}
+    errors.extend(_validate_generation(data.get("generation")))
     if not isinstance(poses, dict) or not poses:
         errors.append("'poses'는 비어 있지 않은 객체여야 합니다")
         poses = {}
@@ -120,6 +121,37 @@ def validate_pack(data: Dict[str, Any], pack_id: str, version: int) -> List[str]
     if errors:
         raise PosePackError(f"팩 {pack_id} v{version} 검증 실패 {len(errors)}건:\n- " + "\n- ".join(errors))
     return warnings
+
+
+def _validate_generation(gen: Any) -> List[str]:
+    if gen is None:
+        return []
+    if not isinstance(gen, dict):
+        return ["'generation'은 객체여야 합니다"]
+    errs = []
+    for orient in ("portrait", "landscape"):
+        size = gen.get(orient)
+        if size is None:
+            continue
+        ok = isinstance(size, list) and len(size) == 2 and all(isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in size)
+        if not ok:
+            errs.append(f"'generation.{orient}'는 [가로, 세로] 양의 정수 2개여야 합니다")
+        elif (orient == "portrait") != (size[0] < size[1]):
+            errs.append(f"'generation.{orient}' 크기 방향이 이름과 맞지 않습니다: {size}")
+    return errs
+
+
+def _resolve_backgrounds(data: Dict[str, Any], overrides: Optional[Dict[str, Any]], label: str) -> Dict[str, str]:
+    """팩 배경에 작품의 background_overrides를 덮어쓴다. 팩에 없는 키는 경고 후 무시한다."""
+    merged = dict(data.get("backgrounds") or {})
+    for key, text in (overrides or {}).items():
+        if key not in merged:
+            logger.warning("[PosePack] %s background_overrides의 %r은 팩 배경에 없어 무시합니다.", label, key)
+        elif not isinstance(text, str):
+            raise PosePackError(f"{label} background_overrides[{key!r}]는 문자열이어야 합니다")
+        else:
+            merged[key] = text
+    return merged
 
 
 def _validate_pose(
@@ -158,16 +190,29 @@ def _validate_pose(
     return errs
 
 
-def build_pack_entries(data: Dict[str, Any], pack_id: str, version: int, engine: str = "sdxl") -> Dict[str, PoseEntry]:
+def build_pack_entries(
+    data: Dict[str, Any],
+    pack_id: str,
+    version: int,
+    engine: str = "sdxl",
+    background_overrides: Optional[Dict[str, Any]] = None,
+) -> Dict[str, PoseEntry]:
     """검증된 팩 데이터를 {코드: PoseEntry}로 변환한다. 명시 필드는 flags["pack"]에 담는다."""
     entries: Dict[str, PoseEntry] = {}
+    backgrounds = _resolve_backgrounds(data, background_overrides, f"{pack_id} v{version}")
+    overridden = set(background_overrides or {}) & set(data.get("backgrounds") or {})
+    sizes = {k: list(v) for k, v in (data.get("generation") or {}).items() if k in ("portrait", "landscape")}
     for code, item in data["poses"].items():
+        bg_id = item.get("background_id")
         meta = {k: item[k] for k in FIELD_CHOICES}
         meta.update(
             id=pack_id,
             version=version,
             outfit=str(item["outfit"]).lower(),
-            background_id=item.get("background_id"),
+            background_id=bg_id,
+            background_text=backgrounds.get(bg_id, "") if bg_id else "",
+            background_overridden=bool(bg_id and bg_id in overridden),
+            sizes=sizes,
             group=item.get("group", ""),
         )
         raw = {
@@ -207,7 +252,18 @@ def load_pinned_pack_entries(
         logger.warning("[PosePack] %s v%s %s", pack_id, version, msg)
     if not published:
         logger.warning("[PosePack] %s v%s는 발행 잠금에 없는 초안입니다(수정 감지 안 됨).", pack_id, version)
-    return build_pack_entries(data, pack_id, version, engine=engine)
+    return build_pack_entries(data, pack_id, version, engine=engine, background_overrides=pin["background_overrides"])
+
+
+def roster_has_pack(roster: Optional[str], projects_dir: Optional[Path] = None) -> bool:
+    """작품 폴더에 pose_pack.json이 있는지(팩 작품인지) 확인한다. 내용 검증은 하지 않는다."""
+    if not roster:
+        return False
+    if projects_dir is None:
+        from plepa_engine.config import PROJECTS_DIR
+
+        projects_dir = PROJECTS_DIR
+    return (Path(projects_dir) / roster / PIN_FILE_NAME).is_file()
 
 
 def _read_json(path: Path) -> Dict[str, Any]:
