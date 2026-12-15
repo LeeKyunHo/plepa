@@ -1,1 +1,3 @@
 *.bat text eol=crlf
+# 포즈 팩은 발행 잠금(versions.lock.json)이 파일 바이트 해시를 대조하므로 줄바꿈 변환을 하지 않는다
+data/pose_packs/** -text
