@@ -24,6 +24,7 @@ from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.generation_service import GENERATION_OPTION_SPECS
 from plepa_engine.services.job_manager import global_job_manager
 from plepa_engine.services.pose_service import default_pose_service
+from plepa_gui.pages.pack_pose_choices import pack_set_options, resolve_pack_set_codes
 
 
 def get_select_options(discovered: list, current_val: str) -> List[str]:
@@ -83,6 +84,8 @@ def build_initial_generate_state(active_roster: str, conf: Dict[str, Any]) -> Di
 def resolve_state_pose_codes(state: Dict[str, Any]) -> List[str]:
     """현재 선택된 포즈 세트 또는 커스텀 표현식의 포즈 코드 목록을 반환합니다."""
     try:
+        if state["pose_selection_mode"] == "set" and pack_set_options(state["roster"]) is not None:
+            return resolve_pack_set_codes(state["roster"], state["selected_pose_set"], bool(state.get("include_unstable")))
         if state["pose_selection_mode"] == "set":
             sets = default_pose_service.load_pose_sets()
             target_set = next((s for s in sets if s.id == state["selected_pose_set"]), None)

@@ -9,6 +9,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from plepa_gui.pages.gallery_parts.data_helpers import pose_sort_key
+from plepa_gui.pages.gallery_parts.pack_filters import pack_bucket, pack_section_chips, pack_section_keys
 
 SECTION_LABELS: List[Tuple[str, str]] = [
     ("all", "전체"),
@@ -24,7 +25,10 @@ _CODE_LIST_RE = re.compile(r"^[0-9a-zA-Z,\s]+$")
 
 
 def resolve_pose_section_bucket(code: str, pose_entry: Optional[Any] = None) -> str:
-    """포즈 코드 또는 섹션 메타로부터 UI 필터용 섹션 키를 반환합니다."""
+    """포즈 코드 또는 섹션 메타로부터 UI 필터용 섹션 키를 반환합니다. 팩 포즈는 `group:<이름>`."""
+    pack_key = pack_bucket(pose_entry)
+    if pack_key is not None:
+        return pack_key
     sec = (getattr(pose_entry, "section", "") or "").strip().lower()
     if sec in ("emotions", "daily_events", "romance"):
         return "events" if sec == "daily_events" else sec
@@ -81,7 +85,10 @@ def matches_pose_search(code: str, pose_entry: Optional[Any], query: str) -> boo
 
 
 def get_available_section_chips(codes: List[str], all_poses: Dict[str, Any]) -> List[Tuple[str, str, int]]:
-    """보유·전체 포즈 기준 활성 섹션 칩 목록 `(key, label, count)`를 반환합니다."""
+    """보유·전체 포즈 기준 활성 섹션 칩 목록 `(key, label, count)`를 반환합니다. 팩 작품은 그룹 칩."""
+    pack_chips = pack_section_chips(codes, all_poses)
+    if pack_chips is not None:
+        return pack_chips
     counts: Dict[str, int] = {k: 0 for k, _ in SECTION_LABELS}
     counts["all"] = len(codes)
     for code in codes:
@@ -205,7 +212,7 @@ def apply_persisted_filter_state(state: Dict[str, Any], saved: Any, roster_scope
         state["single_char"] = saved["single_char"]
     if saved.get("pose_set") in (roster_scope.get("set_options") or {}):
         state["pose_set"] = saved["pose_set"]
-    if saved.get("pose_section") in {k for k, _ in SECTION_LABELS}:
+    if saved.get("pose_section") in {k for k, _ in SECTION_LABELS} | pack_section_keys(roster_scope.get("all_poses") or {}):
         state["pose_section"] = saved["pose_section"]
     if isinstance(saved.get("search_query"), str):
         state["search_query"] = saved["search_query"]

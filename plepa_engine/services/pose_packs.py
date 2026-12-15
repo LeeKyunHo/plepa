@@ -255,6 +255,18 @@ def load_pinned_pack_entries(
     return build_pack_entries(data, pack_id, version, engine=engine, background_overrides=pin["background_overrides"])
 
 
+class PackReadOnlyError(PosePackError):
+    """팩 작품의 포즈를 편집하려 할 때. 팩은 새 버전으로만 고친다."""
+
+
+def ensure_pose_editable(roster: Optional[str]) -> None:
+    """팩 작품이면 포즈 편집을 거부한다. 포즈 편집 서비스가 저장 전에 부른다."""
+    if roster_has_pack(roster):
+        raise PackReadOnlyError(
+            f"작품 '{roster}'는 포즈 팩을 쓰므로 포즈를 편집할 수 없습니다. 팩 파일의 새 버전을 만들어 고치세요."
+        )
+
+
 def roster_has_pack(roster: Optional[str], projects_dir: Optional[Path] = None) -> bool:
     """작품 폴더에 pose_pack.json이 있는지(팩 작품인지) 확인한다. 내용 검증은 하지 않는다."""
     if not roster:

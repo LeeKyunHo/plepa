@@ -13,6 +13,8 @@ from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.pose_service import SECTION_METADATA, default_pose_service, pose_display_sort_key
 from plepa_gui.components.header import get_active_roster, render_header
 from plepa_gui.components.prompt_inspector import open_prompt_inspector_dialog
+from plepa_gui.pages.pose_pack_view import render_pack_poses_page
+from plepa_engine.services.pose_packs import roster_has_pack
 
 # SSOT 메타데이터 레지스트리 기반 동적 레이블 프록시
 SECTION_LABELS = {sec_id: meta["name"] for sec_id, meta in SECTION_METADATA.items()}
@@ -45,6 +47,7 @@ def _open_rename_confirm_dialog(
                     description=fields["description"],
                     flags=flags,
                     sdxl_prompt=fields["sdxl_prompt"],
+                    roster=get_active_roster(),
                 )
                 renamed_cnt = default_pose_service.apply_asset_rename(plan) if apply_rename else 0
                 dialog.close()
@@ -169,6 +172,9 @@ def render_poses_page() -> None:
     render_header("/poses")
 
     active_roster = get_active_roster()
+    if roster_has_pack(active_roster):
+        render_pack_poses_page(active_roster)
+        return
     active_sections = default_pose_service.get_active_sections(engine="sdxl", roster=active_roster)
     default_sec = active_sections[0]["id"] if active_sections else "emotions"
     state: Dict[str, Any] = {"current_section": default_sec, "selected_code": "000", "details": None}
@@ -226,7 +232,7 @@ def render_poses_page() -> None:
         try:
             default_pose_service.update_pose(
                 code=code, label=new_label, description=fields["description"],
-                flags=new_flags, sdxl_prompt=fields["sdxl_prompt"],
+                flags=new_flags, sdxl_prompt=fields["sdxl_prompt"], roster=get_active_roster(),
             )
             ui.notify(f"#{code} '{new_label}' 포즈가 SDXL DB에 안전하게 저장되었습니다.", type="positive")
             refresh_items_list()

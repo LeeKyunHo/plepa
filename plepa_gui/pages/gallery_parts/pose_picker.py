@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, List
 
 from nicegui import ui
 from plepa_gui.pages.gallery_parts.data_helpers import pose_sort_key
+from plepa_gui.pages.gallery_parts.pack_filters import pack_section_select_options
 from plepa_gui.pages.gallery_parts.filter_logic import (
     matches_pose_search,
     resolve_pose_section_bucket,
@@ -101,7 +102,7 @@ def open_pose_picker_dialog(
         with ui.row().classes("w-full items-center gap-2 mt-2 flex-wrap"):
             q_in = ui.input(placeholder="코드/이름 검색 (예: 020,088 또는 키스)").props("dense outlined clearable").classes("flex-1 min-w-[200px] text-xs")
             sec_sel = ui.select(
-                options={"all": "전체 섹션", "emotions": "감정", "daily": "일상", "events": "이벤트", "romance": "로맨스", "adult": "성인", "extra": "테마"},
+                options=pack_section_select_options(all_poses) or {"all": "전체 섹션", "emotions": "감정", "daily": "일상", "events": "이벤트", "romance": "로맨스", "adult": "성인", "extra": "테마"},
                 value="all",
             ).props("dense outlined options-dense").classes("w-36 text-xs")
             count_lbl = ui.label(f"선택: {len(draft_selected)}종").classes("text-xs font-bold text-indigo-700")

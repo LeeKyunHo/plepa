@@ -28,6 +28,8 @@ from plepa_gui.components.option_controls import (
     normalize_option_values,
     render_option_controls,
 )
+from plepa_engine.services.pose_packs import roster_has_pack
+from plepa_gui.pages.pack_pose_choices import PACK_SET_HINT, block_core_set_on_pack, generate_set_options, pack_set_options
 from plepa_gui.pages.generate_sections import (
     build_initial_generate_state,
     build_status_preview_widgets,
@@ -68,6 +70,8 @@ def _create_selection_callbacks(
                 ).props("dense").classes("text-xs text-slate-800")
 
     def auto_match_background() -> None:
+        if roster_has_pack(state["roster"]):
+            return  # 팩 작품은 포즈마다 팩 배경(background_id)이 자동 적용된다
         try:
             codes = resolve_state_pose_codes(state)
             bg_options_list = get_bg_options(state["roster"], state["engine"])
@@ -86,8 +90,7 @@ def _create_selection_callbacks(
 
     def on_pose_mode_changed(mode_str: str) -> None:
         widgets["pose_mode_container"].clear()
-        sets = default_pose_service.load_pose_sets()
-        set_options = {s.id: f"{s.name} ({len(s.codes)}종)" for s in sets}
+        set_options = generate_set_options(state["roster"], bool(state.get("include_unstable")), "포즈 세트" in mode_str)
         if state["selected_pose_set"] not in set_options and set_options:
             state["selected_pose_set"] = next(iter(set_options.keys()))
 
@@ -115,6 +118,8 @@ def _create_selection_callbacks(
         refresh_char_checkboxes(keep_selection=True)
 
     def select_genit_set(set_id: str, label_name: str) -> None:
+        if block_core_set_on_pack(state["roster"]):
+            return
         state["pose_selection_mode"] = "set"
         state["selected_pose_set"] = set_id
         widgets["mode_set_btn"].value = "포즈 세트 사용"
@@ -125,6 +130,7 @@ def _create_selection_callbacks(
     def on_roster_changed(new_r: str) -> None:
         state["roster"] = new_r
         refresh_char_checkboxes()
+        on_pose_mode_changed(widgets["mode_set_btn"].value)
         new_opts = get_bg_options(new_r, state["engine"])
         widgets["bg_sel"].options = new_opts
         if state["bg_preset"] not in new_opts:
@@ -181,7 +187,13 @@ def _create_generate_callbacks(
         if not state["selected_chars"]:
             ui.notify("최소 1명 이상의 캐릭터를 선택해 주십시오.", type="warning")
             return
-        if state["pose_selection_mode"] == "set":
+        pack_options = pack_set_options(state["roster"]) if state["pose_selection_mode"] == "set" else None
+        if pack_options is not None:
+            if state["selected_pose_set"] not in pack_options:
+                ui.notify(PACK_SET_HINT, type="warning")
+                return
+            pose_expr = state["selected_pose_set"]
+        elif state["pose_selection_mode"] == "set":
             sets = default_pose_service.load_pose_sets()
             target_set = next((s for s in sets if s.id == state["selected_pose_set"]), None)
             if not target_set or not target_set.codes:

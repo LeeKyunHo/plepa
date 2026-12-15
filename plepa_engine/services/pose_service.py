@@ -21,6 +21,7 @@ from plepa_engine.config import (
     THEMES_DIR,
 )
 from plepa_engine.models import PoseEntry
+from plepa_engine.services.pose_packs import ensure_pose_editable
 from plepa_engine.services.pose_resolver import (
     OPTIONAL_COSTUME_SECTIONS,
     ROSTER_THEME_MAP,
@@ -131,9 +132,12 @@ class PoseService:
         flags: Optional[Dict[str, Any]] = None,
         flux_prompt: Optional[str] = None,
         sdxl_prompt: Optional[str] = None,
+        roster: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """SDXL 단일 진실 공급원(data/sdxl_pose_database.json)에 포즈 필드를 기록합니다."""
+        """SDXL 단일 진실 공급원(data/sdxl_pose_database.json)에 포즈 필드를 기록합니다.
+        roster가 포즈 팩 작품이면 PackReadOnlyError로 거부합니다(팩 포즈는 읽기 전용)."""
         del flux_prompt
+        ensure_pose_editable(roster)
         code_str = self.normalize_code(code)
         sdxl_raw = self.repo.read_json(SDXL_POSE_DB_PATH)
 
@@ -169,8 +173,9 @@ class PoseService:
                 renamed_count += 1
         return renamed_count
 
-    def set_pose_disabled(self, code: str, disabled: bool = True) -> None:
-        """포즈 소프트 삭제/복구 (disabled 플래그 설정). 번호는 절대 당기지 않음."""
+    def set_pose_disabled(self, code: str, disabled: bool = True, roster: Optional[str] = None) -> None:
+        """포즈 소프트 삭제/복구 (disabled 플래그 설정). 번호는 절대 당기지 않음. 팩 작품이면 거부."""
+        ensure_pose_editable(roster)
         details = self.get_pose_details(code)
         flags = dict(details.get("flags") or {})
         flags["disabled"] = disabled

@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.character_service import default_character_service
+from plepa_engine.services.pose_pack_selection import is_pack_db
 from plepa_engine.services.pose_service import default_pose_service, pose_display_sort_key
 
 _CACHE_LOCK = threading.RLock()
@@ -51,7 +52,8 @@ def _build_roster_snapshot(roster: str) -> Dict[str, Any]:
         existing_codes_set,
         key=lambda code: pose_display_sort_key(code, all_poses.get(code)),
     )
-    pose_sets = default_pose_service.load_pose_sets()
+    # 포즈 팩 작품은 코어 포즈 세트(번호 목록)가 맞지 않으므로 세트 대신 그룹 칩을 쓴다
+    pose_sets = [] if is_pack_db(all_poses) else default_pose_service.load_pose_sets()
     has_otokonoko = "otokonoko" in char_genders
     otokonoko_only = char_genders == {"otokonoko"}
     roster_l = (roster or "").strip().lower()
