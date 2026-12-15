@@ -12,6 +12,7 @@ from typing import List, Optional
 
 from plepa_engine.models import CharacterConfig, PoseEntry
 from plepa_engine.pipeline.constants import _INTERACTIVE_POSE_KEYWORDS, _MOB_TIER_SPECS
+from plepa_engine.pipeline.pack_rules import is_pack_pose, require_pack_outfit
 from plepa_engine.pipeline.scene_class import is_steamy_scene
 from plepa_engine.prompt_builder import _is_no_background, resolve_pose_outfit_slot
 
@@ -51,6 +52,7 @@ class PromptContext:
     def __post_init__(self) -> None:
         self.slot = resolve_pose_outfit_slot(self.pose)
         self.nude = (self.slot == "nude")
+        require_pack_outfit(self.char, self.pose, self.slot)
         self.is_no_bg = _is_no_background(self.bg_prompt)
         if self.partner_pos is None:
             self.partner_pos = getattr(self.pose, "partner_pos", None)
@@ -74,6 +76,8 @@ def _resolve_mob_tier(pose: PoseEntry, pose_tag: str) -> Optional[int]:
     explicit_tier = getattr(pose, "mob_tier", None)
     if explicit_tier in _MOB_TIER_SPECS:
         return int(explicit_tier)
+    if is_pack_pose(pose):
+        return None
     p_low = (pose_tag or "").lower()
     has_interactive = any(kw in p_low for kw in _INTERACTIVE_POSE_KEYWORDS)
     has_boy_tag = any(re.search(rf"\b{kw}\b", p_low) for kw in ("1boy", "2boys", "3boys"))

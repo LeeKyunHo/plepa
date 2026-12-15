@@ -15,6 +15,7 @@ from plepa_engine.pipeline.constants import (
     _MOB_TIER_SPECS,
 )
 from plepa_engine.pipeline.context import PromptContext, PromptMutator, _resolve_mob_tier
+from plepa_engine.pipeline.pack_rules import pack_people
 from plepa_engine.pipeline.mob_helpers import (
     _apply_gaze_direction_negatives,
     _build_common_interactive_negative_guard,
@@ -271,6 +272,11 @@ class TwoPersonMobMutator(PromptMutator):
         ctx.is_interactive = (
             has_interactive_keywords or ctx.pose.section in ("h_scenes", "scenes_otokonoko", "adult")
         ) and not ctx.is_aftermath and not ctx.is_solo_scene
+        people = pack_people(ctx.pose)
+        if people is not None:
+            ctx.is_solo_scene = people in ("solo", "pov")
+            ctx.is_offscreen_partner = ctx.is_offscreen_partner or people == "pov"
+            ctx.is_interactive = people == "pair" and not ctx.is_aftermath
 
         if ctx.is_interactive:
             pos, neg = _apply_legacy_interactive_mob(ctx, pose_tag, pos, neg)

@@ -66,3 +66,37 @@ def pack_stability(pose: Any) -> Optional[str]:
 def pack_is_nude(pose: Any) -> Optional[bool]:
     outfit = pack_outfit(pose)
     return None if outfit is None else outfit == "nude"
+
+
+class PackOutfitError(ValueError):
+    """팩 포즈가 요구하는 의상 칸이 캐릭터에 없을 때."""
+
+
+def is_custom_outfit_slot(slot: str) -> bool:
+    """팩이 정의한 커스텀 칸(default·nude·공용 테마 칸이 아닌 칸)인지 판별한다."""
+    from plepa_engine.prompt_builder import DEFAULT_THEME_OUTFITS
+
+    s = (slot or "").lower().strip()
+    return bool(s) and s not in ("default", "nude") and s not in DEFAULT_THEME_OUTFITS
+
+
+def require_pack_outfit(char: Any, pose: Any, slot: str) -> None:
+    """팩 포즈의 착의 칸 의상 문구가 비어 있으면 오류를 낸다(팩 모드 전용, 기본 의상 대체 금지)."""
+    from plepa_engine.prompt_builder import get_character_outfit_prompt
+
+    if not is_pack_pose(pose) or (slot or "").lower() == "nude":
+        return
+    if not get_character_outfit_prompt(char, slot):
+        prefix = getattr(char, "prefix", "?")
+        raise PackOutfitError(
+            f"캐릭터 {prefix}에 팩 포즈 {getattr(pose, 'code', '?')}가 요구하는 의상 칸 {slot!r}이 없습니다. "
+            f"캐릭터 JSON의 outfits에 {slot!r}을 추가하세요."
+        )
+
+
+def pack_outfit_negative(char: Any, pose: Any, slot: str) -> str:
+    """팩 포즈의 커스텀 칸 전용 의상 네거티브(캐릭터·프로필 outfit_negatives[칸])."""
+    if not is_pack_pose(pose) or not is_custom_outfit_slot(slot):
+        return ""
+    table = getattr(char, "outfit_negatives", None)
+    return str(table.get(slot, "") or "").strip() if isinstance(table, dict) else ""

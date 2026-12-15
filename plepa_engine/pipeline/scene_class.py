@@ -3,6 +3,7 @@ plepa_engine.pipeline.scene_class
 포즈의 섹션·코드로 땀·열기 연출(steamy) 대상 장면인지 판별한다.
 
 규칙(우선순위 순):
+  0. 작품별 포즈 팩 포즈는 명시 필드 scene == "adult"만 True (아래 추측 규칙 우회)
   1. 성인 섹션에 속하면 True
   2. 레거시 예외 코드(038, 039)는 True
   3. 일상 섹션(감정·일상 포즈·일상 이벤트)에 속하면 코드 번호와 무관하게 False
@@ -13,6 +14,8 @@ from __future__ import annotations
 
 import re
 from typing import Any
+
+from plepa_engine.pipeline.pack_rules import pack_scene
 
 STEAMY_SECTIONS = frozenset({
     "romance", "h_scenes", "special_h", "special_female_h", "scenes_otokonoko",
@@ -30,7 +33,10 @@ def pose_code_number(code: Any) -> int:
 
 
 def is_steamy_scene(pose: Any) -> bool:
-    """포즈가 땀·열기 연출 대상 장면인지 판별한다."""
+    """포즈가 땀·열기 연출 대상 장면인지 판별한다. 팩 포즈는 명시 scene이 adult일 때만 대상이다."""
+    scene = pack_scene(pose)
+    if scene is not None:
+        return scene == "adult"
     code_str = str(getattr(pose, "code", "") or "").strip()
     section = (getattr(pose, "section", "") or "").strip().lower()
     if section in STEAMY_SECTIONS:

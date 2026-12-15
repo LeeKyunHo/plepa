@@ -175,6 +175,7 @@ class CharacterSchema(BaseModel):
     ref_weight: float = Field(default=0.7, ge=0.0, le=1.0, description="IP-Adapter 참조 이미지 가중치")
     default_mode: Optional[str] = Field(default=None, description="기본 엔진 모드 (sdxl, flux, fast, quality 등)")
     outfits: Dict[str, str] = Field(default_factory=dict, description="테마 슬롯별 의상 프롬프트 맵")
+    outfit_negatives: Dict[str, str] = Field(default_factory=dict, description="포즈 팩 커스텀 의상 칸별 부정 태그 맵")
     profiles: Dict[str, Dict[str, Any]] = Field(default_factory=dict, description="의상/프로필별 오버라이드 맵")
     pose_restrictions: Dict[str, List[str]] = Field(default_factory=dict, description="캐릭터별 허용/제외 포즈 제한 규칙")
     faction: Optional[str] = Field(default=None, description="소속 진영/세계관 메타데이터")

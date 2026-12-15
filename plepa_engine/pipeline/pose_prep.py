@@ -9,6 +9,7 @@ import re
 
 from plepa_engine.pipeline.constants import _MOB_TIER_SPECS, _is_outdoor_daylight_pose
 from plepa_engine.pipeline.context import PromptContext, PromptMutator, _resolve_mob_tier
+from plepa_engine.pipeline.pack_rules import pack_background, pack_people
 
 _TWO_PERSON_KW = (
     "1boy", "partner", "faceless male", "bald male", "kiss", "hug", "carry",
@@ -83,6 +84,9 @@ def _apply_pose_background_and_lighting(ctx: PromptContext, pose_tag: str) -> st
             ctx.pose.section in ("emotions", "genit_emotions")
             or (not has_intrinsic_bg and ctx.pose.section not in ("h_scenes", "scenes_otokonoko", "adult"))
         )
+        pack_bg = pack_background(ctx.pose)
+        if pack_bg is not None:
+            apply_bg = pack_bg == "always" or (pack_bg == "auto" and not has_intrinsic_bg)
 
         if apply_bg:
             if "clean background" in p_low:
@@ -130,5 +134,7 @@ class PoseTagPreparationMutator(PromptMutator):
             ctx.is_two_person = bool(tier_spec["is_two_person"])
             ctx.is_offscreen_partner = bool(tier_spec["is_offscreen_partner"])
             ctx.is_solo_scene = bool(tier_spec["is_solo_scene"])
+        elif pack_people(ctx.pose) is not None:
+            ctx.is_two_person = pack_people(ctx.pose) == "pair"
         else:
             ctx.is_two_person = any(kw in pose_tag.lower() for kw in _TWO_PERSON_KW)

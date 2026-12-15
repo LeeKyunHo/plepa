@@ -11,7 +11,12 @@ from plepa_engine.models import CharacterConfig, PoseEntry
 
 
 def is_nude_pose(entry: PoseEntry) -> bool:
-    """해당 포즈가 탈의/나체 상태를 요구하는지 판별."""
+    """해당 포즈가 탈의/나체 상태를 요구하는지 판별. 팩 포즈는 명시 outfit만 따른다."""
+    from plepa_engine.pipeline.pack_rules import pack_is_nude
+
+    pack_nude = pack_is_nude(entry)
+    if pack_nude is not None:
+        return pack_nude
     # 1. required_outfit이 명시되어 있다면 최우선 판정!
     req = getattr(entry, "required_outfit", None)
     if req:

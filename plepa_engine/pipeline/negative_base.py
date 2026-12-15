@@ -18,6 +18,7 @@ from plepa_engine.pipeline.constants import (
     _is_outdoor_daylight_pose,
 )
 from plepa_engine.pipeline.context import PromptContext, PromptMutator
+from plepa_engine.pipeline.pack_rules import is_custom_outfit_slot, pack_outfit_negative, pack_scene
 from plepa_engine.pipeline.tags import _strip_tags_preserving_parens
 from plepa_engine.prompt_builder import DEFAULT_SDXL_NEGATIVE
 
@@ -67,7 +68,11 @@ class NegativeBaseMutator(PromptMutator):
         if outfit_neg and not ctx.nude and ctx.slot == "default":
             neg = f"{neg}, {outfit_neg}"
 
-        if ctx.slot != "default":
+        slot_neg = pack_outfit_negative(ctx.char, ctx.pose, ctx.slot)
+        if slot_neg and not ctx.nude:
+            neg = f"{neg}, {slot_neg}"
+
+        if ctx.slot != "default" and not (pack_scene(ctx.pose) is not None and is_custom_outfit_slot(ctx.slot)):
             neg = _THEME_NEG_STRIP_RE.sub("", neg)
             if ctx.slot == "wedding":
                 neg = _strip_tags_preserving_parens(neg, _WEDDING_NEG_STRIP_PATTERN)
@@ -80,6 +85,8 @@ class NegativeBaseMutator(PromptMutator):
             ctx.pose.section in ("h_scenes", "special_h", "scenes_otokonoko", "special_otokonoko", "special_female_h", "special_otokonoko_h")
             or code_num >= 64
         )
+        if pack_scene(ctx.pose) is not None:
+            is_adult_scene = pack_scene(ctx.pose) == "adult"
         if is_adult_scene or ctx.nude:
             neg = _ADULT_NEG_STRIP_RE.sub("", neg)
 

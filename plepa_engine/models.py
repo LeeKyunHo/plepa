@@ -171,6 +171,7 @@ class CharacterConfig:
     sdxl_negative: Optional[str] = None
     character_negative: str = ""
     outfit_negative: str = ""
+    outfit_negatives: Dict[str, str] = field(default_factory=dict)  # 팩 커스텀 칸별 의상 네거티브
     ref_weight: float = 0.7
     outfits: Dict[str, str] = field(default_factory=dict)
     profiles: Dict[str, Dict[str, Any]] = field(default_factory=dict)
@@ -244,6 +245,8 @@ class CharacterConfig:
             self.outfit_negative = ""
         if "outfits" in prof and isinstance(prof["outfits"], dict):
             self.outfits = {**self.outfits, **{str(k): str(v) for k, v in prof["outfits"].items()}}
+        if isinstance(prof.get("outfit_negatives"), dict):
+            self.outfit_negatives = {**self.outfit_negatives, **{str(k): str(v) for k, v in prof["outfit_negatives"].items()}}
             
         # 3. LoRA / 가중치 오버라이드
         if "ref_weight" in prof:
@@ -304,6 +307,7 @@ class CharacterConfig:
             sdxl_negative=sdxl_neg,
             character_negative=char_neg,
             outfit_negative=outfit_neg,
+            outfit_negatives={str(k): str(v) for k, v in data["outfit_negatives"].items()} if isinstance(data.get("outfit_negatives"), dict) else {},
             ref_weight=ref_weight,
             outfits=outfits_raw,
             profiles=dict(profiles_raw) if isinstance(profiles_raw, dict) else {},

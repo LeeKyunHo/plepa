@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from plepa_engine.pipeline.context import PromptContext, PromptMutator
+from plepa_engine.pipeline.pack_rules import is_pack_pose, pack_scene
 from plepa_engine.pipeline.tags import _strip_tags_preserving_parens
 
 _COMMON_DEFECT_PREFIX = (
@@ -131,7 +132,7 @@ def _apply_world_and_pose_defenses(ctx: PromptContext, neg: str, pose_tag: str) 
         )
     if "chin lift" in pose_tag.lower():
         neg = f"{neg}, (extra hands:1.35), (two hands on chin:1.35), (multiple hands:1.35), (extra arms:1.35), (four hands:1.35), (three hands:1.35)"
-    if "footjob" in pose_tag.lower() or ctx.pose.code in ("077", "125", "195"):
+    if "footjob" in pose_tag.lower() or (not is_pack_pose(ctx.pose) and ctx.pose.code in ("077", "125", "195")):
         neg = f"{neg}, (extra legs:1.5), (four legs:1.5), (three legs:1.5), (multiple legs:1.5), (extra feet:1.5), (multiple feet:1.5), (fused legs:1.45), (mutated feet:1.45), (bad foot anatomy:1.4)"
     return neg
 
@@ -140,7 +141,7 @@ def _apply_tattoo_and_otokonoko_defenses(ctx: PromptContext, neg: str, p_low: st
     is_back_view = any(kw in p_low for kw in (
         "back view", "from behind", "facing away", "rear view", "doggystyle", "lying on stomach",
         "on stomach", "butt focus", "ass focus", "from back", "behind",
-    )) or ctx.pose.code in ("024", "079", "084", "088", "089", "090", "118", "121", "130")
+    )) or (not is_pack_pose(ctx.pose) and ctx.pose.code in ("024", "079", "084", "088", "089", "090", "118", "121", "130"))
 
     has_tattoo_in_pos = any(kw in ctx.positive_prompt.lower() for kw in ("womb tattoo", "stomach tattoo", "belly tattoo", "navel tattoo"))
     if has_tattoo_in_pos:
@@ -161,7 +162,8 @@ def _apply_tattoo_and_otokonoko_defenses(ctx: PromptContext, neg: str, p_low: st
             ctx.char.sdxl_positive and "otokonoko" in ctx.char.sdxl_positive.lower()
         )
     code_str_clean = str(getattr(ctx.pose, "code", "")).strip().zfill(3)
-    if ctx.is_otokonoko and ctx.nude and code_str_clean not in ("060", "061", "062", "063"):
+    is_romance_exempt = (pack_scene(ctx.pose) == "romance") if is_pack_pose(ctx.pose) else code_str_clean in ("060", "061", "062", "063")
+    if ctx.is_otokonoko and ctx.nude and not is_romance_exempt:
         neg = f"{neg}, (pussy:1.35), (vagina:1.35), (female genitalia:1.35), (cameltoe:1.35), (cleavage:1.2), (large breasts:1.3), (breasts:1.2)"
         is_upper_torso_crop = any(kw in p_low for kw in ("cropped at upper chest", "cropped at chest", "cropped at waist", "cropped at lower belly"))
         if not is_upper_torso_crop and "penis" not in ctx.positive_prompt.lower():
@@ -171,11 +173,15 @@ def _apply_tattoo_and_otokonoko_defenses(ctx: PromptContext, neg: str, p_low: st
 
 def _apply_clothed_h_defenses(ctx: PromptContext, neg: str, pose_tag: str) -> str:
     p_low = pose_tag.lower()
-    is_clothed_h_scene = (not ctx.nude) and (
-        any(kw in p_low for kw in ("clothed sex", "clothed fellatio", "fully clothed except bottom", "skirt lifted", "panties aside", "underwear aside", "clothes half removed"))
-        or (ctx.pose.section in ("h_scenes", "special_h", "special_female_h", "scenes_otokonoko", "special_otokonoko", "special_otokonoko_h") and getattr(ctx.pose, "required_outfit", "") == "default")
-        or ctx.pose.code in ("033", "067", "068", "069", "070", "071")
-    )
+    has_clothed_h_kw = any(kw in p_low for kw in ("clothed sex", "clothed fellatio", "fully clothed except bottom", "skirt lifted", "panties aside", "underwear aside", "clothes half removed"))
+    if is_pack_pose(ctx.pose):
+        is_clothed_h_scene = (not ctx.nude) and (has_clothed_h_kw or pack_scene(ctx.pose) == "adult")
+    else:
+        is_clothed_h_scene = (not ctx.nude) and (
+            has_clothed_h_kw
+            or (ctx.pose.section in ("h_scenes", "special_h", "special_female_h", "scenes_otokonoko", "special_otokonoko", "special_otokonoko_h") and getattr(ctx.pose, "required_outfit", "") == "default")
+            or ctx.pose.code in ("033", "067", "068", "069", "070", "071")
+        )
     if is_clothed_h_scene:
         if any(kw in p_low for kw in ("fellatio", "blowjob", "deepthroat", "oral", "licking", "handjob")):
             ctx.positive_prompt = _strip_tags_preserving_parens(
@@ -203,11 +209,13 @@ def _apply_clothed_h_defenses(ctx: PromptContext, neg: str, pose_tag: str) -> st
         pos_low = ctx.positive_prompt.lower()
         if "tucked into" in pos_low and "belt" in pos_low:
             neg = f"{neg}, (untucked shirt, shirt over belt, belt over shirt, long untucked hem:1.25)"
+        if is_pack_pose(ctx.pose):
+            wants_bottom_guard = pack_scene(ctx.pose) != "adult"
+        else:
+            wants_bottom_guard = ctx.slot == "default" and not ctx.is_steamy_h_scene and not getattr(ctx.pose, "is_h_scene", False)
         if (
-            ctx.slot == "default"
+            wants_bottom_guard
             and not is_clothed_h_scene
-            and not ctx.is_steamy_h_scene
-            and not getattr(ctx.pose, "is_h_scene", False)
             and not any(k in pos_low for k in ("exposed buttocks", "bare buttocks", "bottomless", "pantyless", "bare ass"))
         ):
             neg = f"{neg}, (exposed buttocks, bare buttocks, bottomless, pantyless:1.25)"

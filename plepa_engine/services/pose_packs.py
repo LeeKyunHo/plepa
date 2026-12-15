@@ -37,6 +37,11 @@ FIELD_CHOICES: Dict[str, Tuple[str, ...]] = {
 }
 REQUIRED_POSE_FIELDS: Tuple[str, ...] = ("label", "prompt", "outfit") + tuple(FIELD_CHOICES)
 BUILTIN_OUTFIT_SLOTS = frozenset({"default", "nude", *DEFAULT_THEME_OUTFITS})
+_OPTIONAL_FIELD_TYPES: Dict[str, Tuple[type, ...]] = {
+    "mob_shadow": (bool,), "sort_order": (int,), "mob_tier": (int,), "target_gender": (str,),
+    "prompt_female": (str,), "prompt_otokonoko": (str,), "partner_pos": (str,), "negative_add": (str,),
+    "description": (str,), "group": (str,), "controlnets": (list, dict),
+}
 _PACK_ID_RE = re.compile(r"^[a-z0-9_]+$")
 _CODE_RE = re.compile(r"^\d{3}$")
 
@@ -141,6 +146,11 @@ def _validate_pose(
         errs.append(f"{code}: background가 {bg_mode!r}이면 'background_id'가 필요합니다")
     if bg_id and bg_id not in backgrounds:
         errs.append(f"{code}: background_id {bg_id!r}이 backgrounds에 없습니다")
+    for field, types in _OPTIONAL_FIELD_TYPES.items():
+        if item.get(field) is not None and (not isinstance(item[field], types) or isinstance(item[field], bool) is not (bool in types)):
+            errs.append(f"{code}: 선택 필드 '{field}' 형식이 잘못되었습니다")
+    if item.get("mob_tier") is not None and item.get("mob_tier") not in (0, 1, 2, 3):
+        errs.append(f"{code}: 'mob_tier'는 0~3이어야 합니다")
     if item.get("scene") == "adult" and item.get("censor") == "none":
         warnings.append(f"{code}: scene=adult인데 censor=none입니다(의도인지 확인)")
     if item.get("scene") == "daily" and item.get("censor") == "required":
@@ -169,6 +179,11 @@ def build_pack_entries(data: Dict[str, Any], pack_id: str, version: int, engine:
             "mob_tier": item.get("mob_tier"),
             "partner_pos": item.get("partner_pos"),
             "controlnets": item.get("controlnets"),
+            "mob_shadow": item.get("mob_shadow", False),
+            "sort_order": item.get("sort_order"),
+            "target_gender": item.get("target_gender"),
+            "prompt_female": item.get("prompt_female", ""),
+            "prompt_otokonoko": item.get("prompt_otokonoko", ""),
             "flags": {PACK_FLAG_KEY: meta},
         }
         entries[str(code)] = PoseEntry.from_dict(str(code), PACK_SECTION, raw, engine=engine)
