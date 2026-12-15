@@ -310,7 +310,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.dry_run and all_results:
         for r in reversed(all_results):
             if r.image_path and r.image_path.parent.exists():
-                open_in_explorer(r.image_path.parent.parent)
+                open_in_explorer(r.image_path.parent.parent, skip_if_open=True)
                 break
     return 0
 

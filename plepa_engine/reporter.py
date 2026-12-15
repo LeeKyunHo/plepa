@@ -80,8 +80,16 @@ def asset_filename(
         return f"{prefix}_{code_str}_{clean_label}.webp"
 
 
-def open_in_explorer(path: Path | str) -> None:
-    """완료 시 결과 폴더 또는 파일을 윈도우 파일 탐색기로 확실히 오픈."""
+def open_in_explorer(path: Path | str, skip_if_open: bool = False) -> None:
+    """완료 시 결과 폴더 또는 파일을 윈도우 파일 탐색기로 확실히 오픈.
+
+    skip_if_open=True면 같은 폴더 탐색기 창이 이미 있을 때 새 창을 띄우지 않는다(배치 자동 열기용).
+    """
+    if skip_if_open:
+        from plepa_engine.explorer_windows import is_folder_open_in_explorer
+
+        if is_folder_open_in_explorer(path):
+            return
     if os.name == "nt":
         import subprocess
         target = Path(path).resolve()
