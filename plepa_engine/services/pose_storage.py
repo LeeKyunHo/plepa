@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from plepa_engine.models import PoseEntry
+from plepa_engine.services.pose_packs import PACKS_DIR_NAME, load_pinned_pack_entries
 from plepa_engine.services.pose_resolver import SECTION_NAMES, normalize_pose_code
 from plepa_engine.services.repository import Repository
 from plepa_engine.services.schemas import PoseSetSchema
@@ -93,6 +94,10 @@ def load_pose_db_entries(
     """코어 포즈 DB에 로스터 이벤트·테마 포즈를 순서대로 병합해 반환합니다."""
     if not target_path.exists():
         raise FileNotFoundError(f"포즈 데이터베이스를 찾을 수 없습니다: {target_path}")
+
+    pack_entries = load_pinned_pack_entries(projects_dir, target_path.parent / PACKS_DIR_NAME, roster, engine=engine)
+    if pack_entries is not None:
+        return pack_entries
 
     data = repo.read_json(target_path)
     entries: Dict[str, PoseEntry] = {}
