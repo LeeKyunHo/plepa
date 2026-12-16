@@ -63,6 +63,19 @@ def pack_stability(pose: Any) -> Optional[str]:
     return _field(pose, "stability")
 
 
+def pack_characters(pose: Any) -> Optional[Tuple[str, ...]]:
+    """팩 포즈의 전용 캐릭터 prefix 목록. 생략(전원 공용)이면 None."""
+    meta = pack_meta(pose)
+    chars = meta.get("characters") if meta else None
+    return tuple(str(c) for c in chars) if chars else None
+
+
+def pack_allows_character(pose: Any, prefix: Optional[str]) -> bool:
+    """팩 포즈가 해당 캐릭터에 허용되는지. characters가 없으면 항상 True."""
+    allowed = pack_characters(pose)
+    return True if allowed is None else str(prefix or "").lower() in allowed
+
+
 def pack_is_nude(pose: Any) -> Optional[bool]:
     outfit = pack_outfit(pose)
     return None if outfit is None else outfit == "nude"

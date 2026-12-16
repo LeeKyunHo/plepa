@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from plepa_engine.config import PROJECTS_DIR, SDXL_POSE_DB_PATH
 from plepa_engine.models import CharacterConfig, PoseEntry
-from plepa_engine.pipeline.pack_rules import PackOutfitError, is_custom_outfit_slot
+from plepa_engine.pipeline.pack_rules import PackOutfitError, is_custom_outfit_slot, pack_allows_character, pack_characters
 from plepa_engine.precheck_rules import check_character_json_rules
 from plepa_engine.prompt_builder import assemble_sdxl_prompt, resolve_pose_outfit_slot
 from plepa_engine.services.pose_packs import (
@@ -66,6 +66,8 @@ def load_pack_for_precheck(
 def simulate_pack_combinations(char: Any, tag: str, db: Dict[str, PoseEntry], report: Any) -> None:
     """한 캐릭터(또는 프로필)로 팩 포즈 전부를 조립해 의상 칸·누드 판정·예외를 확인한다."""
     for code, pose in db.items():
+        if not pack_allows_character(pose, getattr(char, "prefix", None)):
+            continue  # characters로 다른 캐릭터 전용인 포즈는 조립하지 않는다
         report.total_combinations_checked += 1
         slot = resolve_pose_outfit_slot(pose)
         try:
@@ -94,6 +96,11 @@ def run_pack_precheck(
     if not chars:
         report.errors.append(f"[캐릭터규칙] 로스터 '{roster}'에 등록된 캐릭터가 없습니다.")
         return report
+    known = {str(c.prefix).lower() for _, c, _ in chars}
+    for code, pose in db.items():
+        for pfx in pack_characters(pose) or ():
+            if pfx not in known:
+                report.warnings.append(f"[포즈팩] {code}: characters의 {pfx!r}에 해당하는 캐릭터가 작품에 없습니다")
     for _, char, char_path in chars:
         pfx = char.prefix
         check_character_json_rules(char, pfx, report)

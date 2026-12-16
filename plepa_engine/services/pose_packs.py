@@ -40,10 +40,11 @@ BUILTIN_OUTFIT_SLOTS = frozenset({"default", "nude", *DEFAULT_THEME_OUTFITS})
 _OPTIONAL_FIELD_TYPES: Dict[str, Tuple[type, ...]] = {
     "mob_shadow": (bool,), "sort_order": (int,), "mob_tier": (int,), "target_gender": (str,),
     "prompt_female": (str,), "prompt_otokonoko": (str,), "partner_pos": (str,), "negative_add": (str,),
-    "description": (str,), "group": (str,), "controlnets": (list, dict),
+    "description": (str,), "group": (str,), "controlnets": (list, dict), "characters": (list,),
 }
 _PACK_ID_RE = re.compile(r"^[a-z0-9_]+$")
 _CODE_RE = re.compile(r"^\d{3}$")
+_PREFIX_RE = re.compile(r"^[a-z0-9_]+$")
 
 
 class PosePackError(ValueError):
@@ -181,6 +182,9 @@ def _validate_pose(
     for field, types in _OPTIONAL_FIELD_TYPES.items():
         if item.get(field) is not None and (not isinstance(item[field], types) or isinstance(item[field], bool) is not (bool in types)):
             errs.append(f"{code}: 선택 필드 '{field}' 형식이 잘못되었습니다")
+    chars = item.get("characters")
+    if isinstance(chars, list) and (not chars or any(not isinstance(c, str) or not _PREFIX_RE.match(c) for c in chars)):
+        errs.append(f"{code}: 'characters'는 캐릭터 prefix(소문자·숫자·밑줄) 문자열의 비어 있지 않은 배열이어야 합니다")
     if item.get("mob_tier") is not None and item.get("mob_tier") not in (0, 1, 2, 3):
         errs.append(f"{code}: 'mob_tier'는 0~3이어야 합니다")
     if item.get("scene") == "adult" and item.get("censor") == "none":
@@ -215,6 +219,8 @@ def build_pack_entries(
             sizes=sizes,
             group=item.get("group", ""),
         )
+        if item.get("characters"):
+            meta["characters"] = [str(c) for c in item["characters"]]
         raw = {
             "label": item["label"],
             "prompt": item["prompt"],

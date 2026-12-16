@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from plepa_engine.config import DEFAULT_ROSTER
 from plepa_engine.models import PoseEntry
+from plepa_engine.pipeline.pack_rules import pack_allows_character, pack_meta
 from plepa_engine.services.schemas import PoseSetSchema
 
 # 단일 진실 공급원(SSOT) 섹션 메타데이터 레지스트리 (id: {name, short_label, icon, order})
@@ -95,6 +96,8 @@ def is_pose_allowed_for_character(
 
     if allowed_rosters and roster not in allowed_rosters:
         return False
+    if not pack_allows_character(pose_entry, getattr(char_obj, "prefix", None)):
+        return False
 
     pose_restrictions = getattr(char_obj, "pose_restrictions", {}) or {}
     if isinstance(pose_restrictions, dict):
@@ -115,6 +118,9 @@ def is_pose_allowed_for_character(
         if target_gender in ("female", "girl") and char_gender == "otokonoko":
             return False
         return True
+
+    if pack_meta(pose_entry) is not None:
+        return True  # 팩 포즈 코드는 코어 번호 대역 규칙(133~135·150~209 등)과 무관하다
 
     if section in ("scenes_otokonoko", "special_otokonoko", "special_otokonoko_h") and char_gender != "otokonoko":
         return False
