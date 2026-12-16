@@ -1,0 +1,30 @@
+{
+  "prefix": "sol",
+  "name": "Sol (솔 / 4번 - 쿨뷰티 애슬레저)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "쿨뷰티 스포티 하이 포니테일. 체대생·레이싱 모델 겸 트레이너로 무뚝뚝하지만 칭찬 한마디에 귀가 붉어지는 츤데레",
+  "appearance": {
+    "face_and_hair": "dark grey hair, long high ponytail, straight bangs, amber eyes",
+    "physique": "toned slim glamorous figure, medium breasts, slim waist, firm toned thighs, shapely legs",
+    "outfit": "(silver breastplate over dark charcoal-navy fitted tunic, leather gloves, wide leather belt:1.2), (long dark leather skirt with high side slit, bare thigh through slit:1.15), knee-high leather boots"
+  },
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), (six pack, defined abs, chiseled abs, muscular abs, ripped abs, bodybuilder, muscular female:1.25), blonde hair, silver hair, pink hair, short hair, bob cut, wavy hair, curly hair, twintails, hair bun, chubby",
+  "signature_accessories": [],
+  "ref_weight": 0.45,
+  "faction": "fantasy_romance_test",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, toned slim glamorous figure, medium breasts, slim waist, firm toned thighs, shapely legs, (charcoal grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), supple glossy skin",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, toned slim glamorous figure, medium breasts, slim waist, firm toned thighs, shapely legs, (charcoal grey hair, long high ponytail, straight hair, straight bangs:1.15), (amber eyes:1.10), supple glossy skin",
+  "character_negative": "blue hair, short hair, bob cut, hair down, twintails, hair bun, blonde hair, silver hair, wavy hair, muscular, helmet, green hair, teal hair, cyan hair, aqua hair",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "travel": "completely nude, topless, bottomless, miniskirt, short skirt, school uniform, (hoodie, jeans, sneakers, t-shirt:1.2)",
+    "festival": "completely nude, topless, bottomless, (modern evening dress, cocktail dress:1.2)",
+    "inn": "completely nude, topless, bottomless, (t-shirt, shorts, pajamas with print:1.2)"
+  },
+  "outfits": {
+    "travel": "(silver breastplate over dark charcoal-navy fitted tunic, leather gloves, wide leather belt:1.2), (long dark leather skirt with high side slit, bare thigh through slit:1.15), knee-high leather boots",
+    "festival": "(deep burgundy velvet dress, bare shoulders, sweetheart neckline, corset waist, cleavage:1.2), (black long skirt with side slit:1.15)",
+    "inn": "(loose white linen nightgown, off-shoulder, bare shoulders, collarbone:1.2), (knee-length hem, bare legs:1.1)"
+  }
+}

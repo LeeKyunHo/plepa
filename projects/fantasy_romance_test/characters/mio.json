@@ -1,0 +1,32 @@
+{
+  "prefix": "mio",
+  "name": "Mio (미오 / 5번 - 러블리 소악마 큐트)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "러블리 소악마 큐트 여동생/후배 타입. 평소엔 다정하고 애교 넘치지만 방심하면 은근히 도발하는 장난기",
+  "appearance": {
+    "face_and_hair": "light brown hair, wavy medium hair, bright chestnut brown eyes, big expressive eyes",
+    "physique": "slender curvy figure, medium breasts, narrow waist, shapely hips, shapely legs",
+    "outfit": "(brown leather corset vest over cream blouse, long sleeves, bare collarbone:1.2), (green hooded cape:1.1), (brown floor-length long skirt with high side slit, bare thigh through slit:1.15), brown leather boots"
+  },
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), black hair, silver hair, large breasts, mature female",
+  "signature_accessories": [
+    "small gold hairclip"
+  ],
+  "ref_weight": 0.45,
+  "faction": "fantasy_romance_test",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender curvy figure, medium breasts, narrow waist, shapely hips, shapely legs, (light brown hair, wavy medium hair:1.15), (wispy side-swept bangs, delicate sidelocks:1.15), (bright chestnut brown eyes, gentle alluring eyes:1.10), natural fair skin, supple glossy skin",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender curvy figure, medium breasts, narrow waist, shapely hips, shapely legs, (light brown hair, wavy medium hair:1.15), (wispy side-swept bangs, delicate sidelocks:1.15), (bright chestnut brown eyes, gentle alluring eyes:1.10), natural fair skin, supple glossy skin",
+  "character_negative": "(child, young girl:1.2), black hair, blonde hair, silver hair, white hair, long straight hair, short hair, twintails, ponytail, hair bun, choker",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "travel": "completely nude, topless, bottomless, miniskirt, short skirt, school uniform, (hoodie, jeans, sneakers, t-shirt:1.2)",
+    "festival": "completely nude, topless, bottomless, (modern evening dress, cocktail dress:1.2)",
+    "inn": "completely nude, topless, bottomless, (t-shirt, shorts, pajamas with print:1.2)"
+  },
+  "outfits": {
+    "travel": "(brown leather corset vest over cream blouse, long sleeves, bare collarbone:1.2), (green hooded cape:1.1), (brown floor-length long skirt with high side slit, bare thigh through slit:1.15), brown leather boots",
+    "festival": "(rose pink velvet dress, off-shoulder, bare shoulders, sweetheart neckline, corset waist, cleavage:1.2), white lace trim, (floor-length long skirt with side slit:1.15)",
+    "inn": "(cream linen slip nightgown, thin straps, lace trim, bare shoulders, collarbone:1.2), (knee-length hem, bare legs:1.1)"
+  }
+}

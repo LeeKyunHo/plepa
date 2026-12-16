@@ -1,0 +1,30 @@
+{
+  "prefix": "kar",
+  "name": "Karin (카린 / 1번 - 시크·퇴폐 오피스 누님)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "시크·퇴폐 오피스 누님. 겉으로는 빈틈없는 커리어우먼이지만 둘만 남으면 나른하게 주도권을 쥐는 장신 글래머",
+  "appearance": {
+    "face_and_hair": "long black hair, blue inner hair, sharp dark grey eyes, mole under eye",
+    "physique": "mature female, tall figure, curvaceous silhouette, large breasts, narrow waist, shapely legs, shapely hips",
+    "outfit": "(fitted navy corset vest over white linen blouse, long sleeves, silver trim:1.2), (dark navy hooded cloak:1.1), wide leather belt, (navy floor-length long skirt with high side slit, bare thigh through slit:1.15), thigh-high brown leather boots"
+  },
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), blonde hair, silver hair, brown hair, short hair, twintails",
+  "signature_accessories": [],
+  "ref_weight": 0.45,
+  "faction": "fantasy_romance_test",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, mature female, tall figure, curvaceous silhouette, large breasts, narrow waist, shapely legs, shapely hips, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, natural fair skin, supple glossy skin",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, mature female, tall figure, curvaceous silhouette, large breasts, narrow waist, shapely legs, shapely hips, (long black hair, blue inner hair:1.15), (sharp dark grey eyes:1.10), mole under eye, natural fair skin, supple glossy skin",
+  "character_negative": "short hair, ponytail, twintails, hair bun, blonde hair, silver hair, brown hair, glasses, choker",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "travel": "completely nude, topless, bottomless, miniskirt, short skirt, school uniform, (hoodie, jeans, sneakers, t-shirt:1.2)",
+    "festival": "completely nude, topless, bottomless, (modern evening dress, cocktail dress:1.2)",
+    "inn": "completely nude, topless, bottomless, (t-shirt, shorts, pajamas with print:1.2)"
+  },
+  "outfits": {
+    "travel": "(fitted navy corset vest over white linen blouse, long sleeves, silver trim:1.2), (dark navy hooded cloak:1.1), wide leather belt, (navy floor-length long skirt with high side slit, bare thigh through slit:1.15), thigh-high brown leather boots",
+    "festival": "(deep blue velvet dress, off-shoulder, bare shoulders, sweetheart neckline, corset waist, cleavage:1.2), silver embroidery, (floor-length long skirt with side slit:1.15)",
+    "inn": "(white silk slip nightgown, thin straps, lace trim, bare shoulders, collarbone:1.2), (knee-length hem, bare legs:1.1)"
+  }
+}
