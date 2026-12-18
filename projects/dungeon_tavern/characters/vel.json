@@ -1,0 +1,32 @@
+{
+  "prefix": "vel",
+  "name": "Vella (벨라)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "낮: 보물상자 함정·자물쇠 해제 & 고대 유물 감정 도적 / 밤: 장터 최상급 식재료 사입 & 메인 화덕 셰프. 나른하고 능글맞게 '맛 좀 볼래?' 유혹하는 누님",
+  "appearance": {
+    "face_and_hair": "jet black hair, very long wavy hair, side-parted bangs, golden amber eyes",
+    "physique": "mature female, tall figure, overwhelmingly voluptuous figure, large breasts, narrow waist, wide hips, shapely legs",
+    "outfit": "(black fitted leather vest with plunging neckline and criss-cross lacing, leather shoulder harness, bare shoulders, cleavage:1.2), (long dark skirt with high side slit, bare thigh through slit:1.15), knee-high leather boots, utility belt with pouches, fingerless gloves"
+  },
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25)",
+  "signature_accessories": [
+    "mole under eye"
+  ],
+  "ref_weight": 0.45,
+  "faction": "dungeon_tavern",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, mature female, tall figure, overwhelmingly voluptuous figure, large breasts, narrow waist, wide hips, shapely legs, (jet black hair, very long wavy hair, side-parted bangs:1.15), (golden amber eyes:1.10), natural fair skin, supple glossy skin",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, mature female, tall figure, overwhelmingly voluptuous figure, large breasts, narrow waist, wide hips, shapely legs, (jet black hair, very long wavy hair, side-parted bangs:1.15), (golden amber eyes:1.10), natural fair skin, supple glossy skin",
+  "character_negative": "blonde hair, brown hair, silver hair, white hair, blue hair, red hair, short hair, ponytail, hair bun, twintails, straight hair, glasses, choker",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "dungeon": "completely nude, topless, bottomless, (hoodie, jeans, sneakers, t-shirt, modern clothes, brand logo:1.2), (fireball, flame in hand, magic orb, glowing hand, blue fire, purple fire, green lightning, magic sparks, spellcasting, magic circle:1.25)",
+    "tavern": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, modern maid costume, brand logo, text print:1.2), (chef hat, toque, hat, headwear, cap:1.25)",
+    "camisole": "completely nude, topless, bottomless, (t-shirt, pajamas with print, brand logo, text print:1.2)"
+  },
+  "outfits": {
+    "dungeon": "(revealing black cropped fitted leather vest, deep plunging V-neckline, open criss-cross chest lacing, wide cleavage, bare shoulders, bare midriff, leather shoulder harness:1.15), (very short dark miniskirt with ultra-high side slit, exposed bare thighs, garter strap:1.15), thigh-high leather boots, utility belt with pouches, fingerless gloves",
+    "tavern": "(revealing black halter cropped vest, deep plunging neckline, wide cleavage, bare shoulders, bare back, bare midriff:1.15), (white waist half apron:1.1), (very short tight black miniskirt with high side slit, exposed bare thighs:1.15), white neckerchief",
+    "camisole": "(sheer deep wine red satin lace camisole, very low-cut plunging neckline, wide deep cleavage, thin straps, bare shoulders, bare midriff:1.15), (matching micro satin lace tap shorts, exposed bare thighs:1.15), bare legs"
+  }
+}

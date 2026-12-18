@@ -16,7 +16,7 @@ purpose: Gen-IT v3.0 다테마 신규 로스터 마스터 패키지 표준 청�
 1. **에셋 통일 내보내기**: `832×1216` 생성 후 웹 GUI `📦 Genit 내보내기` ➔ `로스터 전체 일괄 내보내기` + `폴더/원본파일명 유지` + `1024×1536 통일`.
 2. **문서 복제 및 Frontmatter 설정**: `docs/genit/{테마}_젠잇_캐릭터_채팅_v3.0_완성본.md` 생성 (`roster: {로스터명}`, `status: active`).
 3. **고정 인원수 배제 & 선물 정합성 설계**: 프롬프트·설정집·HTML·JSX 어디에도 `"N인방"`, `"N명 전원"`을 하드코딩하지 않고 `CHAR_META` 1줄 확장으로 설계. 선호 선물(`CHAR_META.fav`)은 **캐릭터의 직업·종교·판매/수호 품목과 겹치지 않는 상보적 품목**으로 배정.
-4. **CDN URL 확보 · Prefix 백업 · v3.0 JSX 3종 탑재**: 본문 정상 이미지에서 `ASSET_BASE_URL` 추출 ➔ `Status`(인라인 DM 답장창), `Talk`(상시 오픈 입력창), `Board` 탑재 + `[에셋 인덱스]` 바로 위 1줄 요약 `[캐릭터 접두사(prefix)]` 표 배치.
+4. **`{{url}}` 직연동 · Prefix 백업 · v3.0 JSX 3종 탑재**: JSX `ASSET_BASE_URL`은 **`"{{url}}"`** 직접 사용(스튜디오가 실제 CDN 경로로 자동 치환) ➔ `Status`(인라인 DM 답장창), `Talk`(상시 오픈 입력창), `Board` 탑재 + `[에셋 인덱스]` 바로 위 1줄 요약 `[캐릭터 접두사(prefix)]` 표 배치.
 5. **검증 및 실전 점검**: `.\.venv\Scripts\python.exe scripts/validate_genit_work.py --force` PASS 확인 + `items=` 누락·인라인 DM 답장(`dm_from=없음` 초기화)·`[계속하기]`·`Board` 강제 출력 테스트.
 
 ---
@@ -112,7 +112,7 @@ function Status(props) {
   const [dmReplyDraft, setDmReplyDraft] = React.useState("");
   const [failedUrls, setFailedUrls] = React.useState({});
 
-  const ASSET_BASE_URL = "https://{CDN_HOST}/media/characters/{UUID}/assets/";
+  const ASSET_BASE_URL = "{{url}}";
   // ★ 혼용 에셋 규격: 기존 3자리 코드("000") 또는 확장자 포함 신규 파일명 모두 허용 (poses/avatar 미지정 시 레거시 ["000","001","004","010"] 적용)
   const CHAR_META = {
     "{{MAIN_CHAR}}": { prefix: "{{PREFIX}}", tag: "{{TAG}}", spot: "{{START_SPOT}}", icon: "✨", fav: "{{상보적선호품목}}" }
@@ -179,7 +179,7 @@ function Talk(props) {
   const [draft, setDraft] = React.useState("");
   const [localReplies, setLocalReplies] = React.useState([]);
   const [isClosed, setIsClosed] = React.useState(false);
-  const ASSET_BASE_URL = "https://{CDN_HOST}/media/characters/{UUID}/assets/";
+  const ASSET_BASE_URL = "{{url}}";
   const CHAR_META = {
     "{{MAIN_CHAR}}": { prefix: "{{PREFIX}}", accent: "#ec4899" }
     // , "{{NEW_CHAR}}": { prefix: "new", accent: "#3b82f6", avatar: "new_000_평상.webp" }
@@ -212,3 +212,16 @@ function Talk(props) {
 4. **Step 4 [`[에셋]` 탭]**: `Status`·`Talk` `CHAR_META`(필요 시 `poses`/`avatar` 지정)·`Board` `ICON_MAP` 1줄 추가 + 전역 변수 `roster_stats` 끝에 `,이름:15/10` 추가.
 5. **Step 5 [`[시작 설정]` & `[설정집]`]**: 시작 설정 1·2·3 프롤로그 마지막 `Status` `roster_stats=` 끝에 초기 스탯 추가(`items=` 누락 점검, 본문 1인 집중 유지) + 설정집 `거점 매핑`·`개인톡 말투 가이드` 각 1줄 추가 + **발견성 확보(`Board` 일일 의뢰 1칸 · 1:1 첫인사 · 기존 관계망 1줄)**.
 6. **Step 6 [`[작품 설명]` 탭]**: `[NEW RESIDENTS]` 섹션에 카드 `<div>` 복사 후 `[이미지 업로드]`와 소개 문구만 교체 (**0칸 정렬, `{{파일명}}` 위·아래 빈 줄 1줄, 고정 인원수 금지**).
+
+---
+
+## 7. 부록: Gen-IT Web Studio 실전 자동입력 불변식
+
+브라우저 확장프로그램 또는 수동 스튜디오 입력 시 플랫폼 자체 검증으로 반려되지 않으려면 아래 6가지 제약을 반드시 준수합니다.
+
+1. **키워드 길이 (`2~15자`)**: 설정집·캐릭터 키워드는 **최소 2자 이상**이어야 스튜디오에 등록됩니다 (`린` ❌ ➔ `치유사린` ✅).
+2. **이미지 파일명 문자 제한**: 확장자 제외 파일명에는 **영문·숫자·한글·`-`·`_`·`~`만** 허용됩니다. 가운뎃점(`·`), 마침표(`.`), 이모지, 특수문자가 포함되면 `[작품에 반영]`이 비활성화되므로 반드시 `_`로 치환합니다.
+3. **JSX `ASSET_BASE_URL = "{{url}}"`**: 스튜디오가 JSX 문자열 내부의 `{{url}}`도 실제 작품 CDN 경로로 자동 치환하므로 `{CDN_HOST}`/`{UUID}` 수동 교체 없이 `"{{url}}"`을 그대로 사용합니다. (저장 시 1행이 `function Status() {`로 정규화되는 것은 정상입니다.)
+4. **설정집 분류 & 태그·장르**: 설정집 분류는 스튜디오 선택지(`지역`, `설정`, `모드` 등)만 사용하며(`인물` 미지원 ➔ `설정`), 태그가 생성 거부되는 일반어(`판타지` 등)나 복합 장르명은 대체 키워드로 우회합니다.
+5. **평면 폴더 업로드**: `assets/v2_extra/bg/`처럼 중첩된 로컬 폴더는 상위 `v2_extra`를 제외하고 `ria/`, `bg/`, `mon/`, `npc/` 등 **영문 소문자 최상위 단일 계층**으로 업로드합니다 (`*_origin` 원본 폴더 제외).
+6. **버전 불러오기 & 공개 절차**: 스튜디오 재접속 시 빈 `공개본`이 기본 표시될 수 있으므로 반드시 하단 버전 선택에서 최신 `초안`을 먼저 로드한 뒤 편집·저장합니다. (성인 전용 설정은 공개 후 변경 불가, 공개 시 프로필 이미지 필수.)

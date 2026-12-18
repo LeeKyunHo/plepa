@@ -1,0 +1,32 @@
+{
+  "prefix": "noa",
+  "name": "Noa (노아)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "낮: 마석 순도 감정 & 사입 식재료·주류 빙결 신선 보존 마도사 / 밤: 숙성주·칵테일 바텐더·소믈리에. 무표정 쿨뷰티지만 밤에 단둘이 있으면 대담하게 다가오는 갭",
+  "appearance": {
+    "face_and_hair": "pure white silver hair, long straight hair, blunt straight bangs, sharp violet eyes",
+    "physique": "slim glamorous figure, medium breasts, slender waist, long shapely legs",
+    "outfit": "(deep navy off-shoulder mage robe, flowing wide sleeves, silver embroidery, bare shoulders, cleavage:1.2), (black corset belt:1.1), (long black skirt with high side slit, bare thigh through slit:1.15), black thigh-high boots"
+  },
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25)",
+  "signature_accessories": [
+    "small silver bar hairclip"
+  ],
+  "ref_weight": 0.45,
+  "faction": "dungeon_tavern",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slim glamorous figure, medium breasts, slender waist, long shapely legs, (pure white silver hair, long straight hair, blunt straight bangs:1.15), (sharp violet eyes:1.10), natural fair skin, (rosy cheeks, healthy skin tone:1.1), supple glossy skin",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slim glamorous figure, medium breasts, slender waist, long shapely legs, (pure white silver hair, long straight hair, blunt straight bangs:1.15), (sharp violet eyes:1.10), natural fair skin, (rosy cheeks, healthy skin tone:1.1), supple glossy skin",
+  "character_negative": "chalky white skin, black hair, blonde hair, brown hair, blue hair, purple hair, violet hair, green hair, teal hair, short hair, ponytail, wavy hair, hair bun, twintails, glasses, choker, halo, angel halo, glowing circle, floating ring",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "dungeon": "completely nude, topless, bottomless, (hoodie, jeans, sneakers, t-shirt, modern clothes, brand logo:1.2)",
+    "tavern": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, modern maid costume, brand logo, text print:1.2), (purple flame, magic flame, purple smoke, magic smoke, fire in cup, flame on glass, magic wisp, glowing magic:1.25)",
+    "camisole": "completely nude, topless, bottomless, (t-shirt, pajamas with print, brand logo, text print:1.2)"
+  },
+  "outfits": {
+    "dungeon": "(revealing deep navy off-shoulder mage dress, deep plunging V-neckline, wide cleavage, cleavage cutout, detached flowing wide sleeves, silver embroidery, bare shoulders:1.15), (black underbust corset belt, bare midriff:1.1), (very short black miniskirt with ultra-high side slit, exposed bare thighs:1.15), black thigh-high boots, zettai ryouiki",
+    "tavern": "(revealing deep navy satin off-shoulder cropped blouse, deep plunging neckline, wide cleavage, low-cut black leather underbust corset vest:1.15), (very short tight black miniskirt with high side slit, exposed bare thighs:1.15), black thigh-high stockings, zettai ryouiki, dark purple ribbon bow at collar",
+    "camisole": "(sheer deep violet satin lace camisole, very low-cut plunging neckline, wide deep cleavage, thin straps, bare shoulders, bare midriff:1.15), (matching micro satin lace tap shorts, exposed bare thighs:1.15), bare legs"
+  }
+}

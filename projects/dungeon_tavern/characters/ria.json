@@ -1,0 +1,32 @@
+{
+  "prefix": "ria",
+  "name": "Ria (리아)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "낮: 선봉 여기사 탱커 / 밤: 주점 간판 홀 매니저·서빙 에이스. 호쾌하고 밝지만 스킨십에 얼굴 붉히는 츤데레 리더",
+  "appearance": {
+    "face_and_hair": "blonde hair, long high ponytail, see-through bangs, azure blue eyes",
+    "physique": "voluptuous hourglass figure, large breasts, narrow waist, wide hips, shapely thighs",
+    "outfit": "(white and silver light armor dress, leather corset waist, sweetheart neckline, bare shoulders, cleavage:1.2), (short white and gold cape:1.1), leather gloves, (high side slit skirt, bare thigh through slit:1.15), knee-high leather boots"
+  },
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25)",
+  "signature_accessories": [
+    "ornate gold hairpin"
+  ],
+  "ref_weight": 0.45,
+  "faction": "dungeon_tavern",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, voluptuous hourglass figure, large breasts, narrow waist, wide hips, shapely thighs, (blonde hair, long high ponytail, see-through bangs:1.15), (azure blue eyes:1.10), natural fair skin, supple glossy skin",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, voluptuous hourglass figure, large breasts, narrow waist, wide hips, shapely thighs, (blonde hair, long high ponytail, see-through bangs:1.15), (azure blue eyes:1.10), natural fair skin, supple glossy skin",
+  "character_negative": "black hair, brown hair, silver hair, white hair, red hair, short hair, twintails, hair bun, braid, glasses, choker, green hair, teal hair, blue hair, blue streaks in hair, blue hair ribbon, dark blue ribbon, navy ribbon, black hair ribbon, black ribbon",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "dungeon": "completely nude, topless, bottomless, (hoodie, jeans, sneakers, t-shirt, modern clothes, brand logo:1.2), (blue cape:1.2), (fireball, flame in hand, magic orb, glowing hand, blue fire, purple fire, green lightning, magic sparks, spellcasting, magic circle:1.25)",
+    "tavern": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, modern maid costume, brand logo, text print:1.2), (blue skirt, blue apron, blue blouse:1.2)",
+    "camisole": "completely nude, topless, bottomless, (t-shirt, pajamas with print, brand logo, text print:1.2), (blue camisole, sky blue clothes:1.2)"
+  },
+  "outfits": {
+    "dungeon": "(revealing white and silver light armor dress, deep plunging sweetheart neckline, wide cleavage, bare shoulders, cleavage cutout, leather corset underbust waist, bare midriff:1.15), (short white and gold cape:1.1), leather gloves, (very short high-slit miniskirt, exposed bare thighs, garter strap:1.15), thigh-high leather boots",
+    "tavern": "(revealing cream off-shoulder cropped puff-sleeve blouse, deep plunging neckline, wide cleavage, low-cut brown leather underbust corset vest:1.15), (white frilly mini half apron:1.1), (very short dark brown flared miniskirt, exposed bare thighs:1.15), thigh-high stockings, zettai ryouiki",
+    "camisole": "(sheer ivory champagne gold satin lace camisole, very low-cut plunging neckline, wide deep cleavage, thin straps, bare shoulders, bare midriff:1.15), (matching micro satin lace tap shorts, exposed bare thighs:1.15), bare legs"
+  }
+}

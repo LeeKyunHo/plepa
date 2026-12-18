@@ -1,0 +1,44 @@
+{
+  "pack": "dungeon_tavern",
+  "version": 1,
+  "description": "던전 파밍(낮)·길드환전/장터(석양)·미식 주점/숙소(밤)·심야/성인 4복장 밀회(301~344) 통합 팩(총 171종: A 던전 43 · B 주점/숙소 58 · C 전용 32 · D 심야/성인 38). 캐릭터당 147종(4인 588조합). 안정 표시는 실생성 판정 전 초안 포함",
+  "outfit_slots": [
+    "dungeon",
+    "tavern",
+    "camisole"
+  ],
+  "generation": {
+    "portrait": [
+      832,
+      1216
+    ],
+    "landscape": [
+      1216,
+      832
+    ]
+  },
+  "backgrounds": {
+    "dungeon_entrance": "ancient forest at dungeon entrance, mossy stone ruins, tall trees, soft daylight through leaves",
+    "ruin_gate": "ancient stone ruin gate, carved stone pillars, overgrown vines, daylight",
+    "dungeon_corridor": "ancient stone dungeon corridor, mossy stone walls, wall torches, dim warm light",
+    "crystal_cave": "glowing crystal cave, large white glowing crystals, cavern walls, soft glow",
+    "treasure_room": "dungeon treasure room, piles of gold coins, stone walls, torchlight",
+    "mushroom_grove": "underground forager grove, golden chanterelle mushrooms, fresh forest herbs, moss, soft dappled daylight",
+    "dungeon_camp": "dungeon camp, crackling campfire, stone cave wall, warm firelight, night",
+    "guild_exchange": "adventurers guild exchange counter, long wooden counter, gold coins on counter, stone hall, large arched window, warm light",
+    "market_dusk": "(wooden market stall with striped canvas awning overhead, stacked crates of fresh produce and hanging herbs behind:1.15), fantasy open-air market street at dusk, stalls with fresh vegetables and fruit, hanging lanterns, sunset sky, timber-framed houses",
+    "settlement_table": "tavern table after closing, stacks of gold coins on wooden table, candle, dim warm light, empty tavern at night",
+    "tavern_day": "empty medieval tavern hall before opening, wooden tables and chairs, sunlight through windows",
+    "tavern_night": "medieval tavern hall at night, warm lantern light, many wooden tables, candles, cheerful atmosphere",
+    "tavern_kitchen": "tavern kitchen, stone hearth with cooking fire, wooden prep counter, hanging herbs and pans, warm light",
+    "bar_counter": "tavern bar counter, shelves of glass bottles, magic liquor bottles with faint glow, warm lantern light",
+    "pantry": "ingredient storeroom, wooden shelves with jars, hanging dried herbs, crates and barrels, warm dim light",
+    "tavern_closing": "closed empty tavern at night, only candles lit, wooden tables, dim warm light, quiet",
+    "inn_bedroom_morning": "(rustic stone and timber wall, exposed wooden beams:1.15), cozy inn bedroom, wooden bed, cream linen bedding, small arched window with wooden frame, soft morning light",
+    "inn_bedroom_night": "(rustic stone and timber wall, exposed wooden beams:1.15), cozy inn bedroom, wooden bed, cream linen bedding, candle on bedside table, night, soft dim light",
+    "inn_window_night": "(rustic stone and timber wall, exposed wooden beams:1.15), dark inn bedroom, large arched window, town lights outside, night, moonlight",
+    "wooden_bath": "medieval wooden bathhouse interior, steaming cedar hot tub, warm lantern glow, rustic timber wall, soft rising steam",
+    "battle_impact": "dark atmospheric battle impact background, radial speed lines, subtle motion blur, flying dust particles and faint sparks, dramatic rim lighting, no walls, no buildings",
+    "dungeon_neutral": "dim ancient stone dungeon interior, worn cobblestone floor and softly blurred shadowed stone arches in background, shallow depth of field bokeh, neutral balanced ambient torchlight, no forest, no sky, no crystals"
+  }
+}

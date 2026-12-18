@@ -1,0 +1,32 @@
+{
+  "prefix": "rin",
+  "name": "Rin (린)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "낮: 약초 채집 신관 힐러 & 전리품 매각액·식재료 원가·순이익 장부 회계 / 밤: 카운터 접객 마스코트. 순둥해 보이지만 가게 매출과 주인공에게 애착이 강한 소악마",
+  "appearance": {
+    "face_and_hair": "chestnut brown hair, half-up wavy hair, see-through bangs, drooping soft leaf-green eyes",
+    "physique": "soft curvy figure, large breasts, narrow waist, soft thighs, shapely hips",
+    "outfit": "(ivory white cleric corset tunic dress with gold trim, deep sweetheart neckline, bare shoulders, cleavage:1.2), (high side slit, bare thigh through slit:1.15), brown leather boots, small herb pouch at belt"
+  },
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25)",
+  "signature_accessories": [
+    "white ribbon hair tie"
+  ],
+  "ref_weight": 0.45,
+  "faction": "dungeon_tavern",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, soft curvy figure, large breasts, narrow waist, soft thighs, shapely hips, (chestnut brown hair, half-up wavy hair, see-through bangs:1.15), (drooping soft leaf-green eyes, gentle tareme eyes:1.05), natural fair skin, supple glossy skin",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, soft curvy figure, large breasts, narrow waist, soft thighs, shapely hips, (chestnut brown hair, half-up wavy hair, see-through bangs:1.15), (drooping soft leaf-green eyes, gentle tareme eyes:1.05), natural fair skin, supple glossy skin",
+  "character_negative": "(child, young girl:1.2), black hair, blonde hair, silver hair, white hair, red hair, short hair, twintails, ponytail, hair bun, glasses, choker, brown eyes, (green dress, teal dress, green clothes, aqua clothes:1.2)",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "dungeon": "completely nude, topless, bottomless, (hoodie, jeans, sneakers, t-shirt, modern clothes, brand logo:1.2), (fireball, flame in hand, blue fire, purple fire, green lightning, dark magic, offensive spell:1.25)",
+    "tavern": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, modern maid costume, brand logo, text print:1.2), (green skirt, green blouse, green vest, green apron, mint clothes, olive skirt, emerald clothes:1.25), dirndl, teal skirt, cyan skirt, dark green skirt, forest green",
+    "camisole": "completely nude, topless, bottomless, (t-shirt, pajamas with print, brand logo, text print:1.2)"
+  },
+  "outfits": {
+    "dungeon": "(revealing ivory white cleric corset mini dress with gold trim, deep plunging sweetheart neckline, wide cleavage, bare shoulders, bare midriff:1.15), (very short high-slit skirt, exposed bare thighs:1.15), brown thigh-high leather boots, small herb pouch at belt",
+    "tavern": "(revealing warm cream off-shoulder low-cut puff-sleeve blouse, wide deep cleavage, dark cocoa brown underbust corset vest, very short brown tartan plaid pleated miniskirt:1.15), (white frilly mini waist apron:1.1), exposed bare thighs, white thigh-high stockings, zettai ryouiki",
+    "camisole": "(sheer blush pink satin lace camisole, very low-cut plunging neckline, wide deep cleavage, thin straps, bare shoulders, bare midriff:1.15), (matching micro satin lace tap shorts, exposed bare thighs:1.15), bare legs"
+  }
+}
