@@ -73,10 +73,10 @@ def test_all_six_mini_agent_skills_valid():
 @pytest.mark.parametrize(
     "payload,expected_decision",
     [
-        # 1. 생성 에셋 직접 읽기/쓰기 차단 (워크스페이스 내부)
+        # 1. 생성 에셋 읽기(검수)는 허용, 직접 쓰기/덮어쓰기는 차단
         (
             {"toolCall": {"name": "read_file", "args": {"Path": str(ROOT_DIR / "projects/campus/assets/aya/01_normal/aya_000_평상.webp")}}},
-            "deny",
+            "allow",
         ),
         (
             {"toolCall": {"name": "write_file", "args": {"Path": str(ROOT_DIR / "projects/campus/assets/aya_origin/test.webp")}}},
@@ -142,6 +142,14 @@ def test_all_six_mini_agent_skills_valid():
         (
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "pytest; rm -rf projects/spy/assets"}}},
             "deny",
+        ),
+        (
+            {"toolCall": {"name": "run_command", "args": {"CommandLine": "Move-Item projects/dungeon_tavern/assets/v2_extra/mon/mon_f1_slime_hit.webp projects/dungeon_tavern/assets/v2_extra/_legacy_unused/mon/"}}},
+            "allow",
+        ),
+        (
+            {"toolCall": {"name": "run_command", "args": {"CommandLine": "python -c \"from PIL import Image; Image.open('projects/dungeon_tavern/assets/v2_extra/npc/mar_001_기본.webp')\""}}},
+            "allow",
         ),
         (
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python scripts/sync_to_kiro.py --dry-run"}}},

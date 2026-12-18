@@ -200,6 +200,8 @@ def append_sampler_and_decode(
     controlnets: Optional[Sequence[Any]] = None,
     regional_prompts: Optional[Sequence[Any]] = None,
     detailer_positive_prompt: Optional[str] = None,
+    init_image_name: Optional[str] = None,
+    denoise: float = 1.0,
 ) -> tuple[str, str, Any]:
     """CLIPTextEncode · (Regional/ControlNet) · EmptyLatentImage · KSampler · VAEDecode 노드를 순서대로 추가합니다.
 
@@ -217,7 +219,11 @@ def append_sampler_and_decode(
         if detailer_positive_prompt
         else pos_id
     )
-    latent_id = graph.add_node("EmptyLatentImage", width=width, height=height, batch_size=1)
+    if init_image_name:
+        load_id = graph.add_node("LoadImage", image=init_image_name)
+        latent_id = graph.add_node("VAEEncode", pixels=graph.out(load_id, 0), vae=vae_ref)
+    else:
+        latent_id = graph.add_node("EmptyLatentImage", width=width, height=height, batch_size=1)
     ksampler_model = ipa_model if (ref_image_name and ref_mode == "full") else base_model
     ksampler_id = graph.add_node(
         "KSampler",
@@ -230,7 +236,7 @@ def append_sampler_and_decode(
         cfg=cfg,
         sampler_name=sampler,
         scheduler=scheduler,
-        denoise=1.0,
+        denoise=float(denoise),
     )
     decode_id = graph.add_node("VAEDecode", samples=graph.out(ksampler_id, 0), vae=vae_ref)
     return detailer_pos_id, neg_id, graph.out(decode_id, 0)

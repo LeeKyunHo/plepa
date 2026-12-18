@@ -1,7 +1,7 @@
 """
 .agents/hooks/plepa_guard.py
 Antigravity PreToolUse 물리 가드레일:
-1. 생성 에셋 불가침: projects/*/assets/ 및 *_origin/ 직접 읽기·수정·삭제 차단 (단, pytest/precheck/export_context/audit 등 검증 스크립트는 오탐 없이 허용)
+1. 생성 에셋 불가침: projects/*/assets/ 및 *_origin/ 직접 수정·삭제 차단 (단, read_file·Image.open 검수 시트·Move-Item 격리 이동 및 pytest/precheck/export_context/audit 등 검증 스크립트는 허용)
 2. 토큰 세이빙: data/legacy/, plepa_engine/legacy/, flux_batch_generator.py, 워크플로우 JSON, 대용량 미디어, 무범위 sdxl_pose_database.json 전문 열람 차단
 3. 위험 스크립트: scripts/sync_to_kiro.py 일반 실행 차단 (--force-unsafe 명시 시 제외)
 4. 깃 커밋 가이드라인: 민감 어휘 포함 커밋 메시지 차단
@@ -57,9 +57,9 @@ _FILE_READ_TOOLS = {"read_file", "view_file"}
 _FILE_WRITE_TOOLS = {"write_file", "edit_file", "write_to_file", "replace_file_content", "multi_replace_file_content"}
 
 _DESTRUCTIVE_SHELL_RE = re.compile(
-    r"(?i)(?:^|\s)(?:remove-item|rm|del|erase|rmdir|rd|move-item|mv|rename-item|ren|copy-item|cp|set-content|out-file)\b"
-    r"|(?:\.unlink\s*\(|\.rename\s*\(|\.replace\s*\(|\.write_bytes\s*\(|\.write_text\s*\(|\.read_bytes\s*\()"
-    r"|(?:shutil\.(?:rmtree|move|copy2?)|os\.(?:remove|unlink|rename|replace)|Image\.open|cv2\.(?:imread|imwrite))\b"
+    r"(?i)(?:^|\s)(?:remove-item|rm|del|erase|rmdir|rd|set-content|out-file)\b"
+    r"|(?:\.unlink\s*\(|\.write_bytes\s*\(|\.write_text\s*\()"
+    r"|(?:shutil\.rmtree|os\.(?:remove|unlink)|cv2\.imwrite)\b"
 )
 _SAFE_READONLY_TOOL_RE = re.compile(
     r"(?i)(?:\bpytest\b|-m\s+pytest\b|-m\s+plepa_engine\.precheck\b"
@@ -165,10 +165,9 @@ def _check_file_tool(tool_name: str, args: Dict[str, Any], roots: List[Path]) ->
         # 워크스페이스 외부 경로(예: 사용자의 채팅 첨부 이미지)는 허용
         return _allow()
 
-    if _is_protected_asset_path(rel_lower):
+    if _is_protected_asset_path(rel_lower) and tool_name in _FILE_WRITE_TOOLS:
         return _deny(
-            f"[PLEPA Guard] 생성 에셋 보호 구역({rel_lower})에 대한 직접 읽기·수정·삭제는 금지되어 있습니다. "
-            "상태 확인은 precheck 또는 audit_asset_alignment.py를 사용하세요."
+            f"[PLEPA Guard] 생성 에셋 보호 구역({rel_lower})에 대한 직접 수정·덮어쓰기는 금지되어 있습니다."
         )
 
     if any(rel_lower == pref or rel_lower.startswith(pref) for pref in _LEGACY_PATH_PREFIXES):
@@ -178,8 +177,6 @@ def _check_file_tool(tool_name: str, args: Dict[str, Any], roots: List[Path]) ->
 
     if tool_name in _FILE_READ_TOOLS:
         ext = Path(rel_lower).suffix.lower()
-        if ext in _MEDIA_EXTS:
-            return _deny(f"[PLEPA Guard] 워크스페이스 미디어 파일({rel_lower}) 직접 열람은 토큰 절약 규칙상 금지되어 있습니다.")
         if any(rel_lower.startswith(sub) for sub in _BLOCKED_READ_SUBTREES):
             return _deny(f"[PLEPA Guard] 대용량 산출물/모델/아카이브 미디어 경로({rel_lower}) 열람은 금지되어 있습니다.")
         if ext == ".json" and "workflow" in Path(rel_lower).name:

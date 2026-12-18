@@ -144,6 +144,8 @@ def validate_lorebooks_section(body: str, meta: Dict[str, str], roster: str, err
         if len(kw_tags) > 5:
             errors.append(f"설정집 '{l_title}' 키워드 5개 초과: {len(kw_tags)}개 (`{kw_b}`)")
         for kt in kw_tags:
+            if len(kt) < 2:
+                errors.append(f"설정집 '{l_title}' 개별 키워드 최소 2자 미달: `{kt}` ({len(kt)}자)")
             if len(kt) > 15:
                 errors.append(f"설정집 '{l_title}' 개별 키워드 15자 초과: `{kt}` ({len(kt)}자)")
         if len(prompt_b) > 500:
@@ -177,6 +179,8 @@ def validate_characters_section(body: str, meta: Dict[str, str], roster: str, pr
         if len(kws) > 5:
             errors.append(f"캐릭터 '{c_title}' 키워드 5개 초과: {len(kws)}개 (`{kw_b}`)")
         for kw in kws:
+            if len(kw) < 2:
+                errors.append(f"캐릭터 '{c_title}' 개별 키워드 최소 2자 미달: `{kw}` ({len(kw)}자)")
             if len(kw) > 15:
                 errors.append(f"캐릭터 '{c_title}' 개별 키워드 15자 초과: `{kw}` ({len(kw)}자)")
             if kw in all_char_kws:
@@ -211,6 +215,13 @@ def validate_vars_and_assets(body: str, valid_suffixes: Set[str], errors: List[s
     invalid_poses = [rp for rp in sorted(referenced_poses) if valid_suffixes and rp not in valid_suffixes]
     for ip in invalid_poses:
         errors.append(f"존재하지 않는 포즈 파일명 참조(404 위험): `{ip}`")
+
+    for url_stem in re.findall(r"\{\{url\}\}(?:[a-z]{3}/)?([^\s\n\r\t\"\'\`]+)\.webp", body):
+        if "{" in url_stem or "[" in url_stem:
+            continue
+        bare_name = url_stem.rsplit("/", 1)[-1]
+        if re.search(r"[^0-9A-Za-z가-힣\-_~]", bare_name):
+            errors.append(f"젠잇 파일명 금지 문자 포함(영문/숫자/한글/-/_/~ 만 허용): `{bare_name}.webp`")
 
     print(f"  - 실제 에셋 서픽스 수집 수량: {len(valid_suffixes)}종")
     print(f"  - 완성본에서 검증된 고유 포즈 수량: {len(referenced_poses)}종 (불일치: {len(invalid_poses)}건)")

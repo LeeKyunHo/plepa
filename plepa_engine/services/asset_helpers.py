@@ -274,8 +274,9 @@ def restore_file_from_origin(
     dst_file.parent.mkdir(parents=True, exist_ok=True)
     temp_dst = dst_file.with_name(f".{dst_file.stem}_{uuid.uuid4().hex[:6]}.tmp{dst_file.suffix}")
     try:
-        shutil.copy2(src_file, temp_dst)
+        shutil.copyfile(src_file, temp_dst)
         os.replace(temp_dst, dst_file)
+        os.utime(dst_file, None)
     finally:
         if temp_dst.exists():
             temp_dst.unlink(missing_ok=True)
