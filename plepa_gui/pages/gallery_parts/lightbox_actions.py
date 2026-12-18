@@ -163,7 +163,7 @@ def add_origin_and_retouch_buttons(
 ) -> None:
     """직접 검열 에디터, 원본 토글, 원본 복원 버튼을 추가합니다."""
     items, nav_state, state = ctx["items"], ctx["nav_state"], ctx["state"]
-    main_asset_p = items[nav_state["idx"]] if items else p
+    main_asset_p = ctx["curr"].get("main_path") or (items[nav_state["idx"]] if items else p)
     origin_cand = find_origin_candidate(state["roster"], main_asset_p, prefix_val)
     rel_main_asset = main_asset_p.relative_to(PROJECTS_DIR).as_posix()
 
@@ -182,12 +182,16 @@ def add_origin_and_retouch_buttons(
     def _on_retouch_saved_refresh(payload: dict) -> None:
         if not isinstance(payload, dict) or payload.get("rel_path") != rel_main_asset:
             return
-        ts_val = payload.get("timestamp") or int(time.time())
+        ts_val = payload.get("timestamp") or int(time.time() * 1000)
         ctx["showing_origin"]["val"] = False
         ctx["curr"]["path"] = main_asset_p
+        ctx["curr"]["main_path"] = main_asset_p
         ctx["curr"]["url"] = f"/projects_static/{urllib.parse.quote(rel_main_asset, safe='/')}?t={ts_val}"
         ctx["url_cache"][main_asset_p] = ctx["curr"]["url"]
-        ctx["refresh_single_thumbnail"](rel_main_asset, ts_val)
+        ctx["dim_cache"].pop(main_asset_p, None)
+        ctx["manifest_cache"].pop(main_asset_p, None)
+        if not payload.get("skip_thumb"):
+            ctx["refresh_single_thumbnail"](rel_main_asset, ts_val)
         ctx["refresh_all"]()
 
     ctx["active_lightbox_retouch_cb"]["fn"] = _on_retouch_saved_refresh
@@ -226,10 +230,14 @@ def add_origin_and_retouch_buttons(
         ui.notify("⏪ 무검열 원본으로 복원되었습니다!", type="positive")
         ctx["showing_origin"]["val"] = False
         ctx["curr"]["path"] = main_asset_p
+        ctx["curr"]["main_path"] = main_asset_p
         rel = main_asset_p.relative_to(PROJECTS_DIR).as_posix()
-        ts_val = int(time.time())
-        ctx["curr"]["url"] = f"/projects_static/{rel}?t={ts_val}"
+        ts_val = int(time.time() * 1000)
+        quoted_rel = urllib.parse.quote(rel, safe="/")
+        ctx["curr"]["url"] = f"/projects_static/{quoted_rel}?t={ts_val}"
         ctx["url_cache"][main_asset_p] = ctx["curr"]["url"]
+        ctx["dim_cache"].pop(main_asset_p, None)
+        ctx["manifest_cache"].pop(main_asset_p, None)
         ctx["refresh_single_thumbnail"](rel, ts_val)
         ctx["refresh_all"]()
 

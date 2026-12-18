@@ -63,7 +63,7 @@ from plepa_gui.token_middleware import register_optional_token_middleware
 def setup_routes():
     """페이지 라우트, 정적 리소스 마운트 및 REST API 등록."""
     register_optional_token_middleware(app)
-    app.add_static_files("/projects_static", str(PROJECTS_DIR))
+    app.add_static_files("/projects_static", str(PROJECTS_DIR), max_cache_age=0)
     app.include_router(api_router)
     app.include_router(thumb_router)
     @ui.page("/")

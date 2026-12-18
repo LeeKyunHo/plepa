@@ -5,6 +5,7 @@ plepa_gui.pages.gallery_parts.lightbox
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -88,6 +89,18 @@ def _collect_preload_neighbors(
     return neighbors
 
 
+def _build_lightbox_img_markup(url: str, alt_name: str) -> str:
+    """라이트박스 메인 이미지 HTML 컨테이너 마크업을 생성합니다."""
+    safe_url = html.escape(url, quote=True)
+    safe_alt = html.escape(alt_name, quote=True)
+    return (
+        '<div style="display: flex; justify-content: center; align-items: center; width: 100%; min-height: 260px;">'
+        f'<img id="plepaLightboxImg" src="{safe_url}" alt="{safe_alt}" '
+        'style="max-height: 62vh; max-width: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.16); display: block;" />'
+        "</div>"
+    )
+
+
 def _refresh_lightbox_img(
     items: List[Path],
     nav_state: Dict[str, int],
@@ -95,8 +108,11 @@ def _refresh_lightbox_img(
     get_cached_url: Callable[[Path], str],
     preload: bool = True,
     nav_grid: Optional[Dict[str, Any]] = None,
+    img_html: Optional[Any] = None,
 ) -> None:
     """라이트박스 이미지 소스를 즉시 교체하고 인접 이미지를 사전 로딩합니다."""
+    if img_html is not None:
+        img_html.set_content(_build_lightbox_img_markup(curr["url"], curr["path"].name))
     preload_urls: List[str] = []
     if preload:
         for nb in _collect_preload_neighbors(items, nav_state, curr["path"], nav_grid):
@@ -246,7 +262,7 @@ def open_gallery_lightbox(
 
     if img_url:
         url_cache[file_path] = img_url
-    curr = {"url": img_url or get_cached_url(file_path), "path": file_path}
+    curr = {"url": img_url or get_cached_url(file_path), "path": file_path, "main_path": file_path}
     showing_origin = {"val": False}
     toggle_origin_holder: Dict[str, Any] = {"fn": None}
 
@@ -255,11 +271,7 @@ def open_gallery_lightbox(
     ):
         header_box = ui.row().classes("w-full justify-between items-center mb-2 px-2 pb-2 border-b border-slate-200 flex-wrap gap-2")
         with ui.column().classes("w-full flex-1 items-center justify-center py-2 bg-slate-50 rounded-xl border border-slate-200"):
-            ui.html(
-                f'<div style="display: flex; justify-content: center; align-items: center; width: 100%; min-height: 260px;">'
-                f'<img id="plepaLightboxImg" src="{curr["url"]}" alt="{curr["path"].name}" style="max-height: 62vh; max-width: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.16); display: block;" />'
-                f"</div>"
-            )
+            img_html = ui.html(_build_lightbox_img_markup(curr["url"], curr["path"].name))
         meta_box = ui.row().classes("w-full justify-between items-center mt-2 px-2 pt-2 border-t border-slate-200 text-xs text-slate-600 font-mono flex-wrap gap-2")
 
         ctx: Dict[str, Any] = {
@@ -272,7 +284,7 @@ def open_gallery_lightbox(
         }
 
         def refresh_img(preload: bool = True) -> None:
-            _refresh_lightbox_img(items, nav_state, curr, get_cached_url, preload=preload, nav_grid=nav_grid)
+            _refresh_lightbox_img(items, nav_state, curr, get_cached_url, preload=preload, nav_grid=nav_grid, img_html=img_html)
 
         def refresh_all() -> None:
             _render_lightbox_header(header_box, ctx, step_nav, get_cached_dims)
@@ -284,7 +296,7 @@ def open_gallery_lightbox(
             if target is not None:
                 if target in items:
                     nav_state["idx"] = items.index(target)
-                curr["path"], curr["url"] = target, get_cached_url(target)
+                curr["path"], curr["main_path"], curr["url"] = target, target, get_cached_url(target)
                 showing_origin["val"] = False
                 refresh_all()
                 return
@@ -293,7 +305,7 @@ def open_gallery_lightbox(
             step = delta_col if delta_col != 0 else (delta_row * 4 if len(items) > 4 else delta_row)
             nav_state["idx"] = (nav_state["idx"] + step) % len(items)
             new_path = items[nav_state["idx"]]
-            curr["path"], curr["url"] = new_path, get_cached_url(new_path)
+            curr["path"], curr["main_path"], curr["url"] = new_path, new_path, get_cached_url(new_path)
             showing_origin["val"] = False
             refresh_all()
 

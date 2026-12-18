@@ -275,3 +275,82 @@ def test_gallery_thumb_cache_filter_html_grid_and_2d_nav(tmp_path, monkeypatch):
     nav_grid = {"rows": rows, "codes": ["020", "025"]}
     assert _step_nav_grid(nav_grid, img_p, 0, 1) == img_025
     assert _step_nav_grid(nav_grid, img_p, 1, 0) == img_b_020
+
+
+def test_restore_file_from_origin_updates_mtime_and_lightbox_refresh(tmp_path: Path, monkeypatch):
+    """원본 복원 시 mtime이 현재 시각으로 갱신되고 라이트박스 이미지 HTML 컨텐츠가 동기화되는지 검증합니다."""
+    import os
+    from plepa_engine.services.asset_helpers import restore_file_from_origin
+    from plepa_gui.pages.gallery_parts.lightbox import _build_lightbox_img_markup, _refresh_lightbox_img
+
+    origin_dir = tmp_path / "assets" / "ria_origin" / "02_h_scenes"
+    asset_dir = tmp_path / "assets" / "ria" / "02_h_scenes"
+    origin_dir.mkdir(parents=True)
+    asset_dir.mkdir(parents=True)
+
+    src_file = origin_dir / "ria_334_구강.webp"
+    dst_file = asset_dir / "ria_334_구강.webp"
+    src_file.write_bytes(b"RAW_ORIGIN_BYTES")
+    dst_file.write_bytes(b"CENSORED_BYTES")
+
+    old_mtime = 1700000000.0
+    os.utime(src_file, (old_mtime, old_mtime))
+
+    ok = restore_file_from_origin(tmp_path / "assets" / "ria_origin", tmp_path / "assets" / "ria", "ria", "334", "02_h_scenes")
+    assert ok is True
+    assert dst_file.read_bytes() == b"RAW_ORIGIN_BYTES"
+    assert dst_file.stat().st_mtime > old_mtime + 1000
+
+    captured_html: list[str] = []
+    captured_js: list[str] = []
+
+    class DummyHtml:
+        def set_content(self, content: str) -> None:
+            captured_html.append(content)
+
+    monkeypatch.setattr("plepa_gui.pages.gallery_parts.lightbox.ui.run_javascript", lambda code: captured_js.append(code))
+    curr = {"path": dst_file, "url": "/projects_static/demo/ria_334_%EA%B5%AC%EA%B0%95.webp?t=99999"}
+    _refresh_lightbox_img([dst_file], {"idx": 0}, curr, lambda _p: curr["url"], preload=False, img_html=DummyHtml())
+
+    assert len(captured_html) == 1
+    assert 'src="/projects_static/demo/ria_334_%EA%B5%AC%EA%B0%95.webp?t=99999"' in captured_html[0]
+    assert captured_html[0] == _build_lightbox_img_markup(curr["url"], dst_file.name)
+    assert len(captured_js) == 1
+    assert "plepaLightboxImg" in captured_js[0]
+
+
+def test_visible_file_watch_detects_external_overwrite(tmp_path: Path):
+    """화면 표시 파일의 외부 덮어쓰기 시 첫 스캔 무발생, 변경 후 1회 썸네일/라이트박스 갱신, 미변경 시 재발생 0회를 검증합니다."""
+    import os
+    from plepa_gui.pages.gallery_parts.file_watch import sync_visible_file_changes
+
+    proj_dir = tmp_path / "projects"
+    img_p = proj_dir / "demo" / "assets" / "ria" / "02_h_scenes" / "ria_334_구강.webp"
+    img_p.parent.mkdir(parents=True)
+    img_p.write_bytes(b"V1_IMG")
+    os.utime(img_p, (1700000000.0, 1700000000.0))
+
+    active_view = {"items": [img_p]}
+    seen_sigs: dict[Path, tuple[int, int]] = {}
+    thumb_calls: list[tuple[str, int]] = []
+    lb_calls: list[dict] = []
+    lb_cb = {"fn": lambda payload: lb_calls.append(payload)}
+
+    # 1차 호출: 기준값 등록만 수행 (콜백 0회)
+    assert sync_visible_file_changes(active_view, seen_sigs, proj_dir, lambda r, t: thumb_calls.append((r, t)), lb_cb) == []
+    assert thumb_calls == []
+    assert lb_calls == []
+
+    # 2차 호출: 외부 편집 덮어쓰기 후 변경 감지 (1회씩)
+    img_p.write_bytes(b"V2_EDITED_BY_USER")
+    os.utime(img_p, (1700000500.0, 1700000500.0))
+    changed = sync_visible_file_changes(active_view, seen_sigs, proj_dir, lambda r, t: thumb_calls.append((r, t)), lb_cb)
+    expected_rel = "demo/assets/ria/02_h_scenes/ria_334_구강.webp"
+    assert changed == [expected_rel]
+    assert len(thumb_calls) == 1 and thumb_calls[0][0] == expected_rel
+    assert len(lb_calls) == 1 and lb_calls[0]["rel_path"] == expected_rel and lb_calls[0]["skip_thumb"] is True
+
+    # 3차 호출: 추가 변경 없을 때 무발생
+    assert sync_visible_file_changes(active_view, seen_sigs, proj_dir, lambda r, t: thumb_calls.append((r, t)), lb_cb) == []
+    assert len(thumb_calls) == 1
+    assert len(lb_calls) == 1

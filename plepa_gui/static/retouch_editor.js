@@ -324,6 +324,18 @@
                         img.src = rawAttr + '?t=' + ts;
                     }
                 });
+                document.querySelectorAll('img[data-rel]').forEach(function(thumb) {
+                    if (thumb.getAttribute('data-rel') !== retouchState.relPath) return;
+                    const curSrc = thumb.getAttribute('src') || '';
+                    if (!curSrc) return;
+                    if (curSrc.indexOf('/api/thumb') !== -1) {
+                        thumb.src = /[?&]v=/.test(curSrc)
+                            ? curSrc.replace(/([?&]v=)[^&]*/, '$1' + ts)
+                            : curSrc + (curSrc.indexOf('?') !== -1 ? '&v=' : '?v=') + ts;
+                    } else {
+                        thumb.src = curSrc.split('?')[0] + '?t=' + ts;
+                    }
+                });
             }
 
             const savedPayload = {

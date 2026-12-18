@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import mimetypes
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from nicegui import ui
 from plepa_engine.config import PROJECTS_DIR
@@ -38,6 +38,10 @@ from plepa_gui.pages.gallery_parts.data_helpers import (
 from plepa_gui.pages.gallery_parts.dialogs import (
     open_audit_dialog,
     open_genit_export_dialog,
+)
+from plepa_gui.pages.gallery_parts.file_watch import (
+    mark_path_seen,
+    sync_visible_file_changes,
 )
 from plepa_gui.pages.gallery_parts.gallery_persist import (
     build_initial_gallery_state,
@@ -246,11 +250,13 @@ def render_gallery_page() -> None:
     active_lightbox_retouch_cb: Dict[str, Any] = {"fn": None}
     image_widgets_by_rel: Dict[str, Any] = {}
     retouched_versions: Dict[str, int] = {}
+    seen_file_sigs: Dict[Path, Tuple[int, int]] = {}
     queue_panel_state: Dict[str, Any] = {"open": False, "last_sig": None, "synced_done_keys": set()}
     mount_retouch_assets(active_lightbox_retouch_cb)
 
     def _refresh_single_thumbnail(rel_path: str, ts_val: int) -> None:
         retouched_versions[rel_path] = ts_val
+        mark_path_seen(seen_file_sigs, PROJECTS_DIR / rel_path)
         invalidate_roster_cache(state["roster"])
         try:
             thumb_u = build_thumb_web_url(rel_path, retouched_versions)
@@ -318,7 +324,10 @@ def render_gallery_page() -> None:
         ctx["content_container"] = ui.card().classes("w-full bg-white border border-slate-200 p-4 rounded-xl shadow-sm overflow-x-auto min-h-[500px]")
         ctx["content_container"].on("click", handler=_on_grid_container_click, js_handler=GRID_DELEGATION_JS)
 
-    ui.timer(1.5, sync_queue_panel)
+    ui.timer(1.5, lambda: (
+        sync_queue_panel(),
+        sync_visible_file_changes(ctx["active_view"], seen_file_sigs, PROJECTS_DIR, _refresh_single_thumbnail, active_lightbox_retouch_cb),
+    ))
     actions["update_control_bars"]()
     actions["render_content"]()
     schedule_gallery_hydration(state, ctx, lambda: (actions["update_control_bars"](), actions["render_content"]()), delay=0.08)
