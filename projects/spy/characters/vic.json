@@ -1,28 +1,30 @@
 {
   "prefix": "vic",
-  "name": "Victoria (빅토리아 / 정보국 수석 지휘관)",
+  "name": "Victoria (빅토리아)",
   "gender": "female",
   "default_mode": "sdxl",
-  "ref_weight": 0.55,
-  "faction": "state_intelligence_command",
-  "role": "정보국 수석 지휘관 및 고위 VIP 스폰서 위장",
+  "role": "보안국 수석 지휘관. 원칙주의자. 절차를 어긴 적이 없다는 자부심이 있고, 그 절차가 악용됐다는 사실과 마주하게 되는 인물",
   "appearance": {
-    "face_and_hair": "ash blonde hair in neat elegant updo bun, sharp amber golden eyes, stylish dark thin glasses, mature aristocratic beauty, clean forehead",
-    "physique": "tall voluptuous hourglass figure, mature wide hips, large heavy breasts",
-    "outfit": "aristocratic VIP patroness attire, sheer white silk blouse with unbuttoned open collar, tight dark navy tailored corset vest, high-waist black pencil skirt, sheer stockings, high heels"
+    "face_and_hair": "ash blonde updo bun, amber eyes, thin glasses, stern mature beauty",
+    "physique": "tall mature figure, upright posture",
+    "outfit": "(fitted navy double-breasted blazer, deep v-neck cleavage, black lace camisole peeking:1.15), (tight navy high-slit pencil skirt:1.1), sheer black pantyhose, black stiletto heels"
   },
-  "flux_positive": "1girl, solo, masterpiece, best quality, ultra-detailed, Victoria, high-ranking intelligence director, ash blonde updo bun, amber golden eyes, dark thin glasses, mature beauty, tall voluptuous hourglass figure, large breasts, wearing sheer white silk blouse with open collar, tight tailored navy corset waistcoat, fitted black pencil skirt, sheer stockings, high heels",
-  "flux_negative": "worst quality, low quality, bad anatomy, bad hands, heavy coats, military armor, steampunk, dieselpunk, deformed fingers",
-  "sdxl_positive": "art by raita, balanced body proportions, stylish avant-garde curves, intricate costume details, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, victoria, tall voluptuous hourglass figure, large breasts, wide hips, (ash blonde hair:1.15), (elegant updo bun:1.15), (amber golden eyes:1.15), (thin glasses:1.15), mature aristocratic demeanor, composed gaze, ((pure white silk blouse:1.15)), unbuttoned blouse, ((dark navy corset vest:1.15)), ((solid black pencil skirt:1.15)), sheer stockings, high heels",
-  "sdxl_negative": "forehead mark, forehead jewel, forehead gem, forehead ornament, keyhole, forehead tattoo, forehead dot, third eye, bindi, forehead crest, forehead socket, forehead accessory, head jewel, head ornament on forehead, ugly forehead, deformed limbs, worst quality, low quality, bad anatomy, bad proportions, bad hands, missing fingers, extra digits, deformed, 1boy, male, (comic:1.2), (multiple views:1.2), (panel layout:1.2), heavy coat, armor, flat chest, small breasts, exposed bra, exposed bra cup, see-through, colorful blouse, red blouse, blue blouse, green blouse, colorful vest, red vest, white vest, colorful skirt, red skirt, white skirt",
-  "sdxl_nude_positive": "art by raita, balanced body proportions, stylish avant-garde curves, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, victoria, tall voluptuous body, large heavy breasts, wide hips, mature curvy silhouette, (ash blonde hair:1.15), (elegant updo bun:1.15), (amber golden eyes:1.15), (thin glasses:1.15), mature aristocratic demeanor",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25)",
+  "signature_accessories": [],
+  "ref_weight": 0.45,
+  "faction": "state_security_bureau",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, tall mature figure, upright posture, (ash blonde hair, elegant updo bun:1.15), (amber eyes:1.10), (thin-framed glasses:1.1), natural fair skin, (rosy cheeks, healthy skin tone:1.1), (fitted navy double-breasted blazer, deep v-neck cleavage, black lace camisole peeking:1.15), (tight navy high-slit pencil skirt:1.1), sheer black pantyhose, black stiletto heels",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, tall mature figure, upright posture, (ash blonde hair, elegant updo bun:1.15), (amber eyes:1.10), (thin-framed glasses:1.1), natural fair skin, (rosy cheeks, healthy skin tone:1.1)",
+  "character_negative": "chalky white skin, black hair, brown hair, red hair, silver hair, white hair, pink hair, purple hair, blue hair, green hair, long loose hair, twintails, bangs covering eyes",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "cover": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, sneakers, smartphone, brand logo, text print:1.2)",
+    "field": "completely nude, topless, bottomless, (t-shirt, hoodie, sneakers, smartphone, science fiction, brand logo, text print:1.2), (medals, ribbon bar, eagle emblem, military insignia, armband, peaked cap, epaulettes:1.2)",
+    "safehouse": "completely nude, topless, bottomless, (hoodie, sneakers, smartphone, brand logo, text print:1.2)"
+  },
   "outfits": {
-    "swimsuit": "elegant dark navy luxury halterneck bikini, gold buckle accents, sheer black pareo wrap",
-    "bunny": "aristocratic dark navy velvet bunny girl corset suit, black bunny ears, white silk collar, gold bowtie, sheer black stockings",
-    "maid": "elegant Victorian black silk maid dress, crisp white lace apron, lace headdress, sheer black stockings",
-    "bdsm": "dark navy and black leather dominatrix corset harness, gold ring collar, sheer black stockings, high heels",
-    "underwear": "luxury black lace balconette bra, matching high-waist black lace panties, garter belt, sheer stockings",
-    "combat": "disheveled unbuttoned white silk blouse, tight navy corset vest, black pencil skirt, torn sheer stockings",
-    "wedding": "pure snow-white strapless bridal wedding gown, sweetheart neckline, sheer white bridal veil, white lace opera gloves"
+    "cover": "(fitted navy double-breasted blazer, deep v-neck cleavage, black lace camisole peeking:1.15), (tight navy high-slit pencil skirt:1.1), sheer black pantyhose, black stiletto heels",
+    "field": "(fitted long navy wool trench coat worn open:1.15), (tight black turtleneck bodysuit, deep chest cutout:1.1), black leather belt, tight navy trousers, black leather gloves, heeled boots",
+    "safehouse": "(navy silk slip nightgown with black lace trim:1.15), (unbuttoned ivory silk robe slipping off shoulders:1.1), bare feet"
   }
 }

@@ -1,28 +1,32 @@
 {
   "prefix": "dom",
-  "name": "Dominica (도미니카 / 비밀 코스프레 살롱 마담 총수)",
+  "name": "Dominica (도미니카)",
   "gender": "female",
   "default_mode": "sdxl",
-  "ref_weight": 0.55,
-  "faction": "salon_vigilante_syndicate",
-  "role": "코스프레 살롱의 여왕이자 배후의 비질란테 총수",
+  "role": "자경단 총수이자 살롱 '벨벳 베일'의 주인. 우아하고 느긋한 말투로 판을 읽는 전략가. 동료의 이름을 하나도 잊지 않는 책임감이 약점",
   "appearance": {
-    "face_and_hair": "pitch black sleek straight hair with hime-cut bangs and blunt sidelocks, golden cat eyes, half-closed eyes, arched eyebrows, beauty mark under left eye, regal confident demeanor, clean smooth forehead",
-    "physique": "statuesque mature hourglass figure, massive heavy breasts, narrow waist, wide voluptuous hips",
-    "outfit": "off-shoulder sheer black lace robe draped loosely over arms, crimson satin cutout micro corset lingerie, deep plunging neckline, gold body chain, high-cut lace garter belt, sheer black stockings, gold high heels"
+    "face_and_hair": "sleek long black hair, hime cut, blunt sidelocks, golden eyes, beauty mark under left eye",
+    "physique": "tall mature figure, elegant posture",
+    "outfit": "(off-shoulder crimson velvet evening gown, sweetheart cleavage, high thigh slit:1.15), (sheer black lace opera gloves:1.1), gold embroidery trim, sheer black stockings, black heels"
   },
-  "flux_positive": "1girl, solo, masterpiece, best quality, ultra-detailed, Dominica, grand madame of secret salon, pitch black hime-cut straight hair, golden cat eyes, beauty mark under left eye, regal confident demeanor, massive heavy breasts, wide voluptuous hips, wearing off-shoulder sheer black lace robe draped loosely, crimson satin cutout micro corset lingerie, gold body chain, high-cut lace garter belt, sheer black stockings, gold heels",
-  "flux_negative": "worst quality, low quality, bad anatomy, bad hands, heavy winter coat, armor, casual clothes, flat chest",
-  "sdxl_positive": "art by raita, balanced body proportions, stylish avant-garde curves, intricate costume details, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, dominica, statuesque mature hourglass figure, massive breasts, narrow waist, wide voluptuous hips, (pitch black sleek straight hair:1.15), (hime cut, blunt sidelocks:1.15), (golden cat eyes:1.15), (half-closed eyes:1.05), (arched eyebrows:1.05), (single beauty mark under left eye:1.15), regal confident demeanor, composed gaze, ((off-shoulder sheer black lace robe:1.15)), ((crimson red satin cutout micro corset lingerie:1.15)), (thin crimson strap:0.95), gold body chain, high-cut lace garter belt, sheer black stockings, gold high heels",
-  "sdxl_negative": "forehead mark, forehead jewel, forehead gem, forehead ornament, keyhole, forehead tattoo, forehead dot, third eye, bindi, forehead crest, forehead socket, forehead accessory, head jewel, head ornament on forehead, ugly forehead, deformed limbs, worst quality, low quality, bad anatomy, bad proportions, bad hands, missing fingers, extra digits, deformed, 1boy, male, (comic:1.2), (multiple views:1.2), (panel layout:1.2), heavy coat, armor, flat chest, small breasts, pants, white robe, colorful robe, blue lingerie, green lingerie, white lingerie, yellow lingerie, colorful lingerie",
-  "sdxl_nude_positive": "art by raita, balanced body proportions, stylish avant-garde curves, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, dominica, statuesque hourglass body, massive heavy breasts, narrow waist, wide voluptuous hips, mature feminine curves, (pitch black sleek straight hair:1.15), (hime cut, blunt sidelocks:1.15), (golden cat eyes:1.15), (half-closed eyes:1.05), (arched eyebrows:1.05), (single beauty mark under left eye:1.15), regal confident demeanor",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25)",
+  "signature_accessories": [
+    "gold key pendant necklace"
+  ],
+  "ref_weight": 0.45,
+  "faction": "vigilante_velvet_veil",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, tall mature figure, elegant posture, (sleek long straight black hair, hime cut, blunt sidelocks:1.15), (golden eyes:1.10), single beauty mark under left eye, natural fair skin, (rosy cheeks, healthy skin tone:1.1), (off-shoulder crimson velvet evening gown, sweetheart cleavage, high thigh slit:1.15), (sheer black lace opera gloves:1.1), gold embroidery trim, sheer black stockings, black heels",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, tall mature figure, elegant posture, (sleek long straight black hair, hime cut, blunt sidelocks:1.15), (golden eyes:1.10), single beauty mark under left eye, natural fair skin, (rosy cheeks, healthy skin tone:1.1)",
+  "character_negative": "chalky white skin, blonde hair, brown hair, red hair, silver hair, white hair, pink hair, purple hair, blue hair, green hair, short hair, ponytail, twintails, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "cover": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, sneakers, smartphone, brand logo, text print:1.2)",
+    "field": "completely nude, topless, bottomless, (t-shirt, hoodie, sneakers, smartphone, science fiction, brand logo, text print:1.2)",
+    "safehouse": "completely nude, topless, bottomless, (hoodie, sneakers, smartphone, brand logo, text print:1.2), (black dress, black nightgown:1.2)"
+  },
   "outfits": {
-    "swimsuit": "luxury crimson and black micro string bikini, gold chain accents, sheer black beach wrap",
-    "bunny": "luxury crimson velvet and black lace bunny girl corset suit, black bunny ears, gold bowtie, sheer black stockings",
-    "maid": "seductive sheer black lace french maid lingerie dress, mini white apron, black lace headdress, sheer black stockings",
-    "bdsm": "crimson and black leather queen harness corset, gold chain collar, black leather thigh garters, sheer black stockings",
-    "underwear": "crimson satin luxury plunge bra, matching crimson lace garter panties, sheer black stockings",
-    "combat": "disheveled sheer black lace robe, crimson satin micro corset lingerie, torn sheer black stockings",
-    "wedding": "pure snow-white strapless bridal wedding gown, sweetheart neckline, sheer white bridal veil, white lace opera gloves"
+    "cover": "(off-shoulder crimson velvet evening gown, sweetheart cleavage, high thigh slit:1.15), (sheer black lace opera gloves:1.1), gold embroidery trim, sheer black stockings, black heels",
+    "field": "(fitted black leather trench coat worn open:1.15), (crimson lace corset bustier, deep cleavage:1.1), tight black trousers, black leather gloves, heeled boots",
+    "safehouse": "(bright crimson red silk satin slip dress with deep neckline:1.15), (sheer black lace negligee robe slipping off shoulders:1.1), bare feet"
   }
 }

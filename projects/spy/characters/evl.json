@@ -1,28 +1,32 @@
 {
   "prefix": "evl",
-  "name": "Evelyn (에블린 / 살롱 간호 코스프레 엔터테이너)",
-  "gender": "female",
-  "default_mode": "sdxl",
-  "ref_weight": 0.55,
-  "faction": "salon_vigilante_syndicate",
-  "role": "살롱 내 간호사 콘셉트 엔터테이너 및 자백제 조제 연구관",
+  "name": "Evelyn (에블린)",
+  "gender": "otokonoko",
+  "default_mode": "otokonoko",
+  "role": "자경단 조제사 겸 코스튬 살롱의 인형 같은 마스코트. 나긋한 존댓말로 상대를 홀리며, 완벽한 여장 변장으로 타깃의 경계심을 무너뜨리는 요망한 오토코노코 요원",
   "appearance": {
-    "face_and_hair": "pastel candy pink hair in twin drill curls, luminous pink eyes, half-closed bedroom eyes, seductive enchanting demeanor, clean smooth forehead",
-    "physique": "petite voluptuous figure, huge soft breasts, slim doll-like waist, curvy hips",
-    "outfit": "white nurse cap with red cross, tight form-fitting pure white collared nurse mini dress, wide lapel collar, deep V-neck wrap neckline showing cleavage, short sleeves, fitted waist, tight white mini skirt, pure white thigh-high stockings, white high heels"
+    "face_and_hair": "muted dusty pink wavy shoulder-length hair, wispy bangs, long eyelashes, warm amber eyes, delicate feminine face",
+    "physique": "slender petite build, narrow waist, soft curves, small soft breasts, subtle chest",
+    "outfit": "(off-shoulder ivory cream silk frill mini dress, muted dusty rose trim, exposed collarbones:1.15), (tight black satin underbust corset:1.1), black lace choker, black garter straps, sheer black thighhighs, black heels"
   },
-  "flux_positive": "1girl, solo, masterpiece, best quality, ultra-detailed, Evelyn, salon nurse entertainer, pastel pink twin drill hair, luminous pink eyes, seductive enchanting demeanor, huge soft breasts, tiny doll waist, wearing white nurse cap with red cross, tight form-fitting pure white collared nurse mini dress, wide lapel collar, deep V-neck wrap neckline showing cleavage, short sleeves, fitted waist, tight white mini skirt, pure white thigh-high stockings, white high heels",
-  "flux_negative": "worst quality, low quality, bad anatomy, bad hands, heavy winter coat, armor, pink clothes, pink dress, pink top, micro bikini, string bikini, corset lacing, apron, frills, cutout keyhole, deformed hands",
-  "sdxl_positive": "art by raita, balanced body proportions, stylish avant-garde curves, intricate costume details, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, evelyn, petite voluptuous figure, huge breasts, slim doll-like waist, curvy hips, (pastel candy pink hair:1.15), (twin drill curls, twintails:1.15), (luminous pink eyes:1.15), (half-closed bedroom eyes:1.05), seductive enchanting demeanor, subtle blush, white nurse cap with red cross, tight form-fitting pure snow-white nurse uniform mini dress, wide lapel collar, deep V-neck wrap neckline, deep cleavage, short sleeves, fitted waist, tight white mini pencil skirt, pure white thighhighs, zettai ryouiki, white high heels",
-  "sdxl_negative": "bikini, micro bikini, string bikini, bikini top, bra only, cutout, breast cutout, keyhole, corset, lace-up, apron, maid apron, frills, frilled skirt, pleated skirt, garter straps, pink clothes, pink top, pink dress, pink bikini, pink skirt, pink trim, green tint, forehead mark, forehead jewel, forehead gem, forehead ornament, forehead tattoo, forehead dot, third eye, bindi, forehead crest, forehead socket, forehead accessory, head jewel, head ornament on forehead, ugly forehead, deformed limbs, worst quality, low quality, bad anatomy, bad proportions, bad hands, missing fingers, extra digits, deformed, 1boy, male, (comic:1.2), (multiple views:1.2), (panel layout:1.2), heavy coat, cape, armor, flat chest, small breasts, pants",
-  "sdxl_nude_positive": "art by raita, balanced body proportions, stylish avant-garde curves, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, evelyn, porcelain skin, huge soft breasts, slender doll waist, curvy hips, (pastel candy pink hair:1.15), (twin drill curls, twintails:1.15), (luminous pink eyes:1.15), (half-closed bedroom eyes:1.05), seductive enchanting demeanor",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 2boys, multiple characters, clone, duplicate, 1girl, female, large breasts, huge breasts, heavy cleavage, female anatomy, female genitalia, vagina, muscular, manly, masculine, beard, mustache, facial hair, exposed penis, large penis, huge penis, erection, testicles, child, loli, chibi, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25), (neon pink, hot pink, bright pink hair, saturated pink, magenta dress:1.2)",
+  "signature_accessories": [
+    "black lace choker"
+  ],
+  "ref_weight": 0.55,
+  "faction": "vigilante_velvet_veil",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy:1.15), delicate feminine face, pretty girlish face, slender petite build, narrow waist, soft curves, (small soft breasts, subtle chest:1.1), (subtle small bulge under clothing, slight crotch bulge:1.15), (muted dusty pink wavy shoulder-length hair, wispy bangs:1.15), (warm amber eyes, long eyelashes:1.1), natural fair skin, (light blush, healthy skin tone:1.05), (off-shoulder ivory cream silk frill mini dress, muted dusty rose trim, exposed collarbones:1.15), (tight black satin underbust corset:1.1), black lace choker, black garter straps, sheer black thighhighs, black heels",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy:1.15), delicate feminine face, pretty girlish face, slender petite build, narrow waist, soft curves, (small soft breasts, subtle chest:1.1), (muted dusty pink wavy shoulder-length hair, wispy bangs:1.15), (warm amber eyes, long eyelashes:1.1), natural fair skin, (light blush, healthy skin tone:1.05)",
+  "character_negative": "chalky white skin, black hair, blonde hair, brown hair, blue hair, green hair, silver hair, white hair, purple hair, short hair, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "cover": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, sneakers, smartphone, brand logo, text print:1.2)",
+    "field": "completely nude, topless, bottomless, (t-shirt, hoodie, sneakers, smartphone, science fiction, brand logo, text print:1.2)",
+    "safehouse": "completely nude, topless, bottomless, (hoodie, sneakers, smartphone, brand logo, text print:1.2)"
+  },
   "outfits": {
-    "swimsuit": "pure snow-white micro nurse bikini with red cross emblem, white side-tie bikini bottom",
-    "bunny": "pure snow-white glossy bunny girl bodysuit, white bunny ears with pink inner trim, white collar, red bowtie, white thighhighs",
-    "maid": "pure white and pastel pink sweet french maid mini dress, white frilled apron, lace maid headdress, white thighhighs",
-    "bdsm": "white leather bondage strap harness, pink heart collar choker, white leather cuffs, pure white thighhighs",
-    "underwear": "pure white frilled lace bra, matching white lace panties, white garter belt, pure white thighhighs",
-    "combat": "disheveled pure snow-white nurse uniform mini dress, white nurse cap, torn pure white thighhighs",
-    "wedding": "pure snow-white strapless bridal wedding gown, sweetheart neckline, sheer white bridal veil, white lace opera gloves"
+    "cover": "(off-shoulder ivory cream silk frill mini dress, muted dusty rose trim, exposed collarbones:1.15), (tight black satin underbust corset:1.1), black lace choker, black garter straps, sheer black thighhighs, black heels",
+    "field": "(fitted black cropped cape coat:1.15), (sheer ivory lace blouse:1.1), black lace choker, form-fitting high-waisted black micro shorts, sheer black thighhighs, black heeled boots",
+    "safehouse": "(loose champagne ivory silk slip dress, dusty rose lace trim, slipping off one shoulder:1.15), black lace choker, bare legs"
   }
 }

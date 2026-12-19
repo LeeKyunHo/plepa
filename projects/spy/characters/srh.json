@@ -1,28 +1,32 @@
 {
   "prefix": "srh",
-  "name": "Sarah (사라 / 주인공 파견 파트너 요원)",
-  "gender": "female",
-  "default_mode": "sdxl",
-  "ref_weight": 0.55,
-  "faction": "state_intelligence_partner",
-  "role": "주인공과 함께 잠입 파견된 수석 파트너 바니걸 요원",
+  "name": "Sarah (사라)",
+  "gender": "otokonoko",
+  "default_mode": "otokonoko",
+  "role": "정부 보안국 현장 요원. 평소엔 쾌활한 미소년 파트너지만, 살롱 잠입 임무에서는 완벽한 바니걸 딜러로 변신해 타깃을 농락하는 여장 잠입 에이스",
   "appearance": {
-    "face_and_hair": "sleek jet-black hair in high ponytail, center-parted natural bangs framing face, clean smooth porcelain forehead, sharp obsidian eyes, cool alluring beauty",
-    "physique": "slender toned athletic body, long slender legs, graceful curves, perky firm medium breasts",
-    "outfit": "luxury black velvet bunny girl suit with cropped bolero jacket, form-fitting strapless corset bodysuit, deep sweetheart neckline, black bunny ears, sheer black pantyhose, high heel pumps"
+    "face_and_hair": "soft reddish brown hair, long high ponytail, wispy side bangs, bright emerald eyes, long eyelashes, pretty feminine face, gentle mischievous smile",
+    "physique": "slender feminine build, narrow waist, soft hips, delicate shoulders, small soft breasts, subtle chest",
+    "outfit": "(fitted white silk dress shirt, unbuttoned open collar, bare collarbone:1.15), (black leather underbust harness suspenders:1.1), (narrow black high-waisted pencil miniskirt:1.15), sheer black thighhighs, black stiletto heels"
   },
-  "flux_positive": "1girl, solo, masterpiece, best quality, ultra-detailed, Sarah, undercover intelligence partner agent, sleek jet-black high ponytail, center-parted bangs, clean forehead, sharp obsidian eyes, cool beauty, slender body, perky breasts, wearing luxury black velvet bunny girl suit with cropped bolero, strapless corset bodysuit, black bunny ears, sheer black pantyhose, stiletto heels",
-  "flux_negative": "worst quality, low quality, bad anatomy, bad hands, heavy coats, thick jacket, armor, casual clothes, deformed limbs",
-  "sdxl_positive": "art by raita, balanced body proportions, stylish avant-garde curves, intricate costume details, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, sarah, slender athletic body, medium breasts, narrow waist, long legs, (sleek jet-black high ponytail:1.15), (center-parted natural bangs:1.15), (sharp obsidian eyes:1.15), cool beauty, composed gaze, ((solid black velvet corset bunny suit:1.15)), black cropped bolero jacket, black bunny ears, sheer black pantyhose, black high heels",
-  "sdxl_negative": "forehead mark, forehead jewel, forehead gem, forehead ornament, keyhole, forehead tattoo, forehead dot, third eye, bindi, forehead crest, forehead socket, forehead accessory, head jewel, head ornament on forehead, ugly forehead, deformed limbs, worst quality, low quality, bad anatomy, bad proportions, bad hands, missing fingers, extra digits, deformed, 1boy, male, (comic:1.2), (multiple views:1.2), (panel layout:1.2), heavy coat, armor, flat chest, pants, exposed bra, exposed bra cup, see-through, white bunny suit, red bunny suit, blue bunny suit, pink bunny suit, colorful suit, colorful clothes",
-  "sdxl_nude_positive": "art by raita, balanced body proportions, stylish avant-garde curves, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, sarah, slender athletic body, pale porcelain skin, medium perk breasts, narrow waist, toned belly, (sleek jet-black high ponytail:1.15), (center-parted natural bangs:1.15), (sharp obsidian eyes:1.15), cool beauty",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 2boys, multiple characters, clone, duplicate, 1girl, female, large breasts, huge breasts, heavy cleavage, female anatomy, female genitalia, vagina, muscular, manly, masculine, beard, mustache, facial hair, exposed penis, large penis, huge penis, erection, testicles, child, loli, chibi, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, horns:1.25), (thick eyebrows, sharp jawline, angular face, broad shoulders, boyish face:1.2)",
+  "signature_accessories": [
+    "black satin ribbon hair tie"
+  ],
+  "ref_weight": 0.6,
+  "faction": "state_security_bureau",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy, crossdressing:1.15), (pretty girlish face, soft rounded chin, long eyelashes, delicate feminine face:1.15), slender feminine build, narrow waist, soft hips, delicate shoulders, (small soft breasts, subtle chest:1.1), (subtle small bulge under clothing, slight crotch bulge:1.15), (soft reddish brown hair, long high ponytail, wispy side bangs:1.15), (bright emerald eyes:1.1), natural fair skin, (rosy cheeks, healthy skin tone:1.1), (fitted white silk dress shirt, unbuttoned open collar, bare collarbone:1.15), (black leather underbust harness suspenders:1.1), (narrow black high-waisted pencil miniskirt:1.15), sheer black thighhighs, black stiletto heels",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy, crossdressing:1.15), (pretty girlish face, soft rounded chin, long eyelashes, delicate feminine face:1.15), slender feminine build, narrow waist, soft hips, delicate shoulders, (small soft breasts, subtle chest:1.1), (soft reddish brown hair, long high ponytail, wispy side bangs:1.15), (bright emerald eyes:1.1), natural fair skin, (rosy cheeks, healthy skin tone:1.1)",
+  "character_negative": "chalky white skin, black hair, blonde hair, blue hair, green hair, silver hair, white hair, pink hair, purple hair, short hair, twintails, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "cover": "completely nude, topless, bottomless, bunny ears, animal ears, (t-shirt, hoodie, jeans, sneakers, smartphone, brand logo, text print:1.2)",
+    "field": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, sneakers, smartphone, science fiction, brand logo, text print:1.2)",
+    "safehouse": "completely nude, topless, bottomless, bunny ears, animal ears, (hoodie, sneakers, smartphone, brand logo, text print:1.2)"
+  },
   "outfits": {
-    "swimsuit": "sleek jet-black athletic micro bikini, metallic silver buckle accents, toned midriff",
-    "bunny": "luxury black velvet bunny girl suit with cropped bolero jacket, strapless corset bodysuit, black bunny ears, sheer black pantyhose",
-    "maid": "sleek form-fitting black tactical maid mini dress, crisp white apron, white lace headdress, sheer black pantyhose",
-    "bdsm": "sleek black leather tactical bondage harness, black collar choker, leather arm straps, sheer black pantyhose",
-    "underwear": "sleek black satin lace bra, matching black satin panties, sheer black pantyhose",
-    "combat": "battle-damaged sleek black velvet bunny girl corset suit, cropped bolero jacket, torn sheer black pantyhose",
-    "wedding": "pure snow-white strapless bridal wedding gown, sweetheart neckline, sheer white bridal veil, white lace opera gloves"
+    "cover": "(fitted white silk dress shirt, unbuttoned open collar, bare collarbone:1.15), (black leather underbust harness suspenders:1.1), (narrow black high-waisted pencil miniskirt:1.15), sheer black thighhighs, black stiletto heels",
+    "field": "(form-fitting black velvet strapless bunny leotard, subtle chest:1.15), (black bunny ears headband, white collar with black bowtie:1.1), white wrist cuffs, sheer black pantyhose, black stiletto heels",
+    "safehouse": "(oversized unbuttoned white dress shirt, boyfriend shirt:1.15), black choker, bare slender legs, sheer black thighhighs"
   }
 }

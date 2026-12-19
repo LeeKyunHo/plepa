@@ -1,0 +1,39 @@
+{
+  "pack": "spy_noir",
+  "version": 1,
+  "description": "1968 벨모어 느와르 첩보 팩 v1.2 (241종: 위장 30 · 작전 30 · 사복 30 · 인물전용 80 · 특별의상 9 · 성인공용 10 · 여성전용H 26 · 오토코노코전용H 26). 여성 7인 143장 + 오토코노코 3인(evl/srh 143장, rvn 140장) = 총 1,427조합.",
+  "outfit_slots": [
+    "cover",
+    "field",
+    "safehouse"
+  ],
+  "generation": {
+    "portrait": [
+      832,
+      1216
+    ],
+    "landscape": [
+      1216,
+      832
+    ]
+  },
+  "backgrounds": {
+    "lounge_night": "1960s luxury salon lounge interior at night, dark wood panels, deep velvet curtains, brass wall lamps, soft warm light",
+    "rain_street": "1960s European port city back street at night, wet cobblestone, brick buildings, glowing vintage street lamps, light mist, natural colors",
+    "safehouse_room": "cozy 1960s apartment bedroom and study, old wooden desk, warm desk lamp, bookshelf, curtained window, bed with cream linen, soft warm light",
+    "safehouse_bath": "1960s vintage tiled bathroom interior, porcelain clawfoot bathtub with warm steaming water, brass faucets, soft warm wall lamp, light steam",
+    "bureau_command": "1960s government security bureau office, heavy oak desk, green banker lamp, tall filing cabinets, frosted glass door, cool neutral light",
+    "archive": "1960s classified document archive room, tall wooden bookshelves packed with folders, microfilm desk lamp, quiet dim warm light",
+    "foggy_dock": "1960s foggy harbor pier at night, wooden crates, moored cargo ship silhouette in mist, vintage street lamps, dramatic atmospheric light",
+    "red_lantern": "1960s dim vintage cocktail bar interior, dark mahogany bar counter, warm red and amber glass lanterns, liquor shelves, classic jukebox",
+    "hotel_gala": "1960s grand hotel ballroom gala, crystal chandeliers, marble staircase, velvet drapes, softly blurred black-tie crowd in background, warm golden light",
+    "hotel_blackout": "1960s grand hotel ballroom during power outage, dim flickering candlelight on dark marble floor, deep shadows, dramatic noir lighting",
+    "funeral_chapel": "1960s rainy stone chapel courtyard, overcast grey sky, iron fence, stone steps, somber atmospheric light, neutral tones",
+    "smuggle_tunnel": "old damp underground brick smuggling tunnel, arched stone ceiling, narrow steps, flickering lantern light, shallow puddles",
+    "evidence_room": "1960s police evidence storage room, metal shelving racks with cardboard boxes and sealed folders, overhead pendant lamp",
+    "warehouse_basement": "dim harbor warehouse basement, concrete pillars, wooden crates, single hanging bulb light, gritty atmospheric shadows",
+    "attic_hideout": "small 1960s attic hideout room, slanted wooden ceiling, vintage radio desk, single warm lamp, small dormer window at night",
+    "embassy_lounge": "1960s diplomatic reception lounge, parquet floor, velvet armchairs, arched windows, chandeliers, refined warm lighting",
+    "supplier_shop": "1960s apothecary and chemical supply shop interior, wooden shelves with glass reagent bottles, brass scale on counter, dim warm light"
+  }
+}

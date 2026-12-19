@@ -1,28 +1,30 @@
 {
   "prefix": "kzk",
-  "name": "Kozuka (코즈카 / 살롱 의무실 전담 엔터테이너)",
+  "name": "Kozuka (코즈카)",
   "gender": "female",
   "default_mode": "sdxl",
-  "ref_weight": 0.55,
-  "faction": "salon_vigilante_syndicate",
-  "role": "살롱 의무실에서 활동하는 쿨하고 과묵한 슬렌더 글래머 엔터테이너",
+  "role": "자경단 의무관. 전직 응급의. 짧고 정확하게 말하며 진영을 가리지 않고 치료해, 보안국도 함부로 건드리지 못하는 인물",
   "appearance": {
-    "face_and_hair": "light lavender-purple sleek straight hair tucked behind ears with exposed clean forehead, sharp golden-amber eyes, half-closed eyes, straight eyebrows, kuudere quiet demeanor, cool composed gaze, fair porcelain skin",
-    "physique": "slender balanced curvy body, perky medium-large breasts, narrow slim waist, delicate collarbone, graceful slim frame, elegant long legs",
-    "outfit": "unbuttoned crisp pure white doctor coat worn over bare skin, black micro halter bikini top, thin black strap, ID card lanyard around neck, ultra-short black micro mini skirt, white lace garter belt, sheer white thigh-high stockings, white high heels"
+    "face_and_hair": "light lavender straight hair tucked behind ears, amber eyes, composed gaze",
+    "physique": "slender graceful figure",
+    "outfit": "(open black satin tailcoat jacket, low-cut black silk vest, deep cleavage, bare collarbone:1.15), (tight black micro shorts, black garter belt:1.1), sheer black thighhighs, black ankle boots"
   },
-  "flux_positive": "1girl, solo, masterpiece, best quality, ultra-detailed, Kozuka, salon medical entertainer, light lavender-purple sleek straight hair tucked behind ears, exposed clean forehead, sharp golden-amber eyes, half-closed eyes, straight eyebrows, kuudere quiet demeanor, fair porcelain skin, slender balanced curvy body, perky medium-large breasts, narrow waist, wearing unbuttoned crisp pure white doctor coat over bare skin, black micro halter bikini top, ID card lanyard on neck, ultra-short black micro mini skirt, white lace garter belt, sheer white thigh-high stockings",
-  "flux_negative": "worst quality, low quality, bad anatomy, bad hands, flat chest, heavy armor, casual messy clothes, deformed forehead, headband, forehead band, armband, bandages",
-  "sdxl_positive": "art by raita, balanced body proportions, stylish avant-garde curves, intricate costume details, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, kozuka, fair porcelain skin, slender curvy body, perky medium breasts, shapely cleavage, narrow waist, delicate collarbone, graceful slim frame, (lavender purple sleek straight hair:1.15), (hair tucked behind ears, exposed clean forehead:1.15), (sharp golden-amber eyes:1.15), (half-closed eyes:1.1), (straight eyebrows:1.05), kuudere, quiet demeanor, cool composed gaze, ((unbuttoned pure white doctor coat:1.15)) over bare skin, ((solid black micro halter bikini top:1.15)), (thin black strap:0.95), ID card lanyard, ((solid black micro mini skirt:1.15)), white lace garter belt, sheer white thighhighs, white high heels",
-  "sdxl_negative": "forehead mark, forehead jewel, forehead gem, forehead ornament, keyhole, forehead tattoo, forehead dot, third eye, bindi, forehead crest, forehead socket, forehead accessory, head jewel, head ornament on forehead, headband, forehead band, hachimaki, sweatband, headband across forehead, tiara, circlet, armband, arm strap, bandages, wrist bandages, hand wraps, ugly forehead, deformed limbs, worst quality, low quality, bad anatomy, bad proportions, bad hands, missing fingers, extra digits, deformed, 1boy, male, (comic:1.2), (multiple views:1.2), (panel layout:1.2), flat chest, gigantic breasts, heavy coat, pants, slacks, armor, furrowed brow, crying, sad, colorful coat, black coat, blue coat, colorful bikini, colorful skirt, white skirt, red skirt",
-  "sdxl_nude_positive": "art by raita, balanced body proportions, stylish avant-garde curves, clean smooth forehead, neat hairline, masterpiece, best quality, absurdres BREAK 1girl, solo, kozuka, fair porcelain skin, slender curvy body, perky medium breasts, delicate slim waist, graceful feminine silhouette, (lavender purple sleek straight hair:1.15), (hair tucked behind ears, exposed clean forehead:1.15), (sharp golden-amber eyes:1.15), (half-closed eyes:1.1), (straight eyebrows:1.05), kuudere, quiet demeanor, cool composed gaze",
+  "sdxl_negative": "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, mutated hands, extra limbs, deformed, jpeg artifacts, signature, watermark, username, artist name, text, blurry, furry, 1boy, male, masculine, beard, mustache, facial hair, muscular, photorealistic, realistic, 3d, render, cgi, flat color, thick lineart, (comic:1.2), (multiple views:1.2), (panel layout:1.2), (speech bubble:1.2), (text box:1.2), (split screen:1.2), (yellow background, yellow lighting, amber room, yellow tint, golden lighting, purple background, purple walls, purple tint, green background, green walls, green tint, greenish lighting, color tint, colored ambient lighting:1.25), (cat ears, fox ears, dog ears, wolf ears, animal ears, horns:1.25)",
+  "signature_accessories": [],
+  "ref_weight": 0.45,
+  "faction": "vigilante_velvet_veil",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender graceful figure, (light lavender purple hair, straight medium hair, hair tucked behind ears:1.15), (golden-amber eyes:1.10), straight eyebrows, natural fair skin, (rosy cheeks, healthy skin tone:1.1), (open black satin tailcoat jacket, low-cut black silk vest, deep cleavage, bare collarbone:1.15), (tight black micro shorts, black garter belt:1.1), sheer black thighhighs, black ankle boots",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender graceful figure, (light lavender purple hair, straight medium hair, hair tucked behind ears:1.15), (golden-amber eyes:1.10), straight eyebrows, natural fair skin, (rosy cheeks, healthy skin tone:1.1)",
+  "character_negative": "chalky white skin, black hair, blonde hair, brown hair, red hair, silver hair, white hair, pink hair, blue hair, green hair, twintails, ponytail, curly hair, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "cover": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, sneakers, smartphone, brand logo, text print:1.2)",
+    "field": "completely nude, topless, bottomless, (t-shirt, hoodie, sneakers, smartphone, science fiction, brand logo, text print:1.2)",
+    "safehouse": "completely nude, topless, bottomless, (hoodie, sneakers, smartphone, brand logo, text print:1.2)"
+  },
   "outfits": {
-    "swimsuit": "sleek black halterneck micro bikini, thin white medical cross accent, bare midriff",
-    "bunny": "glossy white and black reverse bunny girl leotard, white bunny ears, sheer white thighhighs, white bow tie",
-    "maid": "crisp black and white clinical maid dress, white frilled apron, maid headdress, sheer white thighhighs",
-    "bdsm": "black leather strap harness, silver ring collar choker, leather wrist cuffs, sheer white thighhighs",
-    "underwear": "pure white sheer lace bra, matching white lace panties, white garter belt, sheer white thighhighs",
-    "combat": "disheveled unbuttoned white doctor coat, black micro halter bikini top, torn sheer white thighhighs",
-    "wedding": "pure snow-white strapless bridal wedding gown, sweetheart neckline, sheer white bridal veil, white lace opera gloves"
+    "cover": "(open black satin tailcoat jacket, low-cut black silk vest, deep cleavage, bare collarbone:1.15), (tight black micro shorts, black garter belt:1.1), sheer black thighhighs, black ankle boots",
+    "field": "(fitted dark navy cropped leather jacket worn open:1.15), (tight black lace corset top, bare shoulders:1.1), black fitted cargo pants with waist harness, black gloves, boots",
+    "safehouse": "(open white doctor coat loosely worn over bare shoulders:1.15), (black silk lace slip camisole, deep v-neck:1.1), black micro shorts, bare feet"
   }
 }
