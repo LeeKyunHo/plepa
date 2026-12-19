@@ -44,10 +44,18 @@ def _build_roster_snapshot(roster: str) -> Dict[str, Any]:
         for _, items in groups:
             for item in items:
                 code = str(item.get("code") or "").strip()
-                if code:
+                if code and not item.get("stale"):
                     existing_codes_set.add(code)
 
     all_poses = default_pose_service.load_pose_db(engine="sdxl", roster=roster)
+    # 캐릭터별 "대상 아님" 코드(성별·전용 포즈 범위 밖): 매트릭스에서 미생성과 구분해 보여 준다
+    blocked_codes_by_char = {
+        c.prefix: {
+            code for code, pose in all_poses.items()
+            if not default_pose_service.is_pose_allowed_for_character(pose, c, roster=roster, code=code)
+        }
+        for _, c, _ in chars
+    }
     existing_codes = sorted(
         existing_codes_set,
         key=lambda code: pose_display_sort_key(code, all_poses.get(code)),
@@ -89,6 +97,7 @@ def _build_roster_snapshot(roster: str) -> Dict[str, Any]:
         "existing_codes": existing_codes,
         "existing_codes_set": existing_codes_set,
         "all_poses": all_poses,
+        "blocked_codes_by_char": blocked_codes_by_char,
         "set_options": set_options,
         "matched_codes_by_set": matched_codes_by_set,
         "total_assets": sum(char_counts.values()),

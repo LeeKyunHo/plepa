@@ -21,6 +21,7 @@ from plepa_engine.services.generation_service import (
 )
 from plepa_engine.services.job_manager import global_job_manager
 from plepa_gui.components.header import get_available_rosters, render_header, set_active_roster
+from plepa_gui.components.job_controls import confirm_missing_fill
 from plepa_gui.pages.gallery_parts.cache import invalidate_roster_cache
 from plepa_gui.pages.gallery_parts.controls import (
     render_matrix_controls,
@@ -96,7 +97,7 @@ def _create_gallery_actions(state: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[
         elif state["view_mode"] == "single":
             render_single_controls(ctx["single_controls"], state, roster_scope["char_counts"], render_content)
         else:
-            render_misc_controls(ctx["misc_controls"], state, lambda: (update_control_bars(), render_content()))
+            render_misc_controls(ctx["misc_controls"], state, lambda: (update_control_bars(), render_content()), render_content)
 
     def _apply_preset(msg: str, prefixes: List[str], pose_set: Optional[str] = None, codes: Optional[List[str]] = None) -> None:
         _safe_notify(msg, type="positive")
@@ -176,18 +177,18 @@ def _build_gallery_header_controls(
         if tot == 0:
             ui.notify("✨ 모든 포즈가 완비되었습니다!", type="positive")
             return
-        enqueued_chars = 0
-        for c_pfx, c_codes in missing_map.items():
-            if not c_codes:
-                continue
+        targets = {p: codes for p, codes in missing_map.items() if codes}
+        confirm_missing_fill(len(targets), tot, on_ok=lambda: enqueue_missing(targets, tot))
+
+    def enqueue_missing(targets: Dict[str, List[str]], tot: int) -> None:
+        for c_pfx, c_codes in targets.items():
             g_params = GenerationParams(
                 character_expr=c_pfx, pose_expr=",".join(c_codes), roster=state["roster"],
                 overwrite=False, censor=True, censor_style=state["censor_style"], censor_targets=state["censor_targets"],
             )
             global_job_manager.enqueue_job(g_params, label=f"누락 채우기 {c_pfx} ({len(c_codes)}종)")
-            enqueued_chars += 1
         sync_queue_cb(True)
-        ui.notify(f"🚀 {enqueued_chars}명 / 총 {tot}개 누락 포즈를 작업 대기열에 등록했습니다.", type="positive")
+        ui.notify(f"🚀 {len(targets)}명 / 총 {tot}개 누락 포즈를 작업 대기열에 등록했습니다.", type="positive")
 
     def open_current_folder():
         target = PROJECTS_DIR / state["roster"] if state["view_mode"] == "misc" else PROJECTS_DIR / state["roster"] / "assets"
@@ -205,7 +206,7 @@ def _build_gallery_header_controls(
             with ui.row().classes("items-center gap-3 flex-wrap"):
                 ui.label("🎨 에셋 갤러리").classes("text-xl font-extrabold text-slate-900 tracking-tight")
                 ui.toggle(
-                    {"matrix": "체형·의상 매트릭스", "single": "단일 캐릭터 갤러리", "misc": "✨ 비포즈 / 참고 시트"},
+                    {"matrix": "체형·의상 매트릭스", "single": "단일 캐릭터 갤러리", "misc": "✨ NPC·몬스터 / 비포즈"},
                     value=state["view_mode"],
                     on_change=lambda e: actions["switch_view_mode"](e.value),
                 ).props("dense unelevated no-caps").classes("plepa-seg-toggle text-xs")

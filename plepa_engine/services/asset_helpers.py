@@ -11,8 +11,14 @@ import re
 import shutil
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from plepa_engine.services.asset_label_match import (  # noqa: F401 - restore_file_from_origin은 기존 import 경로 유지용
+    current_codes,
+    is_stale,
+    pick_origin,
+    restore_file_from_origin,
+)
 from plepa_engine.services.repository import Repository
 
 logger = logging.getLogger(__name__)
@@ -33,8 +39,10 @@ def _collect_code_items(
     prefix: str,
     *,
     variant_key: str = "",
+    labels: Optional[Mapping[str, str]] = None,
 ) -> List[Dict[str, Any]]:
-    """파일 목록에서 코드별 최신 에셋 메타데이터 리스트를 구성합니다."""
+    """파일 목록에서 코드별 최신 에셋 메타데이터 리스트를 구성합니다.
+    labels(팩 포즈 이름)가 있으면 이름이 맞는 파일을 우선하고, 옛 이미지뿐인 코드는 stale=True로 표시합니다."""
     items_by_code: Dict[str, Dict[str, Any]] = {}
     pattern = re.compile(rf"^{re.escape(prefix)}_([A-Za-z0-9]+)(?:_(.*?))?(?:_censored)?\.(webp|png)$")
 
@@ -48,6 +56,12 @@ def _collect_code_items(
         code = m.group(1)
         raw_label = m.group(2) or ""
         is_censored = "_censored" in f.name
+        stale = is_stale(code, raw_label, labels)
+        known = items_by_code.get(code)
+        if known is not None and known["stale"] != stale:
+            if stale:
+                continue  # 현재 포즈 이미지가 이미 있으면 옛 이미지는 무시
+            del items_by_code[code]
         if code not in items_by_code:
             items_by_code[code] = {
                 "code": code,
@@ -58,6 +72,7 @@ def _collect_code_items(
                 "origin_path": None,
                 "size_bytes": 0,
                 "mtime": 0.0,
+                "stale": stale,
             }
 
         if is_censored:
@@ -72,8 +87,7 @@ def _collect_code_items(
                 origin_cand = origin_dir / f.name
                 if not origin_cand.is_file():
                     code_matches = list(origin_dir.rglob(f"{prefix}_{code}*"))
-                    if code_matches:
-                        origin_cand = code_matches[0]
+                    origin_cand = pick_origin(code_matches, f, prefix, code, strict=labels is not None) or origin_cand
                 if origin_cand.is_file():
                     items_by_code[code]["origin_path"] = origin_cand
                     if not items_by_code[code]["censored_path"]:
@@ -82,11 +96,13 @@ def _collect_code_items(
     return [v for _, v in sorted(items_by_code.items(), key=lambda x: _code_sort_key(x[0])) if v["path"] is not None]
 
 
-def scan_character_assets(asset_dir: Path, origin_dir: Path, prefix: str) -> List[Dict[str, Any]]:
+def scan_character_assets(
+    asset_dir: Path, origin_dir: Path, prefix: str, labels: Optional[Mapping[str, str]] = None,
+) -> List[Dict[str, Any]]:
     """캐릭터 에셋 디렉터리를 스캔해 코드별 정렬된 메타데이터 목록을 반환합니다."""
     if not asset_dir.is_dir():
         return []
-    return _collect_code_items(sorted(asset_dir.rglob(f"{prefix}_*")), origin_dir, prefix)
+    return _collect_code_items(sorted(asset_dir.rglob(f"{prefix}_*")), origin_dir, prefix, labels=labels)
 
 
 def scan_character_variant_groups(
@@ -94,6 +110,7 @@ def scan_character_variant_groups(
     origin_dir: Path,
     prefix: str,
     profile_order: Optional[Sequence[str]] = None,
+    labels: Optional[Mapping[str, str]] = None,
 ) -> List[Tuple[str, List[Dict[str, Any]]]]:
     """`ckpt_*` 변형(멀티 의상·체크포인트)별로 에셋을 분리 스캔해 정렬된 `(variant_key, items)` 목록을 반환합니다."""
     if not asset_dir.is_dir():
@@ -118,7 +135,7 @@ def scan_character_variant_groups(
 
     out: List[Tuple[str, List[Dict[str, Any]]]] = []
     for k in ordered_keys:
-        items = _collect_code_items(buckets[k], origin_dir, prefix, variant_key=k)
+        items = _collect_code_items(buckets[k], origin_dir, prefix, variant_key=k, labels=labels)
         if items:
             out.append((k, items))
     return out
@@ -190,97 +207,70 @@ def restore_trash_bundle(moved_list: List[Dict[str, str]], projects_dir: Path) -
     return success
 
 
+# 로스터 공용 에셋 폴더명 -> (필터 키, 표시 라벨). 목록에 없는 폴더는 폴더명을 그대로 씁니다.
+_SHARED_FOLDER_TYPES: Dict[str, Tuple[str, str]] = {
+    "npc": ("npc", "NPC"),
+    "mon": ("monster", "몬스터"),
+    "monster": ("monster", "몬스터"),
+    "bg": ("background", "배경 (BG)"),
+    "food": ("food", "음식"),
+    "sample": ("sample", "비규격/샘플"),
+}
+_MISC_EXTS = {".webp", ".png", ".jpg", ".jpeg"}
+_POSE_FILE_PATTERN = re.compile(r"^.+_[A-Za-z0-9]+(?:_.*)?\.(webp|png)$")
+
+
+def _classify_shared_asset(rel_parts: Sequence[str], char_prefixes: set[str]) -> Optional[Tuple[str, str]]:
+    """assets/ 하위 파일의 (type, 라벨)을 판정합니다. 캐릭터 포즈 에셋이면 None을 반환합니다."""
+    folders = rel_parts[:-1]
+    is_shared = (
+        bool(folders)
+        and folders[0] not in char_prefixes
+        and not any(d.startswith("_") or d.endswith("_origin") for d in folders)
+    )
+    if is_shared:
+        return _SHARED_FOLDER_TYPES.get(folders[-1].lower(), (folders[-1], folders[-1]))
+    return None if _POSE_FILE_PATTERN.match(rel_parts[-1]) else ("sample", "비규격/샘플")
+
+
 def scan_misc_assets_in_roster(roster_dir: Path) -> List[Dict[str, Any]]:
-    """레퍼런스, 배경, 비정규 샘플 에셋을 수집하여 최신 수정 순으로 반환합니다."""
+    """레퍼런스, 배경, NPC·몬스터 등 공용 에셋, 비정규 샘플을 수집하여 최신 수정 순으로 반환합니다."""
     if not roster_dir.is_dir():
         return []
 
     results: List[Dict[str, Any]] = []
-    valid_exts = {".webp", ".png", ".jpg", ".jpeg"}
 
-    ref_dir = roster_dir / "references"
-    if ref_dir.is_dir():
-        for f in sorted(ref_dir.rglob("*")):
-            if f.is_file() and f.suffix.lower() in valid_exts:
-                subfolder = f.parent.name
-                cat_label = "레퍼런스 (창고)" if subfolder != "references" else "레퍼런스"
-                results.append({
-                    "name": f.name,
-                    "category": cat_label,
-                    "type": "reference",
-                    "path": f,
-                    "size_bytes": f.stat().st_size,
-                    "mtime": f.stat().st_mtime,
-                    "folder": f.parent.relative_to(roster_dir).as_posix(),
-                })
+    def _add(f: Path, type_key: str, label: str) -> None:
+        st = f.stat()
+        results.append({
+            "name": f.name,
+            "category": label,
+            "type": type_key,
+            "path": f,
+            "size_bytes": st.st_size,
+            "mtime": st.st_mtime,
+            "folder": f.parent.relative_to(roster_dir).as_posix(),
+        })
 
-    bg_dir = roster_dir / "backgrounds"
-    if bg_dir.is_dir():
-        for f in sorted(bg_dir.rglob("*")):
-            if f.is_file() and f.suffix.lower() in valid_exts:
-                results.append({
-                    "name": f.name,
-                    "category": "배경 (BG)",
-                    "type": "background",
-                    "path": f,
-                    "size_bytes": f.stat().st_size,
-                    "mtime": f.stat().st_mtime,
-                    "folder": f.parent.relative_to(roster_dir).as_posix(),
-                })
+    def _images(folder: Path) -> List[Path]:
+        if not folder.is_dir():
+            return []
+        return [f for f in sorted(folder.rglob("*")) if f.is_file() and f.suffix.lower() in _MISC_EXTS]
+
+    for f in _images(roster_dir / "references"):
+        _add(f, "reference", "레퍼런스 (창고)" if f.parent.name != "references" else "레퍼런스")
+    for f in _images(roster_dir / "backgrounds"):
+        _add(f, "background", "배경 (BG)")
 
     assets_dir = roster_dir / "assets"
-    pose_pattern = re.compile(r"^.+_[A-Za-z0-9]+(?:_.*)?\.(webp|png)$")
-    if assets_dir.is_dir():
-        for f in sorted(assets_dir.rglob("*")):
-            if f.is_file() and f.suffix.lower() in valid_exts and not pose_pattern.match(f.name):
-                results.append({
-                    "name": f.name,
-                    "category": "비규격/샘플",
-                    "type": "sample",
-                    "path": f,
-                    "size_bytes": f.stat().st_size,
-                    "mtime": f.stat().st_mtime,
-                    "folder": f.parent.relative_to(roster_dir).as_posix(),
-                })
+    char_prefixes = {f.stem for f in (roster_dir / "characters").glob("*.json")}
+    for f in _images(assets_dir):
+        kind = _classify_shared_asset(f.relative_to(assets_dir).parts, char_prefixes)
+        if kind is not None:
+            _add(f, *kind)
 
     results.sort(key=lambda x: x["mtime"], reverse=True)
     return results
-
-
-def restore_file_from_origin(
-    origin_dir: Path,
-    asset_dir: Path,
-    prefix: str,
-    code_str: str,
-    subfolder: str,
-) -> bool:
-    """_origin 백업 원본을 임시파일 경유 os.replace로 원자적 복원합니다."""
-    if not origin_dir.is_dir() or not asset_dir.is_dir():
-        return False
-
-    matches = list(origin_dir.rglob(f"{prefix}_{code_str}*"))
-    if not matches:
-        return False
-
-    src_file = matches[0]
-    sub_asset_dir = asset_dir / subfolder
-    existing_targets = list(asset_dir.rglob(f"{prefix}_{code_str}*"))
-    if existing_targets:
-        dst_file = existing_targets[0]
-    else:
-        sub_asset_dir.mkdir(parents=True, exist_ok=True)
-        dst_file = sub_asset_dir / src_file.name
-
-    dst_file.parent.mkdir(parents=True, exist_ok=True)
-    temp_dst = dst_file.with_name(f".{dst_file.stem}_{uuid.uuid4().hex[:6]}.tmp{dst_file.suffix}")
-    try:
-        shutil.copyfile(src_file, temp_dst)
-        os.replace(temp_dst, dst_file)
-        os.utime(dst_file, None)
-    finally:
-        if temp_dst.exists():
-            temp_dst.unlink(missing_ok=True)
-    return True
 
 
 def build_character_audit_summary(
@@ -291,7 +281,7 @@ def build_character_audit_summary(
 ) -> Dict[str, Any]:
     """단일 캐릭터 에셋 완비율 및 라벨 불일치·원본 백업 감사 요약을 산출합니다."""
     assets_by_code = {a["code"]: a for a in assets}
-    present_codes = set(assets_by_code.keys())
+    present_codes = current_codes(assets) & set(char_expected_codes)
     missing_codes = [c for c in char_expected_codes if c not in present_codes]
 
     outdated_labels = 0

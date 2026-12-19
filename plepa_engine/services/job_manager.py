@@ -15,9 +15,10 @@ from plepa_engine.config import DEFAULT_SDXL_CFG, DEFAULT_SDXL_STEPS
 from plepa_engine.models import GenerationResult
 from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.generation_service import GenerationParams, default_generation_service
+from plepa_engine.services.job_resume import ResumableJobsMixin
 
 
-class GlobalJobManager:
+class GlobalJobManager(ResumableJobsMixin):
     """전역 비동기 배치 생성 관리 싱글톤 (FIFO 순차 대기열 지원)."""
 
     def __init__(self):
@@ -49,6 +50,8 @@ class GlobalJobManager:
         self._job_history: Deque[Dict[str, Any]] = deque(maxlen=80)
         self._completed_items: Deque[Dict[str, Any]] = deque(maxlen=120)
         self._thread: Optional[threading.Thread] = None
+        self._cancel_queue: bool = True
+        self._init_resume_state()
 
     def _create_job_record(
         self,
@@ -69,6 +72,7 @@ class GlobalJobManager:
             "queued_at": now_str,
             "started_at": now_str if status == "running" else None,
             "started_ts": time.perf_counter() if status == "running" else None,
+            "started_epoch": time.time() if status == "running" else None,
             "finished_at": None,
             "duration_sec": None,
             "results": [],
@@ -79,7 +83,7 @@ class GlobalJobManager:
 
     @staticmethod
     def _serialize_job_record(record: Dict[str, Any]) -> Dict[str, Any]:
-        out = {k: v for k, v in record.items() if k != "started_ts"}
+        out = {k: v for k, v in record.items() if k not in ("started_ts", "started_epoch")}
         out["results"] = [dict(item) for item in record.get("results", [])]
         return out
 
@@ -120,6 +124,8 @@ class GlobalJobManager:
         self.current_msg = f"작업 시작 중: {label}" if label else "배치 작업 시작 중..."
         self.logs = [self._format_start_log(params, prefix_label=prefix_label)]
         self._active_job_record = self._create_job_record(params, label, "running")
+        self.pause_requested, self._fail_streak = False, 0
+        self._persist_locked()
         self._thread = threading.Thread(target=self._run_worker, args=(params, on_complete, on_progress), daemon=True)
         self._thread.start()
 
@@ -144,6 +150,7 @@ class GlobalJobManager:
             queued_record = self._create_job_record(params, label, "queued")
             self._queue.append((params, label, on_complete, queued_record, on_progress))
             pos = len(self._queue)
+            self._persist_locked()
             desc = label or f"{params.character_expr}:{params.pose_expr}"
             self.logs.append({"success": True, "text": f"[대기열 등록 #{pos}] {desc} (이전 작업 완료 후 순차 실행)", "timestamp": time.strftime("%H:%M:%S")})
             if len(self.logs) > 200:
@@ -165,13 +172,16 @@ class GlobalJobManager:
         )
         return self.enqueue_job(params, label=label or f"소급 검열 {roster}:{character_expr}", on_complete=on_complete, on_progress=on_progress)
 
-    def cancel_job(self) -> None:
-        """진행 중인 작업 및 대기열에 중단(취소)을 요청합니다."""
+    def cancel_job(self, include_queue: bool = True) -> None:
+        """진행 중인 작업을 중단합니다. include_queue=False면 대기 중인 작업은 남겨 이어서 실행합니다."""
         with self._lock:
-            self._flush_cancelled_queue_locked("대기열 작업이 취소되었습니다.")
+            self._cancel_queue = include_queue
+            if include_queue:
+                self._flush_cancelled_queue_locked("대기열 작업이 취소되었습니다.")
             if self.is_running:
                 self.cancel_requested = True
                 self.current_msg = "취소 요청됨... (현재 항목 완료 후 중단)"
+            self._persist_locked()
 
     def _flush_cancelled_queue_locked(self, err_msg: str) -> None:
         while self._queue:
@@ -197,6 +207,8 @@ class GlobalJobManager:
                 "queued_jobs": [self._serialize_job_record(item[3]) for item in self._queue],
                 "job_history": [self._serialize_job_record(rec) for rec in reversed(self._job_history)],
                 "completed_items": [dict(item) for item in reversed(self._completed_items)],
+                "resumable_jobs": [{"label": e.get("label", ""), "roster": e["params"].get("roster", "")} for e in self._resumable],
+                "pause_reason": self.pause_reason,
             }
 
     def _record_progress(self, cur: int, tot: int, res: GenerationResult) -> None:
@@ -244,7 +256,10 @@ class GlobalJobManager:
             started_ts = rec.get("started_ts")
             rec["duration_sec"] = round(time.perf_counter() - started_ts, 1) if started_ts else None
             rec["finished_at"] = time.strftime("%H:%M:%S")
-            if self.cancel_requested:
+            if self.pause_requested and not self.cancel_requested:
+                self._move_to_resumable_locked()
+                self.current_msg = f"⏸ 일시정지: {self.pause_reason}"
+            elif self.cancel_requested:
                 rec["status"] = "cancelled"
             elif run_err is not None or (run_results and any(not r.success for r in run_results)):
                 rec["status"] = "failed"
@@ -252,13 +267,14 @@ class GlobalJobManager:
             else:
                 rec["status"] = "done"
 
-        if not self.cancel_requested and self._queue:
+        if self._queue and not (self.cancel_requested and self._cancel_queue):
+            self.cancel_requested = False
             queued_item = self._queue.popleft()
             next_params, next_label, next_cb, next_rec = queued_item[:4]
             next_prog = queued_item[4] if len(queued_item) > 4 else None
             next_rec["status"] = "running"
             next_rec["started_at"] = time.strftime("%H:%M:%S")
-            next_rec["started_ts"] = time.perf_counter()
+            next_rec["started_ts"], next_rec["started_epoch"] = time.perf_counter(), time.time()
             self._active_job_record = next_rec
             self.active_params = next_params
             self.current = self.total = self.success_count = self.fail_count = 0
@@ -267,14 +283,16 @@ class GlobalJobManager:
             self.logs.append(self._format_start_log(next_params, prefix_label="대기열 실행"))
             if len(self.logs) > 200:
                 self.logs.pop(0)
+            self._fail_streak = 0
+            self._persist_locked()
             return next_params, next_cb, next_prog
 
         if self.cancel_requested:
             self._flush_cancelled_queue_locked("작업 취소로 인해 대기열이 비워졌습니다.")
-        self.is_running = False
-        self.cancel_requested = False
+        self.is_running = self.cancel_requested = self.pause_requested = False
         self.active_params = None
         self._active_job_record = None
+        self._persist_locked()
         return None
 
     def _run_worker(
@@ -288,6 +306,7 @@ class GlobalJobManager:
 
         def progress_callback(cur: int, tot: int, res: GenerationResult) -> None:
             self._record_progress(cur, tot, res)
+            self._track_failure(bool(res.success), bool(getattr(res, "skipped", False)), str(getattr(res, "error_message", "") or ""))
             if current_prog is not None:
                 try:
                     current_prog(cur, tot, res)
@@ -301,7 +320,7 @@ class GlobalJobManager:
                 run_results = default_generation_service.run_batch(
                     params=current_params,
                     on_progress=progress_callback,
-                    is_cancelled=lambda: self.cancel_requested,
+                    is_cancelled=lambda: self.cancel_requested or self.pause_requested,
                     quiet=True,
                 )
                 with self._lock:
@@ -309,6 +328,8 @@ class GlobalJobManager:
                     self.current_msg = f"배치 완료! (성공: {succ} / 총 {len(run_results)})"
             except Exception as e:
                 run_err = e
+                if isinstance(e, ConnectionError):  # ComfyUI가 꺼져 있으면 대기열을 줄줄이 실패시키지 않고 멈춘다
+                    self._request_pause("ComfyUI에 연결할 수 없어 멈췄습니다.")
                 with self._lock:
                     self.current_msg = f"오류 발생: {e}"
                     self.logs.append({"success": False, "text": f"치명적 오류 발생: {e}", "timestamp": time.strftime("%H:%M:%S")})

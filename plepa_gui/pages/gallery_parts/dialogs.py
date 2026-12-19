@@ -14,6 +14,7 @@ from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.generation_service import GenerationParams
 from plepa_engine.services.genit_exporter import default_genit_exporter
 from plepa_engine.services.job_manager import global_job_manager
+from plepa_gui.components.job_controls import confirm_missing_fill
 
 
 async def _run_genit_export(
@@ -169,7 +170,10 @@ def _render_audit_row(r: Dict[str, Any], state: Dict[str, Any], dlg: Any, sync_q
 
         with ui.element("td").classes("p-2.5 text-right"):
             if missing:
-                async def trigger_missing(char_p=r["prefix"], miss_codes=missing):
+                def trigger_missing(char_p=r["prefix"], miss_codes=missing):
+                    confirm_missing_fill(1, len(miss_codes), on_ok=lambda: enqueue_missing(char_p, miss_codes))
+
+                def enqueue_missing(char_p, miss_codes):
                     dlg.close()
                     m_params = GenerationParams(
                         character_expr=char_p, pose_expr=",".join(miss_codes), roster=state["roster"],
@@ -179,7 +183,7 @@ def _render_audit_row(r: Dict[str, Any], state: Dict[str, Any], dlg: Any, sync_q
                     ui.notify(f"⚡ {char_p} 누락 포즈 {len(miss_codes)}개 생성 시작!" if started else f"📋 {char_p} 대기열 #{pos} 등록!", type="info")
                     sync_queue_cb(True)
 
-                ui.button("⚡ 누락분 즉시 생성", on_click=trigger_missing).props(
+                ui.button("⚡ 누락분 즉시 생성", on_click=lambda: trigger_missing()).props(
                     "unelevated dense size=xs color=amber-6 text-color=white font-bold"
                 ).tooltip("누락된 포즈들만 묶어서 즉시 생성합니다")
             else:

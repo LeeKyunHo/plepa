@@ -12,13 +12,23 @@ from nicegui import ui, run
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.config import COMFY_HOST, DEFAULT_ROSTER, PROJECTS_DIR
 from plepa_engine.services.character_service import default_character_service
+from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.health_service import (
     DiagnosticResult,
     default_health_service,
 )
 from plepa_engine.services.job_manager import global_job_manager
+from plepa_gui.components.job_controls import open_resume_dialog
 
-_ACTIVE_ROSTER = {"value": "", "manual": False, "ts": 0.0}
+_ACTIVE_ROSTER = {"value": "", "manual": False, "ts": 0.0, "remember": False}
+
+
+def enable_roster_memory() -> None:
+    """마지막으로 고른 작품을 설정 파일에서 불러오고, 이후 선택도 저장합니다 (서버 시작 시 1회 호출)."""
+    _ACTIVE_ROSTER["remember"] = True
+    last = str(default_config_service.get_config().get("last_roster") or "")
+    if last and (PROJECTS_DIR / last / "characters").is_dir():
+        _ACTIVE_ROSTER.update({"value": last, "manual": True, "ts": time.monotonic()})
 
 
 def detect_latest_generated_roster(rosters: Optional[List[str]] = None) -> str:
@@ -78,9 +88,23 @@ def get_active_roster() -> str:
     return picked
 
 
+def _sync_header_select(roster: str) -> None:
+    """페이지 안에서 작품을 바꿔도 상단 선택 상자가 같은 작품을 가리키게 합니다 (화면 밖 호출은 무시)."""
+    try:
+        select = getattr(ui.context.client, "_plepa_header_roster_select", None)
+        if select is not None and select.value != roster and roster in select.options:
+            select.set_value(roster)
+    except Exception:  # noqa: BLE001 - 화면 없이 호출된 경우
+        pass
+
+
 def set_active_roster(roster: str, manual: bool = True) -> None:
     """전역 활성 로스터를 설정합니다."""
     _ACTIVE_ROSTER.update({"value": roster, "manual": bool(manual and roster), "ts": time.monotonic()})
+    _sync_header_select(roster)
+    if manual and roster and _ACTIVE_ROSTER["remember"]:
+        if default_config_service.get_config().get("last_roster") != roster:
+            default_config_service.save_config({"last_roster": roster})
 
 
 def open_diagnostics_dialog() -> None:
@@ -214,9 +238,16 @@ def render_header(current_page: str = "") -> None:
                 "click", lambda: ui.navigate.to("/generate")
             )
             job_badge.set_visibility(False)
+            resume_badge = ui.badge("", color="deep-orange-7").props("rounded").classes("px-3 py-1 text-xs cursor-pointer font-bold").on(
+                "click", open_resume_dialog
+            )
+            resume_badge.set_visibility(False)
 
             def update_job_status():
                 status = global_job_manager.get_status()
+                left = len(status["resumable_jobs"])
+                resume_badge.set_text(f"⏸ 남은 작업 {left}건 · 눌러서 이어 하기")
+                resume_badge.set_visibility(left > 0)
                 if status["is_running"]:
                     pct = int(status["percentage"] * 100)
                     q_len = status.get("queue_length", 0)

@@ -178,12 +178,14 @@ def _render_lightbox_header(
 
             if prefix_val and code_val:
                 target_item_path = ctx["curr"]["path"]
+                # 리롤은 캐릭터 포즈 파이프라인 전용이라 NPC·몬스터 등 공용 에셋에서는 숨긴다
+                is_char_asset = prefix_val in p.parent.parts
                 ui.button("새 시드 리롤", icon="casino", on_click=lambda: enqueue_lightbox_reroll(prefix_val, code_val, False, target_item_path, ctx)).props(
                     "unelevated dense size=sm color=blue-7 text-color=white font-bold"
-                ).tooltip("새로운 무작위 시드로 다시 생성합니다")
+                ).tooltip("새로운 무작위 시드로 다시 생성합니다").set_visibility(is_char_asset)
                 ui.button("시드 고정 리롤", icon="lock_reset", on_click=lambda: enqueue_lightbox_reroll(prefix_val, code_val, True, target_item_path, ctx)).props(
                     "unelevated dense size=sm color=amber-7 text-color=white font-bold"
-                ).tooltip("기존 골든 시드를 고정하여 구도는 유지하고 의상/태그만 다시 생성합니다")
+                ).tooltip("기존 골든 시드를 고정하여 구도는 유지하고 의상/태그만 다시 생성합니다").set_visibility(is_char_asset)
                 ui.button("삭제", icon="delete", on_click=ctx["delete_current"]).props(
                     "unelevated dense size=sm color=negative text-color=white font-bold"
                 ).tooltip("해당 에셋(원본 포함)을 휴지통으로 안전하게 이동합니다 (단축키: Del)")

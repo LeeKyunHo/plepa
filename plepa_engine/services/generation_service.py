@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import time
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, List, Optional
@@ -56,6 +56,8 @@ from plepa_engine.services.pose_service import default_pose_service
 
 logger = logging.getLogger(__name__)
 
+MANIFEST_SAVE_EVERY = 10  # 이 장수마다 시드·QC 기록을 저장해, 도중에 꺼져도 기록을 잃지 않게 한다
+
 
 @dataclass
 class GenerationParams:
@@ -76,6 +78,7 @@ class GenerationParams:
     mock: bool = False
     dry_run: bool = False
     overwrite: bool = False
+    overwrite_since: Optional[float] = None  # 이어 하기: 이 시각(epoch) 뒤에 새로 만든 파일은 덮어쓰지 않음
     face_detailer: Optional[bool] = None
     hand_detailer: bool = False
     upscale: bool = False
@@ -201,6 +204,7 @@ class GenerationService:
                     params=params, asset_svc=self.asset_svc, client=plan.client, quiet=quiet, projects_dir=PROJECTS_DIR,
                 )
                 char_results: List[GenerationResult] = []
+                unsaved: List[GenerationResult] = []
                 char_start = time.time()
                 char_codes = plan.char_pose_map[char.prefix]
                 manifest_seeds, manifest_qc_failed = load_manifest_state(output_dir)
@@ -224,7 +228,7 @@ class GenerationService:
                     existing_manifest_qc_failed=manifest_qc_failed,
                     params=params, quiet=quiet,
                 )
-                with closing(work_iter):
+                with closing(work_iter), self._saving_rest(output_dir, char, actual_roster, params, unsaved):
                     for idx, item in work_iter:
                         if is_cancelled and is_cancelled():
                             if not quiet:
@@ -239,19 +243,31 @@ class GenerationService:
                             unchecked_codes=manifest_unchecked,
                         )
                         char_results.append(res)
+                        unsaved.append(res)
+                        if len(unsaved) >= MANIFEST_SAVE_EVERY:
+                            self._save_batch_manifest(output_dir, char, actual_roster, params, unsaved)
+                            unsaved.clear()
                         all_results.append(res)
                         if on_progress:
                             on_progress(current_item_index, plan.total_items, res)
 
                 if not quiet:
                     print_batch_summary(char.prefix, char_results, output_dir, time.time() - char_start, char_name=char.name)
-                self._save_batch_manifest(output_dir, char, actual_roster, params, char_results)
 
         if params.censor or params.censor_only or params.strict_censor_qc:
             unload_censor_models()
         if not quiet and all_results:
             print_overall_batch_summary(all_results, time.time() - total_batch_start)
         return all_results
+
+    @contextmanager
+    def _saving_rest(self, output_dir: Path, char: CharacterConfig, roster: str, params: GenerationParams, unsaved: List[GenerationResult]):
+        """정상 종료·취소·오류 어느 쪽이든 아직 저장하지 않은 기록을 마지막에 저장합니다."""
+        try:
+            yield
+        finally:
+            self._save_batch_manifest(output_dir, char, roster, params, unsaved)
+            unsaved.clear()
 
     def _save_batch_manifest(
         self,

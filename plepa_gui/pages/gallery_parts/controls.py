@@ -10,6 +10,7 @@ from typing import Any, Callable, Dict
 from nicegui import ui
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.reporter import open_in_explorer
+from plepa_engine.services.asset_service import default_asset_service
 from plepa_gui.pages.gallery_parts.filter_logic import get_available_section_chips
 from plepa_gui.pages.gallery_parts.pose_picker import open_pose_picker_dialog
 
@@ -140,13 +141,24 @@ def render_misc_controls(
     misc_controls: Any,
     state: Dict[str, Any],
     rebuild_cb: Callable[[], None],
+    render_content_cb: Callable[[], None],
 ) -> None:
-    """기타/비포즈 에셋 필터 바를 렌더링합니다."""
+    """기타/비포즈 에셋 필터 바를 렌더링합니다 (실제 존재하는 카테고리만 칩으로 표시)."""
+    counts: Dict[str, int] = {}
+    labels: Dict[str, str] = {"reference": "레퍼런스 · 비교 시트"}
+    for a in default_asset_service.list_misc_assets(state["roster"]):
+        counts[a["type"]] = counts.get(a["type"], 0) + 1
+        labels.setdefault(a["type"], a["category"])
+    if state.get("misc_filter", "all") not in counts:
+        state["misc_filter"] = "all"
+    order = ["npc", "monster", "background", "food", "reference"]
+    keys = sorted(counts, key=lambda k: (order.index(k) if k in order else len(order), k))
+    filter_opts = {"all": f"전체 보기 ({sum(counts.values())})", **{k: f"{labels[k]} ({counts[k]})" for k in keys}}
+
     with misc_controls:
         with ui.row().classes("items-center justify-between w-full flex-wrap gap-3"):
             with ui.row().classes("items-center gap-2 flex-wrap"):
                 ui.label("카테고리 필터").classes("text-xs font-bold text-slate-700 mr-1")
-                filter_opts = {"all": "전체 보기", "reference": "레퍼런스 · 비교 시트", "background": "배경 (BG)", "sample": "비규격/샘플"}
                 for f_key, f_label in filter_opts.items():
                     is_active = state.get("misc_filter", "all") == f_key
                     color = "color=purple-7 text-color=white" if is_active else "outline color=grey-7 text-color=grey-9"
@@ -156,5 +168,9 @@ def render_misc_controls(
                     ).props(f"dense text-xs font-semibold {color}")
 
             with ui.row().classes("items-center gap-2"):
+                search_in = ui.input(
+                    value=state.get("misc_query", ""), placeholder="파일명·폴더 검색 (예: goblin, ele)",
+                ).props("dense outlined clearable debounce=250").classes("w-60 text-xs")
+                search_in.on_value_change(lambda e: (state.update({"misc_query": e.value or ""}), render_content_cb()))
                 ref_dir = PROJECTS_DIR / state["roster"] / "references"
                 ui.button("레퍼런스 폴더 열기", icon="folder", on_click=lambda: open_in_explorer(ref_dir)).props("outline dense size=sm color=purple-8 no-caps").classes("plepa-action-btn bg-purple-50")

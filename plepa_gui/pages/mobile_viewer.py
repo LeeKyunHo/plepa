@@ -125,6 +125,35 @@ def _collect_char_items(
     return char_items
 
 
+def _collect_shared_items(
+    roster: str, today_start: float, recent_start: float
+) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """NPC·몬스터·배경 등 캐릭터가 아닌 공용 에셋을 카테고리별 가상 칩과 함께 수집합니다."""
+    from plepa_engine.services.asset_service import default_asset_service
+
+    chips: Dict[str, Dict[str, Any]] = {}
+    items: List[Dict[str, Any]] = []
+    for a in sorted(default_asset_service.list_misc_assets(roster), key=lambda x: x["name"]):
+        if a["type"] in ("reference", "sample") or a["path"].suffix.lower() != ".webp":
+            continue
+        chip_id = f"@{a['type']}"
+        chip = chips.setdefault(
+            chip_id, {"id": chip_id, "name": a["category"], "short_name": a["category"], "count": 0, "is_shared": True}
+        )
+        chip["count"] += 1
+        head, _, tail = a["path"].stem.partition("_")
+        rel = a["path"].relative_to(PROJECTS_DIR).as_posix()
+        items.append({
+            "char": chip_id, "char_name": a["category"], "char_short_name": a["category"],
+            "code": head, "label": tail, "filename": a["name"],
+            "url": "/projects_static/" + urllib.parse.quote(rel, safe="/") + f"?t={int(a['mtime'] * 1000)}",
+            "origin_url": "", "rel_path": rel,
+            "is_recent": a["mtime"] >= recent_start, "is_new": a["mtime"] >= today_start, "mtime": a["mtime"],
+            "qc_passed": True, "qc_reason": None, "qc_warnings": [], "is_shared": True,
+        })
+    return list(chips.values()), items
+
+
 def get_mobile_gallery_data(roster: Optional[str] = None) -> Dict[str, Any]:
     """모바일 갤러리용 에셋 메타데이터 수집 (로스터 캐릭터 동적 로드)."""
     target_roster = (roster or get_active_roster() or DEFAULT_ROSTER).strip()
@@ -155,6 +184,10 @@ def get_mobile_gallery_data(roster: Optional[str] = None) -> Dict[str, Any]:
         c_items = _collect_char_items(c_info, assets_dir, char_name_map, today_start, recent_start)
         c_items.sort(key=lambda it: pose_display_sort_key(str(it.get("code") or ""), pose_db.get(str(it.get("code") or ""))))
         items.extend(c_items)
+
+    shared_chips, shared_items = _collect_shared_items(target_roster, today_start, recent_start)
+    char_defs.extend(shared_chips)
+    items.extend(shared_items)
 
     from plepa_engine.services.asset_service import default_asset_service
     missing_map = default_asset_service.get_missing_poses_by_character(target_roster)

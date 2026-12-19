@@ -13,6 +13,7 @@ from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.schemas import CharacterSchema
 from plepa_gui.components.header import (
     get_active_roster,
+    set_active_roster,
     get_available_rosters,
     render_header,
 )
@@ -61,6 +62,7 @@ def render_characters_page() -> None:
 
     def change_roster(roster_name: str) -> None:
         state["selected_roster"] = roster_name
+        set_active_roster(roster_name)
         state["selected_prefix"] = None
         state["current_char"] = None
         state["current_file"] = None

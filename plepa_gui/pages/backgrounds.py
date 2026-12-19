@@ -11,6 +11,7 @@ from nicegui import ui
 from plepa_engine.services.background_service import default_background_service
 from plepa_gui.components.header import (
     get_active_roster,
+    set_active_roster,
     get_available_rosters,
     render_header,
 )
@@ -133,6 +134,7 @@ def render_backgrounds_page() -> None:
 
     def change_roster(r_name: str) -> None:
         state["selected_roster"] = r_name
+        set_active_roster(r_name)
         state["selected_key"] = "default"
         refresh_presets()
         render_detail()

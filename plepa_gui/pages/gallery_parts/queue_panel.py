@@ -12,6 +12,7 @@ from typing import Any, Callable, Dict, List
 from nicegui import ui
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.services.job_manager import global_job_manager
+from plepa_gui.components.job_controls import open_stop_dialog
 from plepa_gui.pages.gallery_parts.data_helpers import build_asset_web_url
 
 
@@ -150,7 +151,7 @@ def sync_queue_panel_state(
 
             with ui.row().classes("items-center gap-2"):
                 if is_running or q_len > 0:
-                    ui.button("🛑 대기열 중단", on_click=lambda: (global_job_manager.cancel_job(), sync_queue_panel_state(
+                    ui.button("🛑 중단", on_click=lambda: open_stop_dialog(on_done=lambda: sync_queue_panel_state(
                         queue_panel, queue_drawer_btn, queue_panel_state, retouched_versions,
                         refresh_thumb_cb, toggle_cb, clear_history_cb, open_lightbox_cb, force=True,
                     ))).props("outline color=rose-7 dense size=xs")

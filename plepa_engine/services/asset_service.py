@@ -18,6 +18,7 @@ from plepa_engine.services.asset_helpers import (
     scan_character_variant_groups,
     scan_misc_assets_in_roster,
 )
+from plepa_engine.services.asset_label_match import current_codes, pack_label_map
 from plepa_engine.services.repository import Repository, default_repo
 
 
@@ -62,7 +63,7 @@ class AssetService:
         """해당 캐릭터의 에셋 파일들을 검색하여 메타데이터 리스트를 반환합니다."""
         asset_dir = self.get_character_asset_dir(prefix, roster)
         origin_dir = PROJECTS_DIR / roster / "assets" / f"{prefix}_origin"
-        return scan_character_assets(asset_dir, origin_dir, prefix)
+        return scan_character_assets(asset_dir, origin_dir, prefix, labels=pack_label_map(roster))
 
     def get_matrix_map(
         self,
@@ -76,7 +77,7 @@ class AssetService:
             matrix[prefix] = {code: None for code in codes}
             for a in self.list_character_assets(prefix, roster):
                 c = a["code"]
-                if c in matrix[prefix]:
+                if c in matrix[prefix] and not a.get("stale"):
                     matrix[prefix][c] = a["path"]
         return matrix
 
@@ -89,7 +90,9 @@ class AssetService:
         """캐릭터의 `ckpt_*` 멀티 프로필/변형별 에셋 그룹 목록을 반환합니다."""
         asset_dir = self.get_character_asset_dir(prefix, roster)
         origin_dir = PROJECTS_DIR / roster / "assets" / f"{prefix}_origin"
-        return scan_character_variant_groups(asset_dir, origin_dir, prefix, profile_order=profile_order)
+        return scan_character_variant_groups(
+            asset_dir, origin_dir, prefix, profile_order=profile_order, labels=pack_label_map(roster)
+        )
 
     def get_variant_matrix_rows(
         self,
@@ -120,7 +123,7 @@ class AssetService:
             for vkey, items in groups:
                 cells: Dict[str, Optional[Path]] = {c: None for c in codes}
                 for it in items:
-                    if it["code"] in code_set:
+                    if it["code"] in code_set and not it.get("stale"):
                         cells[it["code"]] = it["path"]
                 prof_meta = prof_dict.get(vkey, {}) if vkey else {}
                 vdesc = str(prof_meta.get("description") or "").strip() if isinstance(prof_meta, dict) else ""
@@ -160,7 +163,7 @@ class AssetService:
                 prefix = getattr(char_obj, "prefix", str(char_item[0]))
             else:
                 prefix, char_obj = char_item.prefix, char_item
-            existing_codes = {a["code"] for a in self.list_character_assets(prefix, roster)}
+            existing_codes = current_codes(self.list_character_assets(prefix, roster))
             expected_codes = {
                 c for c in expected_base_codes
                 if default_pose_service.is_pose_allowed_for_character(
@@ -175,7 +178,7 @@ class AssetService:
         """포즈 번호 규격에 묶이지 않은 비포즈 에셋(레퍼런스, 배경, 샘플, 비규격 이미지)을 모두 검색합니다."""
         return scan_misc_assets_in_roster(PROJECTS_DIR / roster)
 
-    def restore_from_origin(self, prefix: str, code: str, roster: str = DEFAULT_ROSTER) -> bool:
+    def restore_from_origin(self, prefix: str, code: str, roster: str = DEFAULT_ROSTER, file_name: Optional[str] = None) -> bool:
         """assets/{prefix}_origin/ 폴더의 원본 파일을 assets/{prefix}/로 덮어써서 무검열 원본으로 복원합니다."""
         from plepa_engine.reporter import get_subfolder_for_code
         from plepa_engine.services.pose_packs import roster_has_pack
@@ -185,11 +188,14 @@ class AssetService:
         asset_dir = self.get_character_asset_dir(prefix, roster)
         code_str = default_pose_service.normalize_code(code)
         subfolder = get_subfolder_for_code(code_str)
+        pose_label = (pack_label_map(roster) or {}).get(code_str)
         if roster_has_pack(roster):
             from plepa_engine.pipeline.pack_rules import pack_subfolder
 
             subfolder = pack_subfolder(default_pose_service.load_pose_db(roster=roster).get(code_str)) or subfolder
-        return restore_file_from_origin(origin_dir, asset_dir, prefix, code_str, subfolder)
+        return restore_file_from_origin(
+            origin_dir, asset_dir, prefix, code_str, subfolder, file_name=file_name, pose_label=pose_label
+        )
 
     def audit_roster_assets(self, roster: str = DEFAULT_ROSTER) -> List[Dict[str, Any]]:
         """지정된 로스터 내 모든 캐릭터의 에셋 완비 상태, 누락 포즈, 구버전 라벨 불일치, _origin 백업 보유 여부를 감사하여 반환합니다."""

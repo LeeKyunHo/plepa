@@ -9,7 +9,7 @@ from datetime import datetime
 import html
 from pathlib import Path
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from plepa_engine.config import PROJECTS_DIR
 from plepa_gui.pages.gallery_parts.data_helpers import build_thumb_web_url
@@ -38,6 +38,7 @@ def build_matrix_html(
     pinned_codes: List[str],
     retouched_versions: Dict[str, int],
     thumb_size: str = "md",
+    blocked_codes: Optional[Dict[str, Set[str]]] = None,
 ) -> Tuple[str, List[Path], Dict[Path, Tuple[int, int]]]:
     """단일 HTML 테이블 문자열과 클릭 인덱스용 경로 목록·좌표 맵을 생성합니다."""
     size_key = thumb_size if thumb_size in ("sm", "md", "lg") else "md"
@@ -114,11 +115,12 @@ def build_matrix_html(
                     f'</td>'
                 )
             else:
-                td_cells.append(
-                    '<td class="p-1 text-center align-middle border-r border-slate-200">'
-                    '<div class="plepa-empty-cell">미생성</div>'
-                    '</td>'
+                is_blocked = code in (blocked_codes or {}).get(prefix, ())
+                empty_html = (
+                    '<div class="plepa-empty-cell" style="opacity:.45;border-style:dotted;" title="이 캐릭터에게는 쓰지 않는 포즈입니다">대상 아님</div>'
+                    if is_blocked else '<div class="plepa-empty-cell">미생성</div>'
                 )
+                td_cells.append(f'<td class="p-1 text-center align-middle border-r border-slate-200">{empty_html}</td>')
         body_rows.append(f'<tr class="border-b border-slate-200 hover:bg-indigo-50/40" style="{border_top}">{"".join(td_cells)}</tr>')
 
     table_html = (
@@ -191,7 +193,7 @@ def build_misc_grid_html(
         rel_path = img_path.relative_to(PROJECTS_DIR).as_posix()
         thumb_url = build_thumb_web_url(rel_path, retouched_versions, file_path=img_path)
         type_str = a.get("type", "misc")
-        bg_col = "#6d28d9" if type_str == "reference" else ("#1d4ed8" if type_str == "background" else "#047857")
+        bg_col = {"reference": "#6d28d9", "background": "#1d4ed8", "npc": "#be185d", "monster": "#b91c1c"}.get(type_str, "#047857")
         cards.append(
             f'<div class="plepa-grid-card">'
             f'<img class="plepa-grid-thumb" src="{_esc(thumb_url)}" alt="{_esc(a["name"])}" '

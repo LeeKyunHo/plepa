@@ -223,9 +223,9 @@ def add_origin_and_retouch_buttons(
     ).props("outline dense size=sm color=amber-8").classes("bg-amber-50").tooltip("무검열 원본과 검열본을 번갈아 비교합니다 (단축키: Space)")
 
     async def on_restore_origin():
-        ok = await run.io_bound(default_asset_service.restore_from_origin, prefix_val, code_val, state["roster"])
+        ok = await run.io_bound(default_asset_service.restore_from_origin, prefix_val, code_val, state["roster"], main_asset_p.name)
         if not ok:
-            ui.notify("복원 실패", type="negative")
+            ui.notify("복원 실패: 이 이미지와 짝이 맞는 원본이 없습니다.", type="negative")
             return
         ui.notify("⏪ 무검열 원본으로 복원되었습니다!", type="positive")
         ctx["showing_origin"]["val"] = False

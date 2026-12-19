@@ -150,11 +150,19 @@ def resolve_visible_matrix_codes(
     codes: List[str],
     rows: List[Dict[str, Any]],
     state: Dict[str, Any],
+    blocked_codes: Optional[Dict[str, Any]] = None,
 ) -> List[str]:
     """선택된 행과 상태 토글(`all`/`generated`/`missing`/`recent`) 기준으로 실제 표시할 포즈 코드를 필터링합니다."""
     status_filter = state.get("status_filter", "generated")
     if status_filter == "missing":
-        return [c for c in codes if any(not (r["cells"].get(c) and r["cells"][c].exists()) for r in rows)]
+        blocked = blocked_codes or {}
+        return [
+            c for c in codes
+            if any(
+                c not in blocked.get(r["prefix"], ()) and not (r["cells"].get(c) and r["cells"][c].exists())
+                for r in rows
+            )
+        ]
     has_explicit_filter = bool(
         state.get("search_query")
         or state.get("pose_section", "all") != "all"

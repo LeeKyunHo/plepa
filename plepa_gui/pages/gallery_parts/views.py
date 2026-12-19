@@ -144,7 +144,8 @@ def render_matrix_view(
     )
 
     status_filter = state.get("status_filter", "generated")
-    codes = resolve_visible_matrix_codes(codes, rows, state)
+    blocked_codes = roster_scope.get("blocked_codes_by_char") or {}
+    codes = resolve_visible_matrix_codes(codes, rows, state, blocked_codes=blocked_codes)
 
     if not codes:
         active_view.update({"items": [], "nav_grid": None})
@@ -188,6 +189,7 @@ def render_matrix_view(
         pinned_codes=state.get("pinned_codes") or [],
         retouched_versions=retouched_versions,
         thumb_size=thumb_size,
+        blocked_codes=blocked_codes,
     )
     nav_grid = {
         "rows": [{"cells": {c: r["cells"].get(c) for c in sorted_codes if r["cells"].get(c) and r["cells"][c].exists()}} for r in rows],
@@ -213,17 +215,20 @@ def render_misc_view(
     retouched_versions: Dict[str, int],
     active_view: Dict[str, Any],
 ) -> None:
-    """비포즈 / 기타 에셋 (배경, 레퍼런스, 샘플) 단일 HTML 그리드를 렌더링합니다."""
+    """비포즈 / 기타 에셋 (NPC, 몬스터, 배경, 레퍼런스, 샘플) 단일 HTML 그리드를 렌더링합니다."""
     all_misc = default_asset_service.list_misc_assets(state["roster"])
     m_filter = state.get("misc_filter", "all")
     assets = [a for a in all_misc if a.get("type") == m_filter] if m_filter != "all" else all_misc
+    query = str(state.get("misc_query") or "").strip().lower()
+    if query:
+        assets = [a for a in assets if query in f"{a.get('folder', '')}/{a['name']}".lower()]
 
     with content_container:
         if not assets:
             active_view.update({"items": [], "nav_grid": None})
             with ui.column().classes("w-full py-16 items-center justify-center text-slate-500"):
                 ui.icon("collections", size="48px").classes("text-slate-400 mb-2")
-                ui.label(f"'{state['roster']}' 로스터에 등록된 비포즈 / 기타 에셋이 없습니다.").classes("text-sm font-semibold text-slate-600")
+                ui.label(f"'{state['roster']}' 로스터에 조건에 맞는 비포즈 / 기타 에셋이 없습니다.").classes("text-sm font-semibold text-slate-600")
             return
 
         with ui.row().classes("w-full items-center justify-between mb-4 pb-2 border-b border-slate-200"):

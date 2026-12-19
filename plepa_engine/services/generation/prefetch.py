@@ -16,11 +16,19 @@ logger = logging.getLogger(__name__)
 BuildItemFn = Callable[[int, str, bool], PoseWorkItem]
 
 
+def should_overwrite(params: Any, out_path: Any) -> bool:
+    """덮어쓰기 여부. overwrite_since가 있으면(이어 하기) 그 뒤에 이미 새로 만든 파일은 다시 만들지 않습니다."""
+    if not params.overwrite:
+        return False
+    since = getattr(params, "overwrite_since", None)
+    return since is None or not out_path.exists() or out_path.stat().st_mtime < since
+
+
 def will_reach_comfy(item: PoseWorkItem, existing_manifest_qc_failed: set[str], params: Any) -> bool:
     """handle_existing_or_legacy_item()이 기존 파일 보존/레거시 복제로 단락하지 않는 항목인지 판별합니다 (부작용 없음)."""
     if params.dry_run or params.mock or getattr(params, "censor_only", False):
         return False
-    if params.overwrite:
+    if should_overwrite(params, item.out_path):
         return True
     if params.retry_qc_failed and str(item.code).strip() in existing_manifest_qc_failed:
         return True

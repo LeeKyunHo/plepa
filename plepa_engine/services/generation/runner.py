@@ -15,6 +15,7 @@ from typing import Any, Callable, Optional, Set
 from plepa_engine.models import CharacterConfig, GenerationResult
 from plepa_engine.services.generation.plan import BatchPlan, generate_mock_image
 from plepa_engine.services.generation.prefetch import cancel_unconsumed
+from plepa_engine.services.generation.prefetch import should_overwrite
 from plepa_engine.services.generation.prepare import PoseWorkItem
 from plepa_engine.services.generation.qc_runner import (
     execute_comfy_with_qc_and_censor,
@@ -135,8 +136,9 @@ def handle_existing_or_legacy_item(
     """기존 파일 스킵 또는 레거시 사본 복제 조건을 검사하고, 해당 시 결과를 반환합니다."""
     code_key = str(item.code).strip()
     is_prev_qc_failed = params.retry_qc_failed and (code_key in existing_manifest_qc_failed)
+    overwrite = should_overwrite(params, item.out_path)
 
-    if not params.overwrite and not is_prev_qc_failed and item.out_path.exists() and item.out_path.stat().st_size > 0:
+    if not overwrite and not is_prev_qc_failed and item.out_path.exists() and item.out_path.stat().st_size > 0:
         if not quiet:
             print(" [기존 파일 보존: 건너뜀]", end="")
         if should_censor:
@@ -156,7 +158,7 @@ def handle_existing_or_legacy_item(
     if is_prev_qc_failed and not quiet and item.out_path.exists():
         print(" [이전 QC 불량 이력 감지 -> 자동 재생성]", end="")
 
-    if not params.overwrite and not is_prev_qc_failed and not item.out_path.exists() and item.legacy_path.exists() and item.legacy_path.stat().st_size > 0:
+    if not overwrite and not is_prev_qc_failed and not item.out_path.exists() and item.legacy_path.exists() and item.legacy_path.stat().st_size > 0:
         try:
             item.out_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item.legacy_path, item.out_path)

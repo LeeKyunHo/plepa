@@ -41,7 +41,8 @@ from fastapi.responses import HTMLResponse
 from nicegui import app, ui
 from plepa_engine.config import PROJECTS_DIR
 from plepa_gui.api_routes import api_router
-from plepa_gui.components.header import get_active_roster
+from plepa_engine.services.job_manager import global_job_manager
+from plepa_gui.components.header import enable_roster_memory, get_active_roster
 from plepa_gui.components.theme import apply_light_studio_theme
 from plepa_gui.lan_access import enable_lan_protection
 from plepa_gui.thumb_cache import thumb_router
@@ -166,6 +167,8 @@ setup_routes()
 def start_server(host: str = "0.0.0.0", port: int = 8080, reload: bool = False):
     """NiceGUI 서버 기동 (0.0.0.0 바인딩으로 동일 네트워크 모바일 접속 지원, 다른 기기는 토큰 필요)."""
     enable_lan_protection(host, port)
+    enable_roster_memory()
+    global_job_manager.enable_persistence()
     ui.run(
         host=host,
         port=port,

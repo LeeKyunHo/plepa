@@ -98,6 +98,7 @@ def get_roster_gallery_pose_scope(roster: str, force_refresh: bool = False) -> D
         "char_profiles_map": dict(snap["char_profiles_map"]),
         "variant_groups_by_char": snap["variant_groups_by_char"],
         "all_poses": snap["all_poses"],
+        "blocked_codes_by_char": snap["blocked_codes_by_char"],
     }
 
 

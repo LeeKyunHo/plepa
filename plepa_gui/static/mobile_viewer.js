@@ -539,7 +539,7 @@
                 if (data.success) {
                     lastDeletedBundle = { item: item, moved: data.data.moved };
                     rawData.items = rawData.items.filter(x => x.rel_path !== item.rel_path);
-                    rawData.total_missing = (rawData.total_missing || 0) + 1;
+                    if (!item.is_shared) rawData.total_missing = (rawData.total_missing || 0) + 1;
                     renderCharChips();
                     applyFilters();
                     showToast('🗑️ ' + targetName + ' 휴지통 이동됨', true);
@@ -658,6 +658,10 @@
             if (e) e.stopPropagation();
             if (filteredItems.length === 0) return;
             const item = filteredItems[currentIndex];
+            if (item.is_shared) {
+                showToast('ℹ️ NPC·몬스터 등 공용 에셋은 리롤을 지원하지 않습니다');
+                return;
+            }
             if (!confirm('#' + item.code + ' [' + formatCharSubtitle(item) + '] 이미지를 새 시드로 리롤 대기열에 등록하시겠습니까?')) return;
             const opts = getSelectedCensorOptions();
 

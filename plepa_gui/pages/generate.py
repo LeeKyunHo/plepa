@@ -23,7 +23,9 @@ from plepa_gui.components.header import (
     get_active_roster,
     get_available_rosters,
     render_header,
+    set_active_roster,
 )
+from plepa_gui.components.job_controls import confirm_batch_start, open_stop_dialog
 from plepa_gui.components.option_controls import (
     normalize_option_values,
     render_option_controls,
@@ -178,10 +180,7 @@ def _create_generate_callbacks(
         log_state["rendered"] = sync_generate_status_widgets(widgets, log_state["rendered"])
 
     def request_cancel() -> None:
-        if global_job_manager.is_running:
-            global_job_manager.cancel_job()
-            widgets["status_label"].set_text("취소 요청됨... (현재 항목 완료 후 중단)")
-            ui.notify("생성 중단 요청이 전달되었습니다.", type="warning")
+        open_stop_dialog(on_done=sync_job_status)
 
     def start_generation() -> None:
         if not state["selected_chars"]:
@@ -216,7 +215,10 @@ def _create_generate_callbacks(
             bg_preset=state["bg_preset"],
             **normalize_option_values(GENERATION_OPTION_SPECS, state),
         )
-        started, q_pos = global_job_manager.enqueue_job(params, label=f"배치 생성 {char_expr} ({pose_expr})")
+        confirm_batch_start(params, on_ok=lambda: _enqueue(params, f"배치 생성 {char_expr} ({pose_expr})"))
+
+    def _enqueue(params: GenerationParams, label: str) -> None:
+        started, q_pos = global_job_manager.enqueue_job(params, label=label)
         if started:
             widgets["log_box"].clear()
             log_state["rendered"] = 0
@@ -259,7 +261,7 @@ def render_generate_page() -> None:
 
             with ui.row().classes("w-full items-center justify-between mb-2"):
                 ui.label("로스터:").classes("text-xs text-slate-600")
-                ui.select(options=available_rosters, value=state["roster"], on_change=lambda e: cbs["on_roster_changed"](e.value)).props("dense outlined options-dense").classes("w-48 text-sm")
+                ui.select(options=available_rosters, value=state["roster"], on_change=lambda e: (set_active_roster(e.value), cbs["on_roster_changed"](e.value))).props("dense outlined options-dense").classes("w-48 text-sm")
 
             widgets["chars_box"] = ui.column().classes("w-full max-h-36 overflow-y-auto bg-slate-50 p-2 rounded border border-slate-200 mb-4")
 
