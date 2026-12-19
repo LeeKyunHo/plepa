@@ -200,9 +200,9 @@ def test_trinity_option_controls_normalization_and_cli_toggles():
     assert normalized["ref_weight"] == 0.65
 
 
-def test_legacy_five_rosters_metadata_isolation():
-    """구형 5개 로스터 roster.json status=legacy 메타데이터 분리 및 명시적 접근 호환성 검증."""
-    for r in ("default", "maid", "man", "don", "murim"):
+def test_legacy_rosters_metadata_isolation():
+    """구형 로스터 roster.json status=legacy 메타데이터 분리 및 명시적 접근 호환성 검증."""
+    for r in ("default", "murim"):
         meta_file = PROJECTS_DIR / r / "roster.json"
         assert meta_file.is_file(), f"legacy 메타파일 누락: {meta_file}"
         assert default_character_service.is_legacy_roster(r) is True

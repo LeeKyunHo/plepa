@@ -6,6 +6,10 @@
 import subprocess
 import sys
 
+import pytest
+
+
+@pytest.mark.slow
 def test_checkpoint_profile_integration():
     """CLI에서 체크포인트 프로필이 제대로 적용되는지 테스트"""
     

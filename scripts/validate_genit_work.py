@@ -1,8 +1,8 @@
 """
-젠잇(Gen-IT) 5탭 완성본 무결성 및 연쇄 동기화 스마트 검증기 (validate_genit_work.py)
+젠잇(Gen-IT) 5탭·8탭 완성본 무결성 및 연쇄 동기화 스마트 검증기 (validate_genit_work.py)
 
 [주요 기능]
-1. 디렉토리 기반 다각화: docs/genit/ 내 모든 완성본 마크다운(*.md) 자동 탐색
+1. 디렉토리 기반 다각화: docs/genit/ 내 완성본만 자동 탐색 (설계서·보고서·제작법은 제외)
 2. 생애주기 관리 (Frontmatter): status: active(상시 검사) vs frozen/archived(스킵)
 3. 스마트 해시 캐싱 (.cache/genit_cache.json): 변경 없는 문서는 0.001초 만에 [Cached PASS] 스킵
 4. 에셋 연쇄 동기화: 로스터 실제 디스크 에셋 대비 오타/환각/404 포즈 실시간 전수 검출
@@ -31,12 +31,14 @@ from scripts.validate_genit_rules import (
     compute_sha256,
     extract_code_blocks_after_header,
     get_asset_info,
+    is_finished_work,
     parse_frontmatter,
     validate_characters_section,
     validate_lorebooks_section,
     validate_prompts_section,
     validate_vars_and_assets,
 )
+from scripts.validate_genit_tabs8 import is_tab8_document, split_tabs, validate_tab8_prompts
 
 GENIT_DIR = ROOT_DIR / "docs" / "genit"
 PROJECTS_DIR = ROOT_DIR / "projects"
@@ -77,8 +79,12 @@ def validate_document(
     file_path: Path,
     use_cache: bool = True,
     force_all: bool = False,
+    missing_assets: Optional[List[str]] = None,
 ) -> Tuple[bool, List[str], bool]:
-    """단일 완성본 마크다운 검증 실행. 반환값: (is_passed, errors, is_cached)."""
+    """단일 완성본 마크다운 검증 실행. 반환값: (is_passed, errors, is_cached).
+
+    missing_assets 목록을 주면 아직 없는 이미지는 오류로 세지 않고 그 목록에 담습니다.
+    """
     if not file_path.exists():
         return False, [f"파일을 찾을 수 없습니다: {file_path}"], False
 
@@ -113,17 +119,25 @@ def validate_document(
 
     errors: List[str] = []
     print("=" * 76)
-    print(f"🔍 [Gen-IT 5탭 정합성 검증] 대상: {file_path.name} (로스터: {roster})")
+    print(f"🔍 [Gen-IT 정합성 검증] 대상: {file_path.name} (로스터: {roster})")
     print("=" * 76)
 
-    validate_prompts_section(body, errors)
-    validate_lorebooks_section(body, meta, roster, errors)
-    validate_characters_section(body, meta, roster, PROJECTS_DIR, errors)
-    validate_vars_and_assets(body, valid_suffixes, errors)
+    lore_text = char_text = body
+    if is_tab8_document(body):
+        validate_tab8_prompts(body, errors)
+        tabs = split_tabs(body)
+        lore_text, char_text = tabs.get("⑥", ""), tabs.get("⑤", "")
+    else:
+        validate_prompts_section(body, errors)
+    validate_lorebooks_section(lore_text, meta, roster, errors)
+    validate_characters_section(char_text, meta, roster, PROJECTS_DIR, errors)
+    validate_vars_and_assets(body, valid_suffixes, errors, missing_assets)
 
     is_passed = len(errors) == 0
     print("\n" + "=" * 76)
-    if is_passed:
+    if is_passed and missing_assets:
+        print(f"✅ [PASS] {file_path.name} 통과 (아직 없는 이미지 {len(missing_assets)}건)")
+    elif is_passed:
         print(f"✅ [PASS] {file_path.name} 무결성 100% 통과!")
         cache[cache_key] = {
             "file_hash": file_hash,
@@ -139,6 +153,18 @@ def validate_document(
 
     print("=" * 76)
     return is_passed, errors, False
+
+
+def list_finished_works(target_roster: Optional[str] = None) -> List[Path]:
+    """docs/genit/에서 완성본만 골라 반환합니다."""
+    works: List[Path] = []
+    for path in sorted(GENIT_DIR.glob("*.md")):
+        meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+        if target_roster and meta.get("roster") != target_roster:
+            continue
+        if is_finished_work(meta, body):
+            works.append(path)
+    return works
 
 
 def run_all_validations(
@@ -158,12 +184,10 @@ def run_all_validations(
         if not GENIT_DIR.exists():
             print(f"[WARN] 젠잇 완성본 디렉토리가 존재하지 않습니다: {GENIT_DIR}")
             return True
-        for p in sorted(GENIT_DIR.glob("*.md")):
-            if target_roster:
-                meta, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
-                if meta.get("roster") != target_roster:
-                    continue
-            files_to_check.append(p)
+        files_to_check = list_finished_works(target_roster)
+        skipped = [p.name for p in sorted(GENIT_DIR.glob("*.md")) if p not in files_to_check]
+        if skipped and not target_roster:
+            print(f"ℹ️ 완성본이 아니어서 검사하지 않은 문서 {len(skipped)}개: {', '.join(skipped)}")
 
     if not files_to_check:
         print("점검할 젠잇 완성본 문서가 없습니다.")
@@ -185,7 +209,7 @@ def run_all_validations(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="젠잇(Gen-IT) 완성본 5탭 스마트 검증기")
+    parser = argparse.ArgumentParser(description="젠잇(Gen-IT) 완성본(5탭·8탭) 스마트 검증기")
     parser.add_argument("-r", "--roster", default=None, help="특정 로스터의 완성본만 점검 (예: campus)")
     parser.add_argument("-f", "--file", default=None, help="특정 단일 마크다운 파일만 지정 점검")
     parser.add_argument("--force", action="store_true", help="캐시를 무시하고 강제 전수 검증")

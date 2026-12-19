@@ -1,12 +1,11 @@
 """
 tests/test_wave4b2_service_modules.py
 Wave 4-B2: 서비스 레이어 4대 모듈 · workflow_templates · novelchat_validator 분해 후
-plepa_engine/ 전 모듈 <=350L / 전 함수 <=120L / Allowlist 0건 계약 및 핵심 불변식 회귀 테스트.
+핵심 불변식 회귀 테스트.
 """
 
 from __future__ import annotations
 
-import ast
 import io
 import json
 from types import SimpleNamespace
@@ -16,7 +15,6 @@ from PIL import Image
 
 import plepa_engine.services.generation_service as gen_svc_mod
 from plepa_engine.checkpoint_service import CheckpointProfile
-from plepa_engine.config import ROOT_DIR
 from plepa_engine.models import PoseEntry
 from plepa_engine.services.asset_helpers import restore_trash_bundle
 from plepa_engine.services.asset_service import AssetService, default_asset_service
@@ -32,33 +30,6 @@ from plepa_engine.services.health_service import DiagnosticResult, HealthService
 from plepa_engine.services.novelchat_validator import validate_novelchat_markdown
 from plepa_engine.services.pose_service import PoseService, SECTION_METADATA, default_pose_service
 from plepa_engine.workflow_templates import build_sdxl_workflow
-from tests.test_contract_guards import (
-    _FUNCTION_LINE_RATCHET_CAPS,
-    _MODULE_LINE_RATCHET_CAPS,
-    _REVERSE_LAYER_ALLOWLIST,
-)
-
-
-def test_plepa_engine_ast_zero_violations_and_allowlist_cleared():
-    """plepa_engine/ 하위 전체(legacy 제외) <=350L, <=120L 및 Allowlist 0건 달성을 검증합니다."""
-    engine_root = ROOT_DIR / "plepa_engine"
-    py_files = sorted(p for p in engine_root.rglob("*.py") if "legacy" not in p.parts)
-    assert len(py_files) >= 65
-
-    for p in py_files:
-        src = p.read_text(encoding="utf-8")
-        lines = src.splitlines()
-        rel = p.relative_to(ROOT_DIR).as_posix()
-        assert len(lines) <= 350, f"{rel} 350줄 초과 ({len(lines)}L)"
-        tree = ast.parse(src, filename=rel)
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno is not None:
-                fn_len = node.end_lineno - node.lineno + 1
-                assert fn_len <= 120, f"{rel}::{node.name} 120줄 초과 ({fn_len}L)"
-
-    assert not any(k.startswith("plepa_engine/") for k in _MODULE_LINE_RATCHET_CAPS)
-    assert not any(k[0].startswith("plepa_engine/") for k in _FUNCTION_LINE_RATCHET_CAPS)
-    assert len(_REVERSE_LAYER_ALLOWLIST) == 0
 
 
 def test_workflow_templates_lora_bypass_and_chaining_invariant():
@@ -177,9 +148,13 @@ def test_pose_health_asset_and_novelchat_service_contracts(tmp_path):
     assert "Unified System Health Diagnostics" in table_str
 
     # AssetService 스캔 및 휴지통 복원 계약 검증
-    svc = AssetService()
-    assets = svc.list_character_assets("aya", roster="campus")
-    assert isinstance(assets, list) and len(assets) >= 100
+    image_dir = tmp_path / "campus" / "assets" / "aya" / "01_normal"
+    image_dir.mkdir(parents=True)
+    for code in ("000", "001"):
+        (image_dir / f"aya_{code}_테스트.webp").write_bytes(b"x")
+    with patch("plepa_engine.services.asset_service.PROJECTS_DIR", tmp_path):
+        assets = AssetService().list_character_assets("aya", roster="campus")
+    assert [a["code"] for a in assets] == ["000", "001"]
     trash_f = tmp_path / "assets" / "_trash" / "t_000.webp"
     orig_f = tmp_path / "assets" / "t" / "t_000.webp"
     trash_f.parent.mkdir(parents=True, exist_ok=True)

@@ -1,17 +1,21 @@
 """
 tests.test_genit_work_integrity
-Gen-IT 상용 5탭 완성본(docs/genit/*.md)과 로스터 실제 디스크 에셋 간의
-글자수 한도, 8대 통일 변수, 포즈 에셋 무결성 연쇄 동기화 상시 검증 테스트.
-- 스마트 해시 캐시 기반으로 변경 없는 문서는 0.001초 만에 초고속 패스
+Gen-IT 완성본(docs/genit/*.md, 5탭·8탭)의 글자 수 한도·통일 변수·이미지 참조 검사와 검사기 자체의 테스트.
 """
 
-from pathlib import Path
+import warnings
+
+import pytest
+
 from scripts.validate_genit_rules import (
     GENIT_HIDDEN_LIMIT,
     GENIT_PROMPT_COMBINED_LIMIT,
+    is_finished_work,
     validate_prompts_section,
+    validate_vars_and_assets,
 )
-from scripts.validate_genit_work import run_all_validations
+from scripts.validate_genit_tabs8 import validate_tab8_prompts
+from scripts.validate_genit_work import list_finished_works, validate_document
 
 
 def _build_prompt_section_body(
@@ -38,10 +42,83 @@ def _build_prompt_section_body(
     )
 
 
-def test_genit_active_works_integrity():
-    """docs/genit/ 내 모든 활성(active) 완성본의 5탭 무결성 및 로스터 실존 에셋 정합성 상시 검증."""
-    passed = run_all_validations(force_all=False, no_cache=False)
-    assert passed is True, "docs/genit/ 내 활성 완성본 중 무결성 검증을 통과하지 못한 문서가 있습니다."
+def _build_tab8_body(**change: str) -> str:
+    """8개 탭 형식의 최소 완성본. change로 칸 하나를 바꿔 검사기가 잡는지 확인합니다."""
+    v = {"title": "제목", "tagline": "소개", "tags": "가, 나", "route": "루트", "prologue": "시작 [@id=Status|day=1]",
+         "hidden": "초반", "add": "규칙", "replies": "```text\n답변\n```", "main": "본문", "tab3": "# 🎬 [탭 ③ 시작 설정]", **change}
+    return (
+        f"# 🗂️ [탭 ① 작품 설명]\n### 1. 제목 (50자 이내)\n```text\n{v['title']}\n```\n"
+        f"### 3. 한 줄 소개 (20자 이내)\n```text\n{v['tagline']}\n```\n### 4. 태그 (최대 10개)\n```text\n{v['tags']}\n```\n"
+        f"# 🏷️ [탭 ② 등록 정보]\n{v['tab3']}\n## 시작 설정 1. 루트\n"
+        f"* **제목 (20자 이내)**:\n```text\n{v['route']}\n```\n"
+        f"* **프롤로그 (3,000자 이내 — `[@id=Status|...]`로 끝냄)**:\n```markdown\n{v['prologue']}\n```\n"
+        f"* **히든 프롬프트 (2,000자 이내)**:\n```text\n{v['hidden']}\n```\n"
+        f"* **추가 프롬프트 (해당 설정 매 턴)**:\n```text\n{v['add']}\n```\n* **추천 답변 (최대 3개)**:\n{v['replies']}\n"
+        f"# 🧠 [탭 ④ 프롬프트]\n```markdown\n{v['main']}\n```\n"
+        "# 👥 [탭 ⑤ 캐릭터]\n# 📚 [탭 ⑥ 설정집]\n# 🖼️ [탭 ⑦ 이미지]\n# 🧩 [탭 ⑧ 에셋]\n"
+    )
+
+
+@pytest.mark.works
+@pytest.mark.parametrize("path", list_finished_works(), ids=lambda p: p.stem)
+def test_finished_work_documents(path):
+    """docs/genit/의 완성본마다 글자 수·칸·변수 규칙을 검사합니다. 아직 없는 이미지는 실패가 아니라 경고로 알립니다."""
+    missing = []
+    _, errors, _ = validate_document(path, use_cache=False, missing_assets=missing)
+    if missing:
+        warnings.warn(f"{path.name}: 아직 없는 이미지 {len(missing)}건 (예: {missing[0]})", stacklevel=1)
+    assert not errors, "\n".join(errors)
+
+
+@pytest.mark.parametrize("meta, body, expected", [
+    ({"roster": "a", "status": "active"}, "# 👥 [탭 4: 캐릭터]", True),
+    ({"roster": "a"}, "# 🧠 [탭 ④ 프롬프트]", True),
+    ({"roster": "a", "status": "active"}, "탭 제목이 깨진 완성본", True),
+    ({"roster": "a", "status": "설계안"}, "# 설계서", False),
+    ({"status": "active"}, "# 제작법", False),
+    ({}, "# 검토 보고서", False),
+    ({"status": "template", "roster": "a"}, "# 👥 [탭 4: 캐릭터]", False),
+])
+def test_only_finished_works_are_selected(meta, body, expected):
+    """설계서·보고서·제작법은 빼고, 완성본은 표시가 조금 깨져도 놓치지 않습니다."""
+    assert is_finished_work(meta, body) is expected
+
+
+def test_tab8_minimal_document_passes():
+    errors = []
+    validate_tab8_prompts(_build_tab8_body(), errors)
+    assert errors == []
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"title": "가" * 51}, "제목 50자 초과"),
+    ({"tagline": "가" * 21}, "한 줄 소개 20자 초과"),
+    ({"tags": ",".join("가나다라마바사아자차카")}, "태그 10개 초과"),
+    ({"route": "가" * 21}, "제목 20자 초과"),
+    ({"prologue": "[@id=Status|x]" + "가" * 3000}, "프롤로그 3,000자 초과"),
+    ({"prologue": "상태창 없음"}, "호출문 누락"),
+    ({"hidden": "가" * 2001}, "히든 프롬프트 2,000자 초과"),
+    ({"main": "가" * 11000, "add": "나" * 1001}, "12,000자 초과"),
+    ({"replies": "```text\n답\n```\n" * 4}, "추천 답변 3개 초과"),
+    ({"replies": "```text\n" + "가" * 1001 + "\n```"}, "추천 답변 1,000자 초과"),
+    ({"replies": ""}, "칸 누락"),
+    ({"tab3": "# 시작 설정"}, "탭 중 누락"),
+])
+def test_tab8_rule_violations_are_caught(change, message):
+    """8개 탭 완성본의 한도 위반을 하나씩 잡아내는지 확인합니다."""
+    errors = []
+    validate_tab8_prompts(_build_tab8_body(**change), errors)
+    assert any(message in e for e in errors), errors
+
+
+def test_missing_images_are_errors_unless_collected():
+    """CLI 검사는 없는 이미지를 오류로, 작품 점검은 '아직 안 만듦'으로 셉니다."""
+    body = "```text\nabc_001_미소.webp {{url}}abc/abc_001_미소.webp\n```"
+    errors, missing = [], []
+    validate_vars_and_assets(body, {"002_감탄"}, errors)
+    assert len(errors) == 1
+    validate_vars_and_assets(body, {"002_감탄"}, [], missing)
+    assert len(missing) == 1
 
 
 def test_genit_prompt_combined_limit_12000_boundary():

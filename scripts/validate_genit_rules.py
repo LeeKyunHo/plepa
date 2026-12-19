@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import re
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 
 GENIT_PROMPT_COMBINED_LIMIT = 12000
@@ -33,6 +33,18 @@ def parse_frontmatter(text: str) -> Tuple[Dict[str, str], str]:
             k, v = line.split(":", 1)
             meta[k.strip().lower()] = v.strip().strip("\"'")
     return meta, body
+
+
+def is_finished_work(meta: Dict[str, str], body: str) -> bool:
+    """검사 대상 완성본인지 판별합니다(설계서·보고서·제작법은 제외).
+
+    탭 제목이 있으면 완성본으로 봅니다. 탭 제목이 깨졌더라도 작품(roster)을 적고 status: active로 둔 문서는
+    놓치지 않고 검사합니다.
+    """
+    if meta.get("status", "").lower() == "template":
+        return False
+    has_tabs = bool(re.search(r"^# .*\[탭 ?[0-9①-⑧]", body, re.MULTILINE))
+    return has_tabs or (bool(meta.get("roster")) and meta.get("status", "").lower() == "active")
 
 
 def compute_sha256(path: Path) -> str:
@@ -193,8 +205,16 @@ def validate_characters_section(body: str, meta: Dict[str, str], roster: str, pr
         print(f"  - {c_title}: 키워드 `{kw_b}` ({len(kws)}/5개) | 소개 ({len(intro_b)}/300자) | 프롬프트 ({len(prompt_b)}/500자)")
 
 
-def validate_vars_and_assets(body: str, valid_suffixes: Set[str], errors: List[str]) -> None:
-    """[4~5] 8대 통일 변수, 금지 장소명 및 실제 디스크 에셋 서픽스 일치를 검증합니다."""
+def validate_vars_and_assets(
+    body: str,
+    valid_suffixes: Set[str],
+    errors: List[str],
+    missing_assets: Optional[List[str]] = None,
+) -> None:
+    """[4~5] 8대 통일 변수, 금지 장소명 및 실제 디스크 에셋 서픽스 일치를 검증합니다.
+
+    missing_assets 목록을 주면 아직 없는 이미지는 오류 대신 그 목록에 담습니다.
+    """
     print("\n⚙️ [4] 8대 통일 변수, 키워드형 장소명 및 실제 에셋 정합성 검증")
     all_code_blocks = "\n".join(re.findall(r"```(?:text|markdown|jsx)?\n(.*?)```", body, re.DOTALL))
 
@@ -214,7 +234,8 @@ def validate_vars_and_assets(body: str, valid_suffixes: Set[str], errors: List[s
 
     invalid_poses = [rp for rp in sorted(referenced_poses) if valid_suffixes and rp not in valid_suffixes]
     for ip in invalid_poses:
-        errors.append(f"존재하지 않는 포즈 파일명 참조(404 위험): `{ip}`")
+        target = errors if missing_assets is None else missing_assets
+        target.append(f"존재하지 않는 포즈 파일명 참조(404 위험): `{ip}`")
 
     for url_stem in re.findall(r"\{\{url\}\}(?:[a-z]{3}/)?([^\s\n\r\t\"\'\`]+)\.webp", body):
         if "{" in url_stem or "[" in url_stem:

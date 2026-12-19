@@ -1,11 +1,10 @@
 """
 tests/test_wave5a_gui_refactor.py
-Wave 5-A(plepa_gui 정적 에셋 분리, 대형 페이지/라우터 모듈화, AST Allowlist 0건 달성) 회귀 테스트.
+Wave 5-A(plepa_gui 정적 에셋 분리, 대형 페이지/라우터 모듈화) 회귀 테스트.
 """
 
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 
 from plepa_engine.config import ROOT_DIR
@@ -21,48 +20,6 @@ from plepa_gui.pages import (
     poses,
     settings,
 )
-from tests.test_contract_guards import (
-    _FUNCTION_LINE_RATCHET_CAPS,
-    _MODULE_LINE_RATCHET_CAPS,
-)
-
-
-def test_plepa_gui_ast_caps_and_no_allowlist_entries():
-    """plepa_gui/ 하위 전 파이썬 파일 <= 350줄, 전 함수 <= 120줄, Allowlist 0건 및 run_batch 직접 호출 0건을 검증합니다."""
-    gui_root = ROOT_DIR / "plepa_gui"
-    py_files = sorted(gui_root.rglob("*.py"))
-    assert len(py_files) >= 15
-
-    over_mod = []
-    over_fn = []
-    direct_run_batch = []
-    for path in py_files:
-        src = path.read_text(encoding="utf-8")
-        lines = len(src.splitlines())
-        rel = path.relative_to(ROOT_DIR).as_posix()
-        if lines > 350:
-            over_mod.append((rel, lines))
-        tree = ast.parse(src, filename=str(path))
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                span = (node.end_lineno or node.lineno) - node.lineno + 1
-                if span > 120:
-                    over_fn.append((rel, node.name, span))
-            elif (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr == "run_batch"
-            ):
-                direct_run_batch.append((rel, node.lineno))
-
-    assert over_mod == [], f"350줄 초과 GUI 모듈 존재: {over_mod}"
-    assert over_fn == [], f"120줄 초과 GUI 함수 존재: {over_fn}"
-    assert direct_run_batch == [], f"GlobalJobManager 우회 run_batch 호출 발견: {direct_run_batch}"
-
-    gui_mod_caps = [k for k in _MODULE_LINE_RATCHET_CAPS if k.startswith("plepa_gui/")]
-    gui_fn_caps = [k for k, _ in _FUNCTION_LINE_RATCHET_CAPS if k.startswith("plepa_gui/")]
-    assert gui_mod_caps == [], f"plepa_gui 모듈 Allowlist 잔여 항목: {gui_mod_caps}"
-    assert gui_fn_caps == [], f"plepa_gui 함수 Allowlist 잔여 항목: {gui_fn_caps}"
 
 
 def test_static_gui_assets_exist_and_render_cleanly(monkeypatch):

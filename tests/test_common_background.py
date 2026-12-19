@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import unittest
 from plepa_engine.models import CharacterConfig, PoseEntry
-from plepa_engine.prompt_builder import _is_no_background, assemble_flux_prompt, assemble_sdxl_prompt
+from plepa_engine.prompt_builder import _is_no_background, assemble_sdxl_prompt
 from plepa_engine.services.background_service import default_background_service, is_no_background_preset
 
 
@@ -82,31 +82,6 @@ class TestCommonBackground(unittest.TestCase):
         self.assertIn("solid background", pos_24)
         self.assertIn("detailed background", neg_24)
         self.assertIn("outdoors, indoors, scenery", neg_24)
-
-    def test_flux_assemble_with_none_background(self):
-        """FLUX 조립 시 none 배경 선택 시 자연어 치환 및 무배경 서술 검증."""
-        pose_emotion = PoseEntry(
-            code="T00",
-            section="emotions",
-            label="평상",
-            prompt="Standing naturally with a gentle smile. Clean minimalist indoor background.",
-        )
-        pose_daily = PoseEntry(
-            code="T24",
-            section="poses",
-            label="뒤태",
-            prompt="Standing from behind looking back over shoulder in a cozy room.",
-        )
-        none_bg = self.bg_svc.get_preset("campus", key="none", engine="flux")
-
-        prompt_0, _ = assemble_flux_prompt(self.dummy_char, pose_emotion, bg_prompt=none_bg)
-        self.assertIn("pure white background", prompt_0.lower())
-        self.assertNotIn("Clean minimalist indoor background", prompt_0)
-
-        prompt_24, _ = assemble_flux_prompt(self.dummy_char, pose_daily, bg_prompt=none_bg)
-        self.assertIn("pure white minimalist background", prompt_24.lower())
-        self.assertIn("no furniture and no scenery", prompt_24.lower())
-
 
 if __name__ == "__main__":
     unittest.main()

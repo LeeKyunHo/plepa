@@ -41,6 +41,7 @@ def _characters_with_accessories():
     return found
 
 
+@pytest.mark.works
 @pytest.mark.parametrize("roster,char", _characters_with_accessories())
 def test_signature_accessory_survives_every_pose(roster, char):
     poses = default_pose_service.load_pose_db(engine="sdxl", roster=roster)

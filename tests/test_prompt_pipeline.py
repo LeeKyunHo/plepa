@@ -396,6 +396,7 @@ def test_adr101_qa_headpat_3hands_and_night_color_burn():
         assert ok is True, reason
 
 
+@pytest.mark.works
 def test_adr101_pose_db_and_events_zero_conflicts():
     """ADR-101/H2-C: sdxl_pose_database.json 및 events.json 내 prompt/prompt_female/prompt_otokonoko/negative_add 전수 계약 검증."""
     import json
@@ -412,7 +413,7 @@ def test_adr101_pose_db_and_events_zero_conflicts():
     )
     clothed_romance_codes = {"060", "064", "067", "068", "069", "070", "071", "073", "074", "076", "077"}
 
-    for path in (Path("data/sdxl_pose_database.json"), Path("projects/campus/events.json")):
+    for path in (Path("data/sdxl_pose_database.json"), *sorted(Path("projects").glob("*/events.json"))):
         data = json.loads(path.read_text(encoding="utf-8"))
         for sec, items in data.items():
             if not isinstance(items, dict):
@@ -1109,10 +1110,8 @@ def test_pose_040_active_pounce_over_viewer_pov():
 
 def test_selective_mob_shadow_h_scenes_vs_standard_h_scenes():
     """선택형 mob_shadow=True 대면·압박 H씬 10종은 모브 상안부 음영 블록을 받고, 미지정 H씬(#088)은 기존 1-BREAK를 유지한다."""
-    from plepa_engine.services.character_service import default_character_service
-
-    chl, _ = default_character_service.find_character("chl", "spy")
-    db = default_pose_service.load_pose_db(engine="sdxl", roster="spy")
+    chl = _make_female_char()
+    db = default_pose_service.load_pose_db(engine="sdxl")  # 작품과 무관한 공용 포즈 목록
 
     shadow_codes = ("081", "082", "085", "086", "107", "108", "115", "116", "118", "119")
     for code in shadow_codes:

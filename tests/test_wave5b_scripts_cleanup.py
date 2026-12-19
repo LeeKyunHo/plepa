@@ -1,11 +1,10 @@
 """
 tests/test_wave5b_scripts_cleanup.py
-Wave 5-B(scripts/ 3단 계층 정리, 운영 CLI 3종 슬림화, 전체 활성 코드 AST Allowlist 0건 달성) 검증.
+Wave 5-B(scripts/ 3단 계층 정리, 운영 CLI 3종 슬림화) 검증.
 """
 
 from __future__ import annotations
 
-import ast
 import importlib
 import importlib.util
 import subprocess
@@ -15,41 +14,6 @@ from pathlib import Path
 import plepa_engine.config as cfg
 from scripts.context_exporter.ast_extract import ast_telemetry, collect_active_modules, count_quarantined_scripts
 from scripts.context_exporter.report_builders import build_refactoring_plan
-from tests.test_contract_guards import (
-    _FUNCTION_LINE_RATCHET_CAPS,
-    _GUI_DIRECT_RUN_BATCH_ALLOWLIST,
-    _MODULE_LINE_RATCHET_CAPS,
-    _REVERSE_LAYER_ALLOWLIST,
-    _iter_active_python_files,
-)
-
-
-def test_entire_active_codebase_ast_caps_and_zero_allowlists():
-    """전체 활성 코드베이스(batch_generator, plepa_engine, plepa_gui, 활성 scripts) 전 파일 <=350L · 전 함수 <=120L 및 Allowlist 0건을 검증합니다."""
-    assert _MODULE_LINE_RATCHET_CAPS == {}
-    assert _FUNCTION_LINE_RATCHET_CAPS == {}
-    assert _REVERSE_LAYER_ALLOWLIST == set()
-    assert _GUI_DIRECT_RUN_BATCH_ALLOWLIST == set()
-
-    active_files = list(_iter_active_python_files())
-    assert len(active_files) >= 100
-
-    over_mod, over_fn = [], []
-    for p in active_files:
-        rel = p.relative_to(cfg.ROOT_DIR).as_posix()
-        src = p.read_text(encoding="utf-8-sig")
-        lc = len(src.splitlines())
-        if lc > 350:
-            over_mod.append((rel, lc))
-        tree = ast.parse(src, filename=rel)
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno is not None:
-                span = node.end_lineno - node.lineno + 1
-                if span > 120:
-                    over_fn.append((rel, node.name, span))
-
-    assert over_mod == [], f"350줄 초과 활성 모듈 존재: {over_mod}"
-    assert over_fn == [], f"120줄 초과 활성 함수 존재: {over_fn}"
 
 
 def test_operational_cli_scripts_compatibility_and_kiro_guard():
@@ -99,7 +63,7 @@ def test_moved_scripts_hierarchy_root_depth_and_deprecation_markers():
 
 
 def test_plepa_guard_and_context_exporter_wave5b_telemetry():
-    """plepa_guard.py의 scripts/archive·benchmarks 읽기 차단 및 context_exporter AST 0건 대시보드를 검증합니다."""
+    """plepa_guard.py의 scripts/archive·benchmarks 읽기 차단 및 context_exporter 코드 현황 보고를 검증합니다."""
     guard_path = cfg.ROOT_DIR / ".agents" / "hooks" / "plepa_guard.py"
     spec = importlib.util.spec_from_file_location("plepa_guard_w5b", str(guard_path))
     assert spec and spec.loader
@@ -112,8 +76,7 @@ def test_plepa_guard_and_context_exporter_wave5b_telemetry():
 
     mods = collect_active_modules()
     tel = ast_telemetry(mods)
-    assert tel["oversized_modules"] == []
-    assert tel["oversized_functions"] == []
+    assert tel["total_modules"] == len(mods) > 0
 
     q_counts = count_quarantined_scripts()
     assert q_counts["archive"] >= 3
@@ -121,6 +84,5 @@ def test_plepa_guard_and_context_exporter_wave5b_telemetry():
     assert q_counts["ml"] >= 3
 
     plan_md = build_refactoring_plan({"modules": mods})
-    assert ">350L` 0건" in plan_md
-    assert ">120L` 0건" in plan_md
+    assert "Live AST 래칫 텔레메트리" in plan_md
     assert "scripts/{archive,benchmarks,ml}" in plan_md

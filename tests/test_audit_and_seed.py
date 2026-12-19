@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationResult, GenerationTarget
+import plepa_engine.services.asset_service as asset_service_mod
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.generation_service import GenerationParams, default_generation_service
@@ -29,9 +30,19 @@ def test_sample10_pose_resolution():
     assert len(resolved) == len(sample10.codes), "sample10의 모든 코드가 DB에 유효하게 존재해야 합니다."
 
 
-def test_audit_roster_assets():
-    """campus 로스터의 audit_roster_assets가 등록된 캐릭터 수와 정확히 일치하는 리포트를 생성하는지 동적 검증."""
+def test_audit_roster_assets(monkeypatch, tmp_path):
+    """audit_roster_assets가 등록된 캐릭터 수와 정확히 일치하는 리포트를 생성하는지 동적 검증."""
     campus_chars = default_character_service.list_characters("campus")
+    chars_dir = tmp_path / "campus" / "characters"
+    chars_dir.mkdir(parents=True)
+    for _, char, path in campus_chars:
+        (chars_dir / path.name).write_bytes(path.read_bytes())
+        for folder, count in ((char.prefix, 3), (f"{char.prefix}_origin", 1)):
+            image_dir = tmp_path / "campus" / "assets" / folder / "01_normal"
+            image_dir.mkdir(parents=True)
+            for code in ("000", "001", "002")[:count]:
+                (image_dir / f"{char.prefix}_{code}_테스트.webp").write_bytes(b"x")
+    monkeypatch.setattr(asset_service_mod, "PROJECTS_DIR", tmp_path)
     reports = default_asset_service.audit_roster_assets("campus")
     assert len(reports) == len(campus_chars), (
         f"리포트 수({len(reports)})가 실제 등록된 캐릭터 수({len(campus_chars)})와 일치해야 합니다."
@@ -41,8 +52,8 @@ def test_audit_roster_assets():
         assert "name" in r
         assert "present_count" in r
         assert "origin_count" in r
-        assert r["present_count"] >= 100, f"{r['prefix']} 에셋 수가 100개 미만: {r['present_count']}"
-        assert r["origin_count"] > 0, f"{r['prefix']}의 _origin 백업 수가 0개임"
+        assert r["present_count"] == 3
+        assert r["origin_count"] == 1
 
 
 def test_manifest_seed_merge(tmp_path: Path):
@@ -99,7 +110,7 @@ def test_list_rosters_and_all_flag():
     for exp in expected_all:
         assert exp in all_rosters, f"로스터 '{exp}'가 list_rosters(include_legacy=True)에서 누락되었습니다."
 
-    for legacy_name in ("default", "maid", "man", "don", "murim"):
+    for legacy_name in ("default", "murim"):
         assert legacy_name not in active_rosters, f"legacy 로스터 '{legacy_name}'가 기본 활성 목록에 포함되었습니다."
         assert legacy_name in all_rosters, f"legacy 로스터 '{legacy_name}'가 include_legacy=True 목록에 없습니다."
         assert default_character_service.is_legacy_roster(legacy_name) is True

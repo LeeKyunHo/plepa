@@ -19,16 +19,34 @@ import pytest
 # 의상·구도 감지 모델(수백 MB)을 테스트마다 열지 않도록 끕니다. 필요한 테스트만 직접 켭니다.
 os.environ["PLEPA_TAG_QC"] = "0"
 
-from plepa_engine.config import PROJECTS_DIR
+from plepa_engine.config import PROJECTS_DIR as REAL_WORKS_DIR
 from plepa_engine.models import PoseEntry
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.pose_service import default_pose_service
 
 
+# 프로그램 점검이 보는 고정된 예시 작품. 실제 작품(projects/)을 바꾸거나 옮겨도 이 테스트들은 흔들리지 않습니다.
+SAMPLE_WORKS_DIR = ROOT_DIR / "tests" / "sample_works"
+
+
+def _use_works_dir(target: Path) -> None:
+    """불러온 모든 모듈의 PROJECTS_DIR을 target으로 바꿉니다(테스트가 직접 바꾼 값은 건드리지 않음)."""
+    for module in list(sys.modules.values()):
+        current = getattr(module, "__dict__", {}).get("PROJECTS_DIR")
+        if current != target and current in (REAL_WORKS_DIR, SAMPLE_WORKS_DIR):
+            module.PROJECTS_DIR = target
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    """작품 점검(@pytest.mark.works)만 실제 작품을 읽고, 나머지는 예시 작품으로 프로그램 동작만 확인합니다."""
+    _use_works_dir(REAL_WORKS_DIR if item.get_closest_marker("works") else SAMPLE_WORKS_DIR)
+
+
 def _snapshot_project_assets() -> Dict[str, Tuple[int, int]]:
     """projects/*/assets 하위의 모든 기존 파일 경로 -> (size, mtime_ns) 스냅샷을 수집합니다."""
     snap: Dict[str, Tuple[int, int]] = {}
-    if not PROJECTS_DIR.is_dir():
+    if not REAL_WORKS_DIR.is_dir():
         return snap
 
     def _walk_scandir(root_dir: str, prefix: str) -> None:
@@ -45,7 +63,7 @@ def _snapshot_project_assets() -> Dict[str, Tuple[int, int]]:
             pass
 
     try:
-        with os.scandir(PROJECTS_DIR) as proj_it:
+        with os.scandir(REAL_WORKS_DIR) as proj_it:
             for proj in proj_it:
                 if not proj.is_dir(follow_symlinks=False):
                     continue
@@ -89,8 +107,8 @@ def campus_sdxl_db() -> Dict[str, PoseEntry]:
 def active_rosters() -> List[str]:
     """실제 캐릭터 JSON이 존재하는 활성 로스터 목록을 동적으로 스캔."""
     rosters = []
-    if PROJECTS_DIR.is_dir():
-        for d in sorted(PROJECTS_DIR.iterdir()):
+    if REAL_WORKS_DIR.is_dir():
+        for d in sorted(REAL_WORKS_DIR.iterdir()):
             if d.is_dir() and (d / "characters").is_dir():
                 if any((d / "characters").glob("*.json")):
                     rosters.append(d.name)

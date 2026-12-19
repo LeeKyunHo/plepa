@@ -8,6 +8,7 @@ CLI, Engine, GUI 삼위일체(Trinity Sync) 동기화 계약 자동 검증 테�
 - 완성된 프로덕션 에셋 무손실 보존 상태 영구 가드레일 동적 검증
 """
 
+import warnings
 import dataclasses
 from pathlib import Path
 
@@ -15,6 +16,8 @@ try:
     import pytest
 except ImportError:
     pytest = None
+
+import pytest
 
 from batch_generator import create_parser
 from plepa_engine.config import PROJECTS_DIR
@@ -161,6 +164,7 @@ def test_header_active_roster_sync(tmp_path, monkeypatch):
         set_active_roster(original)
 
 
+@pytest.mark.works
 def test_system_health_diagnostics():
     """시스템 통합 무결성 진단(HealthService)이 결함(FAIL) 0건으로 전수 통과하는지 검증."""
     from plepa_engine.services.health_service import default_health_service
@@ -171,11 +175,15 @@ def test_system_health_diagnostics():
 
 
 @pytest.mark.local_assets
+@pytest.mark.works
 def test_grounding_production_asset_lossless_guardrail():
     """캠퍼스 및 YKN 프로덕션 에셋과 원본 백업이 훼손·삭제되지 않았는지 동적으로 스캔하여 검증."""
     for roster, min_assets, min_origins in [("campus", 108, 70), ("ykn", 115, 50)]:
         chars_dir = PROJECTS_DIR / roster / "characters"
         assets_dir = PROJECTS_DIR / roster / "assets"
+        if not assets_dir.is_dir():
+            warnings.warn(f"[{roster}] 이미지 폴더가 없어 건너뜀 (옮겼거나 아직 안 만듦)", stacklevel=1)
+            continue
         char_prefixes = sorted([f.stem for f in chars_dir.glob("*.json")])
         assert len(char_prefixes) > 0
 

@@ -1,12 +1,11 @@
 """
 tests/test_wave4b1_core_modules.py
 Wave 4-B1: 코어 4대 모듈(prompt_pipeline·comfy_client·qa_validator·precheck) 분해 후
-AST 크기 준수(<=350L/<=120L), 퍼사드 재노출, 패치 호환성 및 ADR-105/110 동등성 회귀 테스트.
+퍼사드 재노출, 패치 호환성 및 ADR-105/110 동등성 회귀 테스트.
 """
 
 from __future__ import annotations
 
-import ast
 import io
 import json
 from types import SimpleNamespace
@@ -17,12 +16,10 @@ from PIL import Image
 import plepa_engine.comfy_client as comfy_client
 import plepa_engine.prompt_pipeline as prompt_pipeline
 import plepa_engine.qa_validator as qa_validator
-from plepa_engine.config import ROOT_DIR
 from plepa_engine.models import CharacterAppearance, CharacterConfig, PoseEntry
 from plepa_engine.pipeline import SDXLPromptPipeline
 from plepa_engine.precheck import PrecheckReport, check_pose_doc_sync, run_pregeneration_check
 from plepa_engine.services.pose_service import default_pose_service
-from tests.test_contract_guards import _FUNCTION_LINE_RATCHET_CAPS, _MODULE_LINE_RATCHET_CAPS
 
 
 def _make_char(gender: str = "female", name: str = "테스트") -> CharacterConfig:
@@ -41,41 +38,6 @@ def _make_char(gender: str = "female", name: str = "테스트") -> CharacterConf
         sdxl_nude_positive=f"masterpiece, best quality BREAK {subj}, solo, short hair",
         sdxl_negative="lowres, bad anatomy",
     )
-
-
-def test_wave4b1_ast_limits_and_ratchet_removal():
-    """Wave 4-B1 대상 4개 영역의 모든 모듈<=350L, 함수<=120L 및 래칫 Allowlist 제거 검증."""
-    target_files = [
-        ROOT_DIR / "plepa_engine" / "comfy_client.py",
-        ROOT_DIR / "plepa_engine" / "comfy_transport.py",
-        ROOT_DIR / "plepa_engine" / "qa_validator.py",
-        ROOT_DIR / "plepa_engine" / "qa_checks.py",
-        ROOT_DIR / "plepa_engine" / "precheck.py",
-        ROOT_DIR / "plepa_engine" / "precheck_rules.py",
-        ROOT_DIR / "plepa_engine" / "prompt_pipeline.py",
-        *sorted((ROOT_DIR / "plepa_engine" / "pipeline").glob("*.py")),
-    ]
-    assert len(target_files) >= 16
-    for path in target_files:
-        src = path.read_text(encoding="utf-8")
-        lines = src.splitlines()
-        rel = path.relative_to(ROOT_DIR).as_posix()
-        assert len(lines) <= 350, f"{rel} 350줄 초과 ({len(lines)}L)"
-        assert rel not in _MODULE_LINE_RATCHET_CAPS, f"{rel}가 모듈 래칫에 잔류함"
-        tree = ast.parse(src, filename=rel)
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno is not None:
-                fn_len = node.end_lineno - node.lineno + 1
-                assert fn_len <= 120, f"{rel}::{node.name} 120줄 초과 ({fn_len}L)"
-
-    for old_rel in (
-        "plepa_engine/comfy_client.py",
-        "plepa_engine/precheck.py",
-        "plepa_engine/prompt_pipeline.py",
-        "plepa_engine/qa_validator.py",
-    ):
-        assert old_rel not in _MODULE_LINE_RATCHET_CAPS
-        assert not any(path_key == old_rel for path_key, _ in _FUNCTION_LINE_RATCHET_CAPS)
 
 
 def test_prompt_pipeline_facade_exports_and_adr105_110_invariants():

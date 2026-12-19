@@ -6,6 +6,8 @@ tests/test_pose_db_contracts.py
 
 import json
 from pathlib import Path
+import pytest
+
 from plepa_engine.config import PROJECTS_DIR, ROOT_DIR, SDXL_POSE_DB_PATH
 from plepa_engine.services.pose_service import SECTION_METADATA, default_pose_service
 
@@ -66,6 +68,7 @@ def test_core_pose_db_schema_contract():
     assert total_checked >= 150, f"검사된 코어 포즈 수가 비정상적으로 적습니다: {total_checked}"
 
 
+@pytest.mark.works
 def test_roster_events_schema_contract():
     """모든 로스터의 events.json이 유효한 스키마와 필수 필드를 준수하는지 동적 검증."""
     for event_file in sorted(PROJECTS_DIR.glob("*/events.json")):

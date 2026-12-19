@@ -18,6 +18,9 @@ from plepa_engine.prompt_builder import assemble_sdxl_prompt, resolve_pose_outfi
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.pose_service import default_pose_service
 
+# 실제 작품 전체의 프롬프트를 조립하므로 시간이 걸린다
+pytestmark = [pytest.mark.works, pytest.mark.slow]
+
 
 class PromptRow(NamedTuple):
     name: str

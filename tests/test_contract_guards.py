@@ -82,6 +82,15 @@ def test_ast_function_line_ratchet():
     assert not violations, "함수 줄수 래칫 위반:\n" + "\n".join(violations)
 
 
+def test_size_limits_have_no_exceptions_and_scan_is_not_empty():
+    """길이·구조 규칙은 이 파일에서만 검사합니다. 예외 목록이 늘거나 검사 대상이 비면 규칙이 무력해지므로 막습니다."""
+    assert len(list(_iter_active_python_files())) >= 100
+    assert not _MODULE_LINE_RATCHET_CAPS
+    assert not _FUNCTION_LINE_RATCHET_CAPS
+    assert not _REVERSE_LAYER_ALLOWLIST
+    assert not _GUI_DIRECT_RUN_BATCH_ALLOWLIST
+
+
 def test_architecture_layer_boundary_ratchet():
     """plepa_engine이 plepa_gui/scripts를 역방향 import하거나 legacy 모듈을 신규 import하지 않도록 차단합니다."""
     reverse_violations: List[str] = []

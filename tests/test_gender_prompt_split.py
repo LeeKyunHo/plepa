@@ -50,29 +50,6 @@ class TestGenderPromptSplit(unittest.TestCase):
         self.assertEqual(pose.get_prompt("male"), "fallback common prompt")
         self.assertEqual(pose.get_prompt(""), "female missionary position, vaginal penetration")
 
-    def test_assemble_flux_prompt_with_gender_split(self):
-        pose = PoseEntry(
-            code="N01",
-            section="h_scenes",
-            label="정상위삽입",
-            prompt="generic penetration",
-            prompt_female="female missionary position, vaginal penetration, gentle thrusting",
-            prompt_otokonoko="otokonoko missionary position, receptive anal sex, blushing boy",
-            required_outfit="nude",
-        )
-
-        # 여성 플럭스 조립 프롬프트
-        prompt_fem, nude_fem = assemble_flux_prompt(self.fem, pose)
-        self.assertTrue(nude_fem)
-        self.assertIn("female missionary position, vaginal penetration", prompt_fem)
-        self.assertNotIn("receptive anal sex", prompt_fem)
-
-        # 오토코노코 플럭스 조립 프롬프트
-        prompt_oto, nude_oto = assemble_flux_prompt(self.oto, pose)
-        self.assertTrue(nude_oto)
-        self.assertIn("otokonoko missionary position, receptive anal sex", prompt_oto)
-        self.assertNotIn("vaginal penetration", prompt_oto)
-
     def test_assemble_sdxl_prompt_with_gender_split(self):
         pose = PoseEntry(
             code="N01",

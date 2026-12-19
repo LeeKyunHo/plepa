@@ -1,12 +1,11 @@
 """
 tests/test_wave4a_censor_package.py
 Wave 4-A: plepa_engine/censor/ 서브패키지 분해 후 공개 API, Facade 패치 호환성,
-AST 크기 제약(<=350L/<=120L) 및 오프라인 합성 이미지 기준 스타일·보호·정책 동등성 회귀 테스트.
+오프라인 합성 이미지 기준 스타일·보호·정책 동등성 회귀 테스트.
 """
 
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 from unittest.mock import patch
 
@@ -19,8 +18,8 @@ from plepa_engine.censor import models as censor_models
 from plepa_engine.config import ROOT_DIR
 
 
-def test_censor_subpackage_public_api_constants_and_ast_limits():
-    """공개 API/상수 전량 재노출 및 censor/ 전 모듈 <=350L, 전 함수 <=120L 규격을 검증합니다."""
+def test_censor_subpackage_public_api_and_constants():
+    """공개 API/상수와 내부 호환 심볼이 패키지 분해 뒤에도 모두 노출되는지 검증합니다."""
     expected_public = {
         "DAILY_EXPOSURE_CODES",
         "EXEMPT_DAILY_EVENT_CODES",
@@ -87,13 +86,6 @@ def test_censor_subpackage_public_api_constants_and_ast_limits():
     pkg_dir = ROOT_DIR / "plepa_engine" / "censor"
     py_files = sorted(pkg_dir.glob("*.py"))
     assert len(py_files) >= 7
-    for p in py_files:
-        src = p.read_text(encoding="utf-8")
-        assert len(src.splitlines()) <= 350, f"{p.name} 350줄 초과"
-        tree = ast.parse(src, filename=p.name)
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno is not None:
-                assert (node.end_lineno - node.lineno + 1) <= 120, f"{p.name}::{node.name} 120줄 초과"
 
 
 def test_censor_facade_monkeypatch_and_singleton_sync(monkeypatch):

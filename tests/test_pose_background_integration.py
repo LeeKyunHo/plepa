@@ -6,6 +6,9 @@ tests/test_pose_background_integration.py
 
 import json
 from pathlib import Path
+
+import pytest
+
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.models import PoseEntry
 from plepa_engine.prompt_builder import assemble_sdxl_prompt
@@ -15,25 +18,26 @@ from plepa_engine.services.generation_service import GenerationParams, Generatio
 from plepa_engine.services.pose_background_service import default_pose_bg_service
 
 
-def test_campus_pose_background_mappings_contract():
+@pytest.mark.works
+@pytest.mark.parametrize("mapping_file", sorted(PROJECTS_DIR.glob("*/pose_background_mapping.json")), ids=lambda p: p.parent.name)
+def test_pose_background_mappings_contract(mapping_file):
     """
-    캠퍼스 로스터의 pose_background_mapping.json에 정의된 모든 매핑이
+    작품별 pose_background_mapping.json에 정의된 모든 매핑이
     서비스 조회 결과와 1:1로 일치하고, 매핑된 모든 배경 키가 background.json에 실존하는지 동적 계약 검증.
     """
-    mapping_file = PROJECTS_DIR / "campus" / "pose_background_mapping.json"
-    assert mapping_file.is_file(), "projects/campus/pose_background_mapping.json 파일이 존재해야 합니다."
+    roster = mapping_file.parent.name
 
     with open(mapping_file, "r", encoding="utf-8") as f:
         raw_data = json.load(f)
 
     mappings = raw_data.get("pose_mappings") or raw_data.get("mappings") or raw_data
-    valid_bg_presets = default_background_service.get_backgrounds("campus", engine="sdxl")
+    valid_bg_presets = default_background_service.get_backgrounds(roster, engine="sdxl")
 
     checked = 0
     for code, expected_bg_key in mappings.items():
         if code.startswith("_") or not isinstance(expected_bg_key, str):
             continue
-        actual_bg_key = default_pose_bg_service.get_background_for_pose("campus", code)
+        actual_bg_key = default_pose_bg_service.get_background_for_pose(roster, code)
         assert actual_bg_key == expected_bg_key, (
             f"포즈 {code}의 배경 매핑 불일치: 기대={expected_bg_key}, 실제={actual_bg_key}"
         )

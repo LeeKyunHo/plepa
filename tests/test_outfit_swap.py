@@ -6,7 +6,6 @@ tests.test_outfit_swap
 from plepa_engine.models import CharacterAppearance, CharacterConfig, LoraConfig, PoseEntry
 from plepa_engine.prompt_builder import (
     DEFAULT_THEME_OUTFITS,
-    assemble_flux_prompt,
     assemble_sdxl_prompt,
     get_character_outfit_prompt,
     resolve_pose_outfit_slot,
@@ -112,21 +111,3 @@ def test_sdxl_outfit_swapping_custom_character_outfit():
     assert "side-tie bottoms" in pos
 
 
-def test_flux_outfit_swapping():
-    """FLUX 서술형 자연어 프롬프트 조립 시 다이내믹 의상 스왑 검증."""
-    char = create_sample_character(custom_outfits={
-        "swimsuit": "a stunning luxury gold bikini"
-    })
-
-    # 1. 기본 포즈 ➔ 기본 교복
-    p_def = PoseEntry(code="000", section="emotions", label="평상", prompt="A girl standing gracefully.")
-    flux_pos_def, nude_def = assemble_flux_prompt(char, p_def)
-    assert not nude_def
-    assert "navy blue blazer" in flux_pos_def
-
-    # 2. 수영복 포즈 ➔ 맞춤 골드 비키니
-    p_swim = PoseEntry(code="D01", section="swimsuit", label="비치", prompt="A girl enjoying the sunny beach.")
-    flux_pos_swim, nude_swim = assemble_flux_prompt(char, p_swim)
-    assert not nude_swim
-    assert "navy blue blazer" not in flux_pos_swim
-    assert "a stunning luxury gold bikini" in flux_pos_swim

@@ -467,6 +467,7 @@ def test_custom_yolo_seg_priority_and_train_dry_run(tmp_path, monkeypatch):
     assert out_weights.read_bytes() == b"trained_best_weights"
 
 
+@pytest.mark.slow
 def test_extract_yolo_seg_polygons_from_diff(tmp_path):
     """원본·검열본 픽셀 차분 기반 YOLO-seg 폴리곤 추출 및 빈 ground_truth 안전 종료를 검증합니다."""
     from scripts.ml.extract_censor_seg_dataset import build_yolo_seg_dataset, extract_yolo_seg_polygons_from_diff, main
