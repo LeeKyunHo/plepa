@@ -23,6 +23,13 @@
     .\.venv\Scripts\python.exe -m plepa_gui.app
     ➔ 접속: http://localhost:8080 (/gallery, /generate, /mobile, /settings 등)
 
+  • 웹에서 배치 생성할 때:
+    ➔ 시작 전에 확인 창이 장수와 예상 시간을 보여 줍니다. [시작]을 눌러야 생성됩니다.
+    ➔ 중단: 대기 중인 작업이 있으면 [이 작업만] / [전부 중단]을 고릅니다.
+    ➔ GUI가 꺼지거나 ComfyUI가 멈추면 남은 작업이 저장됩니다.
+      상단의 [⏸ 남은 작업 N건]을 눌러 [이어 하기]를 선택하세요 (만든 이미지는 건너뜀).
+    ➔ 갤러리의 "대상 아님"은 그 캐릭터에게 쓰지 않는 포즈, "미생성"은 아직 안 만든 포즈입니다.
+
   • 원격 모바일 뷰어 + Cloudflare Quick Tunnel + 토큰 인증 자동 기동:
     .\.venv\Scripts\python.exe scripts/start_remote.py
     ➔ 출력된 [Mobile Link] (https://*.trycloudflare.com/mobile?token=...) 클릭
@@ -44,6 +51,10 @@
     .\.venv\Scripts\python.exe batch_generator.py -r campus --audit
     .\.venv\Scripts\python.exe scripts/audit_asset_alignment.py --roster campus
     .\.venv\Scripts\python.exe scripts/audit_sector_assets.py --roster campus
+
+  • 빠른 점검(평소, 약 1분) / 작품 점검(작품·문서를 고친 뒤, 약 1분):
+    .\.venv\Scripts\python.exe -m pytest -q -m "not works and not slow"
+    .\.venv\Scripts\python.exe -m pytest -q -m works
 
   • 전체 회귀·계약 테스트 및 Gemini 노트북 스냅샷 갱신:
     .\.venv\Scripts\python.exe -m pytest -q

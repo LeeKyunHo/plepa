@@ -31,7 +31,13 @@ cd C:\Users\rbsgh\plepa
 
 ### 2.1 작업 전·후 무결성 Gate (오프라인 필수 검증)
 ```powershell
-# 1. 전체 단위·계약 테스트 (로컬 에셋 무변경 세션 가드 + AST 래칫 포함)
+# 1-a. 빠른 점검 (평소): 예시 작품(tests/sample_works)으로 프로그램 동작만 확인
+.\.venv\Scripts\python.exe -m pytest -q -m "not works and not slow"
+
+# 1-b. 작품 점검 (작품·완성본 문서를 고친 뒤): 실제 projects/·docs/genit 데이터 확인. 없는 이미지는 경고로만 표시
+.\.venv\Scripts\python.exe -m pytest -q -m works
+
+# 1-c. 전체 점검 (커밋 전·큰 변경 뒤): 위 둘 + 오래 걸리는 테스트. 로컬 에셋 무변경 가드 포함
 .\.venv\Scripts\python.exe -m pytest -q
 
 # 2. 주요 활성 로스터 7단계 사전 점검 (착의/누드/테마/배경/POSE_MAPPING.md 동기화)
@@ -39,7 +45,7 @@ cd C:\Users\rbsgh\plepa
 .\.venv\Scripts\python.exe -m plepa_engine.precheck -r oto
 .\.venv\Scripts\python.exe -m plepa_engine.precheck -r spy
 
-# 3. Gen-IT v2.2 완성본 무결성 검증
+# 3. Gen-IT 완성본(5탭·8탭) 무결성 검증 (설계서·보고서는 자동 제외, 없는 이미지는 오류)
 .\.venv\Scripts\python.exe scripts/validate_genit_work.py --force
 ```
 
@@ -92,6 +98,8 @@ cd C:\Users\rbsgh\plepa
 | :--- | :--- | :--- |
 | **`WinError 32` / 탐색기 파일 잠금** | Windows COM Surrogate(`dllhost.exe`)의 WebP 썸네일 점유 | `taskkill /f /im dllhost.exe` |
 | **포트 `8080` 또는 `8085` 충돌** | 백그라운드 웹 서버/터널 프로세스 잔존 | `Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue \| ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }` |
+| **상단에 `⏸ 남은 작업 N건` 표시** | GUI가 도중에 꺼졌거나 ComfyUI 응답 없음·연속 실패로 일시정지 | ComfyUI를 켠 뒤 배지를 눌러 **이어 하기** (이미 만든 이미지는 건너뜀). 기록 파일은 `.plepa_state/job_queue.json` |
+| **이미지가 있는데 누락·미생성으로 표시** | 팩 작품에서 번호는 같고 포즈 이름이 다른 옛 이미지 | 정상 동작. 현재 팩 포즈로 새로 생성하면 되고 옛 파일은 지워지지 않음 |
 | **원격 `/mobile` 401/403 오류** | `PLEPA_MOBILE_TOKEN` 누락 또는 잘못된 Referer/Origin | `scripts/start_remote.py` 콘솔에 출력된 `?token=...` 전체 하이퍼링크로 재접속 |
 | **검열 과다/누락 (P2.5 동결 이후)** | `ADR-99` 기준 임계치 동결 정책(예외 케이스) | 웹 `/gallery`·`/mobile`의 **`✏️ 터치 덧칠`**(0.5초 마스킹/지우개) 또는 **`🔄 원본`** 복원 사용 (임계치 임의 튜닝 금지) |
 | **모브 남캐 눈/얼굴 노출 또는 헤어 이염** | `mob_tier 1/3` 또는 `events.json` 포즈 자체 음영/차단 누락 | [`캐릭터_포즈_제작_규칙.md`](캐릭터_포즈_제작_규칙.md)의 뒤통수·상안부 그림자 음영 3종 세트 직접 명기 (`bald`/`faceless`/앞머리 가림 금지) |
