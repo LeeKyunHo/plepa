@@ -24,6 +24,8 @@ TAG_QC_ENV = "PLEPA_TAG_QC"  # "0"이면 의상·구도 검사를 끕니다.
 
 ABSENT_BELOW = 0.10   # 기대한 태그가 모두 이 값보다 낮으면 '안 보임'
 PRESENT_ABOVE = 0.50  # 반대 태그가 이 값 이상이면 '다른 것이 보임'
+COLOR_OTHER_ABOVE = 0.35  # 다른 색 태그가 이 값 이상이고 기대색이 안 보이면 '색이 다름'
+_NEAR_BLACK = ("grey", "blue")  # 짙은 회색·네이비는 검정과 헷갈리므로 PRESENT_ABOVE 기준을 그대로 씁니다.
 FRAME_ABOVE = 0.35    # 화면에 하반신·발이 들어왔다고 볼 기준
 UNDER_DRESS_ABOVE = 0.40  # 드레스 아래로 바지가 보인다고 볼 기준
 GAZE_BELOW = 0.30     # 정면 시선이 이보다 낮고 다른 시선이 뚜렷할 때만 경고
@@ -55,7 +57,7 @@ GARMENTS: Tuple[Garment, ...] = (
     Garment("후드티", r"\bhoodie\b", ("hoodie", "hood"), "upper", "hoodie"),
     Garment("니트", r"\b(sweater|turtleneck|knit top|knitwear)\b", ("sweater", "turtleneck", "turtleneck_sweater", "ribbed_sweater", "ribbed_shirt"), "upper", "sweater"),
     Garment("셔츠·블라우스", r"\b(shirt|blouse)\b", ("shirt", "collared_shirt", "dress_shirt", "blouse", "white_shirt"), "upper", "shirt"),
-    Garment("넥타이", r"\b(necktie|tie)\b", ("necktie",), "upper", "necktie"),
+    Garment("넥타이", r"\b(necktie|(?<!hair )tie)\b", ("necktie",), "upper", "necktie"),
     Garment("치마", r"\b(skirt|miniskirt)\b", _SKIRTS, "lower", "skirt"),
     Garment("반바지", r"\bshorts\b", ("shorts", "short_shorts", "denim_shorts"), "lower", "shorts"),
     Garment("바지", r"\b(pants|jeans|trousers|slacks)\b", ("pants", "jeans"), "lower", "pants"),
@@ -66,7 +68,7 @@ GARMENTS: Tuple[Garment, ...] = (
 _COLORS: Dict[str, str] = {
     "white": "white", "snow-white": "white", "ivory": "white", "black": "black", "red": "red", "crimson": "red",
     "blue": "blue", "navy": "blue", "green": "green", "pink": "pink", "purple": "purple", "brown": "brown",
-    "grey": "grey", "gray": "grey", "yellow": "yellow",
+    "grey": "grey", "gray": "grey", "yellow": "yellow", "olive": "green", "beige": "brown",
 }
 _COLOR_KO = {
     "white": "흰색", "black": "검은색", "red": "빨간색", "blue": "파란색", "green": "초록색", "pink": "분홍색",
@@ -177,9 +179,15 @@ def _garment_warnings(tags: Dict[str, float], phrases: List[str]) -> List[str]:
         other, score = max(
             ((c, tags.get(f"{c}_{garment.color_noun}", 0.0)) for c in _COLOR_KO if c != color), key=lambda x: x[1],
         )
-        if wanted < ABSENT_BELOW and score >= PRESENT_ABOVE:
+        limit = PRESENT_ABOVE if color in _NEAR_BLACK and other == "black" else COLOR_OTHER_ABOVE
+        if wanted < ABSENT_BELOW and score >= limit:
             warnings.append(f"의상: {garment.label} 색이 {_COLOR_KO[color]}이 아니라 {_COLOR_KO[other]}으로 보임")
     return warnings
+
+
+def color_mismatches(warnings: Optional[List[str]]) -> List[str]:
+    """경고 중 옷 색이 설정과 다른 것만 고릅니다 (자동 재생성 대상)."""
+    return [w for w in warnings or [] if w.startswith("의상: ") and " 색이 " in w]
 
 
 def _pose_warnings(tags: Dict[str, float], phrases: List[str]) -> List[str]:

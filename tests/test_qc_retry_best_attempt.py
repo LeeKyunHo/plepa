@@ -119,3 +119,28 @@ def test_passing_attempt_stops_loop_and_cleans_temp(tmp_path):
     assert len(client.seeds) == 2
     assert _pixel(item.out_path) == _COLORS[1]
     assert not best_attempt_path(item.out_path).exists()
+
+
+def _run_colors(tmp_path: Path, monkeypatch, per_attempt: List[List[str]]):
+    from plepa_engine.services.generation import qc_runner
+
+    item, client, calls = _make_item(tmp_path), _FakeClient(), iter(per_attempt)
+    monkeypatch.setattr(qc_runner, "_collect_tag_warnings", lambda *_a, **_k: next(calls, per_attempt[-1]))
+    params = SimpleNamespace(auto_qc=True, max_retries=3, prompt_alert_threshold=9, strict_censor_qc=False, censor_targets="")
+    result = execute_comfy_with_qc(
+        client=client, item=item, char=SimpleNamespace(prefix="t", gender="female"), params=params,
+        validate_fn=lambda **_k: (True, None, {}), quiet=True,
+    )
+    return result, client
+
+
+def test_color_mismatch_rerolls_until_color_matches(tmp_path, monkeypatch):
+    wrong = ["의상: 가디건 색이 초록색이 아니라 빨간색으로 보임"]
+    result, client = _run_colors(tmp_path, monkeypatch, [wrong, []])
+    assert len(client.seeds) == 2 and result.qc_passed is True and result.qc_warnings == []
+
+
+def test_color_mismatch_stops_after_limit_and_stays_a_warning(tmp_path, monkeypatch):
+    wrong = ["의상: 가디건 색이 초록색이 아니라 빨간색으로 보임"]
+    result, client = _run_colors(tmp_path, monkeypatch, [wrong])
+    assert len(client.seeds) == 3 and result.qc_passed is True and result.qc_warnings == wrong

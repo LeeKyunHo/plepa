@@ -25,6 +25,8 @@ BASE_NEG = (
     "(smartphone, modern car, glass skyscraper, led sign:1.2)"
 )
 NO_WEAPON_NEG = BASE_NEG + ", (holding gun, holding weapon, knife:1.2)"
+# 누운 자세 포즈가 앉은 자세로 그려지는 것을 막는 부정 태그 (335, 374)
+LYING_NEG = "(sitting, kneeling, standing, upright torso:1.2)"
 PROP_NEG = "(from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)"
 MALE_SHADOW_POS = (
     "back of dark-haired male head facing viewer, male head turned away from camera, "
@@ -118,7 +120,7 @@ def build_meta() -> Dict[str, Any]:
             "landscape": [1216, 832],
         },
         "backgrounds": {
-            "lounge_night": "1960s luxury salon lounge interior at night, dark wood panels, deep velvet curtains, brass wall lamps, soft warm light",
+            "lounge_night": "1960s luxury cocktail lounge interior at night, dark walnut panel walls, dark leather lounge sofas and distant bar shelves in background, brass wall lamps, softly blurred background, dim warm lamplight",
             "rain_street": "1960s European port city back street at night, wet cobblestone, brick buildings, glowing vintage street lamps, light mist, natural colors",
             "safehouse_room": "cozy 1960s apartment bedroom and study, old wooden desk, warm desk lamp, bookshelf, curtained window, bed with cream linen, soft warm light",
             "safehouse_bath": "1960s vintage tiled bathroom interior, porcelain clawfoot bathtub with warm steaming water, brass faucets, soft warm wall lamp, light steam",
@@ -157,16 +159,16 @@ def build_common_90() -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
         ("014", "자신감", "허", "one hand on hip, confident smile, direct gaze at viewer"),
         ("015", "웃음", "허", "laughing warmly, eyes happily narrowed, relaxed posture"),
         ("016", "냉소", "상", "cold smile without warmth in eyes, detached gaze"),
-        ("017", "시선_유혹", "허", "looking back over shoulder, long lingering alluring gaze, slightly parted lips"),
+        ("017", "시선_유혹", "허", "(from behind, looking back:1.15), back turned to viewer, face turned over shoulder, long lingering alluring gaze, slightly parted lips"),
         ("018", "속삭임", "상", "leaning slightly forward, hand gently near mouth, whispering secretive expression"),
         ("019", "바_대기", "허", "leaning elbow casually on wooden bar counter, empty hands, relaxed gaze", "red_lantern"),
         ("020", "손님_맞이_인사", "허", "slight graceful bow, one hand extended warmly welcoming, gentle smile"),
         ("021", "엿듣기", "허", "leaning ear lightly near wall, glancing sideways alertly, hushed expression"),
-        ("022", "쪽지_건네기", "허", "holding a small folded paper note between fingers, subtle discreet smile"),
+        ("022", "쪽지_건네기", "허", "(holding small white paper note:1.1), subtle discreet smile"),
         ("023", "돌아보기", "허", "mid-stride turning head over shoulder, quiet mysterious gaze"),
         ("024", "벽에_기대_관찰", "전", "leaning one shoulder casually against wood-paneled wall, observing room calmly"),
         ("025", "계단_내려오기", "전", "descending ornate wooden staircase, one hand resting on railing, poised look"),
-        ("026", "장갑_벗기", "허", "gently pulling off glove from fingertips with teeth or other hand, composed gaze"),
+        ("026", "손목_매만지기", "허", "lightly touching own wrist with other hand, composed gaze"),
         ("027", "춤_신청", "허", "gracefully extending one hand forward toward viewer, inviting warm smile"),
         ("028", "다리_꼬고_앉기", "전(좌)", "sitting on velvet armchair with legs crossed, leaning back gracefully, poised gaze"),
         ("029", "눈물_참는_미소", "상", "bittersweet smile holding back tears, glistening moist eyes"),
@@ -174,13 +176,13 @@ def build_common_90() -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     ]
     field_specs = [
         ("101", "기준컷_전신", "전", "looking at viewer, serious composed expression, confident posture"),
-        ("102", "브리핑", "허", "holding folded dossier papers, gesturing calmly while explaining", "bureau_command"),
+        ("102", "브리핑", "허", "(holding sheet of paper in one hand:1.1), calm explaining expression", "bureau_command"),
         ("103", "출발_깃_세우기", "허", "adjusting coat collar with one hand, determined forward gaze"),
         ("104", "모퉁이_경계", "허", "pressed back against brick corner wall, peeking cautiously sideways"),
         ("105", "숨죽임", "상", "pressing hand gently over mouth, holding breath, alert wide eyes"),
         ("106", "단서_발견_쪼그려앉기", "전(좌)", "crouching low examining cobblestone ground closely, focused gaze"),
-        ("107", "손전등_서류_열람", "허", "holding vintage flashlight illuminating paper file, focused expression", "evidence_room"),
-        ("108", "무전_교신", "허", "holding compact vintage radio handset to ear, speaking quietly, vigilant eyes"),
+        ("107", "서류_열람", "허", "(reading sheet of paper held in both hands:1.1), focused expression", "evidence_room"),
+        ("108", "귀_기울여_집중", "허", "(hand to own ear, listening gesture:1.2), vigilant eyes"),
         ("109", "미행_확인", "허", "walking briskly, glancing sharply back over shoulder into mist"),
         ("110", "달리기", "허", "running forward urgently, coat fluttering in motion, determined face"),
         ("111", "자물쇠_따기", "허", "leaning close beside wooden door handle, concentrating intently with one hand"),
@@ -192,14 +194,14 @@ def build_common_90() -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
         ("117", "부축_팔_내밀기", "허", "reaching arm out forward toward viewer to support someone, worried gaze"),
         ("118", "구출_손_내밀기", "허", "reaching hand downward earnestly to pull viewer up, reassuring intense gaze", "warehouse_basement"),
         ("119", "승리_안도", "허", "brushing damp hair back from forehead, relieved confident smile"),
-        ("120", "빗속_회수", "허", "holding small envelope tucked securely inside coat in light mist, guarded relief"),
+        ("120", "빗속_회수", "허", "(holding white envelope against chest:1.1), light mist, guarded relief"),
         ("121", "전술_결의", "상", "lips pressed firmly, determined focused eyes staring forward"),
-        ("122", "지도_짚기", "허", "leaning slightly pointing finger at folded paper map, analytical expression", "bureau_command"),
+        ("122", "탁자_짚고_분석", "허", "one hand resting on table, leaning slightly forward, analytical expression", "bureau_command"),
         ("123", "멈춰_손신호", "허", "raising flat palm forward in silent halt signal, sharp watchful eyes"),
-        ("124", "권총_로우레디", "허", "holding vintage pistol lowered at side in ready stance, intense cautious gaze", "foggy_dock"),
+        ("124", "몸_낮춰_경계", "허", "(leaning forward, fighting stance:1.15), clenched fists, intense cautious gaze", "foggy_dock"),
         ("125", "코트_안_손", "허", "one hand tucked discreetly inside coat jacket, cool intimidating glare"),
         ("126", "탈출_숨고르기", "상", "leaning slightly forward catching breath, faint sweat on cheek, alert eyes"),
-        ("127", "블라인드_틈_감시", "허", "parting venetian blind slats with fingers, peeking cautiously outside", "safehouse_room"),
+        ("127", "창가_밖_살피기", "허", "standing beside window, looking cautiously outside, sideways glance", "safehouse_room"),
         ("128", "손_반쯤_들고_침착", "허", "hands raised calmly to shoulder height, sharp calculating eyes"),
         ("129", "기진맥진_기대앉기", "전(좌)", "sitting slumped against wooden crate, head tilted back exhausted, eyes half-closed", "warehouse_basement"),
         ("130", "비_맞으며_올려다봄", "허", "looking up softly toward night sky under light mist, quiet contemplative face"),
@@ -218,13 +220,13 @@ def build_common_90() -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
         ("211", "장난", "허", "playful small wink, sticking tongue out slightly, teasing smile"),
         ("212", "질투_볼부풀림", "상", "pouting cheeks lightly, side-eye glare, cute annoyed expression"),
         ("213", "침대_걸터앉기", "전(좌)", "sitting gracefully on edge of bed, hands resting on knees, soft warm gaze"),
-        ("214", "샤워후_머리말리기", "허", "slightly damp hair, dabbing hair with soft white towel, relaxed gentle smile", "safehouse_bath"),
+        ("214", "젖은머리_쓸어넘기기", "허", "slightly damp hair, running one hand through hair, relaxed gentle smile", "safehouse_bath"),
         ("215", "기대감", "허", "hands loosely clasped together near chin, sparkling hopeful eyes, bright smile"),
         ("216", "머그잔_두손", "허", "holding warm ceramic mug with both hands, soft rising steam, gentle morning smile"),
         ("217", "창가_빗소리", "허", "leaning lightly against curtained window frame looking out at rain, quiet mood"),
         ("218", "소파_무릎안기", "전(좌)", "sitting curled on vintage armchair hugging knees gently, vulnerable soft gaze"),
-        ("219", "앞치마_매기", "허", "tying ribbon strings of simple cloth apron at waist, domestic warm smile"),
-        ("220", "신문_읽기", "허", "holding folded vintage newspaper reading calmly, focused expression"),
+        ("219", "소매_걷기", "허", "rolling up one sleeve with other hand, domestic warm smile"),
+        ("220", "턱_괴고_아침", "상", "seated at table, chin resting on one hand, calm relaxed morning expression"),
         ("221", "붕대_감은_팔", "허", "clean white bandage wrapped neatly around forearm, reassuring faint smile"),
         ("222", "옆자리_툭툭", "전(좌)", "sitting on edge of bed tapping spot beside her invitingly, gentle smile"),
         ("223", "소파_잠듦", "전(좌)", "sleeping peacefully curled on vintage sofa under soft knit blanket"),
@@ -232,8 +234,8 @@ def build_common_90() -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
         ("225", "토라짐", "허", "arms crossed looking stubbornly sideways, faint blush, pouting"),
         ("226", "고개숙여_감사", "허", "bowing head slightly with sincere grateful smile, soft eyes"),
         ("227", "망설임", "상", "lips parted about to speak, eyes hesitating downward, nervous blush"),
-        ("228", "수화기_통화", "허", "holding vintage rotary telephone receiver resting against ear, quiet attentive look"),
-        ("229", "레코드_틀기", "허", "placing black vinyl record gently onto wooden turntable, calm relaxed smile"),
+        ("228", "고개_기울여_경청", "허", "head tilted slightly, one hand near ear, quiet attentive look"),
+        ("229", "눈감고_음악감상", "허", "eyes closed, head tilted slightly, listening to music, calm relaxed smile"),
         ("230", "웃음_터짐", "허", "laughing brightly holding stomach lightly, joyful radiant eyes"),
     ]
 
@@ -247,7 +249,7 @@ def build_common_90() -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     for row in field_specs:
         code, lbl, shot, body = row[:4]
         bg = row[4] if len(row) > 4 else "rain_street"
-        neg = (BASE_NEG + ", " + PROP_NEG) if code == "124" else (NO_WEAPON_NEG + ", " + PROP_NEG)
+        neg = NO_WEAPON_NEG + ", " + PROP_NEG
         field[code] = make_pose(lbl, "작전복_공용", f"{shot_tag(shot)}, {body}", "field", bg, neg=neg)
 
     safe = {}
@@ -262,14 +264,14 @@ def build_common_90() -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
 def build_exclusive() -> Dict[str, Any]:
     data = {
         "dom": (401, [
-            ("텅빈_금고_앞", "cover", "허", "lounge_night", "standing before open empty iron wall safe, tense narrowed eyes"),
-            ("옛사진_내려다봄", "safehouse", "상", "safehouse_room", "looking down softly at small faded photograph held in hand, wistful eyes"),
+            ("텅빈_금고_앞", "cover", "허", "lounge_night", "open empty iron safe in background, tense narrowed eyes"),
+            ("옛사진_내려다봄", "safehouse", "상", "safehouse_room", "(holding small photograph in one hand:1.1), looking down softly, wistful eyes"),
             ("난간에서_홀_내려다봄", "cover", "전", "lounge_night", "standing at wooden balcony railing overlooking dim lounge hall, commanding calm gaze"),
-            ("계약서_촛불에_태움", "cover", "허", "lounge_night", "holding corner of paper contract near warm candle flame, resolute smirk"),
-            ("서류_밀어주기_마담석", "cover", "무릎 위(좌)", "lounge_night", "seated gracefully pushing folded dossier forward across table, poised gaze"),
+            ("계약서_촛불에_태움", "cover", "허", "lounge_night", "(holding sheet of paper in one hand:1.1), lit candle on table, resolute smirk"),
+            ("턱_괴고_응시_마담석", "cover", "무릎 위(좌)", "lounge_night", "seated gracefully at table, chin resting on one hand, poised gaze"),
             ("휴전테이블_맞은편", "field", "허", "red_lantern", "leaning slightly over dark wooden table, intense guarded negotiation gaze"),
             ("문닫힌_홀에_홀로", "safehouse", "전", "lounge_night", "standing alone in quiet closed lounge hall under dim wall lamp, contemplative"),
-            ("시가렛홀더_창가", "cover", "허", "lounge_night", "holding sleek black vintage cigarette holder near window unlit, cool glamorous look"),
+            ("창가_기대_응시", "cover", "허", "lounge_night", "leaning lightly against window frame, arms loosely folded, cool glamorous look"),
         ]),
         "chl": (411, [
             ("회색신사를_알아봄", "field", "허", "foggy_dock", "frozen in recognition, sharp wide eyes staring into harbor mist, tense"),
@@ -278,52 +280,52 @@ def build_exclusive() -> Dict[str, Any]:
             ("칭찬에_시선피함", "cover", "상", "lounge_night", "blushing faintly looking away sharply, flustered stoic expression"),
             ("구출후_어깨에_기댐_단독", "safehouse", "상", "safehouse_room", "leaning head softly toward frame edge resting quietly, moist eyes, relieved"),
             ("빗속골목_등돌림", "field", "허", "rain_street", "standing turned half away in misty alley glancing back coldly"),
-            ("권총_손질", "safehouse", "무릎 위(좌)", "safehouse_room", "seated wiping vintage pistol calmly with soft cloth, focused quiet gaze"),
+            ("앉아서_손목풀기", "safehouse", "무릎 위(좌)", "safehouse_room", "seated rubbing own wrist lightly, focused quiet gaze"),
             ("무표정_작은미소", "cover", "상", "lounge_night", "tiny rare gentle smile softening cool expression, looking at viewer"),
         ]),
         "evl": (421, [
-            ("시약병_빛에_비춤", "field", "허", "supplier_shop", "holding small glass reagent vial up toward warm lamp, curious delicate smile"),
+            ("턱에_손_호기심", "field", "허", "supplier_shop", "one finger resting on chin, head tilted, curious delicate smile"),
             ("쓰러진손님_맥짚기", "cover", "허", "embassy_lounge", "kneeling slightly checking pulse seriously, focused worried gaze"),
-            ("납품장부_보고_질림", "field", "허", "supplier_shop", "holding open ledger notebook, eyes wide in shocked disbelief, pale blush"),
+            ("납품장부_보고_질림", "field", "허", "supplier_shop", "(holding open notebook:1.1), eyes wide in shocked disbelief, pale blush"),
             ("장갑끼며_미소", "cover", "허", "lounge_night", "adjusting delicate glove smoothly, sweet teasing doll-like smile"),
             ("자책하며_웅크림", "safehouse", "전(좌)", "safehouse_room", "seated hugging knees softly, downcast guilty eyes, drooping shoulders"),
             ("해독성공_안도", "field", "상", "embassy_lounge", "pressing hand lightly to chest, exhaling relieved gentle smile"),
-            ("붕대감아주는_손짓", "safehouse", "허", "safehouse_room", "holding clean white rolled bandage delicately toward viewer, caring smile"),
-            ("노트에_처방_기록", "field", "허", "supplier_shop", "writing carefully in small leather notebook with fountain pen, serene focus"),
+            ("치료_손내밀기", "safehouse", "허", "safehouse_room", "extending one open hand gently toward viewer, caring smile"),
+            ("생각에_잠김", "field", "허", "supplier_shop", "head lowered slightly, one hand near chin in thought, serene focus"),
         ]),
         "kzk": (431, [
-            ("밀수통로_손전등", "field", "전", "smuggle_tunnel", "walking down damp brick steps shining vintage flashlight ahead, alert"),
-            ("금고다이얼_돌리기", "field", "허", "smuggle_tunnel", "kneeling beside old metal safe turning dial carefully, intense focus"),
-            ("옛인식표_쥐기", "safehouse", "상", "safehouse_room", "holding small metal tag quietly against chest, somber nostalgic gaze"),
-            ("말없이_커피내밈", "safehouse", "허", "safehouse_room", "quietly extending warm porcelain coffee cup toward viewer, calm gentle eyes"),
+            ("밀수통로_계단_내려가기", "field", "전", "smuggle_tunnel", "walking down damp brick steps, one hand touching brick wall, alert"),
+            ("굴_안_집중", "field", "허", "smuggle_tunnel", "standing still, one hand near chin, intense focused expression"),
+            ("가슴앞_주먹쥐기", "safehouse", "상", "safehouse_room", "one closed fist held quietly against chest, somber nostalgic gaze"),
+            ("말없이_손내밈", "safehouse", "허", "safehouse_room", "quietly extending one open palm toward viewer, calm gentle eyes"),
             ("사라와_마주쳐_굳음", "field", "허", "rain_street", "stopping abruptly in shock, quiet guarded stare, tense shoulders"),
-            ("왕진가방_열기", "field", "허", "safehouse_room", "resting hand on open vintage leather medical bag, composed reassuring look"),
-            ("바_정리_뒷모습", "cover", "허", "red_lantern", "seen from angled rear straightening bottles neatly on bar shelf, calm"),
+            ("가슴에_손_안심", "field", "허", "safehouse_room", "one hand resting on own chest, composed reassuring look"),
+            ("바에서_돌아보기", "cover", "허", "red_lantern", "standing at bar counter, looking back over shoulder, calm"),
             ("처음_웃음", "safehouse", "상", "safehouse_room", "rare soft genuine smile warming composed face, gentle eye contact"),
         ]),
         "vic": (441, [
-            ("지휘실_창가_명령서", "field", "허", "bureau_command", "standing by tall office window holding official sealed order paper, stern gaze"),
-            ("상관이름_보고_서류구김", "field", "허", "bureau_command", "gripping paper document tightly until wrinkled, jaw clenched, betrayed eyes"),
-            ("봉인도장_망설임", "field", "상", "bureau_command", "holding brass wax seal stamp hovering hesitantly above envelope, conflicted"),
+            ("지휘실_창가_명령서", "field", "허", "bureau_command", "(holding sheet of paper in one hand:1.1), tall office window, stern gaze"),
+            ("배신감_주먹", "field", "허", "bureau_command", "(clenched fist at side:1.1), jaw clenched, turned slightly away, betrayed eyes"),
+            ("봉인봉투_망설임", "field", "상", "bureau_command", "(holding white envelope with red wax seal:1.1), conflicted hesitant expression"),
             ("연회장갑_정돈", "cover", "허", "embassy_lounge", "straightening refined glove cuff gracefully, cool dignified composure"),
-            ("지휘테이블_브리핑", "field", "허", "bureau_command", "resting hands firmly on map table, commanding decisive gaze"),
+            ("지휘테이블_짚기", "field", "허", "bureau_command", "both hands resting firmly on empty table, commanding decisive gaze"),
             ("넥타이풀고_소파", "safehouse", "전(좌)", "safehouse_room", "seated relaxed on sofa leaning head back gently, tired relieved smile"),
             ("휴전테이블_맞은편", "field", "허", "red_lantern", "seated upright across negotiation table, unyielding sharp gaze"),
             ("창가_혼자_밤", "safehouse", "허", "safehouse_room", "standing alone beside night window in quiet reflection, soft moonlight"),
         ]),
         "viv": (451, [
             ("외교연회_사교미소", "cover", "허", "embassy_lounge", "poised charming diplomatic smile, looking directly at viewer, confident"),
-            ("메모를_클러치에_숨김", "cover", "허", "embassy_lounge", "slipping tiny folded note discreetly into sleek black clutch bag, side glance"),
+            ("클러치_쥐고_곁눈질", "cover", "허", "embassy_lounge", "(holding black clutch bag with both hands:1.1), side glance"),
             ("들키고_미소거둠", "field", "상", "embassy_lounge", "smiling mask fading into serious tense stare, guarded eyes"),
             ("숄두르고_진심", "safehouse", "상", "safehouse_room", "wrapped lightly in soft shawl, earnest vulnerable gaze without teasing"),
-            ("수화기_낮은목소리", "field", "허", "bureau_command", "holding rotary handset close speaking quietly, alert sidelong glance"),
+            ("입가리고_속삭임", "field", "허", "bureau_command", "one hand beside mouth whispering quietly, alert sidelong glance"),
             ("결정적순간_돌아섬", "field", "전", "hotel_blackout", "turning sharply toward viewer in dim candlelight, decisive fearless gaze"),
-            ("와인색_립_고치기", "cover", "상", "lounge_night", "checking small compact mirror adjusting wine red lipstick delicately"),
+            ("입술에_손끝", "cover", "상", "lounge_night", "touching lower lip delicately with fingertip, alluring composed gaze"),
             ("무릎담요_잠듦", "safehouse", "전(좌)", "safehouse_room", "asleep peacefully on armchair with soft blanket over lap, calm face"),
         ]),
         "srh": (461, [
-            ("위장준비_거울앞", "cover", "허", "safehouse_room", "fixing hair softly before mirror with playful confident smirk"),
-            ("유품을_몰래챙김", "field", "허", "evidence_room", "tucking small envelope discreetly into pocket, glancing back nervously"),
+            ("머리_매만지기", "cover", "허", "safehouse_room", "fixing hair softly with one hand, playful confident smirk"),
+            ("유품봉투_몰래챙김", "field", "허", "evidence_room", "(holding small envelope against chest:1.1), glancing back nervously"),
             ("엄지척_등맡기기", "field", "허", "rain_street", "giving cheerful thumbs up over shoulder, bright reassuring wink"),
             ("머리긁적_비밀고백", "safehouse", "허", "safehouse_room", "scratching cheek shyly with sheepish apologetic smile, blushing"),
             ("고립작전_벽에기대", "field", "허", "warehouse_basement", "back pressed against brick wall catching breath, sharp alert eyes"),
@@ -332,31 +334,31 @@ def build_exclusive() -> Dict[str, Any]:
             ("소파에_벌러덩", "safehouse", "전(좌)", "safehouse_room", "lounging relaxed sideways across sofa with cheerful tired grin"),
         ]),
         "cla": (471, [
-            ("필름판독기_들여다봄", "field", "허", "archive", "leaning forward intently inspecting microfilm strip under desk lamp"),
+            ("스탠드앞_들여다봄", "field", "허", "archive", "leaning forward over desk, lit desk lamp, looking down intently"),
             ("해독성공_안경밀기", "field", "상", "archive", "pushing round glasses up bridge of nose with proud bright smile"),
-            ("서류더미속_잠듦", "safehouse", "전(좌)", "archive", "fast asleep seated beside stacked paper folders, peaceful exhausted face"),
+            ("서류더미속_잠듦", "safehouse", "전(좌)", "archive", "asleep at desk, head resting on folded arms, stack of paper, peaceful exhausted face"),
             ("증거목록_대조", "field", "허", "evidence_room", "holding clipboard checking labeled shelf boxes carefully, earnest"),
-            ("안경벗고_정면", "safehouse", "상", "safehouse_room", "holding glasses gently off face, blushing softly looking straight ahead"),
+            ("수줍은_정면", "safehouse", "상", "safehouse_room", "wearing glasses, blushing softly looking straight ahead, shy closed-mouth smile"),
             ("첫위장_어색", "cover", "허", "embassy_lounge", "tugging nervously at fancy attire, shy flustered smile"),
-            ("서고사다리_위", "field", "전", "archive", "standing carefully on wooden library ladder reaching high folder shelf"),
+            ("까치발_손뻗기", "field", "전", "archive", "standing on tiptoes, (one arm stretched up high:1.15), looking up, beside tall bookshelf"),
             ("손가락으로_암호세기", "field", "상", "archive", "counting softly on fingers muttering numbers, focused adorable brow"),
         ]),
         "scl": (481, [
-            ("카운터_잔닦기", "cover", "허", "red_lantern", "wiping clean glass tumbler slowly with white cloth behind bar, cool smirk"),
-            ("쥬크박스에_기댐", "cover", "전", "red_lantern", "leaning one shoulder lazily against glowing vintage jukebox, calm gaze"),
+            ("카운터_잔들기", "cover", "허", "red_lantern", "(holding glass tumbler in one hand:1.1), behind bar counter, cool smirk"),
+            ("쥬크박스_앞", "cover", "전", "red_lantern", "standing with arms loosely folded, glowing vintage jukebox in background, calm gaze"),
             ("빈의자_바라봄", "cover", "허", "red_lantern", "gazing quietly at empty wooden bar stool beside counter, wistful cool"),
-            ("정보쪽지_손가락사이", "cover", "상", "red_lantern", "holding tiny folded slip neatly between fingers, sly knowing gaze"),
+            ("정보쪽지_손가락사이", "cover", "상", "red_lantern", "(holding small white paper note:1.1), sly knowing gaze"),
             ("마감후_바의자_맨발", "safehouse", "전(좌)", "red_lantern", "seated lazily on bar stool barefoot after closing, relaxed half smile"),
             ("휴전테이블_중재", "cover", "허", "red_lantern", "palms lightly raised on table mediating calmly, sharp composed eyes"),
-            ("셔터내리기", "field", "허", "rain_street", "pulling heavy dark wooden bar door shut at night, vigilant expression"),
-            ("계산서_내밀기_장난", "cover", "허", "red_lantern", "holding small paper receipt bill toward viewer with dry playful smirk"),
+            ("문앞_경계", "field", "허", "rain_street", "standing in front of dark wooden bar door at night, vigilant expression"),
+            ("빈손바닥_내밀기_장난", "cover", "허", "red_lantern", "extending one open palm toward viewer with dry playful smirk"),
         ]),
         "rvn": (491, [
             ("헤드셋_한쪽귀_감청", "field", "허", "attic_hideout", "pressing one earcup of vintage headphones to ear listening intently"),
-            ("테이프_끌어안고_웅크림", "field", "전(좌)", "attic_hideout", "huddled seated hugging small reel tape nervously, trembling wide eyes"),
+            ("무릎안고_웅크림", "field", "전(좌)", "attic_hideout", "huddled seated hugging own knees nervously, trembling wide eyes"),
             ("구출후_울음", "field", "상", "attic_hideout", "tears overflowing with relieved shaky breath, vulnerable face"),
             ("처음받은_사복_어색", "safehouse", "허", "safehouse_room", "holding sweater sleeves shyly looking up blushing, timid gratitude"),
-            ("녹음기_재생버튼", "field", "허", "safehouse_room", "reaching cautious finger toward play button on vintage tape recorder"),
+            ("녹음기_앞_긴장", "field", "허", "safehouse_room", "vintage tape recorder on table beside, hands near chest, cautious nervous gaze"),
             ("다락에서_빼꼼", "field", "허", "attic_hideout", "peeking timidly around wooden attic doorway, anxious hopeful eyes"),
             ("작은용기_주먹쥠", "field", "상", "attic_hideout", "clenching small fists near chest gathering courage, determined shy eyes"),
             ("담요둘러쓰고_라디오", "safehouse", "전(좌)", "safehouse_room", "seated wrapped in warm blanket beside vintage radio, relaxed soft smile"),
@@ -366,7 +368,7 @@ def build_exclusive() -> Dict[str, Any]:
     for ch, (start, rows) in data.items():
         for i, (lbl, outfit, shot, bg, body) in enumerate(rows):
             code = str(start + i)
-            neg = (BASE_NEG + ", " + PROP_NEG) if (ch == "chl" and lbl == "권총_손질") else (NO_WEAPON_NEG + ", " + PROP_NEG)
+            neg = NO_WEAPON_NEG + ", " + PROP_NEG
             out[code] = make_pose(lbl, f"전용_{ch}", f"{shot_tag(shot)}, {body}", outfit, bg, neg=neg, characters=[ch])
     return out
 
@@ -394,8 +396,8 @@ def build_special() -> Dict[str, Any]:
             "cover", "hotel_gala",
         ),
         "512": make_pose(
-            "경매번호판_들고_미소", "특별_갈라",
-            f"{shot_tag('허')}, wearing glamorous 1960s black-tie evening gown, holding small wooden auction paddle discreetly near waist, knowing smile",
+            "손들어_입찰_미소", "특별_갈라",
+            f"{shot_tag('허')}, wearing glamorous 1960s black-tie evening gown, one gloved hand raised gracefully to shoulder height, knowing smile",
             "cover", "hotel_gala",
         ),
         "513": make_pose(
@@ -537,8 +539,8 @@ def build_adult_female() -> Dict[str, Any]:
             f"cowboy shot, lying on side in bed, nude spooning sex, leg raised slightly, {MALE_SHADOW_POS}, breathless intimate blush, moist eyes, (clear visible female eyes:1.15)",
             "nude", "safehouse_room", scene="adult", people="pair", censor="required", mob_tier=2, partner_pos="side_cuddle", orientation="landscape", neg=pair_neg, characters=f),
         "335": make_pose("침실_사후_하반신여운", "성인_여성_전라",
-            "cowboy shot, after sex, lying nude exhausted on rumpled cream bedsheets, glistening sweat, heavy blush, cum on belly and inner thighs, breathing heavily",
-            "nude", "safehouse_room", scene="adult", people="solo", censor="required", mob_tier=0, neg=solo_neg, characters=f),
+            "from above, after sex, (lying flat on back on bed, supine:1.2), head resting on pillow, arms limp beside head, nude exhausted on rumpled cream bedsheets, glistening sweat, heavy blush, cum on belly and inner thighs, breathing heavily",
+            "nude", "safehouse_room", scene="adult", people="solo", censor="required", mob_tier=0, neg=solo_neg + ", " + LYING_NEG, characters=f),
         "336": make_pose("사후_여운_필로우토크", "성인_여성_전라",
             "upper body portrait, lying on side on bed pulling white bedsheet lightly to chest, soft affectionate afterglow smile, warm blush, relaxed loving eyes",
             "nude", "safehouse_room", scene="romance", people="solo", censor="none", mob_tier=0, neg=solo_neg, characters=f),
@@ -625,8 +627,8 @@ def build_adult_otokonoko() -> Dict[str, Any]:
             "nude", "safehouse_room", scene="adult", people="pair", censor="required", mob_tier=2, partner_pos="between_thighs", neg=pair_neg + hp_neg, characters=o),
         # 374~376 afterglow
         "374": make_pose("오토_사후_하반신여운", "성인_오토코노코_사후",
-            "cowboy shot, after sex, lying nude exhausted on rumpled bedsheet, glistening sweat, heavy blush, cum on belly and slender thighs, languid satisfied eyes",
-            "nude", "safehouse_room", scene="adult", people="solo", censor="required", mob_tier=0, neg=solo_neg + hp_neg, characters=o),
+            "from above, after sex, (lying flat on back on bed, supine:1.2), head resting on pillow, arms limp beside head, nude exhausted on rumpled bedsheet, glistening sweat, heavy blush, cum on belly and slender thighs, languid satisfied eyes",
+            "nude", "safehouse_room", scene="adult", people="solo", censor="required", mob_tier=0, neg=solo_neg + hp_neg + ", " + LYING_NEG, characters=o),
         "375": make_pose("오토_가터벨트_사후여운", "성인_오토코노코_사후",
             "cowboy shot, after sex, wearing only disheveled open shirt and garter straps with thighhighs, (subtle small bulge outline:1.1), exhausted blush, soft dazed smile",
             "safehouse", "safehouse_room", scene="romance", people="solo", censor="none", mob_tier=0, neg=solo_neg + hp_neg, characters=o),

@@ -233,6 +233,137 @@
         "upscale": true,
         "ref_weight": 0.7
       }
+    },
+    "AL_Misty_0.fp16.safetensors": {
+      "name": "AL Misty",
+      "match_patterns": [
+        "al_misty"
+      ],
+      "engine": "sdxl",
+      "width": 1024,
+      "height": 1024,
+      "steps": 40,
+      "cfg": 5.0,
+      "sampler": "euler_ancestral",
+      "scheduler": "normal",
+      "clip_skip": 2,
+      "baked_vae": true,
+      "recommended_upscaler": "4x-UltraSharp.pth",
+      "hires_steps": 25,
+      "hires_denoise": 0.4,
+      "quality_positive": "masterpiece, best quality, absurdres, clean anime shading, smooth gradients, detailed anime illustration",
+      "quality_negative": "bad quality, worst quality, worst detail, sketch, censored, watermark, signature, artist name",
+      "description": "부드러운 실루엣·광택 질감 Illustrious 체크포인트 (권장 30–50 steps, CFG 4–7) — 2026-12-21 비교 시험용 등록",
+      "tags": [
+        "2d_anime",
+        "illustrious",
+        "test"
+      ],
+      "recommended_settings": {
+        "face_detailer": true,
+        "upscale": false,
+        "ref_weight": 0.65,
+        "own_quality_tags": true,
+        "freeu": false
+      }
+    },
+    "Oblivious_mix_v2.safetensors": {
+      "name": "Oblivious Mix v2",
+      "match_patterns": [
+        "oblivious"
+      ],
+      "engine": "sdxl",
+      "width": 832,
+      "height": 1216,
+      "steps": 28,
+      "cfg": 5.5,
+      "sampler": "euler_ancestral",
+      "scheduler": "normal",
+      "clip_skip": 1,
+      "baked_vae": true,
+      "recommended_upscaler": "4x-UltraSharp.pth",
+      "hires_steps": 25,
+      "hires_denoise": 0.4,
+      "quality_positive": "masterpiece, best quality, absurdres, amazing quality",
+      "quality_negative": "bad quality, worst quality, worst detail, sketch, censored, watermark, signature, artist name",
+      "description": "Illustrious 머지 (권장 CLIP skip 1, CFG 5–6, Euler a / DPM++ 2M) — 2026-12-21 비교 시험용 등록",
+      "tags": [
+        "2d_anime",
+        "illustrious",
+        "test"
+      ],
+      "recommended_settings": {
+        "face_detailer": true,
+        "upscale": false,
+        "ref_weight": 0.65,
+        "own_quality_tags": true,
+        "freeu": false
+      }
+    },
+    "anim8Draw_v70f.fp16.safetensors": {
+      "name": "RIN Anim8Draw v7.0",
+      "match_patterns": [
+        "anim8draw"
+      ],
+      "engine": "sdxl",
+      "width": 832,
+      "height": 1216,
+      "steps": 22,
+      "cfg": 6.0,
+      "sampler": "dpmpp_2m",
+      "scheduler": "karras",
+      "clip_skip": 2,
+      "baked_vae": true,
+      "recommended_upscaler": "4x-UltraSharp.pth",
+      "hires_steps": 25,
+      "hires_denoise": 0.4,
+      "quality_positive": "clean lineart, soft shading, glossy, specular highlights",
+      "quality_negative": "worst quality, bad quality, lowres, anatomical nonsense, interlocked fingers, extra fingers, extra digit, bad hands, bad anatomy, deformed anatomy, bad proportions, jpeg artifacts, multiple views, signature, watermark, text, logo, artist name, username, door, doorway, open door, door frame, hallway, corridor, entryway",
+      "description": "애니메이션 드로잉 Illustrious 체크포인트 (권장 20–40 steps, CFG 3–7, CLIP skip 2) — 2026-12-22 spy 정식 기준 (2M karras, CFG 6, 22스텝, 배경은 짧은 태그)",
+      "tags": [
+        "2d_anime",
+        "illustrious"
+      ],
+      "recommended_settings": {
+        "face_detailer": true,
+        "upscale": false,
+        "ref_weight": 0.65,
+        "own_quality_tags": true,
+        "freeu": false
+      }
+    },
+    "alAnmillustriousCEB1.7pQR.safetensors": {
+      "name": "AL_anmillustrious α",
+      "match_patterns": [
+        "alanmillustrious"
+      ],
+      "engine": "sdxl",
+      "width": 1024,
+      "height": 1024,
+      "steps": 30,
+      "cfg": 5.0,
+      "sampler": "euler_ancestral",
+      "scheduler": "normal",
+      "clip_skip": 2,
+      "baked_vae": true,
+      "recommended_upscaler": "4x-UltraSharp.pth",
+      "hires_steps": 25,
+      "hires_denoise": 0.4,
+      "quality_positive": "masterpiece, best quality, absurdres, detailed anime illustration, refined shading",
+      "quality_negative": "bad quality, worst quality, worst detail, sketch, censored, watermark, signature, artist name",
+      "description": "질감·광택 중심 Illustrious 체크포인트 (권장 25–35 steps, CFG 4–7) — 2026-12-21 비교 시험용 등록",
+      "tags": [
+        "2d_anime",
+        "illustrious",
+        "test"
+      ],
+      "recommended_settings": {
+        "face_detailer": true,
+        "upscale": false,
+        "ref_weight": 0.65,
+        "own_quality_tags": true,
+        "freeu": false
+      }
     }
   },
   "default_sdxl": {

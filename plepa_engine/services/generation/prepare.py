@@ -10,12 +10,14 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Set, Tuple
 
 from plepa_engine import controlnet
+from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
 from plepa_engine.multi_character import assemble_pose_for_pair, is_multi_char_pose
 from plepa_engine.pipeline.pack_rules import pack_background_text, pack_subfolder
 from plepa_engine.prompt_builder import assemble_sdxl_prompt, resolve_pose_outfit_slot
 from plepa_engine.reporter import asset_filename, get_legacy_subfolder_for_code, get_subfolder_for_code
+from plepa_engine.services.generation.outfit_refs import resolve_outfit_reference
 from plepa_engine.services.generation.plan import BatchPlan
 from plepa_engine.services.generation.qc_attempts import apply_regen_round, resolve_regen_round
 from plepa_engine.services.generation_options import resolve_workflow_loras
@@ -176,7 +178,7 @@ def _assemble_item_prompts(
         )
     pos, neg, is_nude = assemble_sdxl_prompt(
         char, pose, bg_prompt=effective_bg_prompt,
-        custom_pos=params.custom_pos, custom_neg=params.custom_neg, checkpoint_name=plan.ckpt_name,
+        custom_pos=params.custom_pos, custom_neg=params.custom_neg, checkpoint_name=plan.ckpt_name, artist_tags=getattr(plan, "artist_tags", ""),
     )
     return pos, neg, is_nude, None, None, 1, char.prefix
 
@@ -186,6 +188,30 @@ def _multi_char_hair_descs(char: CharacterConfig, plan: BatchPlan, expected_girl
     if expected_girls < 2 or co_char is None:
         return ()
     return tuple(str(getattr(getattr(c, "appearance", None), "face_and_hair", "") or "") for c in (char, co_char))
+
+
+def _resolve_ref_mode(pose: PoseEntry, is_nude: bool, uses_outfit_ref: bool) -> str:
+    """레퍼런스를 그림 전체(full)에 쓸지 얼굴 보정(face_only)에만 쓸지 정합니다."""
+    p_low = pose.prompt.lower()
+    if any(kw in p_low for kw in _TWO_PERSON_TOKENS):
+        return "face_only"
+    if uses_outfit_ref:
+        return "full"
+    if is_nude or resolve_pose_outfit_slot(pose) != "default" or pose.section not in ("emotions", "genit_emotions"):
+        return "face_only"
+    return "full"
+
+
+def _workflow_seed(workflow: Dict[str, Any]) -> Any:
+    """워크플로우에서 처음 나오는 seed(또는 noise_seed) 값을 돌려줍니다. 없으면 None."""
+    for node_data in workflow.values():
+        if isinstance(node_data, dict) and "inputs" in node_data:
+            inp = node_data["inputs"]
+            if "seed" in inp:
+                return inp["seed"]
+            if "noise_seed" in inp:
+                return inp["noise_seed"]
+    return None
 
 
 def build_pose_work_item(
@@ -225,17 +251,19 @@ def build_pose_work_item(
     pos_prompt, neg_prompt, is_nude, regional_prompts, detailer_pos, expected_girls, file_prefix = _assemble_item_prompts(
         char, pose, effective_bg_prompt, plan, params
     )
+    ckpt_profile = CheckpointService().get_profile_for_checkpoint(plan.ckpt_name)
+    ckpt_settings = ckpt_profile.recommended_settings or {}
+    if ckpt_settings.get("own_quality_tags") and ckpt_profile.quality_negative:
+        neg_prompt = f"{ckpt_profile.quality_negative.strip(' ,')}, {neg_prompt}"
+    use_freeu = bool(params.freeu) and ckpt_settings.get("freeu", True) is not False
     out_path, legacy_path, sub_out_dir, sub_origin_dir, legacy_sub_origin = _resolve_3track_paths(
         output_dir, origin_dir, file_prefix, code, pose.label, params.naming, subfolder_override=pack_subfolder(pose)
     )
     eff_ref_name = None if regional_prompts else ref_file_name
 
-    p_low = pose.prompt.lower()
-    outfit_slot = resolve_pose_outfit_slot(pose)
-    if is_nude or outfit_slot != "default" or pose.section not in ("emotions", "genit_emotions") or any(kw in p_low for kw in _TWO_PERSON_TOKENS):
-        ref_mode = "face_only"
-    else:
-        ref_mode = "full"
+    outfit_ref_name = None if regional_prompts else resolve_outfit_reference(char, pose, actual_roster, plan, params, ref_weight)
+    eff_ref_name = outfit_ref_name or eff_ref_name
+    ref_mode = _resolve_ref_mode(pose, is_nude, bool(outfit_ref_name))
 
     eff_w, eff_h = get_opt_res_fn(
         pose, plan.width, plan.height, engine="sdxl",
@@ -254,24 +282,15 @@ def build_pose_work_item(
         output_prefix=f"{file_prefix}_{code}", seed=sdxl_seed,
         width=eff_w, height=eff_h, steps=plan.steps, cfg=plan.cfg,
         sampler=plan.sampler, scheduler=plan.scheduler, ckpt_name=plan.ckpt_name,
+        clip_skip=getattr(plan, "clip_skip", 2),
         use_face_detailer=params.face_detailer, use_hand_detailer=params.hand_detailer,
-        use_freeu=params.freeu, use_upscale=params.upscale,
+        use_freeu=use_freeu, use_upscale=params.upscale,
         ref_image_name=eff_ref_name, ref_weight=ref_weight, ref_mode=ref_mode,
         loras=resolve_workflow_loras(char, params), controlnets=controlnets or None,
         regional_prompts=regional_prompts, detailer_positive_prompt=detailer_pos,
     )
 
-    current_seed = None
-    for node_data in workflow.values():
-        if isinstance(node_data, dict) and "inputs" in node_data:
-            inp = node_data["inputs"]
-            if "seed" in inp:
-                current_seed = inp["seed"]
-                break
-            if "noise_seed" in inp:
-                current_seed = inp["noise_seed"]
-                break
-
+    current_seed = _workflow_seed(workflow)
     if params.seed is not None:
         _apply_seed_override_to_workflow(workflow, params.seed)
         current_seed = params.seed

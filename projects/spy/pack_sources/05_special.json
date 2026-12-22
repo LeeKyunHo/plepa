@@ -89,9 +89,9 @@
     "stability": "stable"
   },
   "512": {
-    "label": "경매번호판_들고_미소",
+    "label": "손들어_입찰_미소",
     "group": "특별_갈라",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), wearing glamorous 1960s black-tie evening gown, holding small wooden auction paddle discreetly near waist, knowing smile",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), wearing glamorous 1960s black-tie evening gown, one gloved hand raised gracefully to shoulder height, knowing smile",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "cover",
     "scene": "daily",

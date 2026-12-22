@@ -41,6 +41,7 @@ from plepa_gui.pages.generate_sections import (
     render_pose_quick_pack_bar,
     resolve_state_pose_codes,
     sync_generate_status_widgets,
+    switch_roster_state,
 )
 
 
@@ -130,7 +131,7 @@ def _create_selection_callbacks(
         ui.notify(f"👑 Genit {label_name} 선택 완료!", type="positive")
 
     def on_roster_changed(new_r: str) -> None:
-        state["roster"] = new_r
+        switch_roster_state(state, new_r, ckpt_options, on_ckpt_change=lambda: render_model_selector())
         refresh_char_checkboxes()
         on_pose_mode_changed(widgets["mode_set_btn"].value)
         new_opts = get_bg_options(new_r, state["engine"])
@@ -241,9 +242,9 @@ def render_generate_page() -> None:
 
     conf = default_config_service.get_config()
     discovered_models = ComfyClient(host=conf.get("comfy_host", COMFY_HOST)).get_available_models()
-    ckpt_options = get_select_options(discovered_models.get("checkpoints", []), conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT))
-
     state = build_initial_generate_state(get_active_roster(), conf)
+    ckpt_options = get_select_options(discovered_models.get("checkpoints", []), conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT))
+    ckpt_options = get_select_options(ckpt_options, state["sdxl_ckpt"])
     available_rosters = get_available_rosters(ensure_roster=state["roster"])
     bg_options = get_bg_options(state["roster"], state["engine"])
     widgets: Dict[str, Any] = {}

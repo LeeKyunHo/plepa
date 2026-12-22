@@ -1,0 +1,47 @@
+"""작품별 생성 기본값(projects/<작품>/generation.json) 검증."""
+
+import json
+
+from plepa_engine.pipeline import assembly
+from plepa_engine.services import project_generation as pg
+
+
+def _write(tmp_path, roster, data):
+    d = tmp_path / roster
+    d.mkdir(parents=True)
+    (d / "generation.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+def test_project_overrides_global_and_other_project_keeps_global(tmp_path, monkeypatch):
+    monkeypatch.setattr(pg, "PROJECTS_DIR", tmp_path)
+    _write(tmp_path, "spy", {"sdxl_ckpt": "anim8.safetensors", "sdxl_cfg": 6.0, "artist_tags": "ON", "unknown": 1})
+    conf = {"sdxl_ckpt": "unholy.safetensors", "sdxl_cfg": 4.0, "sdxl_steps": 24}
+
+    spy = pg.effective_generation_config(conf, "spy")
+    assert spy["sdxl_ckpt"] == "anim8.safetensors"
+    assert spy["sdxl_cfg"] == 6.0
+    assert spy["sdxl_steps"] == 24
+    assert spy["artist_tags"] == "on"
+    assert "unknown" not in spy
+
+    other = pg.effective_generation_config(conf, "dungeon_tavern")
+    assert other == conf
+    assert conf["sdxl_ckpt"] == "unholy.safetensors"  # 전역 설정 원본은 바뀌지 않음
+
+
+def test_broken_or_invalid_values_are_ignored(tmp_path, monkeypatch):
+    monkeypatch.setattr(pg, "PROJECTS_DIR", tmp_path)
+    (tmp_path / "bad").mkdir()
+    (tmp_path / "bad" / "generation.json").write_text("{not json", encoding="utf-8")
+    assert pg.load_project_generation("bad") == {}
+    _write(tmp_path, "odd", {"artist_tags": "maybe", "sdxl_ckpt": ""})
+    assert pg.load_project_generation("odd") == {}
+    assert pg.load_project_generation("") == {}
+
+
+def test_artist_tag_env_overrides_project_setting(monkeypatch):
+    monkeypatch.delenv("PLEPA_ARTIST_TAGS", raising=False)
+    assert assembly._artist_tag_mode("on") == "on"
+    assert assembly._artist_tag_mode("") == ""
+    monkeypatch.setenv("PLEPA_ARTIST_TAGS", "off")
+    assert assembly._artist_tag_mode("on") == "off"

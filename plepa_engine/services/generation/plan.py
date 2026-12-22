@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
@@ -17,6 +17,7 @@ from plepa_engine.models import CharacterConfig, PoseEntry
 from plepa_engine.multi_character import is_multi_char_pose
 from plepa_engine.pipeline.pack_rules import pack_size
 from plepa_engine.services.config_service import default_config_service
+from plepa_engine.services.project_generation import effective_generation_config
 
 
 @dataclass
@@ -34,7 +35,10 @@ class BatchPlan:
     total_items: int
     client: Any
     controlnet: Any = None  # plepa_engine.controlnet.ControlNetSession (run_batch에서 연결)
+    uploaded_refs: Dict[Any, Optional[str]] = field(default_factory=dict)  # 이번 배치에서 올린 의상별 레퍼런스
+    clip_skip: int = 2  # 체크포인트 프로필의 CLIP skip (워크플로우에 그대로 전달)
     co_char: Optional[CharacterConfig] = None  # 다인 포즈 페어링(--co-char)용 2번째 캐릭터
+    artist_tags: str = ""  # 작품 설정의 작가 태그 켬/끔("on"/"off", 빈 값은 기본 동작)
 
 
 def is_portrait_emotion_pose(pose_obj: Any) -> bool:
@@ -91,7 +95,10 @@ def resolve_effective_sdxl_params(
     conf: Dict[str, Any],
     profile: Any,
 ) -> Tuple[int, int, int, float, str, str]:
-    """실효 SDXL 생성 파라미터 산출 우선순위: params.* > conf['sdxl_*'] > profile.*."""
+    """실효 SDXL 생성 파라미터 산출 우선순위: params.* > conf['sdxl_*'] > profile.*.
+
+    conf는 작품 설정(projects/<작품>/generation.json)이 덮인 실효 설정입니다.
+    """
     saved_ckpt = str(conf.get("sdxl_ckpt") or "").strip()
     explicit_ckpt = str(params.ckpt or "").strip()
     use_saved_conf = (not explicit_ckpt) or (explicit_ckpt == saved_ckpt)
@@ -176,7 +183,7 @@ def prepare_batch_plan(
     """설정/체크포인트/캐릭터/포즈 해석과 ComfyUI 사전 연결 검사를 수행합니다."""
     normalize_engine_params(params, char_svc, quiet)
 
-    conf = default_config_service.get_config()
+    conf = effective_generation_config(default_config_service.get_config(), params.roster)
     ckpt_name = params.ckpt or conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT)
     profile = CheckpointService().get_profile_for_checkpoint(ckpt_name)
     width, height, steps, cfg, sampler, scheduler = resolve_params_fn(params, conf, profile)
@@ -220,6 +227,8 @@ def prepare_batch_plan(
         char_pose_map[char.prefix] = allowed_codes
     plan = BatchPlan(
         ckpt_name=ckpt_name,
+        artist_tags=str(conf.get("artist_tags") or ""),
+        clip_skip=int(getattr(profile, "clip_skip", 2) or 2),
         width=width,
         height=height,
         steps=steps,

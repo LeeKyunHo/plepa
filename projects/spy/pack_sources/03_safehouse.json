@@ -182,9 +182,9 @@
     "stability": "stable"
   },
   "214": {
-    "label": "샤워후_머리말리기",
+    "label": "젖은머리_쓸어넘기기",
     "group": "사복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), slightly damp hair, dabbing hair with soft white towel, relaxed gentle smile",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), slightly damp hair, running one hand through hair, relaxed gentle smile",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "safehouse",
     "scene": "daily",
@@ -252,9 +252,9 @@
     "stability": "stable"
   },
   "219": {
-    "label": "앞치마_매기",
+    "label": "소매_걷기",
     "group": "사복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), tying ribbon strings of simple cloth apron at waist, domestic warm smile",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), rolling up one sleeve with other hand, domestic warm smile",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "safehouse",
     "scene": "daily",
@@ -266,9 +266,9 @@
     "stability": "stable"
   },
   "220": {
-    "label": "신문_읽기",
+    "label": "턱_괴고_아침",
     "group": "사복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), holding folded vintage newspaper reading calmly, focused expression",
+    "prompt": "upper body portrait, close-up, eye level, seated at table, chin resting on one hand, calm relaxed morning expression",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "safehouse",
     "scene": "daily",
@@ -378,9 +378,9 @@
     "stability": "stable"
   },
   "228": {
-    "label": "수화기_통화",
+    "label": "고개_기울여_경청",
     "group": "사복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), holding vintage rotary telephone receiver resting against ear, quiet attentive look",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), head tilted slightly, one hand near ear, quiet attentive look",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "safehouse",
     "scene": "daily",
@@ -392,9 +392,9 @@
     "stability": "stable"
   },
   "229": {
-    "label": "레코드_틀기",
+    "label": "눈감고_음악감상",
     "group": "사복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), placing black vinyl record gently onto wooden turntable, calm relaxed smile",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), eyes closed, head tilted slightly, listening to music, calm relaxed smile",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "safehouse",
     "scene": "daily",

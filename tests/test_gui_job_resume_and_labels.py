@@ -284,3 +284,35 @@ def test_last_chosen_roster_is_remembered(monkeypatch, tmp_path):
     hdr._ACTIVE_ROSTER.update({"value": "", "manual": False, "ts": 0.0})
     hdr.enable_roster_memory()
     assert hdr.get_active_roster() == "spy"
+
+
+# ── 배치 생성 미리보기 깜빡임 ──────────────────────────────────
+
+def test_live_preview_url_changes_only_when_the_image_changes(tmp_path, monkeypatch):
+    """화면은 0.8초마다 갱신되므로, 같은 그림의 주소가 매번 바뀌면 계속 다시 받아 깜빡인다."""
+    from collections import defaultdict
+    import os
+    from unittest.mock import MagicMock
+
+    from plepa_gui.pages import generate_sections as sections
+
+    image = _write(tmp_path / "w" / "assets" / "a_001.webp")
+    status = {
+        "is_running": False, "current": 1, "total": 1, "percentage": 1.0, "current_msg": "", "logs": [],
+        "latest_result": {"image_path": str(image), "code": "001", "label": "x", "seed": 1,
+                          "filename": image.name, "duration_sec": 1.0, "timestamp": "00:00:00"},
+    }
+    monkeypatch.setattr(sections, "PROJECTS_DIR", tmp_path)
+    monkeypatch.setattr(sections, "global_job_manager", MagicMock(get_status=lambda: status))
+    clock = iter(range(1000, 2000))
+    monkeypatch.setattr(time, "time", lambda: next(clock))
+    table = defaultdict(MagicMock)
+
+    def shown_url() -> str:
+        sections.sync_generate_status_widgets(table, 0)
+        return table["preview_img"].set_source.call_args.args[0]
+
+    first = shown_url()
+    assert shown_url() == first
+    os.utime(image, ns=(10**18, 10**18))
+    assert shown_url() != first

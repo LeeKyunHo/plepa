@@ -13,18 +13,18 @@
   "signature_accessories": [],
   "ref_weight": 0.45,
   "faction": "vigilante_velvet_veil",
-  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender graceful figure, (light lavender purple hair, straight medium hair, hair tucked behind ears:1.15), (golden-amber eyes:1.10), straight eyebrows, natural fair skin, (rosy cheeks, healthy skin tone:1.1), (open black satin tailcoat jacket, low-cut black silk vest, deep cleavage, bare collarbone:1.15), (tight black micro shorts, black garter belt:1.1), sheer black thighhighs, black ankle boots",
-  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender graceful figure, (light lavender purple hair, straight medium hair, hair tucked behind ears:1.15), (golden-amber eyes:1.10), straight eyebrows, natural fair skin, (rosy cheeks, healthy skin tone:1.1)",
-  "character_negative": "chalky white skin, black hair, blonde hair, brown hair, red hair, silver hair, white hair, pink hair, blue hair, green hair, twintails, ponytail, curly hair, glasses",
+  "sdxl_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender graceful figure, (light lavender purple hair, straight medium hair, hair tucked behind ears:1.15), (golden-amber eyes:1.10), straight eyebrows, natural fair skin, healthy skin tone, (open black satin tailcoat jacket, low-cut black silk vest, deep cleavage, bare collarbone:1.15), (tight black micro shorts, black garter belt:1.1), sheer black thighhighs, black ankle boots",
+  "sdxl_nude_positive": "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality, newest, absurdres, aesthetic illustration, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes, balanced body proportions BREAK 1girl, solo, adult woman, slender graceful figure, (light lavender purple hair, straight medium hair, hair tucked behind ears:1.15), (golden-amber eyes:1.10), straight eyebrows, natural fair skin, healthy skin tone",
+  "character_negative": "(facial mark, mole, scratch on face:1.2), chalky white skin, black hair, blonde hair, brown hair, red hair, silver hair, white hair, pink hair, blue hair, green hair, twintails, ponytail, curly hair, glasses",
   "outfit_negative": "",
   "outfit_negatives": {
-    "cover": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, sneakers, smartphone, brand logo, text print:1.2)",
-    "field": "completely nude, topless, bottomless, (t-shirt, hoodie, sneakers, smartphone, science fiction, brand logo, text print:1.2)",
+    "cover": "completely nude, topless, bottomless, (t-shirt, hoodie, jeans, sneakers, smartphone, brand logo, text print:1.2), (blue lighting, blue theme, purple lighting, blue walls:1.2)",
+    "field": "completely nude, topless, bottomless, (t-shirt, hoodie, sneakers, smartphone, science fiction, brand logo, text print:1.2), (black jacket:1.15), (blue lighting, blue tint, cyan lighting:1.15)",
     "safehouse": "completely nude, topless, bottomless, (hoodie, sneakers, smartphone, brand logo, text print:1.2)"
   },
   "outfits": {
     "cover": "(open black satin tailcoat jacket, low-cut black silk vest, deep cleavage, bare collarbone:1.15), (tight black micro shorts, black garter belt:1.1), sheer black thighhighs, black ankle boots",
-    "field": "(fitted dark navy cropped leather jacket worn open:1.15), (tight black lace corset top, bare shoulders:1.1), black fitted cargo pants with waist harness, black gloves, boots",
+    "field": "(blue jacket, fitted navy blue cropped leather jacket worn open:1.2), (tight black lace corset top, bare shoulders:1.1), black fitted cargo pants with waist harness, black gloves, boots",
     "safehouse": "(open white doctor coat loosely worn over bare shoulders:1.15), (black silk lace slip camisole, deep v-neck:1.1), black micro shorts, bare feet"
   }
 }

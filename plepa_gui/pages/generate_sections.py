@@ -5,7 +5,6 @@ plepa_gui.pages.generate_sections
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
@@ -24,6 +23,7 @@ from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.generation_service import GENERATION_OPTION_SPECS
 from plepa_engine.services.job_manager import global_job_manager
 from plepa_engine.services.pose_service import default_pose_service
+from plepa_engine.services.project_generation import effective_generation_config
 from plepa_gui.pages.pack_pose_choices import pack_set_options, resolve_pack_set_codes
 
 
@@ -33,6 +33,18 @@ def get_select_options(discovered: list, current_val: str) -> List[str]:
     if current_val and current_val not in opts:
         opts.insert(0, current_val)
     return opts
+
+
+def switch_roster_state(state: Dict[str, Any], roster: str, ckpt_options: List[str], on_ckpt_change: Callable[[], None]) -> None:
+    """로스터를 바꾸고, 그 작품 설정(generation.json)의 체크포인트로 선택값을 맞춥니다. 체크포인트가 바뀌면 on_ckpt_change를 부릅니다."""
+    state["roster"] = roster
+    project_ckpt = effective_generation_config(default_config_service.get_config(), roster).get("sdxl_ckpt")
+    if not project_ckpt or project_ckpt == state.get("sdxl_ckpt"):
+        return
+    state["sdxl_ckpt"] = project_ckpt
+    if project_ckpt not in ckpt_options:
+        ckpt_options.insert(0, project_ckpt)
+    on_ckpt_change()
 
 
 def get_bg_options(roster: str, eng: str = "sdxl") -> Dict[str, str]:
@@ -70,7 +82,7 @@ def build_initial_generate_state(active_roster: str, conf: Dict[str, Any]) -> Di
         "selected_pose_set": "sample10",
         "custom_pose_expr": "000..019",
         "engine": DEFAULT_ENGINE,
-        "sdxl_ckpt": conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT),
+        "sdxl_ckpt": effective_generation_config(conf, active_roster).get("sdxl_ckpt", DEFAULT_SDXL_CKPT),
         "bg_preset": "auto",
         "is_running": False,
         "cancel_requested": False,
@@ -179,7 +191,8 @@ def sync_generate_status_widgets(widgets: Dict[str, Any], rendered_log_count: in
             p_obj = Path(latest["image_path"])
             if p_obj.exists():
                 rel_p = p_obj.relative_to(PROJECTS_DIR).as_posix()
-                widgets["preview_img"].set_source(f"/projects_static/{rel_p}?t={int(time.time())}")
+                # 파일이 실제로 바뀔 때만 주소가 달라지게 한다(현재 시각을 붙이면 0.8초마다 다시 받아 깜빡인다)
+                widgets["preview_img"].set_source(f"/projects_static/{rel_p}?t={p_obj.stat().st_mtime_ns}")
                 widgets["preview_title"].set_text(f"✨ #{latest['code']} {latest['label']}")
                 widgets["preview_seed"].set_text(f"🔒 Seed: {latest.get('seed') or '미기록'}")
                 widgets["preview_file"].set_text(f"📁 {latest['filename']}")

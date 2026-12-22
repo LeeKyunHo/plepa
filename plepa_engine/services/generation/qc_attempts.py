@@ -17,9 +17,14 @@ SEED_MODULUS = 2**63 - 1
 # 재생성 회차당 시도 대역 폭: 회차 r의 시도 a는 (r * ROUND_ATTEMPT_SPAN + a)번째 간격을 사용해 회차 간 시드가 겹치지 않습니다.
 ROUND_ATTEMPT_SPAN = 1000
 
+# 옷 색이 설정과 다를 때 다시 뽑는 최대 횟수 (Auto-QC 최대 재시도 횟수 안에서만 적용)
+MAX_COLOR_RETRIES = 2
+COLOR_MISMATCH_PREFIX = "의상 색 불일치"
+
 # 결함 심각도 순위 (높을수록 양호). qa_validator 판정 순서상 뒤 단계에서 실패할수록 앞 검사는 통과한 것입니다.
 QC_PASS_SCORE = 100
 _FAIL_SCORE_RULES = (
+    (COLOR_MISMATCH_PREFIX, 80),  # 다른 검사는 모두 통과한 상태
     ("증발", 0),           # 피사체 증발/구도 붕괴: 사용 불가
     ("손 증식", 50),
     ("화각 드리프트", 40),

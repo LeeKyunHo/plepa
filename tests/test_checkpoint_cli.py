@@ -109,3 +109,48 @@ def test_checkpoint_profile_integration():
 
 if __name__ == "__main__":
     test_checkpoint_profile_integration()
+
+
+def test_new_checkpoint_profiles_and_clip_skip_reach_workflow():
+    from plepa_engine.checkpoint_service import CheckpointService
+    from plepa_engine.workflow_templates import build_sdxl_workflow
+
+    svc = CheckpointService()
+    assert svc.get_profile_for_checkpoint("Oblivious_mix_v2.safetensors").clip_skip == 1
+    assert svc.get_profile_for_checkpoint("AL_Misty_0.fp16.safetensors").clip_skip == 2
+    wf1 = build_sdxl_workflow("a", "b", "x", seed=1, clip_skip=1)
+    wf2 = build_sdxl_workflow("a", "b", "x", seed=1, clip_skip=2)
+    layers = lambda wf: [n["inputs"]["stop_at_clip_layer"] for n in wf.values() if n.get("class_type") == "CLIPSetLastLayer"]
+    assert layers(wf1) == [] and layers(wf2) == [-2]
+
+
+def test_unholy_trigger_only_for_unholy_checkpoints():
+    from types import SimpleNamespace
+    from plepa_engine.pipeline.assembly import _uses_unholy_trigger
+
+    assert _uses_unholy_trigger(SimpleNamespace(checkpoint_name="UnholyDesireMixSinisterAesthetic_V9_Illustrious.safetensors"))
+    assert _uses_unholy_trigger(SimpleNamespace(checkpoint_name=None))
+    assert not _uses_unholy_trigger(SimpleNamespace(checkpoint_name="AL_Misty_0.fp16.safetensors"))
+
+
+def test_own_quality_tags_profile_replaces_character_quality_and_artist_tags():
+    from types import SimpleNamespace
+    from plepa_engine.pipeline.assembly import _profile_own_quality_tags
+
+    assert _profile_own_quality_tags(SimpleNamespace(checkpoint_name="Oblivious_mix_v2.safetensors")) == "masterpiece, best quality, absurdres, amazing quality"
+    assert _profile_own_quality_tags(SimpleNamespace(checkpoint_name="UnholyDesireMixSinisterAesthetic_V9_Illustrious.safetensors")) is None
+    assert _profile_own_quality_tags(SimpleNamespace(checkpoint_name=None)) is None
+
+
+def test_artist_tag_switch_strips_or_adds_character_artists(monkeypatch):
+    from plepa_engine.pipeline.assembly import _artist_tag_mode, _artist_tags_of, _strip_artist_tags
+
+    q = "(artist:ratatatat74:0.90), (artist:marushin:0.95), masterpiece, best quality"
+    assert _strip_artist_tags(q) == "masterpiece, best quality"
+    assert _artist_tags_of(q) == "(artist:ratatatat74:0.90), (artist:marushin:0.95)"
+    monkeypatch.delenv("PLEPA_ARTIST_TAGS", raising=False)
+    assert _artist_tag_mode() == ""
+    monkeypatch.setenv("PLEPA_ARTIST_TAGS", "OFF")
+    assert _artist_tag_mode() == "off"
+    monkeypatch.setenv("PLEPA_ARTIST_TAGS", "maybe")
+    assert _artist_tag_mode() == ""

@@ -26,6 +26,7 @@ class PromptContext:
     custom_pos: Optional[str] = None
     custom_neg: Optional[str] = None
     checkpoint_name: Optional[str] = None
+    artist_tags: str = ""  # 작품 설정의 작가 태그 켬/끔. PLEPA_ARTIST_TAGS 환경변수가 있으면 그쪽이 우선
     style_mode: str = field(default_factory=lambda: (os.environ.get("PLEPA_STYLE_MODE", "legacy").strip().lower() or "legacy"))
 
     slot: str = field(init=False)

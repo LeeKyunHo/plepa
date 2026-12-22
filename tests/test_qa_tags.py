@@ -227,3 +227,23 @@ def test_qc_runner_skips_garment_warnings_for_nude_and_adult_sections(monkeypatc
         )
         qc_runner._collect_tag_warnings(item, quiet=True)
     assert recorded == [(False, True), (False, True), (False, False)]
+
+
+def test_hair_tie_is_not_a_necktie():
+    labels = {g.label for g, _ in qa_tags.expected_garments(qa_tags.split_phrases("(black satin ribbon hair tie:1.10), white shirt"))}
+    assert "넥타이" not in labels and "셔츠·블라우스" in labels
+
+
+def test_olive_cardigan_shown_red_is_color_mismatch():
+    tags = {"cardigan": 0.85, "red_cardigan": 0.82, "cowboy_shot": 0.5}
+    warnings = qa_tags.compare_tags(tags, "(olive green cardigan:1.25)")
+    assert qa_tags.color_mismatches(warnings) == ["의상: 가디건 색이 초록색이 아니라 빨간색으로 보임"]
+    assert qa_tags.color_mismatches(["의상: 치마 안 보임", "구도: 앉은 자세가 아님"]) == []
+    assert qa_tags.color_mismatches(None) == []
+
+
+def test_dark_grey_is_not_rerolled_as_black_when_uncertain():
+    tags = {"skirt": 0.8, "black_skirt": 0.4, "cowboy_shot": 0.6}
+    assert qa_tags.color_mismatches(qa_tags.compare_tags(tags, "charcoal grey pencil skirt")) == []
+    assert qa_tags.color_mismatches(qa_tags.compare_tags({**tags, "black_skirt": 0.6}, "charcoal grey pencil skirt"))
+    assert qa_tags.color_mismatches(qa_tags.compare_tags({"skirt": 0.8, "white_skirt": 0.4, "cowboy_shot": 0.6}, "grey skirt"))

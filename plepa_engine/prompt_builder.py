@@ -222,6 +222,7 @@ def assemble_sdxl_prompt(
     custom_pos: Optional[str] = None,
     custom_neg: Optional[str] = None,
     checkpoint_name: Optional[str] = None,
+    artist_tags: str = "",
 ) -> Tuple[str, str, bool]:
     """
     SDXL(Unholy Nova AI / Danbooru 포맷) 전용 긍정/부정 프롬프트를 조립합니다.
@@ -237,6 +238,7 @@ def assemble_sdxl_prompt(
         custom_pos=custom_pos,
         custom_neg=custom_neg,
         checkpoint_name=checkpoint_name,
+        artist_tags=artist_tags,
     )
     return default_sdxl_pipeline.execute(ctx)
 

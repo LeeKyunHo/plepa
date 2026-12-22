@@ -1,4 +1,23 @@
 {
   "pack": "spy_noir",
-  "version": 1
+  "version": 1,
+  "background_overrides": {
+    "lounge_night": "indoors, bar, bar counter, liquor bottles, bottle shelves, wooden wall, wall lamp, night, dim lighting",
+    "rain_street": "outdoors, night, city street, alley, cobblestone, brick wall, street lamp, (warm orange lamplight:1.15), light rain, wet ground, puddle reflections",
+    "safehouse_room": "indoors, bedroom, wooden desk, desk lamp, bookshelf, window, curtains, bed, warm lighting",
+    "safehouse_bath": "indoors, bathroom, white tiled wall, bathtub, clawfoot bathtub, steam, wall lamp, soft lighting",
+    "bureau_command": "indoors, office, wooden desk, desk lamp, filing cabinet, window, neutral lighting",
+    "archive": "indoors, library, bookshelf, folders, desk lamp, dim lighting",
+    "foggy_dock": "outdoors, night, pier, harbor, wooden crate, ship, street lamp, (warm orange lamplight:1.15), lantern glow, light mist",
+    "red_lantern": "indoors, bar, bar counter, liquor bottles, bottle shelves, red paper lantern, warm amber lighting, dim lighting",
+    "hotel_gala": "indoors, ballroom, chandelier, staircase, curtains, crowd, blurry background, warm lighting",
+    "hotel_blackout": "indoors, ballroom, darkness, candle, candlelight, marble floor, dark, shadow",
+    "funeral_chapel": "outdoors, church, courtyard, stone stairs, iron fence, overcast, grey sky, rain",
+    "smuggle_tunnel": "indoors, tunnel, brick wall, stone ceiling, stairs, lantern, (warm orange lantern light:1.25), torchlight, puddle, dim lighting",
+    "evidence_room": "indoors, storage room, shelves, cardboard box, folders, ceiling light",
+    "warehouse_basement": "indoors, basement, warehouse, concrete, pillar, wooden crate, light bulb, dark",
+    "attic_hideout": "indoors, attic, wooden ceiling, radio, desk, desk lamp, window, night",
+    "embassy_lounge": "indoors, lounge, wooden floor, armchair, arched window, chandelier, warm lighting",
+    "supplier_shop": "indoors, shop, wooden shelves, bottles, glass bottle, scale, counter, dim lighting"
+  }
 }

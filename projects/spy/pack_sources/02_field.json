@@ -16,7 +16,7 @@
   "102": {
     "label": "브리핑",
     "group": "작전복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), holding folded dossier papers, gesturing calmly while explaining",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), (holding sheet of paper in one hand:1.1), calm explaining expression",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "field",
     "scene": "daily",
@@ -84,9 +84,9 @@
     "stability": "stable"
   },
   "107": {
-    "label": "손전등_서류_열람",
+    "label": "서류_열람",
     "group": "작전복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), holding vintage flashlight illuminating paper file, focused expression",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), (reading sheet of paper held in both hands:1.1), focused expression",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "field",
     "scene": "daily",
@@ -98,9 +98,9 @@
     "stability": "stable"
   },
   "108": {
-    "label": "무전_교신",
+    "label": "귀_기울여_집중",
     "group": "작전복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), holding compact vintage radio handset to ear, speaking quietly, vigilant eyes",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), (hand to own ear, listening gesture:1.2), vigilant eyes",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "field",
     "scene": "daily",
@@ -268,7 +268,7 @@
   "120": {
     "label": "빗속_회수",
     "group": "작전복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), holding small envelope tucked securely inside coat in light mist, guarded relief",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), (holding white envelope against chest:1.1), light mist, guarded relief",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "field",
     "scene": "daily",
@@ -294,9 +294,9 @@
     "stability": "stable"
   },
   "122": {
-    "label": "지도_짚기",
+    "label": "탁자_짚고_분석",
     "group": "작전복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), leaning slightly pointing finger at folded paper map, analytical expression",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), one hand resting on table, leaning slightly forward, analytical expression",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "field",
     "scene": "daily",
@@ -322,10 +322,10 @@
     "stability": "stable"
   },
   "124": {
-    "label": "권총_로우레디",
+    "label": "몸_낮춰_경계",
     "group": "작전복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), holding vintage pistol lowered at side in ready stance, intense cautious gaze",
-    "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), (leaning forward, fighting stance:1.15), clenched fists, intense cautious gaze",
+    "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "field",
     "scene": "daily",
     "people": "solo",
@@ -364,9 +364,9 @@
     "stability": "stable"
   },
   "127": {
-    "label": "블라인드_틈_감시",
+    "label": "창가_밖_살피기",
     "group": "작전복_공용",
-    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), parting venetian blind slats with fingers, peeking cautiously outside",
+    "prompt": "(cowboy shot:1.15), standing, eye level, three-quarter view, (tall, slender proportions:1.1), standing beside window, looking cautiously outside, sideways glance",
     "negative_add": "(extra hands, extra arms, fused fingers:1.15), (human shadow, silhouette, person in background, multiple girls:1.2), (speech bubble, spoken symbol, emoji, text, lettering:1.2), (cyan tint, teal tint, orange tint, sepia, orange skin:1.2), (smartphone, modern car, glass skyscraper, led sign:1.2), (holding gun, holding weapon, knife:1.2), (from above, high angle, chibi, short legs, big head, wide body:1.2), (cropped head:1.15)",
     "outfit": "field",
     "scene": "daily",

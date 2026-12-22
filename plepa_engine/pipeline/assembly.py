@@ -6,7 +6,7 @@ plepa_engine.pipeline.assembly
 from __future__ import annotations
 
 import re
-from typing import List
+from typing import List, Optional
 
 from plepa_engine.pipeline.constants import (
     _ACCESSORY_BASE_NOUNS,
@@ -77,6 +77,49 @@ def _inject_wet_skin_tags(text: str, ctx: PromptContext) -> str:
     return text
 
 
+def _profile_own_quality_tags(ctx: PromptContext) -> Optional[str]:
+    """체크포인트 프로필이 recommended_settings.own_quality_tags=true면, 캐릭터의 작가·품질 태그 대신 쓸 프로필 품질 태그를 돌려줍니다."""
+    if not ctx.checkpoint_name:
+        return None
+    try:
+        from plepa_engine.checkpoint_service import CheckpointService
+        prof = CheckpointService().get_profile_for_checkpoint(ctx.checkpoint_name, engine="sdxl")
+    except Exception:
+        return None
+    if prof and (prof.recommended_settings or {}).get("own_quality_tags") and prof.quality_positive:
+        return prof.quality_positive.strip(" ,")
+    return None
+
+
+_ARTIST_TAG_RE = re.compile(r"\(artist:[^()]*\)|\bartist:[^,()]+", re.IGNORECASE)
+
+
+def _artist_tag_mode(project_mode: str = "") -> str:
+    """작가 태그 켬/끔. off면 작가 태그를 빼고, on이면 자체 품질 태그를 쓰는 모델에도 캐릭터 작가 태그를 붙입니다.
+    시험용 PLEPA_ARTIST_TAGS 환경변수가 있으면 우선하고, 없으면 작품 설정(generation.json의 artist_tags)을 씁니다. 둘 다 없으면 기본 동작입니다."""
+    import os
+    mode = (os.environ.get("PLEPA_ARTIST_TAGS") or "").strip().lower()
+    if mode in ("on", "off"):
+        return mode
+    project_mode = (project_mode or "").strip().lower()
+    return project_mode if project_mode in ("on", "off") else ""
+
+
+def _strip_artist_tags(text: str) -> str:
+    cleaned = _ARTIST_TAG_RE.sub("", text)
+    return re.sub(r"\s*,\s*(,\s*)+", ", ", cleaned).strip(" ,")
+
+
+def _artist_tags_of(text: str) -> str:
+    return ", ".join(m.group(0).strip() for m in _ARTIST_TAG_RE.finditer(text))
+
+
+def _uses_unholy_trigger(ctx: PromptContext) -> bool:
+    """`unholy-aesthetic`은 Unholy Desire 계열 전용 트리거라 그 체크포인트(또는 미지정 기본값)일 때만 붙입니다."""
+    ckpt = (ctx.checkpoint_name or "").lower()
+    return not ckpt or "unholy" in ckpt
+
+
 def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) -> str:
     """BREAK 유무에 따라 캐릭터 표현 조화, 2인 solo 제거, 추가 품질 키워드 및 custom_pos를 일관되게 조립합니다."""
     clean_pose_tag = _DAILY_POSE_LIGHT_CLEANUP_RE.sub("", pose_tag).strip(" ,") if not ctx.is_steamy_h_scene else pose_tag
@@ -92,7 +135,16 @@ def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) 
             )
             char_part = re.sub(r",?\s*\bsolo\b", "", char_part, flags=re.IGNORECASE)
             char_part = re.sub(r"^\s*,\s*", "", char_part)
-        if not ctx.is_steamy_h_scene:
+        own_quality = _profile_own_quality_tags(ctx)
+        artist_mode = _artist_tag_mode(ctx.artist_tags)
+        if artist_mode == "off":
+            quality_part = _strip_artist_tags(quality_part)
+        if own_quality is not None:
+            quality_clean = own_quality
+            artists = _artist_tags_of(quality_part) if artist_mode == "on" else ""
+            if artists:
+                quality_clean = f"{artists}, {quality_clean}"
+        elif not ctx.is_steamy_h_scene:
             quality_clean = _DAILY_AMBIENT_CLEANUP_RE.sub("", quality_part).strip(" ,")
         else:
             quality_clean = re.sub(
@@ -103,11 +155,12 @@ def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) 
             ).strip(" ,")
             if not _is_outdoor_daylight_pose(clean_pose_tag):
                 quality_clean = re.sub(r",?\s*\bsoft lighting\b", "", quality_clean, flags=re.IGNORECASE).strip(" ,")
-        for kw in ctx.extra_quality_kws:
-            if kw.lower() not in quality_clean.lower():
-                quality_clean = f"{quality_clean}, {kw}"
-        quality_clean = _inject_style_positive_guard(quality_clean, ctx)
-        if "unholy-aesthetic" not in quality_clean.lower():
+        if own_quality is None:
+            for kw in ctx.extra_quality_kws:
+                if kw.lower() not in quality_clean.lower():
+                    quality_clean = f"{quality_clean}, {kw}"
+            quality_clean = _inject_style_positive_guard(quality_clean, ctx)
+        if own_quality is None and _uses_unholy_trigger(ctx) and "unholy-aesthetic" not in quality_clean.lower():
             quality_clean = f"unholy-aesthetic, {quality_clean}" if quality_clean else "unholy-aesthetic"
         prefix_tags = f"{ctx.custom_pos.strip()}, {quality_clean.strip()}" if ctx.custom_pos and ctx.custom_pos.strip() else quality_clean.strip()
         first_chunk = f"{prefix_tags}, {clean_pose_tag}" if clean_pose_tag else prefix_tags
