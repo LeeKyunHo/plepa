@@ -45,3 +45,14 @@ def test_artist_tag_env_overrides_project_setting(monkeypatch):
     assert assembly._artist_tag_mode("") == ""
     monkeypatch.setenv("PLEPA_ARTIST_TAGS", "off")
     assert assembly._artist_tag_mode("on") == "off"
+
+
+def test_config_badge_follows_project_settings(monkeypatch):
+    """생성 화면의 설정 표시줄은 작품 설정의 스텝·CFG를 보여 줍니다."""
+    from plepa_gui.pages import generate_sections as sections
+
+    monkeypatch.setattr(sections.default_config_service, "get_config", lambda: {"sdxl_steps": 24, "sdxl_cfg": 4.0})
+    monkeypatch.setattr(sections, "effective_generation_config",
+                        lambda conf, roster: {**conf, "sdxl_steps": 22, "sdxl_cfg": 6.0} if roster == "spy" else dict(conf))
+    assert "CFG 6.0 | 22스텝" in sections.format_config_badge_text("spy")
+    assert "CFG 4.0 | 24스텝" in sections.format_config_badge_text("dungeon_tavern")

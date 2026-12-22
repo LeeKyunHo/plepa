@@ -212,9 +212,9 @@ def sync_generate_status_widgets(widgets: Dict[str, Any], rendered_log_count: in
     return rendered_log_count
 
 
-def format_config_badge_text() -> str:
-    """전역 config에서 SDXL 설정 배지 문자열을 생성합니다."""
-    conf = default_config_service.get_config()
+def format_config_badge_text(roster: str = "") -> str:
+    """작품 설정(generation.json)을 반영한 SDXL 설정 배지 문자열을 생성합니다."""
+    conf = effective_generation_config(default_config_service.get_config(), roster)
     return (
         f"⚙️ SDXL 설정: CFG {conf.get('sdxl_cfg', DEFAULT_SDXL_CFG)} | "
         f"{conf.get('sdxl_steps', DEFAULT_SDXL_STEPS)}스텝 | "

@@ -154,7 +154,7 @@ def _create_selection_callbacks(
             ).props("dense outlined options-dense use-input new-value-mode=add-unique").classes("w-full text-xs").tooltip(
                 "ComfyUI models/checkpoints 폴더 내 모델을 선택하거나 직접 입력합니다."
             )
-        widgets["config_badge"].set_text(format_config_badge_text())
+        widgets["config_badge"].set_text(format_config_badge_text(state["roster"]))
 
     return {
         "refresh_char_checkboxes": refresh_char_checkboxes,
@@ -312,5 +312,5 @@ def render_generate_page() -> None:
     cbs["refresh_char_checkboxes"]()
     cbs["on_pose_mode_changed"]("포즈 세트 사용")
     cbs["render_model_selector"]()
-    widgets["config_badge"].set_text(format_config_badge_text())
+    widgets["config_badge"].set_text(format_config_badge_text(state["roster"]))
     cbs["sync_job_status"]()
