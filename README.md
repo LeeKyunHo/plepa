@@ -11,7 +11,7 @@ ComfyUI 로컬 API(`127.0.0.1:8188`)를 기반으로 캐릭터 챗봇용 고화�
 - **하이브리드 최적 해상도**: `000~024` 세로형 (`832×1216`) / `025+` 가로형 (`1216×832`, `--width`/`--height` 지정 시 우선)
 - **후처리·검열**: `FaceDetailer` (기본 활성) / `HandDetailer` (선택) / `4x-UltraSharp` 업스케일 / **Phase P2.5 하이브리드 검열** (`deepghs` + `censor_seg.pt` YOLO11s-seg + `sam2.1_s.pt`, 기본 `white_silhouette` 총 11종, `{char}_origin/` 100% 무손실 보존)
 - **V3 포즈 데이터베이스 ([`data/sdxl_pose_database.json`](data/sdxl_pose_database.json))**:
-  - 코어 DB `175`개 키(활성 `151`종 + 호환 보존 `24`종) · 포즈 단일 매핑 SSOT: **[`POSE_MAPPING.md`](POSE_MAPPING.md)**
+  - 코어 DB `184`개 키(활성 `160`종 + 호환 보존 `24`종) · 포즈 단일 매핑 SSOT: **[`POSE_MAPPING.md`](POSE_MAPPING.md)**
   - `000~019` 감정(20) · `020~050` 일상(31) · `051~055` 로스터 이벤트(`events.json`) · `060~079` 로맨스/공통 봉사(20) · `080~127` 여성 성인(활성 35) · `130~132` 여성 특수(3) · `150~197` 오토코노코 성인(활성 39) · `133~135`/`200~202` 오토 특수
 - **지원 로스터 (`12`개)**: `campus`, `spy`, `oto`, `ykn`, `sns`, `maid`, `murim`, `school`, `hey`, `man`, `don`, `default`
 
@@ -39,8 +39,9 @@ ComfyUI 로컬 API(`127.0.0.1:8188`)를 기반으로 캐릭터 챗봇용 고화�
 .\.venv\Scripts\python.exe batch_generator.py -r campus --all-chars -p all --censor
 .\.venv\Scripts\python.exe batch_generator.py -r oto --all-chars -p all --censor-only
 
-# 전체 계약·단위 회귀 테스트 (240+종) & Gemini 노트북 스냅샷 갱신
+# 전체 계약·단위 회귀 테스트 (800+종) · 서류 정합성 엄격 검증 · Gemini 노트북 스냅샷 갱신
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts/check_doc_sync.py --strict
 .\.venv\Scripts\python.exe scripts/export_context.py
 ```
 
@@ -54,8 +55,9 @@ ComfyUI 로컬 API(`127.0.0.1:8188`)를 기반으로 캐릭터 챗봇용 고화�
    - `GENERATION_OPTION_SPECS` ↔ `GenerationParams` ↔ `batch_generator.py` CLI ↔ `plepa_gui` Web UI 자동 렌더링 ↔ AST·파서 정밀 계약 테스트(`tests/test_cli_gui_sync.py`, `tests/test_contract_guards.py`).
 3. **NiceGUI 8대 탭 + 수동 터치 덧칠 (`plepa_gui`)**:
    - `/characters` · `/poses` · `/backgrounds` · `/pose-sets` · `/generate` · `/gallery` · `/mobile` · `/settings` + 공용 캔버스 리터치(`retouch_editor.py`) + `GenitExporter` (`1024×1536` 일괄 패키징).
-4. **Antigravity 에이전트 레일 (`.agents/`)**:
-   - `PreToolUse` 물리 차단 Hook([`.agents/hooks.json`](.agents/hooks.json)) + 6종 전담 스킬([`.agents/skills/`](.agents/skills))로 에셋·레거시 보호 및 검증 게이트 자동 강제.
+4. **Antigravity 에이전트 레일 (`.agents/`) & 협업/LoRA 도구**:
+   - `PreToolUse` 물리 차단 Hook([`.agents/hooks.json`](.agents/hooks.json)) + **7종** 전담 스킬([`.agents/skills/`](.agents/skills))로 에셋·레거시 보호 및 검증 게이트 자동 강제.
+   - Claude Code 자문/격리 위임 브리지(`scripts/ask_claude.py`, `scripts/delegate_claude.py`) 및 8GB VRAM OC SDXL LoRA 파이프라인(`scripts/prepare_lora_dataset.py`, `scripts/train_lora.py`, `scripts/eval_lora_grid.py`) 내장.
 
 ---
 
@@ -68,11 +70,11 @@ plepa/
 ├── batch_generator.py            # 통합 CLI 진입점 (삼위일체 동기화)
 ├── 사용법.txt                    # CLI 명령어 치트시트
 ├── data/
-│   ├── sdxl_pose_database.json   # 코어 포즈 DB (175키, SSOT)
+│   ├── sdxl_pose_database.json   # 코어 포즈 DB (184키, 활성 160 / deprecated 24, SSOT)
 │   ├── pose_sets.json            # V3 프리셋 포즈 묶음 (sample10, campus_108 등)
 │   ├── themes/                   # 공용 테마 의상 팩
 │   └── legacy/                   # [격리] 구 FLUX DB (열람/수정 금지)
-├── plepa_engine/                 # 엔진 전체 74모듈 <=350L / 전 함수 <=120L (Allowlist 0건)
+├── plepa_engine/                 # 엔진 전체 98모듈 <=350L / 전 함수 <=120L (Allowlist 0건)
 │   ├── pipeline/                 # 7단계 Mutator 체인 서브패키지 (11모듈, <=285L)
 │   ├── prompt_pipeline.py        # Mutator 체인 호환 파사드 (78L)
 │   ├── workflow_templates.py     # SDXL 워크플로우 그래프 빌더 (workflow_nodes.py 분리)
@@ -80,9 +82,9 @@ plepa/
 │   ├── censor/                   # Phase P2.5 하이브리드 검열 서브패키지 (19모듈, <=322L)
 │   ├── qa_validator.py           # Auto-QC 품질/구도 자동 감지기 (qa_checks.py 규칙 분리)
 │   ├── precheck.py               # 이미지 생산 전 7단계 무결성 검증 (precheck_rules.py 분리)
-│   └── services/                 # CLI·GUI 공용 서비스 (generation/ 6모듈 · asset_helpers · pose_resolver/storage · health_checks_core/ops · GENERATION_OPTION_SPECS 29종)
-├── plepa_gui/                    # NiceGUI 8대 탭 + static/ 정적 리소스 + gallery_parts/ + REST API (28모듈 <=350L, Allowlist 0건)
-├── scripts/                      # 운영 CLI (export_context, start_remote, audit_*, validate_*) + ml/ · benchmarks/ · archive/ 계층 격리
+│   └── services/                 # CLI·GUI 공용 서비스 (generation/ 6모듈 · asset_helpers · pose_resolver/storage · health_checks_core/ops · GENERATION_OPTION_SPECS 34종)
+├── plepa_gui/                    # NiceGUI 8대 탭 + static/ 정적 리소스 + gallery_parts/ + REST API (42모듈 <=350L, Allowlist 0건)
+├── scripts/                      # 운영 CLI 24종 (export_context, check_doc_sync, ask/delegate_claude, *_lora*, validate_*) + ml/ · benchmarks/ · archive/ 계층 격리
 ├── docs/                         # Active SSOT(젠잇·노벨챗 제작법, platforms/) & docs/archive/ (이력 보관소)
 └── projects/{roster}/            # 12개 로스터별 캐릭터, 배경, events.json, 에셋(_origin 포함)
 ```

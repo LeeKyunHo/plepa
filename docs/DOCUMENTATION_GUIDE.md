@@ -27,15 +27,15 @@
 | **3. 개발 규격**<br>*(Reference)* | **[`플에파_기능명세.md`](플에파_기능명세.md)** | V3 데이터 흐름도, 7단계 Mutator 체인, P2.5 검열, 코어 모듈 인터페이스 | 파이프라인·엔진·스키마·검열 API 변경 시 |
 | **3. 개발 규격**<br>*(Reference)* | **[`캐릭터_포즈_제작_규칙.md`](캐릭터_포즈_제작_규칙.md)** | 캐릭터 JSON·포즈 DB·로스터 이벤트 작성 불변식 & 7단계 `precheck` 규격 | 프롬프트 규칙·금지어·남캐 음영·로스터 슬롯 변경 시 |
 | **3. 개발 규격**<br>*(Reference)* | **[`ControlNet_구도지정_일관성_이미지_제작법.md`](ControlNet_구도지정_일관성_이미지_제작법.md)** | OpenPose/Depth 구도 고정, `noob` 계열 모델 선택, 좌표·명암 층·권장 강도 & 한계 실측 | ControlNet 슬롯·가이드 생성·다인 구도 제작 시 |
-| **3. 챗봇 제작**<br>*(Reference)* | **[`젠잇_캐릭터채팅_제작법.md`](젠잇_캐릭터채팅_제작법.md)** | Gen-IT v2.2 5탭 시스템·CommonMark·`Status`/`Line` JSX·8대 변수 제작 가이드 | Gen-IT 플랫폼 스펙·JSX 템플릿 변경 시 |
+| **3. 챗봇 제작**<br>*(Reference)* | **[`젠잇_캐릭터채팅_제작법.md`](젠잇_캐릭터채팅_제작법.md)** | Gen-IT v3.0 (5·8탭) 시스템·CommonMark·`Status`/`Talk`/`Board` JSX·변수 제작 가이드 | Gen-IT 플랫폼 스펙·JSX 템플릿 변경 시 |
 | **3. 챗봇 제작**<br>*(Reference)* | **[`노벨챗_캐릭터채팅_제작법.md`](노벨챗_캐릭터채팅_제작법.md)** | 노벨챗 6탭·500장 상한·`_` 자동 파싱·변수/상태창 제작 가이드 | 노벨챗 스펙·호출어 풀·패키징 규칙 변경 시 |
 | **3. 챗봇 제작**<br>*(Reference)* | **[`베이비챗 제작툴 구성 정리.md`](베이비챗%20제작툴%20구성%20정리.md)** | 베이비챗 캐릭터 제작 화면 6탭 실측(글자 한도·이미지 칸)과 공식 문서와 다른 점 정리 | 베이비챗 제작 화면·한도가 바뀌었을 때 |
 | **3. 챗봇 공통**<br>*(Architecture)* | **`docs/platforms/`** | 멀티플랫폼 공통 코어 스펙([`CORE_SPEC.md`](platforms/CORE_SPEC.md)) 및 플랫폼 어댑터 | 신규 플랫폼 이식 또는 공통 스키마 변경 시 |
-| **4. 결정·이력**<br>*(ADR & Log)* | **[`AI_HANDOVER_GUIDE.md`](AI_HANDOVER_GUIDE.md)** | 현행 15대 골든 스테이트 불변식 + Active ADR(`ADR-80~124+`) 핵심 요약 | 핵심 아키텍처 변경, 새 ADR 번호 부여 시 |
-| **4. 결정·이력**<br>*(ADR & Log)* | **[`개발일지.md`](개발일지.md)** | 빈출 트러블슈팅 빠른 색인표 + 최근 10회차 증상 중심 플레이북 | **모든 작업 세션 마무리 및 푸시 직전 (필수)** |
-| **5. 상용 완성본**<br>*(Deliverable)* | **`docs/genit/`** | Gen-IT 상용 5탭 완성본 (`v2.2` 현역) & 다테마 표준 템플릿 (`validate_genit_work.py`) | 챗봇 대본/에셋/변수 수정 시 |
+| **4. 결정·이력**<br>*(ADR & Log)* | **[`AI_HANDOVER_GUIDE.md`](AI_HANDOVER_GUIDE.md)** | 현행 15대 골든 스테이트 불변식 + Active ADR(`ADR-80~131+`) 핵심 요약 (`<=220줄`) | 핵심 아키텍처 변경, 새 ADR 번호 부여 시 |
+| **4. 결정·이력**<br>*(ADR & Log)* | **[`개발일지.md`](개발일지.md)** | 빈출 트러블슈팅 빠른 색인표 + 최근 10회차 증상 중심 플레이북 (`<=400줄`) | **모든 작업 세션 마무리 및 푸시 직전 (필수)** |
+| **5. 상용 완성본**<br>*(Deliverable)* | **`docs/genit/`** | Gen-IT 상용 5·8탭 완성본 (`v3.0` 현역) & 다테마 표준 템플릿 (`validate_genit_work.py`, `validate_genit_tabs8.py`) | 챗봇 대본/에셋/변수 수정 시 |
 | **5. 상용 완성본**<br>*(Deliverable)* | **`docs/novelchat/`** | 노벨챗 6탭 완성본 & 다테마 표준 템플릿 (`validate_novelchat_work.py`) | 노벨챗 대본/에셋/호출어 풀 수정 시 |
-| **보관소/격리**<br>*(Archive)* | **`docs/archive/`** · **`scripts/{archive,benchmarks,ml}/`** | 초기~중기 이력(`ADR_HISTORY_FULL.md`, `개발일지` 중·초기 아카이브, 완료된 `plepa_refactoring_analysis.md`), 구 V2 포즈·리포트, 은퇴 `:8085` 뷰어·실험/ML 스크립트 | **열람/수정 불필요 (역사 보존·실험 격리용)** |
+| **보관소/격리**<br>*(Archive)* | **`docs/archive/`** · **`scripts/{archive,benchmarks,ml}/`** | 초기~중기~후기 이력(`ADR_HISTORY_FULL.md`, `개발일지` 초기·중기·후기 아카이브, 완료된 `plepa_refactoring_analysis.md`), 구 V2 포즈·리포트, 은퇴 `:8085` 뷰어·실험/ML 스크립트 | **열람/수정 불필요 (역사 보존·실험 격리용)** |
 
 ---
 
@@ -59,7 +59,7 @@ flowchart TD
 
 1. **`docs/개발일지.md` 증상 중심 플레이북**:
    - **최신 회차 최상단 역순 삽입**: 반드시 **「🔥 빈출 트러블슈팅 빠른 색인표」 바로 아래**에 최신 회차를 추가합니다(파일 맨 끝 append 엄격 금지).
-   - 10회차를 초과하는 과거 회차는 `docs/archive/`로 주기적 롤링 이관하여 본문을 `~350줄` 이내로 유지합니다.
+   - 10회차를 초과하는 과거 회차는 `docs/archive/`로 주기적 롤링 이관하여 본문을 **`<= 400줄`** 이내로 유지합니다.
    - 표준 블록 구성: `TL;DR & 메타` ➔ `트러블슈팅 플레이북 (증상/원인/Before-After/재발방지)` ➔ `변경 파일 표` ➔ `복붙 검증 원라이너`.
 2. **`docs/AI_HANDOVER_GUIDE.md` 다이어트 원칙**:
    - 상단 골든 스테이트 불변식(15조)과 Active ADR(`ADR-80~`) 요약표 중심(`<= 220줄`)을 유지하고, 장문 히스토리는 `docs/archive/ADR_HISTORY_FULL.md`에 보존합니다.
@@ -77,6 +77,7 @@ flowchart TD
 3. **[3단계] 드리프트 검사 · 노트북 스냅샷 & 검증**:
    ```powershell
    .\.venv\Scripts\python.exe scripts/check_doc_sync.py --diff
+   .\.venv\Scripts\python.exe scripts/check_doc_sync.py --strict
    .\.venv\Scripts\python.exe scripts/export_context.py
    .\.venv\Scripts\python.exe -m pytest -q
    .\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
@@ -92,4 +93,4 @@ flowchart TD
 
 주간 또는 작업 집중 기간에는 Antigravity Automation(`/schedule` 또는 `/automation`)에 아래 복붙 프롬프트를 등록해 서류 드리프트를 자동 감시할 수 있습니다:
 
-> `.\.venv\Scripts\python.exe scripts/check_doc_sync.py --diff origin/main` 및 `.\.venv\Scripts\python.exe scripts/check_doc_sync.py`를 실행해 서류 드리프트가 발견되면 `docs/DOCUMENTATION_GUIDE.md` 매핑에 따라 수정 PR/패치 초안을 보고해 줘. (에셋·`legacy/`·`docs/archive/` 열람 금지, `check_doc_sync.py`가 0건이면 짧은 정상 보고만 출력)
+> `.\.venv\Scripts\python.exe scripts/check_doc_sync.py --diff origin/main` 및 `.\.venv\Scripts\python.exe scripts/check_doc_sync.py --strict`를 실행해 서류 드리프트가 발견되면 `docs/DOCUMENTATION_GUIDE.md` 매핑에 따라 수정 PR/패치 초안을 보고해 줘. (에셋·`legacy/`·`docs/archive/` 열람 금지, `--strict`가 0건이면 짧은 정상 보고만 출력)
