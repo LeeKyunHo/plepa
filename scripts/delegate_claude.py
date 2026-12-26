@@ -127,7 +127,7 @@ def extract_and_validate_patch(
 def build_delegate_command(repo_root: Path, max_budget_usd: float) -> List[str]:
     return [
         find_claude_exe(), "-p", "--restricted", "--strict-mcp-config", "--disable-slash-commands",
-        "--tools", "Read,Edit,Write,Grep,Glob", "--permission-mode", "dontAsk",
+        "--tools", "Read,Edit,Write,Grep,Glob", "--permission-mode", "acceptEdits",
         "--settings", build_deny_settings_from_file(DELEGATE_DENY_PATH, repo_root),
         "--output-format", "json", "--max-budget-usd", f"{max_budget_usd:.2f}",
     ]
