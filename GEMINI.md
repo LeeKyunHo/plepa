@@ -86,8 +86,9 @@
 
 ## 10. ComfyUI 협업 프로토콜 및 토큰 세이빙 규칙 (Agent Collaboration & Token Rules)
 - **10.1 역할 분담 (Role Division)**:
-  - **Gemini**: 전체 아키텍처 설계, 기술 스펙/ADR 정의, 코드/PR 리뷰 및 최적화 방향성 제시.
-  - **Antigravity**: 지시된 타겟 파일 직접 수정, 오프라인 단위/통합 테스트 수행, 실시간 디버깅 및 Git 동기화.
+  - **Claude Code (기술 수석 · 설계 & 격리 구축)**: 기술 아키텍처, 실험·학습 파라미터 설계, 보안·검열·동시성 감사, 격리 임시 폴더 기반 `patch.diff` 초안 작성(`scripts/ask_claude.py` 자문 / `scripts/delegate_claude.py` 위임; 메인 워킹트리 직접 수정 금지).
+  - **Antigravity (디렉터 · 오퍼레이터 · 검수)**: 기술 명세 작성·선제 의뢰, `patch.diff` 검수·`git apply --check`·메인 Gate 테스트, GPU 배치·육안 검수, 실측 결과를 Claude에 교차 전달 및 Git 동기화.
+  - **Gemini**: 전체 방향성 리뷰 및 대규모 기획 보조.
 - **10.2 ComfyUI 토큰 세이빙 규칙 (Token Saving Rules)**:
   - **워크플로우 JSON 전문 열람 엄격 금지**: ComfyUI 워크플로우 `.json` 파일은 파일명/목록만 확인하며 본문 전체를 읽지 않습니다. 노드 그래프 구조는 `WorkflowGraph` 파이썬 빌더 코드로 파악합니다.
   - **대용량 미디어/캐시 폴더 스캔 금지**: `.webp`, `.png`, `.jpg` 등 이미지 에셋 및 `output/`, `temp/`, `models/`, `venv/`, `node_modules/`, `archive/`, `legacy/`, 대용량 포즈 DB JSON 본문 전체를 스캔/열람하지 않습니다.
@@ -95,7 +96,7 @@
   - **에러 1회 수정 후 중단 (Single-Retry Stop Rule)**: 작업 중 에러 발생 시 무한 루프 반복 시도를 엄격히 금지하며, 1회 정밀 수정 시도 후에도 해결되지 않으면 즉시 작업을 중단하고 원인과 현황을 사용자/Gemini에게 보고하여 피드백을 대기합니다.
 - **10.3 핸드오프 출력 표준 규격 (Hand-off Output Format)**:
   - 작업 완료 시 장황한 중복 설명을 배제하고 아래 3가지 항목만 간결하게 출력합니다:
-    1. `Modified Files`: 수정한 파일 경로 목록
+  - `1. Modified Files`: 수정한 파일 경로 목록 (`Delegate ID / patch 적용 여부` 병기)
     2. `Test / Run Status`: 실행한 테스트 커맨드 및 통과/실패 결과
     3. `Git Status & Diff Summary`: Git 변경 상태 및 핵심 diff 요약
 
@@ -108,7 +109,7 @@
   - `GENERATION_OPTION_SPECS` · CLI · 서비스 · 웹 GUI: `plepa-trinity-gui-sync`
   - 배치 생성 · `--censor-only` · 원격 검수 서버 운영: `plepa-batch-operator`
   - Active 서류 · 개발일지 · `export_context.py` · 분할 커밋: `plepa-doc-notebook-sync`
-  - 동일 버그 2회 수정 실패 · 32장 이상 실험 설계 · 검열/보안 감사 시 Claude 자문(문제당 최대 2회, 이후 사용자 승인): `plepa-claude-bridge`
+  - 기술 설계·새 파이프라인/학습 파라미터·실험 설계·성능/품질 개선·핵심 코드 구축은 착수 전 선제적으로 Claude 자문(`ask_claude.py`) 또는 격리 구축 위임(`delegate_claude.py`) 활용(문제당 합산 최대 4회, 회귀·루프가 아닌 경우 사용자 허락 하에 추가 상향 가능): `plepa-claude-bridge`
 
 
 

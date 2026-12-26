@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read({REPO}/**)",
+      "Edit({REPO}/**)",
+      "Write({REPO}/**)",
+      "Read({HOME}/.claude/**)",
+      "Read({HOME}/.ssh/**)"
+    ]
+  }
+}

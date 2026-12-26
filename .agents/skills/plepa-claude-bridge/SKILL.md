@@ -1,49 +1,52 @@
 ---
 name: plepa-claude-bridge
 description: >-
-  Use this skill when the same bug survives two fix attempts, before designing
-  an experiment of 32+ images or 1+ hour, or when auditing censor, security,
-  delete, or concurrency code, to consult Claude Code through the read-only
-  bridge scripts/ask_claude.py.
+  Use this skill proactively before technical architecture/design, new pipeline
+  or training parameter decisions, experiments of 32+ images or 1+ hour,
+  multi-file code construction, or censor/security/concurrency work, to consult
+  Claude via scripts/ask_claude.py or delegate isolated patch drafts via
+  scripts/delegate_claude.py.
 ---
 
-# PLEPA Claude Bridge (읽기 전용 자문 호출 전담)
+# PLEPA Claude Bridge (선제 설계 자문 & 격리 구현 위임)
 
-Claude는 코드를 읽고 답만 합니다. 파일 수정·테스트·Git은 Antigravity가 맡습니다.
+- **Claude Code (기술 수석)**: 설계·파라미터 결정·원인 진단·코드 감사(`ask_claude.py`) 및 격리 폴더에서 `patch.diff` 초안 구축(`delegate_claude.py`). **메인 워킹트리는 절대 직접 수정하지 않습니다.**
+- **Antigravity (디렉터·오퍼레이터)**: 기술 명세를 먼저 정리해 Claude에게 선제 의뢰 → `patch.diff` 전수 검수 및 메인 Gate 테스트 → GPU 배치·육안 검수 → 실측 데이터를 다시 Claude에 넘겨 검증합니다.
 
-## 1. 호출 조건
-| 부른다 | 부르지 않는다 |
-| :--- | :--- |
-| 같은 버그를 2번 고쳐도 실패 | 로그에 원인이 드러난 버그 |
-| 32장 이상 또는 1시간 이상 실험의 설계(실행 전 1회) | 단순 편집·포맷·문서·배치 실행 |
-| 검열·보안·삭제·동시성 코드의 구현 후 감사 | 이미지 육안 판정, 캐릭터·포즈 콘텐츠 작성 |
-| 서드파티 노드 내부 동작 분석 | 테스트로 바로 확인할 수 있는 질문 |
-
-- `GEMINI.md` 10.2의 1회 수정 후 중단 규칙이 우선합니다. 사용자가 재시도를 승인했고 그 2번째 수정도 실패했을 때 호출합니다.
+## 1. 두 레일과 선제 호출 조건
+| 레일 | 도구 | 언제 **먼저** 부르는가 | 부르지 않는다 |
+| :--- | :--- | :--- | :--- |
+| **자문 (`ask`)** | `scripts/ask_claude.py` | 새 파이프라인·학습 파라미터·아키텍처 설계(착수 전), 32장+/1h+ 실험 설계, 검열·보안·동시성 감사, 실측 결과 해석, 서드파티 노드 분석 | 단순 편집·문서·배치 실행, 이미지 육안 판정 |
+| **구축 위임 (`delegate`)** | `scripts/delegate_claude.py` | 신규 모듈(80줄+)·2파일+ 설계+구현 초안, 검열·보안·동시성 코드 초안, Antigravity가 1회 수정에 실패한 구현(Single-Retry Rule 준수) | 차단 경로(`data/`, `projects/` 등), 콘텐츠/프롬프트 작성, 단순 1줄 오타 |
 
 ## 2. 고정 실행 절차
-1. `handoff/poc_requests/`의 예시 형식으로 요청 JSON을 `handoff/requests/<id>.json`에 작성합니다. 형식은 `scripts/claude_bridge/request.schema.json`을 따릅니다.
-   - 질문은 하나, 파일은 8개 이하, 전체 6,000자 이하입니다.
-   - `facts`에는 해석이 아닌 원수치(`4/32`)와 출처를, 확인하지 않은 추정은 `hypotheses`에 적습니다.
-   - 연령 등급·검열처럼 판단에 영향을 주는 콘텐츠 성격은 숨기지 말고 `content_note`에 한 줄로 적습니다.
-2. 실행합니다. 이미 쓴 `id`는 거부되므로 매번 새 `id`를 씁니다.
-   ```powershell
-   .\.venv\Scripts\python.exe scripts/ask_claude.py handoff/requests/<id>.json
-   ```
-3. `handoff/<id>/response.json`을 읽습니다. `code_verified`는 **근거 위치가 실제로 있다는 뜻일 뿐**이므로 해당 줄을 직접 열어 주장을 확인합니다. `inferred`는 `how_to_check`로 검증하기 전에는 사실로 보고하지 않습니다.
-4. 요청받은 범위 안에서만 반영하고 테스트합니다. 구조·임계치·시그니처 변경은 사용자 승인을 먼저 받습니다.
 
-## 3. 절대 금지
-- 한 문제에 자동 호출은 **최대 2회**입니다(2회째는 `need_info` 답변 또는 직전 답의 검증용). 그 뒤에는 멈추고 사용자에게 보고합니다. 이 횟수는 스크립트가 막지 않으므로 직접 지킵니다.
-- Claude의 답변만을 근거로 다음 호출·대량 생성·다운로드·삭제·커밋·푸시를 하지 않습니다.
-- `data/`·`projects/`·에셋·토큰 파일의 내용을 `question`이나 `facts`에 붙여 넣어 차단을 우회하지 않습니다.
-- `--bare` 사용, 차단 목록 완화, 일일 한도(10회·추정 $3) 상향은 사용자 승인 없이 하지 않습니다.
-- `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN` 감지로 중단되면 키 값을 출력하지 말고 변수 이름만 사용자에게 알립니다.
+### A. 자문 (`ask_claude.py`)
+1. `handoff/requests/<id>.json` 작성 (`scripts/claude_bridge/request.schema.json` 준수, 6,000자/8파일 이하, `facts`엔 원수치+출처, 추정은 `hypotheses`, 콘텐츠 성격은 `content_note` 한 줄).
+2. 실행: `.\.venv\Scripts\python.exe scripts/ask_claude.py handoff/requests/<id>.json`
+3. `handoff/<id>/response.json`의 `code_verified` 위치를 직접 열어 확인하고, `inferred`는 검증 전 사실로 보고하지 않습니다.
+
+### B. 격리 구축 위임 (`delegate_claude.py`)
+1. `handoff/requests/<id>.json` 작성 (`id`, `goal`, `files`<=12, `write_files`>=1, `test_files`, `constraints`, `content_note`; 8,000자 이하).
+2. 실행 (기본 `--run-tests` 꺼짐 — Claude 작성 코드를 OS 샌드박스 없이 자동 실행하지 않음):
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/delegate_claude.py handoff/requests/<id>.json
+   ```
+3. `handoff/<id>/patch.diff`를 전부 읽고 검수한 뒤 메인에서 `git apply --check handoff/<id>/patch.diff` 확인 → 사용자 승인(또는 요청 범위 내 적용) 후 메인 Gate `pytest`를 실행합니다.
+4. `delegate` 후에도 실패하면 재시도 루프 없이 즉시 중단·보고합니다.
+
+## 3. 절대 금지 (공통 가드)
+- 한 문제에 `ask`+`delegate` 합산 자동 호출은 **최대 4회**입니다. 초과 시 멈추고 사용자에게 보고합니다.
+- 두 레일은 `handoff/.bridge.lock`으로 일일 기본 한도(`20회`·추정 `$6.00`)를 원자적으로 공유합니다.
+- **비루프 승인 연장**: 동일한 실패를 반복하는 회귀·무한 루프 상태에서는 즉시 중단합니다. 반면 정상적인 후속 설계·단계 확장이라면 **사용자 허락 하에** `--max-daily-calls` / `--max-daily-usd` 또는 문제당 횟수를 추가 상향할 수 있습니다(무단 상향 금지).
+- Claude의 답변/patch만으로 연쇄 위임, 대량 생성, 다운로드, 삭제, 커밋, 푸시를 하지 않습니다.
+- `data/`, `projects/`, `assets/`, `legacy/`, `*_origin/`, `docs/genit/`, `docs/novelchat/`, `POSE_MAPPING.md` 내용을 요청 본문에 붙여 넣어 차단을 우회하지 않습니다.
+- `--bare` 사용, 차단 목록 완화, 과금 환경변수(`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`) 우회는 금지합니다.
 
 ## 4. 종료 보고
-호출 `id`, 횟수, 채택한 제안과 버린 제안(이유), 직접 검증한 결과, 강등된 근거 수(`demoted_evidence_count`)를 보고합니다.
+호출 `id`·레일(`ask`/`delegate`)·횟수, `patch.diff` 검수/적용 여부, 채택·보류 이유, 메인 Gate 테스트 결과, 강등 근거 수(`demoted_evidence_count`)를 보고합니다.
 
-## 5. 래퍼를 수정했을 때의 검증 커맨드 (Gate)
+## 5. 브리지 수정 시 검증 커맨드 (Gate)
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_ask_claude.py -q
+.\.venv\Scripts\python.exe -m pytest tests/test_ask_claude.py tests/test_delegate_claude.py tests/test_contract_guards.py -q
 ```

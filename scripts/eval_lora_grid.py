@@ -150,7 +150,8 @@ def run_eval_grid(
 
         read_tags_fn = _default_read_tags
 
-    client = ComfyClient(comfy_url)
+    server_addr = comfy_url.strip().removeprefix("http://").removeprefix("https://").rstrip("/")
+    client = ComfyClient(server_addr)
     img_dir = safe_out / "images"
     img_dir.mkdir(parents=True, exist_ok=True)
     image_map: Dict[Tuple[str, str], Path] = {}
