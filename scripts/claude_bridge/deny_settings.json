@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read({REPO}/data/**)",
+      "Read({REPO}/projects/**)",
+      "Read({REPO}/output/**)",
+      "Read({REPO}/temp/**)",
+      "Read({REPO}/handoff/**)",
+      "Read({REPO}/legacy/**)",
+      "Read({REPO}/.plepa_state/**)",
+      "Read({REPO}/docs/genit/**)",
+      "Read({REPO}/docs/novelchat/**)"
+    ]
+  }
+}

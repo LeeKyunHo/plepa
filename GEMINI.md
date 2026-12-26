@@ -108,6 +108,7 @@
   - `GENERATION_OPTION_SPECS` · CLI · 서비스 · 웹 GUI: `plepa-trinity-gui-sync`
   - 배치 생성 · `--censor-only` · 원격 검수 서버 운영: `plepa-batch-operator`
   - Active 서류 · 개발일지 · `export_context.py` · 분할 커밋: `plepa-doc-notebook-sync`
+  - 동일 버그 2회 수정 실패 · 32장 이상 실험 설계 · 검열/보안 감사 시 Claude 자문(문제당 최대 2회, 이후 사용자 승인): `plepa-claude-bridge`
 
 
 

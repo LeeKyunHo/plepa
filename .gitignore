@@ -93,3 +93,6 @@ projects/*/assets_archive*/
 temp/
 projects/wardrobe_test/references/
 
+# Claude Code bridge handoff logs (local only)
+handoff/
+

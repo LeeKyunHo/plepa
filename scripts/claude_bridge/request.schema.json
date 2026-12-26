@@ -1,0 +1,33 @@
+{
+  "title": "AskClaudeRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "question", "commit", "files", "facts", "hypotheses", "tried", "constraints", "content_note"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9_-])?$" },
+    "type": { "type": "string", "enum": ["diagnose", "design", "review", "interpret"] },
+    "question": { "type": "string", "minLength": 1, "maxLength": 1500 },
+    "commit": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "files": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "source"],
+        "properties": {
+          "value": { "type": "string" },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "hypotheses": { "type": "array", "items": { "type": "string" } },
+    "tried": { "type": "array", "items": { "type": "string" } },
+    "constraints": { "type": "array", "items": { "type": "string" } },
+    "content_note": { "type": "string", "maxLength": 300 }
+  }
+}

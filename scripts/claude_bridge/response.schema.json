@@ -1,0 +1,63 @@
+{
+  "title": "AskClaudeResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "conclusion",
+    "code_verified",
+    "inferred",
+    "actions",
+    "acceptance",
+    "stop_if",
+    "need_info",
+    "not_verified"
+  ],
+  "properties": {
+    "status": { "type": "string", "enum": ["answered", "need_info", "out_of_scope"] },
+    "conclusion": { "type": "string" },
+    "code_verified": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "evidence"],
+        "properties": {
+          "claim": { "type": "string" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "inferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "confidence", "how_to_check"],
+        "properties": {
+          "claim": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+          "how_to_check": { "type": "string" }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order", "file", "change", "risk"],
+        "properties": {
+          "order": { "type": "integer", "minimum": 1 },
+          "file": { "type": "string" },
+          "change": { "type": "string" },
+          "risk": { "type": "string" }
+        }
+      }
+    },
+    "acceptance": { "type": "array", "items": { "type": "string" } },
+    "stop_if": { "type": "array", "items": { "type": "string" } },
+    "need_info": { "type": "array", "maxItems": 3, "items": { "type": "string" } },
+    "not_verified": { "type": "array", "items": { "type": "string" } }
+  }
+}
