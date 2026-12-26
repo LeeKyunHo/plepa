@@ -1,0 +1,35 @@
+{
+  "name": "sample_oc",
+  "trigger_token": "sample_oc_v1",
+  "identity_tags_to_strip": [
+    "brown_hair",
+    "long_hair",
+    "ponytail",
+    "amber_eyes",
+    "hair_ribbon"
+  ],
+  "always_keep_tags": [
+    "1girl",
+    "solo"
+  ],
+  "drop_quality_tags": [
+    "masterpiece",
+    "best_quality",
+    "highres",
+    "absurdres"
+  ],
+  "state_preserve_tags": [
+    "wet_hair",
+    "messy_hair"
+  ],
+  "core_eval_tags": [
+    "brown_hair",
+    "ponytail",
+    "amber_eyes"
+  ],
+  "outfit_tags_to_watch": [
+    "school_uniform",
+    "maid",
+    "bikini"
+  ]
+}
