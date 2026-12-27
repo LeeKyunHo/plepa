@@ -110,6 +110,7 @@ def run_train(
     network_dim: int = 16,
     network_alpha: int = 8,
     learning_rate: float = 1e-4,
+    text_encoder_lr: float = 2e-5,
     save_every_n_epochs: int = 2,
     rehearsal_steps: int = 0,
     resume_state: Optional[Path] = None,
@@ -128,6 +129,7 @@ def run_train(
         network_dim=network_dim,
         network_alpha=network_alpha,
         learning_rate=learning_rate,
+        text_encoder_lr=text_encoder_lr,
         save_every_n_epochs=save_every_n_epochs,
         rehearsal_steps=rehearsal_steps,
     )
@@ -224,6 +226,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--network-dim", type=int, default=16)
     ap.add_argument("--network-alpha", type=int, default=8)
     ap.add_argument("--learning-rate", type=float, default=1e-4)
+    ap.add_argument("--text-encoder-lr", type=float, default=2e-5)
     ap.add_argument("--save-every-n-epochs", type=int, default=2)
     ap.add_argument("--rehearsal", type=int, default=0, help="0보다 크면 해당 스텝만 리허설 계측")
     ap.add_argument("--resume", type=Path, default=None, help="재개할 state 폴더 경로")
@@ -244,6 +247,7 @@ def main() -> None:
         network_dim=args.network_dim,
         network_alpha=args.network_alpha,
         learning_rate=args.learning_rate,
+        text_encoder_lr=args.text_encoder_lr,
         save_every_n_epochs=args.save_every_n_epochs,
         rehearsal_steps=args.rehearsal,
         resume_state=args.resume,

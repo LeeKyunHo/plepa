@@ -55,6 +55,36 @@ def test_build_sdxl_train_config_standard_safe_and_rehearsal(tmp_path: Path):
     assert "save_state = false" in reh["train_toml"]
 
 
+def test_build_sdxl_train_config_safe_fp8_te(tmp_path: Path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    ds = _make_dataset(tmp_path, count=20, repeats=10)
+    out = tmp_path / "out"
+    model = tmp_path / "base.safetensors"
+    model.write_bytes(b"x")
+
+    te = build_sdxl_train_config(
+        base_model=model,
+        dataset_dir=ds,
+        output_dir=out,
+        output_name="oc_te",
+        repo_root=repo,
+        profile="safe_fp8_te",
+        text_encoder_lr=2e-5,
+        learning_rate=1e-4,
+    )
+    assert "network_train_unet_only = false" in te["train_toml"]
+    assert "cache_text_encoder_outputs = false" in te["train_toml"]
+    assert "cache_text_encoder_outputs_to_disk = false" in te["train_toml"]
+    assert "fp8_base = true" in te["train_toml"]
+    assert "fp8_base_unet" not in te["train_toml"]
+    assert "text_encoder_lr = 2e-05" in te["train_toml"]
+    assert "unet_lr = 0.0001" in te["train_toml"]
+    assert "shuffle_caption = true" in te["dataset_toml"]
+    assert "keep_tokens = 1" in te["dataset_toml"]
+    assert any("safe_fp8_te" in w for w in te["warnings"])
+
+
 def test_train_config_supports_multiple_subsets_and_blocks_repo_dataset(tmp_path: Path):
     repo = tmp_path / "repo"
     repo.mkdir()

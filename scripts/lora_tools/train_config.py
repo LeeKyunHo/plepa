@@ -17,10 +17,10 @@ DEFAULT_BASE_MODEL = (
     / "checkpoints"
     / "anim8Draw_v70f.fp16.safetensors"
 )
-PROFILES = ("standard", "safe_fp8")
+PROFILES = ("standard", "safe_fp8", "safe_fp8_te")
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
-EST_SEC_PER_STEP = {"standard": (1.5, 3.0), "safe_fp8": (1.8, 3.5)}
-EST_VRAM_GB = {"standard": "6.5~7.5 GB", "safe_fp8": "4.5~6.0 GB"}
+EST_SEC_PER_STEP = {"standard": (1.5, 3.0), "safe_fp8": (1.8, 3.5), "safe_fp8_te": (2.0, 4.0)}
+EST_VRAM_GB = {"standard": "6.5~7.5 GB", "safe_fp8": "4.5~6.0 GB", "safe_fp8_te": "6.0~7.5 GB"}
 
 
 def _toml_val(val: Any) -> str:
@@ -106,6 +106,7 @@ def build_sdxl_train_config(
     network_dim: int = 16,
     network_alpha: int = 8,
     learning_rate: float = 1e-4,
+    text_encoder_lr: float = 2e-5,
     save_every_n_epochs: int = 2,
     rehearsal_steps: int = 0,
     seed: int = 42,
@@ -125,9 +126,11 @@ def build_sdxl_train_config(
         f"  [[datasets.subsets]]\n  image_dir = {_toml_val(sub.resolve())}\n  num_repeats = {rep}\n"
         for sub, rep, _ in subset_rows
     )
+    train_te = profile == "safe_fp8_te"
+    shuffle_val = "true" if train_te else "false"
     dataset_toml = (
         "[general]\n"
-        "shuffle_caption = false\n"
+        f"shuffle_caption = {shuffle_val}\n"
         "caption_extension = \".txt\"\n"
         "keep_tokens = 1\n\n"
         "[[datasets]]\n"
@@ -151,9 +154,11 @@ def build_sdxl_train_config(
         "network_module": "networks.lora",
         "network_dim": int(network_dim),
         "network_alpha": int(network_alpha),
-        "network_train_unet_only": True,
+        "network_train_unet_only": not train_te,
         "optimizer_type": "AdamW8bit",
         "learning_rate": float(learning_rate),
+        "unet_lr": float(learning_rate) if train_te else None,
+        "text_encoder_lr": float(text_encoder_lr) if train_te else None,
         "lr_scheduler": "cosine_with_restarts",
         "lr_scheduler_num_cycles": 1,
         "lr_warmup_steps": 0 if is_rehearsal else 50,
@@ -163,8 +168,8 @@ def build_sdxl_train_config(
         "save_state": False if is_rehearsal else True,
         "cache_latents": True,
         "cache_latents_to_disk": True,
-        "cache_text_encoder_outputs": True,
-        "cache_text_encoder_outputs_to_disk": True,
+        "cache_text_encoder_outputs": not train_te,
+        "cache_text_encoder_outputs_to_disk": not train_te,
         "gradient_checkpointing": True,
         "sdpa": True,
         "no_half_vae": True,
@@ -172,6 +177,7 @@ def build_sdxl_train_config(
         "seed": int(seed),
         "max_data_loader_n_workers": 2,
         "persistent_data_loader_workers": True,
+        "fp8_base": True if train_te else None,
         "fp8_base_unet": True if profile == "safe_fp8" else None,
         "caption_dropout_rate": 0.0,
     }
@@ -182,6 +188,11 @@ def build_sdxl_train_config(
         profile=profile,
         rehearsal_steps=rehearsal_steps,
     )
+    warnings = (
+        ["Text Encoder + U-Net 동시 학습(safe_fp8_te): fp8_base 사용, 8GB VRAM 스필 방지를 위해 본 학습 전 --rehearsal 20 권장."]
+        if train_te
+        else ["TE 캐시 사용 시 U-Net만 학습되며 caption shuffle/dropout은 비활성화됩니다."]
+    )
     return {
         "dataset_toml": dataset_toml,
         "train_toml": render_toml_section("", train_kv),
@@ -189,7 +200,7 @@ def build_sdxl_train_config(
         "total_images": total_images,
         "total_weighted_per_epoch": total_weighted,
         "estimate": estimate,
-        "warnings": ["TE 캐시 사용 시 U-Net만 학습되며 caption shuffle/dropout은 비활성화됩니다."],
+        "warnings": warnings,
     }
 
 
