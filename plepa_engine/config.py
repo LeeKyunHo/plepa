@@ -31,7 +31,7 @@ COMFY_WS_URL = f"ws://{COMFY_HOST}/ws"
 DEFAULT_ENGINE = os.environ.get("PLEPA_DEFAULT_ENGINE", "anima")
 
 # ── 애니마 엔진 기본값 (2026-12-29 모델 비교로 확정) ──
-DEFAULT_ANIMA_CKPT = os.environ.get("PLEPA_ANIMA_CKPT", "UnholyDesireMixDarkSerenity_V3_Anima.safetensors")
+DEFAULT_ANIMA_CKPT = os.environ.get("PLEPA_ANIMA_CKPT", "NovaAnimeAL_v80_29B_Anima.safetensors")
 DEFAULT_ANIMA_STEPS = 30
 DEFAULT_ANIMA_CFG = 4.0
 ANIMA_CFG_OFF_FROM = 22 / 30  # 이 지점부터 CFG 1(네거티브 계산 생략). 1인 12%, 2인 6% 빨라지고 그림은 같았음

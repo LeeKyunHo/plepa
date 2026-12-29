@@ -41,7 +41,7 @@ def test_sdxl_checkpoint_is_rejected_before_generation():
 
 def test_params_priority_and_sdxl_settings_do_not_leak():
     conf = {"anima_steps": 24, "sdxl_steps": 99, "sdxl_cfg": 9.0, "sdxl_sampler": "dpmpp_2m"}
-    assert anima.resolve_params(_params(), conf) == (832, 1216, 24, 4.0, "euler", "simple")
+    assert anima.resolve_params(_params(), conf) == (832, 1216, 24, 4.0, "euler_ancestral", "normal")
     assert anima.resolve_params(_params(steps=16), conf)[2] == 16
 
 
@@ -151,7 +151,9 @@ def test_nova_gets_its_recommended_settings_unless_chosen_otherwise():
 
     conf = {**DEFAULT_CONFIG, "anima_ckpt": NOVA_CKPT}
     assert anima.resolve_params(_params(), conf)[2:] == (30, 4.0, "euler_ancestral", "normal")
-    assert anima.resolve_params(_params(), dict(DEFAULT_CONFIG))[4:] == ("euler", "simple")
+    old = {**DEFAULT_CONFIG, "anima_ckpt": "UnholyDesireMixDarkSerenity_V3_Anima.safetensors"}
+    assert anima.resolve_params(_params(), old)[4:] == ("euler", "simple")
+    assert cfg.DEFAULT_ANIMA_CKPT == NOVA_CKPT
     assert anima.resolve_params(_params(sampler="euler"), conf)[4] == "euler"
     assert anima.resolve_params(_params(), {**conf, "anima_steps": 24})[2] == 24
 
@@ -169,4 +171,4 @@ def test_29b_checkpoint_uses_converted_files():
 
     assert matching_file(NOVA_CKPT, "mna_anima.safetensors") == "mna_anima_29b.safetensors"
     assert matching_file(NOVA_CKPT, "mna_anima_29b.safetensors") == "mna_anima_29b.safetensors"
-    assert matching_file(cfg.DEFAULT_ANIMA_CKPT, "mna_anima.safetensors") == "mna_anima.safetensors"
+    assert matching_file("UnholyDesireMixDarkSerenity_V3_Anima.safetensors", "mna_anima.safetensors") == "mna_anima.safetensors"

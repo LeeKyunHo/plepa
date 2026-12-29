@@ -28,10 +28,12 @@ SDXL이 필요하면 `--engine sdxl`을 붙이거나 설정 화면에서 엔진�
 
 | 항목 | 값 |
 |---|---|
-| 체크포인트 | `UnholyDesireMixDarkSerenity_V3_Anima.safetensors` |
+| 체크포인트 | `NovaAnimeAL_v80_29B_Anima.safetensors` (2026-12-30부터. 이전: `UnholyDesireMixDarkSerenity_V3_Anima.safetensors`) |
 | 텍스트 인코더 / VAE | `qwen_3_06b_base.safetensors` / `qwen_image_vae.safetensors` |
-| 스텝, CFG, 샘플러 | 30, 4.0, euler / simple |
+| 스텝, CFG, 샘플러 | 30, 4.0, euler_ancestral / normal (다크세레니티는 euler / simple) |
 | 크기 | 832x1216 (포즈에 따라 가로형 자동 전환은 SDXL 판과 같음) |
+
+LoRA와 깊이 가이드는 2.9B용 변환본(`_29b`)이 있어야 합니다. 새 LoRA는 `python scripts/convert_anima_29b.py <파일>`로 먼저 변환합니다. 이전 모델로 뽑으려면 `--ckpt UnholyDesireMixDarkSerenity_V3_Anima.safetensors`를 붙입니다.
 
 값의 우선순위는 명령에 직접 준 값, 작품의 `generation.json`(`anima_*`), 전역 설정(`anima_*`), 기본값 순서입니다. `sdxl_*` 설정은 애니마에 영향을 주지 않습니다.
 
@@ -39,7 +41,7 @@ SDXL이 필요하면 `--engine sdxl`을 붙이거나 설정 화면에서 엔진�
 
 - 애니마 로직은 `plepa_engine/anima.py`에 모여 있습니다. 기존 파일에는 갈림길만 넣어 `main`의 수정분을 합치기 쉽게 했습니다.
 - 포즈 DB와 캐릭터 JSON은 SDXL 판과 같은 형식입니다. SDXL 프롬프트를 조립한 뒤 마지막에 애니마용으로 바꿉니다: `BREAK` 제거, 중복 태그 제거, 품질 → 인원수 → 나머지 순서. 작가 태그 `(artist:이름:0.9)`는 `(@이름:0.9)`로 바꿉니다. 같은 시드 3쌍 비교에서 `artist:` 형식은 그림체가 거의 그대로였고 `@` 형식에서만 바뀌었습니다.
-- 네거티브는 SDXL용 긴 문구 대신 짧은 문구를 씁니다. 오토코노코는 작은 가슴을 지키도록 큰 가슴을 막는 말을 더합니다.
+- 네거티브는 SDXL용 긴 문구 대신 모델별 문구(`plepa_engine/anima_profiles.py`)를 씁니다. 오토코노코는 작은 가슴을 지키도록 큰 가슴을 막는 말을 더합니다.
 - 이름에 `anima`가 없는 체크포인트는 생성 전에 막습니다. LoRA도 파일 이름에 `anima`가 있어야 적용되며, 나머지는 안내하고 뺍니다.
 
 ## 5. 2~3인 포즈
