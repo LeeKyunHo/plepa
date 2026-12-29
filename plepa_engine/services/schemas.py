@@ -9,6 +9,8 @@ import re
 from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from plepa_engine.face_mole import parse_marks
+
 
 class PoseFlags(BaseModel):
     """포즈 특성 명시적 메타데이터 (키워드 추측 휴리스틱 종식용)."""
@@ -181,7 +183,13 @@ class CharacterSchema(BaseModel):
     faction: Optional[str] = Field(default=None, description="소속 진영/세계관 메타데이터")
     is_adult: bool = Field(default=True, description="성인 캐릭터 여부 (가드레일 검증용)")
     signature_accessories: List[str] = Field(default_factory=list, description="캐릭터 고유 장신구·소품 고정 목록 (CLIP 75토큰 전단 우선 배치)")
-    face_mole: str = Field(default="", pattern=r"^(|right|left)$", description="생성 뒤 눈물점을 찍을 눈 (캐릭터 기준 right/left)")
+    face_mole: Any = Field(default=None, description="생성 뒤 얼굴에 찍을 점 (docs/점_후처리_가이드.md)")
+
+    @field_validator("face_mole")
+    @classmethod
+    def validate_face_mole(cls, v: Any) -> Any:
+        parse_marks(v)
+        return v
 
     @field_validator("prefix")
     @classmethod

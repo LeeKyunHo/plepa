@@ -21,6 +21,7 @@
 | `import_anima_poses.py` | 외부 다인 포즈 라이브러리를 애니마용 `data/anima_poses`로 가져오는 CLI (기존 코드 유지) |
 | `render_controlnet_guides.py` | OpenPose(`controlnet_aux` 규격)·Depth 명암 층 ControlNet 가이드 렌더러 |
 | `make_references.py` | 포즈 팩 작품의 캐릭터·의상별 IP-Adapter 레퍼런스(`references/{prefix}_{의상}.webp`) 생성 CLI |
+| `face_mole_tool.py` | 얼굴 점 위치 재기(`measure`)와 이미 뽑은 그림에 미리 찍어 보기(`preview`) CLI |
 | `plepa_upscaler.py` | 단독 4x AI 업스케일 CLI 래퍼 |
 | `sync_to_kiro.py` | 레거시 `kiro` 덮어쓰기 브릿지 (**기본 `exit 2` 차단, `--force-unsafe` 전용**) |
 
