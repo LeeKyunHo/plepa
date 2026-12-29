@@ -52,6 +52,12 @@ def test_convert_positive_removes_break_duplicates_and_sdxl_triggers():
     assert out == "masterpiece, best quality, safe, 1girl, solo, smile, soft lighting, (red eyes, long hair:1.10)"
 
 
+def test_convert_positive_rewrites_artist_tags():
+    out = anima.convert_positive("(artist:ratatatat74:0.90), (artist:marushin:0.95), 1girl, artist:@foo bar, smile")
+    assert "artist:" not in out
+    assert out.endswith("1girl, (@ratatatat74:0.90), (@marushin:0.95), @foo bar, smile")
+
+
 def test_negative_is_short_and_keeps_small_chest_rule():
     assert "large breasts" in anima.build_negative(gender="otokonoko")
     assert "large breasts" not in anima.build_negative(gender="female")

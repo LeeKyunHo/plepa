@@ -40,6 +40,8 @@ _OTOKONOKO_NEGATIVE = "large breasts, medium breasts"
 
 _COUNT_TAG_RE = re.compile(r"^(?:\d\+?(?:girl|boy)s?|solo)$", re.IGNORECASE)
 _SDXL_ONLY_TAGS = {"unholy-aesthetic", "unholy-detailing"}
+# 애니마는 `artist:이름`을 거의 무시하고 `@이름`에만 반응합니다.
+_ARTIST_PREFIX_RE = re.compile(r"\bartist\s*:\s*@?", re.IGNORECASE)
 
 
 def is_anima(engine: Any) -> bool:
@@ -97,7 +99,9 @@ def convert_positive(prompt: str, *, is_nude: bool = False) -> str:
     """SDXL 긍정 프롬프트를 애니마용으로 바꿉니다.
 
     BREAK를 없애고, 중복 태그와 SDXL 전용 태그를 빼고, 품질 → 인원수 → 나머지 순서로 놓습니다.
+    작가 태그는 `(artist:이름:0.9)`를 `(@이름:0.9)`로 바꿉니다.
     """
+    prompt = _ARTIST_PREFIX_RE.sub("@", prompt or "")
     tags = _split_top_level(re.sub(r"\s*,?\s*\bBREAK\b\s*,?\s*", ", ", prompt or ""))
     quality = _split_top_level(QUALITY_POSITIVE) + ([] if is_nude else ["safe"])
     seen = {t.lower() for t in quality} | _SDXL_ONLY_TAGS
