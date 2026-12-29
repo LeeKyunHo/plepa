@@ -22,6 +22,7 @@
 - 프롬프트 데이터는 `data/` (`data/sdxl_pose_database.json`, `data/themes/`)에, 파이프라인 로직은 `plepa_engine/`에 철저히 격리합니다.
 - **애니마 기본 엔진 원칙 (`anima` 브랜치 전용)**:
   - 이 브랜치의 기본 엔진은 애니마입니다. 작업 전에 **[`docs/ANIMA_BRANCH.md`](docs/ANIMA_BRANCH.md)**를 먼저 읽고, SDXL로 되돌리지 마십시오. SDXL 판은 `main` 브랜치에서 관리합니다.
+  - 2~3인 포즈를 만들거나 고칠 때는 **[`docs/애니마_다인포즈_제작가이드.md`](docs/애니마_다인포즈_제작가이드.md)**에서 비슷한 증상을 먼저 찾고, 새로 겪은 문제는 원인과 해결을 그 문서에 추가합니다.
   - 애니마 로직은 `plepa_engine/anima.py`에 모으고, SDXL 경로(`--engine sdxl`)는 `main`과 합치기 쉽도록 그대로 보존합니다.
 - **FLUX 완전 배제 원칙 (Token Optimization)**:
   - FLUX 관련 파일(`data/legacy/`, `plepa_engine/legacy/`)은 일체 열람·수정하거나 동기화하지 마십시오. (토큰 낭비 및 불필요한 이중 작업 엄격 금지)

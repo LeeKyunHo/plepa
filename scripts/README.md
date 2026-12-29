@@ -18,6 +18,7 @@
 | `validate_novelchat_work.py` + `novelchat_asset_mapper.py` | 노벨챗 6탭 원고·500장 에셋 매핑 검증/매핑 CLI |
 | `audit_asset_alignment.py` + `audit_alignment_helpers.py` | 포즈 DB ↔ 에셋 라벨·누락·고아 전수 정합성 감사 CLI |
 | `audit_sector_assets.py` | 6대 섹터별 검열·`_origin` 백업·Auto-QC 감사 CLI |
+| `import_anima_poses.py` | 외부 다인 포즈 라이브러리를 애니마용 `data/anima_poses`로 가져오는 CLI (기존 코드 유지) |
 | `render_controlnet_guides.py` | OpenPose(`controlnet_aux` 규격)·Depth 명암 층 ControlNet 가이드 렌더러 |
 | `make_references.py` | 포즈 팩 작품의 캐릭터·의상별 IP-Adapter 레퍼런스(`references/{prefix}_{의상}.webp`) 생성 CLI |
 | `plepa_upscaler.py` | 단독 4x AI 업스케일 CLI 래퍼 |
