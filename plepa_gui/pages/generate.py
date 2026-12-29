@@ -33,7 +33,7 @@ from plepa_gui.components.option_controls import (
 )
 from plepa_engine.services.pose_packs import roster_has_pack
 from plepa_gui.pages.pack_pose_choices import PACK_SET_HINT, block_core_set_on_pack, generate_set_options, pack_set_options
-from plepa_gui.pages.pair_pose_picker import render_pair_pose_picker
+from plepa_gui.pages.pair_pose_picker import render_anima_pose_pickers
 from plepa_gui.pages.generate_sections import (
     build_initial_generate_state,
     build_status_preview_widgets,
@@ -278,7 +278,7 @@ def render_generate_page() -> None:
 
             render_pose_quick_pack_bar(cbs["select_genit_set"])
             if state["engine"] == "anima":
-                render_pair_pose_picker(state, widgets, cbs["on_pose_mode_changed"])
+                render_anima_pose_pickers(state, widgets, cbs["on_pose_mode_changed"])
 
             with ui.row().classes("w-full gap-4 mb-2"):
                 widgets["mode_set_btn"] = ui.radio(["포즈 세트 사용", "코드 직접 입력"], value="포즈 세트 사용", on_change=lambda e: cbs["on_pose_mode_changed"](e.value)).props("inline dense")

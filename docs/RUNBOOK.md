@@ -60,6 +60,9 @@
 # 실서버 생성 (하이브리드 해상도: 000~024 832x1216, 025+ 1216x832 / white_silhouette 검열)
 .\.venv\Scripts\python.exe batch_generator.py -r campus -c aya -p sample10 --censor --deterministic-pose-seed
 
+# 애니마 1인 범용 포즈: U01~U35, 전체는 -p general. 목록은 docs/ANIMA_BRANCH.md 5-1절
+.\.venv\Scripts\python.exe batch_generator.py -r wardrobe_test -c kar -p general --out-dir output/test
+
 # 애니마 2~3인 포즈: P01~P28, 전체는 -p pairs. 자세한 규칙은 docs/ANIMA_BRANCH.md 5절
 .\.venv\Scripts\python.exe batch_generator.py -r wardrobe_test -c kar -p P01,P05 --out-dir output/test
 

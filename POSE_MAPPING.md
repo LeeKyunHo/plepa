@@ -96,6 +96,8 @@
 ## 🔥 3. 성인 H-씬 매핑표 (`080 ~ 202`)
 
 > **애니마 2~3인 포즈(`P01`~`P28`)**는 코어 DB와 별도로 [`data/anima_poses/poses.json`](data/anima_poses/poses.json)에 있습니다. 목록과 상태는 [`docs/ANIMA_BRANCH.md`](docs/ANIMA_BRANCH.md)를 보세요.
+>
+> **애니마 1인 범용 포즈(`U01`~`U35`)**는 [`data/anima_poses/general.json`](data/anima_poses/general.json)에 있습니다. 포즈마다 어울리는 장면(`scenes`)이 적혀 있습니다.
 
 ### 3.1 여성 중심 성인 H-씬 (`h_scenes` 활성 39종, `080 ~ 127, 136 ~ 139`)
 *(아래 표는 코드 기준; 실제 UI/갤러리에서는 `sort_order`에 따라 `136`이 `060~061` 옆(`610`), `137`이 착의섹스 옆(`1115`), `138`·`139`가 체위 말미(`1160`·`1170`)에 정렬 표시됩니다. `139`는 `--co-char` 페어 전용)*

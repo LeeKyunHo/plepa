@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
 from plepa_engine import anima, anima_pairs
+from plepa_engine.anima_solo import GENERAL_SECTION
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import COMFY_HOST, DEFAULT_SDXL_CKPT, resolve_default_mode
 from plepa_engine.models import CharacterConfig, PoseEntry
@@ -71,7 +72,8 @@ def get_optimal_resolution_for_pose(
     if pack_wh is not None:
         return pack_wh
     short_side, long_side = min(default_w, default_h), max(default_w, default_h)
-    return (short_side, long_side) if is_portrait_emotion_pose(pose_obj) else (long_side, short_side)
+    portrait = is_portrait_emotion_pose(pose_obj) or getattr(pose_obj, "section", "") == GENERAL_SECTION
+    return (short_side, long_side) if portrait else (long_side, short_side)
 
 
 def generate_mock_image(output_path: Path) -> None:

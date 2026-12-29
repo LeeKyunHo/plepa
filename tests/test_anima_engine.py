@@ -75,7 +75,7 @@ def test_sdxl_loras_are_dropped():
 
 def test_anima_uses_the_shared_pose_db():
     db = default_pose_service.load_pose_db(engine="anima")
-    shared = {code: pose for code, pose in db.items() if pose.section != "pair_poses"}
+    shared = {code: pose for code, pose in db.items() if pose.section not in ("pair_poses", "general_poses")}
     assert shared == default_pose_service.load_pose_db(engine="sdxl")
 
 
