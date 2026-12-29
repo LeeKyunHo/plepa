@@ -1,0 +1,109 @@
+{
+  "label": "사극",
+  "prefix": "K",
+  "negative": "modern, car, smartphone, western building, japanese clothes, shrine, katana, high heels",
+  "default_place": "courtyard",
+  "places": {
+    "courtyard": {
+      "label": "궁궐 마당",
+      "prompt": "outdoors, korean traditional palace courtyard, tiled roof, stone ground, daylight"
+    },
+    "room": {
+      "label": "한옥 방",
+      "prompt": "indoors, korean traditional hanok room, paper lattice door, wooden floor, soft daylight"
+    },
+    "porch": {
+      "label": "대청마루",
+      "prompt": "outdoors, korean traditional hanok porch, wooden pillar, garden, daylight"
+    },
+    "market": {
+      "label": "밤 저잣거리",
+      "prompt": "outdoors, korean traditional street at night, tiled roof, paper lantern, moonlight"
+    },
+    "bamboo": {
+      "label": "대나무 숲",
+      "prompt": "outdoors, bamboo forest, mist, soft daylight"
+    },
+    "pavilion": {
+      "label": "달밤 정자",
+      "prompt": "outdoors, korean traditional wooden pavilion, night, full moon, lotus pond"
+    }
+  },
+  "general_places": {
+    "U13": "bamboo",
+    "U14": "room",
+    "U18": "porch",
+    "U24": "market",
+    "U25": "bamboo",
+    "U26": "bamboo",
+    "U27": "room",
+    "U28": "room",
+    "U31": "room",
+    "U32": "porch",
+    "U33": "porch",
+    "U34": "room",
+    "U35": "room"
+  },
+  "poses": {
+    "K01": {
+      "label": "찻상 앞",
+      "place": "room",
+      "prompt": "sitting on the floor at a low wooden table, holding a small teacup with both hands, calm, looking at viewer, cowboy shot",
+      "scenes": [
+        "독대",
+        "밀담",
+        "손님맞이"
+      ]
+    },
+    "K02": {
+      "label": "부채로 가리기",
+      "place": "courtyard",
+      "prompt": "standing, hand fan, holding an open folding fan, spread fan covering own mouth, smiling eyes, looking at viewer, upper body",
+      "scenes": [
+        "속내 숨기기",
+        "놀림",
+        "궁중 암투"
+      ]
+    },
+    "K03": {
+      "label": "등불 든 밤길",
+      "place": "market",
+      "prompt": "standing, holding a paper lantern, looking back at viewer, warm light, cowboy shot",
+      "scenes": [
+        "밤 산책",
+        "축제",
+        "몰래 만남"
+      ]
+    },
+    "K04": {
+      "label": "대숲에서 뒷짐 지기",
+      "place": "bamboo",
+      "prompt": "standing, arms behind back, serious, looking at viewer, wind, hair blowing, cowboy shot",
+      "scenes": [
+        "대치",
+        "호위",
+        "비밀 만남"
+      ]
+    },
+    "K05": {
+      "label": "달 보는 정자",
+      "place": "pavilion",
+      "prompt": "sitting beside a wooden railing, looking up at the moon, profile, from side, calm, cowboy shot",
+      "scenes": [
+        "그리움",
+        "시름",
+        "고백"
+      ]
+    },
+    "K06": {
+      "label": "무릎 꿇기",
+      "place": "courtyard",
+      "prompt": "seiza on the ground, hands on own lap, head bowed, eyes closed, facing viewer, cowboy shot",
+      "scenes": [
+        "사죄",
+        "충성 맹세",
+        "어명"
+      ]
+    }
+  }
+}

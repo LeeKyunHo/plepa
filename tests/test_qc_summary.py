@@ -104,7 +104,7 @@ def test_overall_batch_summary_all_clean(capsys):
     print_overall_batch_summary([r1], total_duration_sec=10.0)
 
     captured = capsys.readouterr().out
-    assert "100% 정상 품질로 완성" in captured
+    assert "검사를 모두 통과" in captured
     assert "QC 결함 0건" in captured
 
 

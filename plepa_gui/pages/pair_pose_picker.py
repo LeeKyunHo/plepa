@@ -1,6 +1,6 @@
 """
 plepa_gui.pages.pair_pose_picker
-배치 생성 화면의 애니마 전용 포즈(1인 범용, 2~3인) 선택 상자. 고른 포즈를 "코드 직접 입력" 표현식으로 넘긴다.
+배치 생성 화면의 애니마 전용 포즈(1인 범용, 세계관, 2~3인) 선택 상자. 고른 포즈를 "코드 직접 입력" 표현식으로 넘긴다.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from nicegui import ui
 
 from plepa_engine.anima_pairs import load_pair_entries, pair_meta
 from plepa_engine.anima_solo import load_general_entries
+from plepa_engine.anima_worlds import WORLD_SECTION, load_world_entries, load_worlds, world_of
 from plepa_gui.pages.pack_pose_choices import block_core_set_on_pack
 
 _STATUS_MARK = {"check": " ⚠️", "untested": " ❔"}
@@ -30,13 +31,20 @@ def general_pose_options() -> Dict[str, str]:
     return {code: f"{code} {pose.label} - {', '.join(pose.flags['scenes'])}" for code, pose in load_general_entries().items()}
 
 
+def world_pose_options(world_id: str) -> Dict[str, str]:
+    """{코드: 표시 이름}. 고른 세계관의 전용 포즈를 먼저, 그 세계관으로 옮긴 범용 포즈를 뒤에 둔다."""
+    poses = [(c, p) for c, p in load_world_entries().items() if world_of(p) == world_id]
+    poses.sort(key=lambda item: item[1].section != WORLD_SECTION)
+    return {c: f"{'★ ' if p.section == WORLD_SECTION else ''}{c} {p.label} - {', '.join(p.flags['scenes'])}" for c, p in poses}
+
+
 def render_anima_pose_pickers(state: Dict[str, Any], widgets: Dict[str, Any], on_mode_changed: Callable[[str], None]) -> None:
-    """범용 포즈와 2~3인 포즈를 고르는 상자를 그린다. 두 상자에서 고른 코드를 합쳐 직접 입력 칸에 넣는다."""
-    chosen: Dict[str, List[str]] = {"general": [], "pair": []}
+    """범용, 세계관, 2~3인 포즈를 고르는 상자를 그린다. 세 상자에서 고른 코드를 합쳐 직접 입력 칸에 넣는다."""
+    chosen: Dict[str, List[str]] = {"general": [], "world": [], "pair": []}
 
     def _changed(kind: str, codes: List[str]) -> None:
         chosen[kind] = sorted(codes)
-        merged = chosen["general"] + chosen["pair"]
+        merged = chosen["general"] + chosen["world"] + chosen["pair"]
         if not merged or block_core_set_on_pack(state["roster"]):
             return
         state["custom_pose_expr"] = ",".join(merged)
@@ -54,5 +62,11 @@ def render_anima_pose_pickers(state: Dict[str, Any], widgets: Dict[str, Any], on
     with ui.row().classes("w-full items-center gap-2 no-wrap"):
         box = _picker("general", "🎭 범용 포즈 고르기 (1인)", general, "여러 채팅 장면에 돌려 쓰는 1인 표정과 동작입니다.")
         ui.button("전체", on_click=lambda: box.set_value(list(general))).props("flat dense size=sm").tooltip("범용 포즈 전체 선택")
+    worlds = {world_id: world["label"] for world_id, world in load_worlds().items()}
+    if worlds:
+        with ui.row().classes("w-full items-start gap-2 no-wrap"):
+            world_box = ui.select(options=worlds, label="🗺️ 세계관", clearable=True).props("dense outlined").classes("w-32 text-xs")
+            pose_box = _picker("world", "세계관 포즈 고르기 (★ 전용)", {}, "★은 그 세계관 전용 포즈이고, 나머지는 범용 포즈를 그 세계관 배경으로 옮긴 것입니다.")
+        world_box.on_value_change(lambda e: pose_box.set_options(world_pose_options(e.value) if e.value else {}, value=[]))
     _picker("pair", "👥 2~3인 포즈 고르기", pair_pose_options(),
             "함께 나올 캐릭터는 아래 '다인 포즈 페어 캐릭터'에 적습니다. 비우면 남자 자리에 기본 상대역이 들어갑니다.")

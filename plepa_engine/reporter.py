@@ -135,7 +135,7 @@ def print_batch_summary(
     if qc_problem_count > 0:
         print(f"- ⚠️ Auto-QC 결함(재시도 한도 초과): {qc_problem_count}개 이미지에서 문제 발생")
     elif not unchecked and not skipped_count and not recheck_defects:
-        print("- Auto-QC 상태: 전수 정상 합격 (결함 0개)")
+        print("- Auto-QC 상태: 개수·흐림 검사 전부 통과 (결함 0개)")
     if unchecked:
         print(f"- ❔ Auto-QC 미검사: {len(unchecked)}개 (합격 여부를 알 수 없음)")
         for reason, count in Counter(r.qc_reason or "사유 미기록" for r in unchecked).items():
@@ -147,7 +147,7 @@ def print_batch_summary(
             print(f"    - ⚠️ [{r.target.code}] {r.target.label}: {r.qc_reason}")
     warned = [r for r in results if r.success and r.qc_warnings]
     if warned:
-        print(f"- 👗 의상·구도 확인 필요: {len(warned)}개 (경고만 표시, 다시 만들지 않음)")
+        print(f"- 👗 의상·구도·소품 확인 필요: {len(warned)}개 (경고만 표시, 다시 만들지 않음)")
         for r in warned:
             print(f"    - [{r.target.code}] {r.target.label}: {' / '.join(r.qc_warnings)}")
     if skipped_count:
@@ -214,7 +214,7 @@ def print_overall_batch_summary(
     print(f"- 총 생성 이미지: {total_images}개 ({counts})")
     total_warned = sum(1 for r in results if r.success and r.qc_warnings)
     if total_warned:
-        print(f"- 👗 의상·구도 확인 필요: {total_warned}개 (위 개수와 별도)")
+        print(f"- 👗 의상·구도·소품 확인 필요: {total_warned}개 (위 개수와 별도)")
     print(f"- 전체 소요 시간: {total_duration_sec:.1f}초")
 
     # 문제가 있는 캐릭터별 분류
@@ -258,7 +258,7 @@ def print_overall_batch_summary(
         print(f"이번에 검사한 {total_ok}개에서는 결함이 없었습니다. 검사하지 않은 {total_unchecked + total_skipped}개는 직접 확인하세요.")
     elif not chars_with_failures:
         print("\n" + sub_banner)
-        print("✨ 축하합니다! 모든 캐릭터의 에셋이 결함 없이 100% 정상 품질로 완성되었습니다! (QC 결함 0건)")
+        print("사람·머리·손 개수와 흐림 검사를 모두 통과했습니다 (QC 결함 0건). 소품을 쥔 손이나 자세의 어색함은 못 잡으니 직접 확인하세요.")
 
     print(banner + "\n")
 

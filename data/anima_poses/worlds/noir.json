@@ -1,0 +1,106 @@
+{
+  "label": "느와르",
+  "prefix": "L",
+  "negative": "fantasy, medieval, bright colors, cheerful",
+  "default_place": "alley",
+  "places": {
+    "alley": {
+      "label": "비 젖은 골목",
+      "prompt": "outdoors, dark alley at night, wet pavement, street lamp, soft light on face"
+    },
+    "office": {
+      "label": "어두운 사무실",
+      "prompt": "indoors, old office at night, desk lamp, window blinds, soft light on face"
+    },
+    "bar": {
+      "label": "재즈 바",
+      "prompt": "indoors, dim bar, bar counter, liquor bottles, soft light on face"
+    },
+    "interrogation": {
+      "label": "취조실",
+      "prompt": "indoors, interrogation room, metal table, grey wall, hanging lamp, soft light on face"
+    },
+    "harbor": {
+      "label": "안개 낀 부두",
+      "prompt": "outdoors, harbor at night, fog, warehouse, soft light"
+    }
+  },
+  "general_places": {
+    "U07": "bar",
+    "U14": "office",
+    "U16": "bar",
+    "U18": "office",
+    "U20": "office",
+    "U22": "office",
+    "U25": "harbor",
+    "U26": "harbor",
+    "U27": "interrogation",
+    "U28": "bar",
+    "U29": "bar",
+    "U31": "office",
+    "U33": "interrogation",
+    "U35": "office"
+  },
+  "poses": {
+    "L01": {
+      "label": "책상에 걸터앉기",
+      "place": "office",
+      "prompt": "sitting on the edge of a wooden desk, crossed arms, looking at viewer, calm, cowboy shot",
+      "scenes": [
+        "의뢰",
+        "보고",
+        "협상"
+      ]
+    },
+    "L02": {
+      "label": "바에서 위스키",
+      "place": "bar",
+      "prompt": "sitting at a bar counter, one hand around a single whiskey glass on the counter, half-closed eyes, looking at viewer, upper body",
+      "scenes": [
+        "정보 거래",
+        "쓸쓸함",
+        "유혹 없는 떠보기"
+      ]
+    },
+    "L03": {
+      "label": "가로등 아래",
+      "place": "alley",
+      "prompt": "standing under a street lamp, hands in pockets, looking to the side, serious, full body",
+      "scenes": [
+        "접선",
+        "미행",
+        "기다림"
+      ]
+    },
+    "L04": {
+      "label": "취조",
+      "place": "interrogation",
+      "prompt": "leaning forward, both hands on a metal table, stern, looking at viewer, cowboy shot",
+      "scenes": [
+        "추궁",
+        "협박",
+        "진실 밝히기"
+      ]
+    },
+    "L05": {
+      "label": "블라인드 틈 보기",
+      "place": "office",
+      "prompt": "standing beside a window with blinds, looking out through the blinds, one hand on the blinds, profile, from side, serious, upper body",
+      "scenes": [
+        "감시",
+        "불안",
+        "적이 옴"
+      ]
+    },
+    "L06": {
+      "label": "안개 속 등장",
+      "place": "harbor",
+      "prompt": "walking toward viewer, backlighting, fog, looking at viewer, expressionless, full body",
+      "scenes": [
+        "등장",
+        "대치",
+        "거래 현장"
+      ]
+    }
+  }
+}

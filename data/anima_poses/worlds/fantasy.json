@@ -1,0 +1,112 @@
+{
+  "label": "판타지",
+  "prefix": "R",
+  "negative": "modern, car, smartphone, electric light, skyscraper",
+  "default_place": "village",
+  "places": {
+    "village": {
+      "label": "마을 거리",
+      "prompt": "outdoors, medieval village street, stone houses, daylight"
+    },
+    "tavern": {
+      "label": "선술집",
+      "prompt": "indoors, medieval tavern, wooden wall, candle, soft light"
+    },
+    "forest": {
+      "label": "숲",
+      "prompt": "outdoors, deep forest, tall trees, soft daylight"
+    },
+    "camp": {
+      "label": "야영지",
+      "prompt": "outdoors, forest at night, campfire, starry sky"
+    },
+    "ruins": {
+      "label": "고대 유적",
+      "prompt": "outdoors, ancient stone ruins, broken pillars, soft daylight"
+    },
+    "dungeon": {
+      "label": "던전 통로",
+      "prompt": "indoors, stone dungeon corridor, wall torch, dim light"
+    },
+    "castle": {
+      "label": "성 발코니",
+      "prompt": "outdoors, castle balcony, stone railing, distant mountains, evening sky"
+    }
+  },
+  "general_places": {
+    "U13": "dungeon",
+    "U18": "camp",
+    "U19": "ruins",
+    "U25": "forest",
+    "U26": "forest",
+    "U27": "tavern",
+    "U28": "tavern",
+    "U31": "tavern",
+    "U32": "dungeon",
+    "U33": "camp",
+    "U34": "dungeon",
+    "U35": "tavern"
+  },
+  "poses": {
+    "R01": {
+      "label": "선술집에서 이야기 듣기",
+      "place": "tavern",
+      "prompt": "sitting at a wooden table, elbows on table, own hands clasped, smile, looking at viewer, upper body",
+      "scenes": [
+        "정보 수집",
+        "동료 모집",
+        "의뢰 듣기"
+      ]
+    },
+    "R02": {
+      "label": "모닥불 앞",
+      "place": "camp",
+      "prompt": "sitting on a log beside a campfire, hands on own knees, looking at the fire, calm, full body",
+      "scenes": [
+        "야영",
+        "속마음 털어놓기",
+        "과거 이야기"
+      ]
+    },
+    "R03": {
+      "label": "검 짚고 서기",
+      "place": "ruins",
+      "prompt": "standing, both hands resting on the pommel of a longsword, sword planted upright in the ground in front, serious, looking at viewer, cowboy shot",
+      "scenes": [
+        "결전 전",
+        "맹세",
+        "수호"
+      ]
+    },
+    "R04": {
+      "label": "마법 시전",
+      "place": "ruins",
+      "prompt": "casting a spell, one hand raised, open palm, glowing blue magic circle in front of hand, wind, hair blowing, determined, cowboy shot",
+      "scenes": [
+        "전투",
+        "능력 공개",
+        "의식"
+      ]
+    },
+    "R05": {
+      "label": "등불 들고 탐험",
+      "place": "dungeon",
+      "prompt": "holding up a lantern with one hand, looking ahead, cautious, warm light on face, cowboy shot",
+      "scenes": [
+        "던전 탐험",
+        "수상한 소리",
+        "길 찾기"
+      ]
+    },
+    "R06": {
+      "label": "발코니의 바람",
+      "place": "castle",
+      "prompt": "standing beside a stone railing, one hand on the railing, facing viewer, wind, hair blowing, gentle expression, looking at viewer, cowboy shot",
+      "scenes": [
+        "고백",
+        "작전 전날",
+        "이별 예감"
+      ]
+    }
+  }
+}

@@ -126,4 +126,4 @@ def test_summary_reports_recheck(tmp_path, capsys):
     print_overall_batch_summary([res], 1.0)
     out = capsys.readouterr().out
     assert "재검사: 1개 (합격 0개, 불량 1개)" in out and "기존 이미지 재검사에서 확인" in out
-    assert "한도 초과" not in out and "전수 정상 합격" not in out and "100% 정상" not in out
+    assert "한도 초과" not in out and "전부 통과" not in out and "모두 통과" not in out

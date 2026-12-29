@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Set, Tuple
 
-from plepa_engine import anima, anima_pairs, controlnet
+from plepa_engine import anima, anima_pairs, anima_worlds, controlnet
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
@@ -181,7 +181,7 @@ def _assemble_item_prompts(
             f"{char.prefix}_{co_char.prefix}",
         )
     pos, neg, is_nude = assemble_sdxl_prompt(
-        char, pose, bg_prompt=effective_bg_prompt,
+        char, anima_worlds.dress(pose, char), bg_prompt=effective_bg_prompt,
         custom_pos=params.custom_pos, custom_neg=params.custom_neg, checkpoint_name=plan.ckpt_name, artist_tags=getattr(plan, "artist_tags", ""),
     )
     return pos, neg, is_nude, None, None, 1, char.prefix
@@ -227,8 +227,9 @@ def _resolve_background(code: str, pose: PoseEntry, roster: str, params: Any, bg
     pack_text = pack_background_text(pose)
     if pack_text is not None:
         return pack_text
-    if anima_pairs.pair_meta(pose):
-        return ""  # 다인 포즈는 자료에 적힌 배경을 씁니다.
+    own_background = anima_worlds.fixed_background(pose)
+    if own_background is not None:
+        return own_background
     return bg_svc.get_preset(roster, key=pose_bg_svc.get_background_for_pose(roster, code), engine="sdxl")
 
 
@@ -264,7 +265,7 @@ def build_pose_work_item(
     if is_anima:
         pair = regional_prompts if anima_pairs.pair_meta(pose) else None
         pos_prompt, neg_prompt = anima.convert_prompts(
-            pos_prompt, neg_prompt if pair else params.custom_neg, "" if pair else char.gender, is_nude
+            pos_prompt, neg_prompt if pair else anima_worlds.negative_for(pose, params.custom_neg), "" if pair else char.gender, is_nude
         )
     ckpt_profile = CheckpointService().get_profile_for_checkpoint(plan.ckpt_name)
     ckpt_settings = ckpt_profile.recommended_settings or {}

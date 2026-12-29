@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from plepa_engine.anima_worlds import resolve_world_expr
 from plepa_engine.config import DEFAULT_ROSTER
 from plepa_engine.models import PoseEntry
 from plepa_engine.pipeline.pack_rules import pack_allows_character, pack_meta
@@ -25,6 +26,8 @@ SECTION_METADATA: Dict[str, Dict[str, Any]] = {
     "special_otokonoko_h": {"name": "오토코노코 특수 이벤트 (200~209)", "short_label": "특수(오토)", "icon": "🏫", "order": 8},
     "pair_poses": {"name": "애니마 2~3인 포즈 (P01~)", "short_label": "다인(P)", "icon": "👥", "order": 9},
     "general_poses": {"name": "애니마 범용 포즈 (U01~)", "short_label": "범용(U)", "icon": "🎭", "order": 9},
+    "world_poses": {"name": "애니마 세계관 전용 포즈 (R/M/L/K 01~)", "short_label": "세계관", "icon": "🗺️", "order": 9},
+    "world_general_poses": {"name": "애니마 세계관 범용 포즈 (RU01~)", "short_label": "세계관(U)", "icon": "🗺️", "order": 9},
     # ── 레거시 및 테마 하위 호환 섹션 ──
     "events": {"name": "스토리 이벤트 (040~059)", "short_label": "레거시이벤트", "icon": "🎬", "order": 10},
     "special_h": {"name": "여성 특수 성인씬 (130~132)", "short_label": "레거시특수H", "icon": "🏫", "order": 11},
@@ -192,7 +195,7 @@ def _resolve_section_alias(expr_lower: str, db: Dict[str, PoseEntry]) -> Optiona
                 if e.is_active and (e.section in sections or (prefix is not None and c.startswith(prefix)))
             ]
             return sorted(matched, key=lambda k: pose_display_sort_key(k, db.get(k)))
-    return None
+    return resolve_world_expr(expr_lower, db)
 
 
 def _resolve_range_expr(expr: str, db: Dict[str, PoseEntry]) -> Optional[List[str]]:

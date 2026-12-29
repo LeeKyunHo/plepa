@@ -1,0 +1,110 @@
+{
+  "label": "현대 로맨스",
+  "prefix": "M",
+  "negative": "fantasy, medieval, sword, armor",
+  "default_place": "street",
+  "places": {
+    "street": {
+      "label": "낮 거리",
+      "prompt": "outdoors, modern city street, shop window, daylight"
+    },
+    "cafe": {
+      "label": "카페",
+      "prompt": "indoors, modern cafe, large window, soft daylight"
+    },
+    "night": {
+      "label": "밤 거리",
+      "prompt": "outdoors, city street at night, neon sign, blurry background"
+    },
+    "rain": {
+      "label": "비 오는 거리",
+      "prompt": "outdoors, city street, rain, wet road, overcast"
+    },
+    "park": {
+      "label": "벚꽃 공원",
+      "prompt": "outdoors, park, cherry blossoms, falling petals, daylight"
+    },
+    "home": {
+      "label": "거실",
+      "prompt": "indoors, modern living room, white wall, window, soft daylight"
+    },
+    "rooftop": {
+      "label": "야경 옥상",
+      "prompt": "outdoors, rooftop at night, railing, city lights"
+    }
+  },
+  "general_places": {
+    "U11": "rain",
+    "U12": "night",
+    "U13": "night",
+    "U18": "home",
+    "U25": "night",
+    "U27": "cafe",
+    "U28": "cafe",
+    "U31": "cafe",
+    "U33": "home",
+    "U35": "home"
+  },
+  "poses": {
+    "M01": {
+      "label": "카페에서 커피",
+      "place": "cafe",
+      "prompt": "sitting at a cafe table, holding a white coffee mug with both hands, gentle smile, looking at viewer, upper body",
+      "scenes": [
+        "첫 데이트",
+        "상담",
+        "약속"
+      ]
+    },
+    "M02": {
+      "label": "비 오는 날 우산",
+      "place": "rain",
+      "prompt": "standing, holding a transparent umbrella over own head, looking at viewer, soft expression, cowboy shot",
+      "scenes": [
+        "우연한 만남",
+        "마중",
+        "이별"
+      ]
+    },
+    "M03": {
+      "label": "전화 통화",
+      "place": "street",
+      "prompt": "standing, holding a smartphone to own ear, talking on phone, looking to the side, cowboy shot",
+      "scenes": [
+        "연락",
+        "다급한 소식",
+        "약속 잡기"
+      ]
+    },
+    "M04": {
+      "label": "공원 벤치",
+      "place": "park",
+      "prompt": "sitting on a park bench, hands on own lap, looking at viewer, smile, full body",
+      "scenes": [
+        "산책",
+        "고백 전",
+        "휴식"
+      ]
+    },
+    "M05": {
+      "label": "야경 난간",
+      "place": "rooftop",
+      "prompt": "standing beside a railing, one hand on the railing, facing viewer, night breeze, hair blowing, gentle expression, looking at viewer, cowboy shot",
+      "scenes": [
+        "고백",
+        "속마음",
+        "재회"
+      ]
+    },
+    "M06": {
+      "label": "소파에서 쿠션",
+      "place": "home",
+      "prompt": "sitting on a sofa, both arms around a cushion on own lap, relaxed, looking at viewer, upper body",
+      "scenes": [
+        "집 데이트",
+        "영화 보기",
+        "투정"
+      ]
+    }
+  }
+}

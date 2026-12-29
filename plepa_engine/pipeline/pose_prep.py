@@ -81,7 +81,7 @@ def _apply_pose_background_and_lighting(ctx: PromptContext, pose_tag: str) -> st
         has_intrinsic_bg = any(re.search(r"\b" + re.escape(kw) + r"\b", p_low) for kw in _INTRINSIC_BG_KW)
         # emotions는 항상 적용, 그 외 섹션은 자체 배경 키워드가 없는 일반 스탠딩/일상 포즈(020~024, 030, 041~042, 047 등)에 적용
         apply_bg = (
-            ctx.pose.section in ("emotions", "genit_emotions")
+            ctx.pose.section in ("emotions", "genit_emotions", "world_poses", "world_general_poses")  # 세계관 포즈는 장소가 필수
             or (not has_intrinsic_bg and ctx.pose.section not in ("h_scenes", "scenes_otokonoko", "adult"))
         )
         pack_bg = pack_background(ctx.pose)

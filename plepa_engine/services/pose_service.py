@@ -22,6 +22,7 @@ from plepa_engine.config import (
 )
 from plepa_engine.anima_pairs import load_pair_entries
 from plepa_engine.anima_solo import load_general_entries
+from plepa_engine.anima_worlds import load_world_entries
 from plepa_engine.models import PoseEntry
 from plepa_engine.services.pose_pack_selection import is_pack_db
 from plepa_engine.services.pose_packs import ensure_pose_editable
@@ -105,6 +106,7 @@ class PoseService:
         )
         if with_pairs and not is_pack_db(db):  # 팩 작품은 팩 포즈만 씁니다.
             db.update(load_general_entries())
+            db.update(load_world_entries())
             db.update(load_pair_entries())
         return db
 

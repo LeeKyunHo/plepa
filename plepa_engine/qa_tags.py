@@ -17,6 +17,8 @@ from typing import Any, Dict, FrozenSet, List, NamedTuple, Optional, Tuple, Unio
 
 from PIL import Image
 
+from plepa_engine.qa_props import prop_warnings, unasked_warnings
+
 logger = logging.getLogger(__name__)
 
 TAGGER_REPO = "SmilingWolf/wd-swinv2-tagger-v3"
@@ -190,6 +192,11 @@ def color_mismatches(warnings: Optional[List[str]]) -> List[str]:
     return [w for w in warnings or [] if w.startswith("의상: ") and " 색이 " in w]
 
 
+def redo_warnings(warnings: Optional[List[str]]) -> List[str]:
+    """경고 중 다시 뽑을 만한 것: 옷 색 차이, 손에 없는 소품, 시키지 않은 것, 뒷모습 실패."""
+    return color_mismatches(warnings) + [w for w in warnings or [] if w.startswith(("소품: ", "예상 밖: ", "구도: 뒤돌아보는"))]
+
+
 def _pose_warnings(tags: Dict[str, float], phrases: List[str]) -> List[str]:
     text = ", ".join(phrases)
 
@@ -256,6 +263,7 @@ def compare_tags(
         ([] if skip_garments else _garment_warnings(tags, phrases))
         + ([] if two_person else _pose_warnings(tags, phrases))
         + _gesture_warnings(tags, phrases)
+        + ([] if two_person or skip_garments else prop_warnings(tags, phrases) + unasked_warnings(tags, phrases))
     )
 
 

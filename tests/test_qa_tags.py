@@ -161,7 +161,7 @@ def test_warning_is_saved_and_kept_for_preserved_file(tmp_path, capsys):
     assert data["qc_warning_count"] == 1 and data["qc_defect_count"] == 0
     assert save(skipped=True)["items"][0]["qc_warnings"] == ["w"]
     print_batch_summary("t", [GenerationResult(target=item.target, success=True, qc_warnings=["w"])], tmp_path, 1.0)
-    assert "의상·구도 확인 필요: 1개" in capsys.readouterr().out
+    assert "의상·구도·소품 확인 필요: 1개" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("prompt,tags,expected", [

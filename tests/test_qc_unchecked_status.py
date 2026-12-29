@@ -120,7 +120,7 @@ def test_summaries_do_not_claim_all_passed(tmp_path, capsys):
     print_batch_summary("t", [ok, unchecked, skipped], tmp_path, 1.0)
     print_overall_batch_summary([ok, unchecked, skipped], 1.0)
     out = capsys.readouterr().out
-    assert "전수 정상 합격" not in out and "100% 정상" not in out
+    assert "전부 통과" not in out and "모두 통과" not in out
     assert "미검사: 1개" in out and "QC 검사 실패: x: 1개" in out
     assert "정상: 1개, QC 결함 경고: 0개" in out
 

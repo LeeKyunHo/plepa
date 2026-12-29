@@ -11,8 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
-from plepa_engine import anima, anima_pairs
-from plepa_engine.anima_solo import GENERAL_SECTION
+from plepa_engine import anima, anima_pairs, anima_worlds
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import COMFY_HOST, DEFAULT_SDXL_CKPT, resolve_default_mode
 from plepa_engine.models import CharacterConfig, PoseEntry
@@ -72,7 +71,7 @@ def get_optimal_resolution_for_pose(
     if pack_wh is not None:
         return pack_wh
     short_side, long_side = min(default_w, default_h), max(default_w, default_h)
-    portrait = is_portrait_emotion_pose(pose_obj) or getattr(pose_obj, "section", "") == GENERAL_SECTION
+    portrait = is_portrait_emotion_pose(pose_obj) or anima_worlds.is_portrait(pose_obj)
     return (short_side, long_side) if portrait else (long_side, short_side)
 
 

@@ -13,12 +13,12 @@ from plepa_engine.comfy_client import ComfyClientError, _atomic_replace_with_ret
 from plepa_engine.face_mole import apply_face_mole
 from plepa_engine.models import CharacterConfig, GenerationResult, PoseEntry
 from plepa_engine.qa_pairs import select_validator
-from plepa_engine.qa_tags import color_mismatches, find_tag_warnings
+from plepa_engine.qa_tags import find_tag_warnings, redo_warnings
 from plepa_engine.services.generation.manifest import QC_CHECK_FAILED_PREFIX
 from plepa_engine.services.generation.prepare import PoseWorkItem
 from plepa_engine.services.generation.qc_attempts import (
-    COLOR_MISMATCH_PREFIX,
-    MAX_COLOR_RETRIES,
+    CONTENT_MISMATCH_PREFIX,
+    MAX_CONTENT_RETRIES,
     BestAttempt,
     best_attempt_path,
     derive_retry_seed,
@@ -163,16 +163,16 @@ def _collect_tag_warnings(item: PoseWorkItem, quiet: bool) -> Optional[List[str]
     return warnings
 
 
-def _color_mismatch_reason(item: PoseWorkItem, attempt: int, max_attempts: int, quiet: bool) -> Optional[str]:
-    """옷 색이 설정과 다르면 재시도 사유를 돌려줍니다."""
+def _content_mismatch_reason(item: PoseWorkItem, attempt: int, max_attempts: int, quiet: bool) -> Optional[str]:
+    """옷 색, 소품이 다르거나 시키지 않은 것이 나오면 재시도 사유를 돌려줍니다."""
     if max_attempts <= 1:
         return None
-    mismatches = color_mismatches(_collect_tag_warnings(item, quiet=True))
+    mismatches = redo_warnings(_collect_tag_warnings(item, quiet=True))
     if not mismatches:
         return None
-    reason = f"{COLOR_MISMATCH_PREFIX}: {' / '.join(mismatches)}"
-    if not quiet and attempt < min(MAX_COLOR_RETRIES, max_attempts - 1):
-        print(f" [{reason} -> 다시 뽑기 {attempt+1}/{MAX_COLOR_RETRIES}]", end="", flush=True)
+    reason = f"{CONTENT_MISMATCH_PREFIX}: {' / '.join(mismatches)}"
+    if not quiet and attempt < min(MAX_CONTENT_RETRIES, max_attempts - 1):
+        print(f" [{reason} -> 다시 뽑기 {attempt+1}/{MAX_CONTENT_RETRIES}]", end="", flush=True)
     return reason
 
 
@@ -301,7 +301,7 @@ def execute_comfy_with_qc_and_censor(
                     is_censor_req_fn=is_censor_req_fn, quiet=quiet,
                 )
                 if final_qc_fail is None and unchecked is None:
-                    final_qc_fail = _color_mismatch_reason(item, attempt, max_attempts, quiet)
+                    final_qc_fail = _content_mismatch_reason(item, attempt, max_attempts, quiet)
                 if unchecked is not None or final_qc_fail is None:
                     break
                 if max_attempts > 1:
@@ -309,11 +309,11 @@ def execute_comfy_with_qc_and_censor(
                         best, out_path=item.out_path, attempt=attempt,
                         seed=item.target.seed, reason=final_qc_fail,
                     )
-                if final_qc_fail.startswith(COLOR_MISMATCH_PREFIX) and attempt >= MAX_COLOR_RETRIES:
+                if final_qc_fail.startswith(CONTENT_MISMATCH_PREFIX) and attempt >= MAX_CONTENT_RETRIES:
                     break
             final_qc_fail = _restore_best_attempt_if_needed(item, best, final_qc_fail, unchecked, quiet)
-            if final_qc_fail and final_qc_fail.startswith(COLOR_MISMATCH_PREFIX):
-                final_qc_fail = None  # 색 차이는 불량이 아니라 경고로 남긴다 (다음 배치마다 재생성되는 것 방지)
+            if final_qc_fail and final_qc_fail.startswith(CONTENT_MISMATCH_PREFIX):
+                final_qc_fail = None  # 내용 차이는 불량이 아니라 경고로 남긴다 (다음 배치마다 재생성되는 것 방지)
         finally:
             best_attempt_path(item.out_path).unlink(missing_ok=True)
 
