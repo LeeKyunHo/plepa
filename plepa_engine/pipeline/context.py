@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass, field
 from typing import List, Optional
 
+from plepa_engine.anima import is_anima_checkpoint
 from plepa_engine.models import CharacterConfig, PoseEntry
 from plepa_engine.pipeline.constants import _INTERACTIVE_POSE_KEYWORDS, _MOB_TIER_SPECS
 from plepa_engine.pipeline.pack_rules import is_pack_pose, require_pack_outfit
@@ -70,6 +71,8 @@ class PromptContext:
             self.extra_quality_kws = ["delicate anime coloring", "clean pale skin"]
         else:
             self.extra_quality_kws = ["soft lighting", "delicate anime coloring", "soft shaded skin", "clean pale skin"]
+        if is_anima_checkpoint(self.checkpoint_name):  # 적지 않은 창백한 피부가 모든 캐릭터에 들어가던 문제
+            self.extra_quality_kws = [kw for kw in self.extra_quality_kws if kw != "clean pale skin"]
 
 
 def _resolve_mob_tier(pose: PoseEntry, pose_tag: str) -> Optional[int]:

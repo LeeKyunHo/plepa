@@ -129,3 +129,15 @@ def test_generation_params_follow_runtime_engine(monkeypatch):
     assert gs.GenerationParams(character_expr="x").engine == "sdxl"
     monkeypatch.setattr(cfg, "DEFAULT_ENGINE", "anima")
     assert gs.GenerationParams(character_expr="x").engine == "anima"
+
+
+@pytest.mark.parametrize("ckpt, pale", [("X_Anima.safetensors", False), ("unholyDesireMixSinister_v90.safetensors", True)])
+def test_pale_skin_is_not_added_behind_the_design(ckpt, pale):
+    """피부색은 캐릭터 칸에서만 정합니다. SDXL 판의 자동 문구는 그대로 둡니다."""
+    from plepa_engine.models import CharacterAppearance, CharacterConfig
+    from plepa_engine.pipeline.context import PromptContext
+
+    char = CharacterConfig(prefix="t", name="t", gender="female", appearance=CharacterAppearance("", "", ""), sdxl_positive="best quality BREAK 1girl")
+    pose = next(iter(default_pose_service.load_pose_db(engine="sdxl").values()))
+    ctx = PromptContext(char=char, pose=pose, checkpoint_name=ckpt)
+    assert ("clean pale skin" in ctx.extra_quality_kws) is pale
