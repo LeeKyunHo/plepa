@@ -1,0 +1,791 @@
+{
+ "schema": 1,
+ "status_rule": "애니마 실제 생성 결과를 눈으로 본 기록. ok 바로 사용, check 결과 확인 필요, untested 확인 전",
+ "poses": {
+  "P01": {
+   "id": "princess_carry",
+   "label": "공주님 안기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "princess carry, man carrying woman in his arms, full body, standing",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P01_depth.png",
+   "slots": [
+    {
+     "role": "안는 사람",
+     "body": "male",
+     "action": "carrying a person in his arms",
+     "mask": "anima_P01_mask_A.png"
+    },
+    {
+     "role": "안긴 사람",
+     "body": "female",
+     "action": "being carried, arm around another's neck",
+     "mask": "anima_P01_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "다리 옆에 비치는 천이 남거나 바지가 섞인다. P02를 먼저 쓴다."
+  },
+  "P02": {
+   "id": "princess_carry_2",
+   "label": "공주님 안기, 다른 구도",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "princess carry, man carrying woman in his arms, full body, standing",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P02_depth.png",
+   "slots": [
+    {
+     "role": "안는 사람",
+     "body": "male",
+     "action": "carrying a person in his arms",
+     "mask": "anima_P02_mask_A.png"
+    },
+    {
+     "role": "안긴 사람",
+     "body": "female",
+     "action": "being carried, arm around another's neck",
+     "mask": "anima_P02_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": "오토코노코는 치마 대신 바지가 나올 수 있다."
+  },
+  "P03": {
+   "id": "piggyback",
+   "label": "업기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "piggyback, man carrying woman on his back, full body, walking",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P03_depth.png",
+   "slots": [
+    {
+     "role": "업는 사람",
+     "body": "male",
+     "action": "carrying a person on his back",
+     "mask": "anima_P03_mask_A.png"
+    },
+    {
+     "role": "업힌 사람",
+     "body": "female",
+     "action": "riding on another's back, arms around another's neck",
+     "mask": "anima_P03_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "오토코노코에서 뒤에 머리 하나가 더 생겼다. 신발 수도 확인한다."
+  },
+  "P04": {
+   "id": "piggyback_2",
+   "label": "업기, 다른 구도",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "piggyback, man carrying woman on his back, full body, walking",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P04_depth.png",
+   "slots": [
+    {
+     "role": "업는 사람",
+     "body": "male",
+     "action": "carrying a person on his back",
+     "mask": "anima_P04_mask_A.png"
+    },
+    {
+     "role": "업힌 사람",
+     "body": "female",
+     "action": "riding on another's back, arms around another's neck",
+     "mask": "anima_P04_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "셔츠나 치마 색이 상대 옷에 섞이는 장이 있다."
+  },
+  "P05": {
+   "id": "walk_hands",
+   "label": "손잡고 걷기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple walking side by side, holding hands, full body, looking at another",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P05_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P05_mask_A.png"
+    },
+    {
+     "role": "오른쪽 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P05_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P06": {
+   "id": "walk_hands_2",
+   "label": "손잡고 걷기, 짧은 치마",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple walking side by side, holding hands, full body, looking at another",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P06_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P06_mask_A.png"
+    },
+    {
+     "role": "오른쪽 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P06_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": "짧은 치마용. 오토코노코에서 뒤돌아선 장이 나왔다."
+  },
+  "P07": {
+   "id": "link_arms",
+   "label": "팔짱",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple standing, locked arms, arm hug, cowboy shot, looking at viewer",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P07_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "male",
+     "action": "hand in pocket",
+     "mask": "anima_P07_mask_A.png"
+    },
+    {
+     "role": "팔짱 끼는 사람",
+     "body": "female",
+     "action": "hugging another's arm",
+     "mask": "anima_P07_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P08": {
+   "id": "link_arms_2",
+   "label": "팔짱, 두 손으로 감싸기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple standing, locked arms, arm hug, cowboy shot, looking at viewer",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P08_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "male",
+     "action": "hand in pocket",
+     "mask": "anima_P08_mask_A.png"
+    },
+    {
+     "role": "팔짱 끼는 사람",
+     "body": "female",
+     "action": "hugging another's arm",
+     "mask": "anima_P08_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P09": {
+   "id": "head_pat",
+   "label": "머리 쓰다듬기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple standing, headpat, hand on another's head, upper body",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P09_depth.png",
+   "slots": [
+    {
+     "role": "쓰다듬는 사람",
+     "body": "male",
+     "action": "patting another's head, arm raised",
+     "mask": "anima_P09_mask_A.png"
+    },
+    {
+     "role": "쓰다듬받는 사람",
+     "body": "female",
+     "action": "being headpatted, happy",
+     "mask": "anima_P09_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P10": {
+   "id": "sit_and_stand",
+   "label": "한 명 서고 한 명 앉기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "woman sitting on a chair, man standing beside the chair, full body",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P10_depth.png",
+   "slots": [
+    {
+     "role": "서 있는 사람",
+     "body": "male",
+     "action": "standing beside a chair",
+     "mask": "anima_P10_mask_A.png"
+    },
+    {
+     "role": "의자에 앉은 사람",
+     "body": "female",
+     "action": "sitting on a chair, hands on own lap",
+     "mask": "anima_P10_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P11": {
+   "id": "side_profile",
+   "label": "2인 옆모습",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "standing in line, one behind another, profile, from side, cowboy shot",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P11_depth.png",
+   "slots": [
+    {
+     "role": "뒤쪽 사람",
+     "body": "male",
+     "action": "facing right, looking right, profile",
+     "mask": "anima_P11_mask_A.png"
+    },
+    {
+     "role": "앞쪽 사람",
+     "body": "female",
+     "action": "facing right, looking right, back to another, profile",
+     "mask": "anima_P11_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P12": {
+   "id": "side_waist",
+   "label": "옆허리 감싸기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple standing close together, arm around waist, hand on another's waist, cowboy shot",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P12_depth.png",
+   "slots": [
+    {
+     "role": "감싸는 사람",
+     "body": "male",
+     "action": "arm around another's waist",
+     "mask": "anima_P12_mask_A.png"
+    },
+    {
+     "role": "감싸인 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P12_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P13": {
+   "id": "side_waist_mutual",
+   "label": "서로 허리 감싸기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple standing close together, arm around waist, hand on another's waist, cowboy shot",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P13_depth.png",
+   "slots": [
+    {
+     "role": "오른쪽 사람",
+     "body": "female",
+     "action": "arm around another's waist",
+     "mask": "anima_P13_mask_A.png"
+    },
+    {
+     "role": "왼쪽 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P13_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "오토코노코에서 머리색이 상대와 섞였다."
+  },
+  "P14": {
+   "id": "trio_shoulders",
+   "label": "3인 어깨동무",
+   "size": [
+    1216,
+    832
+   ],
+   "prompt": "three people standing side by side, arms around each other's shoulders, group picture, cowboy shot",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P14_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P14_mask_A.png"
+    },
+    {
+     "role": "가운데 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P14_mask_B.png"
+    },
+    {
+     "role": "오른쪽 사람",
+     "body": "otokonoko",
+     "action": "",
+     "mask": "anima_P14_mask_C.png"
+    }
+   ],
+   "status": "ok",
+   "note": "3인은 이 포즈를 먼저 쓴다."
+  },
+  "P15": {
+   "id": "trio_shoulders_2",
+   "label": "3인 어깨동무, 다른 구도",
+   "size": [
+    1216,
+    832
+   ],
+   "prompt": "three people standing side by side, arms around each other's shoulders, group picture, cowboy shot",
+   "region_prompt": "standing side by side, arm around another's shoulder, cowboy shot",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P15_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P15_mask_A.png"
+    },
+    {
+     "role": "가운데 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P15_mask_B.png"
+    },
+    {
+     "role": "오른쪽 사람",
+     "body": "otokonoko",
+     "action": "",
+     "mask": "anima_P15_mask_C.png"
+    }
+   ],
+   "status": "check",
+   "note": "3인 중 한 명의 옷이 바뀐 장이 있다. P14를 먼저 쓴다."
+  },
+  "P16": {
+   "id": "trio_hug",
+   "label": "셋이 포옹",
+   "size": [
+    1216,
+    832
+   ],
+   "prompt": "three people, group hug, hugging each other, upper body",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P16_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P16_mask_A.png"
+    },
+    {
+     "role": "가운데 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P16_mask_B.png"
+    },
+    {
+     "role": "오른쪽 사람",
+     "body": "otokonoko",
+     "action": "",
+     "mask": "anima_P16_mask_C.png"
+    }
+   ],
+   "status": "check",
+   "note": "가운데 사람의 얼굴이 까맣게 비었다."
+  },
+  "P17": {
+   "id": "dance",
+   "label": "왈츠 추기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple waltzing, ballroom dancing, holding hands, hand on waist, facing each other, full body",
+   "region_prompt": "",
+   "background": "elegant ballroom interior, chandelier",
+   "depth": "anima_P17_depth.png",
+   "slots": [
+    {
+     "role": "이끄는 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P17_mask_A.png"
+    },
+    {
+     "role": "상대",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P17_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "발밑에 신발 조각이 하나 더 생긴 장이 있다."
+  },
+  "P18": {
+   "id": "kneel_2",
+   "label": "한쪽 무릎 꿇고 손잡기, 키 비율 자연스러움",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "proposal, (man on one knee:1.3), holding hand of standing woman, wide shot, full body, from side",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P18_depth.png",
+   "slots": [
+    {
+     "role": "무릎 꿇은 사람",
+     "body": "male",
+     "action": "(kneeling on one knee:1.3), looking up",
+     "mask": "anima_P18_mask_A.png"
+    },
+    {
+     "role": "서 있는 사람",
+     "body": "female",
+     "action": "(standing:1.3), looking down",
+     "mask": "anima_P18_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": "짧은 하의는 다리가 보이는 가이드를 자동으로 쓴다.",
+   "short_bottom": {
+    "slot": 1,
+    "depth": "anima_P18_short_depth.png",
+    "mask": "anima_P18_short_mask_B.png"
+   }
+  },
+  "P19": {
+   "id": "read_together",
+   "label": "소파에서 함께 책 보기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple sitting side by side on a sofa, reading together, looking down, upper body",
+   "region_prompt": "sitting side by side on a sofa, looking down, upper body",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P19_depth.png",
+   "slots": [
+    {
+     "role": "옆에서 보는 사람",
+     "body": "male",
+     "action": "arm around another's shoulder, looking down, empty hands",
+     "mask": "anima_P19_mask_A.png"
+    },
+    {
+     "role": "책 든 사람",
+     "body": "female",
+     "action": "(holding one open book with both hands:1.3), book on lap",
+     "mask": "anima_P19_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "책이 두 권 나오기 쉽다. 여러 장 뽑아 고른다."
+  },
+  "P21": {
+   "id": "princess_carry_trousers",
+   "label": "공주님 안기, 통 넓은 바지와 작은 가슴",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "princess carry, man carrying woman in his arms, full body, standing",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P21_depth.png",
+   "slots": [
+    {
+     "role": "안는 사람",
+     "body": "male",
+     "action": "carrying a person in his arms",
+     "mask": "anima_P21_mask_A.png"
+    },
+    {
+     "role": "안긴 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P21_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "통 넓은 바지용. 짧은 치마를 입히면 다리 옆에 천이 남는다."
+  },
+  "P22": {
+   "id": "trio_shoulders_slim",
+   "label": "3인 어깨동무, 작은 체형",
+   "size": [
+    1216,
+    832
+   ],
+   "prompt": "three people standing side by side, arms around each other's shoulders, group picture, cowboy shot",
+   "region_prompt": "standing side by side, arm around another's shoulder, cowboy shot",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P22_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P22_mask_A.png"
+    },
+    {
+     "role": "가운데 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P22_mask_B.png"
+    },
+    {
+     "role": "오른쪽 사람",
+     "body": "otokonoko",
+     "action": "",
+     "mask": "anima_P22_mask_C.png"
+    }
+   ],
+   "status": "check",
+   "note": "시험한 1장이 실패했다(뒤돌아서고 얼굴과 옷이 섞임). P14를 쓴다."
+  },
+  "P23": {
+   "id": "umbrella",
+   "label": "한 우산 쓰기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple standing close together, shared umbrella, holding umbrella, cowboy shot",
+   "region_prompt": "",
+   "background": "rainy street, wet pavement, evening, outdoor",
+   "depth": "anima_P23_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P23_mask_A.png"
+    },
+    {
+     "role": "우산 든 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P23_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  },
+  "P24": {
+   "id": "kabedon",
+   "label": "벽에 손 짚기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "kabedon, man leaning over woman, hand on wall, face-to-face, looking at another, upper body",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P24_depth.png",
+   "slots": [
+    {
+     "role": "벽을 짚은 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P24_mask_A.png"
+    },
+    {
+     "role": "벽 앞 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P24_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "오토코노코에서 상대의 검은 옷이 섞였다."
+  },
+  "P25": {
+   "id": "lap",
+   "label": "무릎베개",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "lap pillow, man lying with head on lap of sitting woman, sofa, looking down",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P25_depth.png",
+   "slots": [
+    {
+     "role": "누운 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P25_mask_A.png"
+    },
+    {
+     "role": "앉은 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P25_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "오토코노코에서 누운 사람이 둘로 나왔다."
+  },
+  "P26": {
+   "id": "tie",
+   "label": "넥타이 매 주기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "woman adjusting necktie of man, face-to-face, looking down, from side, upper body",
+   "region_prompt": "",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P26_depth.png",
+   "slots": [
+    {
+     "role": "넥타이 맨 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P26_mask_A.png"
+    },
+    {
+     "role": "매 주는 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P26_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "오토코노코에서 넥타이를 잡지 않고 옷이 무너졌다."
+  },
+  "P27": {
+   "id": "kneel",
+   "label": "한쪽 무릎 꿇고 손잡기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "man kneeling on one knee, holding hand of standing woman, looking at another, full body, from side",
+   "region_prompt": "holding hands, full body, from side",
+   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
+   "depth": "anima_P27_depth.png",
+   "slots": [
+    {
+     "role": "무릎 꿇은 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P27_mask_A.png"
+    },
+    {
+     "role": "서 있는 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P27_mask_B.png"
+    }
+   ],
+   "status": "check",
+   "note": "허벅지를 짚거나 머리가 섞인다. P18을 먼저 쓴다."
+  },
+  "P28": {
+   "id": "cook",
+   "label": "함께 요리하기",
+   "size": [
+    832,
+    1216
+   ],
+   "prompt": "couple standing side by side in a kitchen, cooking together, holding a ladle, cutting board, upper body",
+   "region_prompt": "",
+   "background": "bright modern kitchen interior",
+   "depth": "anima_P28_depth.png",
+   "slots": [
+    {
+     "role": "왼쪽 사람",
+     "body": "male",
+     "action": "",
+     "mask": "anima_P28_mask_A.png"
+    },
+    {
+     "role": "오른쪽 사람",
+     "body": "female",
+     "action": "",
+     "mask": "anima_P28_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": ""
+  }
+ }
+}

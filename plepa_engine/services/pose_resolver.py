@@ -23,6 +23,7 @@ SECTION_METADATA: Dict[str, Dict[str, Any]] = {
     "special_female_h": {"name": "여성 특수 이벤트 H-씬 (130~139)", "short_label": "특수(H)", "icon": "🏫", "order": 6},
     "scenes_otokonoko": {"name": "오토코노코 성인 (150~199)", "short_label": "오토코노코", "icon": "🎀", "order": 7},
     "special_otokonoko_h": {"name": "오토코노코 특수 이벤트 (200~209)", "short_label": "특수(오토)", "icon": "🏫", "order": 8},
+    "pair_poses": {"name": "애니마 2~3인 포즈 (P01~)", "short_label": "다인(P)", "icon": "👥", "order": 9},
     # ── 레거시 및 테마 하위 호환 섹션 ──
     "events": {"name": "스토리 이벤트 (040~059)", "short_label": "레거시이벤트", "icon": "🎬", "order": 10},
     "special_h": {"name": "여성 특수 성인씬 (130~132)", "short_label": "레거시특수H", "icon": "🏫", "order": 11},
@@ -67,6 +68,7 @@ _SECTION_EXPR_RULES: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...], Optional[str]
     (("maid", "g"), ("maid",), "G"),
     (("combat", "battle", "i"), ("combat",), "I"),
     (("spy", "spy_actions", "s"), ("spy_actions",), "S"),
+    (("pairs", "pair", "p"), ("pair_poses",), None),
     (("wuxia", "wuxia_actions", "c"), ("wuxia_actions",), "C"),
 )
 

@@ -33,6 +33,7 @@ from plepa_gui.components.option_controls import (
 )
 from plepa_engine.services.pose_packs import roster_has_pack
 from plepa_gui.pages.pack_pose_choices import PACK_SET_HINT, block_core_set_on_pack, generate_set_options, pack_set_options
+from plepa_gui.pages.pair_pose_picker import render_pair_pose_picker
 from plepa_gui.pages.generate_sections import (
     build_initial_generate_state,
     build_status_preview_widgets,
@@ -276,6 +277,8 @@ def render_generate_page() -> None:
                     ui.button("🏫 캠퍼스 108종", icon="school", on_click=lambda: cbs["select_genit_set"]("campus_108", "캠퍼스 108종 풀패키지")).props("unelevated dense size=xs color=amber-500/20 text-color=amber-300 border border-amber-500/40").tooltip("000~052, 060~079(활성), 080~124, 130~132 (108종 풀패키지, 오토코노코 자동 +70 대칭)")
 
             render_pose_quick_pack_bar(cbs["select_genit_set"])
+            if state["engine"] == "anima":
+                render_pair_pose_picker(state, widgets, cbs["on_pose_mode_changed"])
 
             with ui.row().classes("w-full gap-4 mb-2"):
                 widgets["mode_set_btn"] = ui.radio(["포즈 세트 사용", "코드 직접 입력"], value="포즈 세트 사용", on_change=lambda e: cbs["on_pose_mode_changed"](e.value)).props("inline dense")
@@ -290,7 +293,7 @@ def render_generate_page() -> None:
                 widgets["config_badge"] = ui.label("").classes("text-xs font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-amber-500/30")
 
             with ui.row().classes("w-full gap-4 mb-2 items-center"):
-                ui.badge("SDXL 공식 엔진", color="emerald-700").props("dense text-xs")
+                ui.badge("애니마 엔진" if state["engine"] == "anima" else "SDXL 공식 엔진", color="emerald-700").props("dense text-xs")
                 widgets["bg_sel"] = ui.select(options=bg_options, value=state["bg_preset"], label="배경 프리셋", on_change=lambda e: state.update({"bg_preset": e.value})).props("dense outlined options-dense").classes("flex-1")
                 ui.button("🎯", on_click=lambda: cbs["auto_match_background"]()).props("flat dense color=indigo-7").tooltip("선택된 포즈에 맞는 배경 자동 매칭 (로스터별 최적화)")
 

@@ -15,9 +15,9 @@ MULTI_CHAR_OPTION_SPECS: List[Dict[str, Any]] = [
         "field": "co_char",
         "cli_flag": "--co-char",
         "label": "다인 포즈 페어 캐릭터",
-        "tooltip": "3P/백합 등 다인 포즈(139/209) 생성 시 함께 등장할 2번째 로스터 캐릭터 prefix (미지정 시 다인 포즈 자동 스킵)",
+        "tooltip": "다인 포즈에 함께 나올 캐릭터 prefix. 애니마 P 포즈는 쉼표로 2명까지 적고, 비우면 남자 자리에 기본 상대역(mob)이 들어갑니다. SDXL 139/209는 1명이 꼭 필요합니다",
         "default": None,
         "widget": "text",
-        "placeholder": "예: yur 또는 mik",
+        "placeholder": "예: yur 또는 mob,yur",
     },
 ]

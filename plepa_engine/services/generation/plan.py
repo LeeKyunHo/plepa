@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
-from plepa_engine import anima
+from plepa_engine import anima, anima_pairs
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import COMFY_HOST, DEFAULT_SDXL_CKPT, resolve_default_mode
 from plepa_engine.models import CharacterConfig, PoseEntry
@@ -39,6 +39,7 @@ class BatchPlan:
     uploaded_refs: Dict[Any, Optional[str]] = field(default_factory=dict)  # 이번 배치에서 올린 의상별 레퍼런스
     clip_skip: int = 2  # 체크포인트 프로필의 CLIP skip (워크플로우에 그대로 전달)
     co_char: Optional[CharacterConfig] = None  # 다인 포즈 페어링(--co-char)용 2번째 캐릭터
+    co_chars: List[CharacterConfig] = field(default_factory=list)  # 애니마 2~3인 포즈에 함께 나올 캐릭터(최대 2명)
     artist_tags: str = ""  # 작품 설정의 작가 태그 켬/끔("on"/"off", 빈 값은 기본 동작)
 
 
@@ -61,6 +62,9 @@ def get_optimal_resolution_for_pose(
 ) -> Tuple[int, int]:
     """포즈 대역별 하이브리드 최적 해상도(000~024 세로 832x1216 / 025+ 가로 1216x832)를 반환합니다."""
     del engine
+    pair_wh = anima_pairs.pair_size(pose_obj)
+    if pair_wh is not None:
+        return pair_wh
     if user_specified:
         return default_w, default_h
     pack_wh = pack_size(pose_obj, default_w, default_h)
@@ -202,7 +206,7 @@ def prepare_batch_plan(
     if not quiet and params.ckpt and profile is not None:
         print(f"  체크포인트 프로필: '{profile.name}' 자동 적용")
 
-    db = pose_svc.load_pose_db(engine="sdxl", roster=params.roster)
+    db = pose_svc.load_pose_db(engine="anima" if is_anima else "sdxl", roster=params.roster)
     target_chars = char_svc.resolve_characters(params.character_expr, roster=params.roster)
     unstable_kw = {"include_unstable": True} if getattr(params, "include_unstable", False) else {}
     codes = pose_svc.resolve_pose_codes(params.pose_expr, db, roster=params.roster, **unstable_kw)
@@ -219,7 +223,8 @@ def prepare_batch_plan(
 
     co_char_expr = str(getattr(params, "co_char", None) or "").strip()
     co_char_obj: Optional[CharacterConfig] = None
-    if co_char_expr:
+    co_chars = anima_pairs.resolve_co_chars(co_char_expr, char_svc, params.roster) if is_anima else []
+    if co_char_expr and not is_anima:
         co_resolved = char_svc.resolve_characters(co_char_expr, roster=params.roster)
         if co_resolved:
             co_char_obj = co_resolved[0][0]
@@ -232,8 +237,14 @@ def prepare_batch_plan(
             if not pose_svc.is_pose_allowed_for_character(pose_obj, char, roster=actual_roster, code=c):
                 continue
             if is_anima and is_multi_char_pose(pose_obj):
+                reason = "애니마용 자세 가이드가 없습니다"
+                if anima_pairs.pair_meta(pose_obj):
+                    cast, reason = anima_pairs.resolve_cast(char, co_chars, pose_obj)
+                    if cast:
+                        allowed_codes.append(c)
+                        continue
                 if not quiet:
-                    print(f"  [안내] 다인 포즈 #{c}는 애니마에서 아직 지원하지 않습니다 (스킵).")
+                    print(f"  [안내] 다인 포즈 #{c} 스킵: {reason}.")
                 continue
             if is_multi_char_pose(pose_obj) and co_char_obj is None:
                 if not quiet:
@@ -257,6 +268,7 @@ def prepare_batch_plan(
         total_items=sum(len(poses) for poses in char_pose_map.values()),
         client=client,
         co_char=co_char_obj,
+        co_chars=co_chars,
     )
     if not quiet:
         _print_batch_banner(plan, params)

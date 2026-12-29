@@ -142,7 +142,7 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--include-legacy", action="store_true", help="status=legacy 구형 로스터까지 -r all 및 목록 대상에 포함")
     parser.add_argument("-l", "--list", action="store_true", help="로스터 내 등록된 캐릭터 프로필 목록을 콘솔 테이블로 출력")
     parser.add_argument("--profile", default=None, help="캐릭터 프로필/의상 선택 (JSON 내 profiles 섹션)")
-    parser.add_argument("--co-char", default=None, help="다인 포즈(3P/백합) 생성 시 페어링할 2번째 캐릭터 prefix (예: yur)")
+    parser.add_argument("--co-char", default=None, help="다인 포즈에 함께 나올 캐릭터 prefix. 애니마 P 포즈는 쉼표로 2명까지(예: mob,yur), 비우면 남자 자리에 기본 상대역")
     parser.add_argument("--engine", choices=["anima", "sdxl"], default=runtime_config.DEFAULT_ENGINE, help=f"이미지 생성 엔진 (기본: {runtime_config.DEFAULT_ENGINE})")
     parser.add_argument("--ckpt", default=None, help=f"체크포인트 파일명 (기본: 설정값 또는 애니마 {DEFAULT_ANIMA_CKPT}, SDXL {DEFAULT_SDXL_CKPT})")
     parser.add_argument("--ckpt-tag", default=None, dest="ckpt_tag", help="체크포인트 비교용 서브폴더 태그 (예: wai, unholy) - 지정 시 assets/prefix/ckpt_태그/ 폴더에 저장")

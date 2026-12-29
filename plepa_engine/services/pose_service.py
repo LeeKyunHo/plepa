@@ -20,7 +20,9 @@ from plepa_engine.config import (
     SDXL_POSE_DB_PATH,
     THEMES_DIR,
 )
+from plepa_engine.anima_pairs import load_pair_entries
 from plepa_engine.models import PoseEntry
+from plepa_engine.services.pose_pack_selection import is_pack_db
 from plepa_engine.services.pose_packs import ensure_pose_editable
 from plepa_engine.services.pose_resolver import (
     OPTIONAL_COSTUME_SECTIONS,
@@ -94,11 +96,15 @@ class PoseService:
         roster: Optional[str] = None,
     ) -> Dict[str, PoseEntry]:
         """기존 CLI 호환: 엔진별 포즈 DB를 로드하여 {코드: PoseEntry} 딕셔너리로 반환. 로스터/테마 포즈 자동 병합."""
-        engine = "sdxl" if engine.lower() == "anima" else engine
+        with_pairs = engine.lower() == "anima"
+        engine = "sdxl" if with_pairs else engine
         target_path = path or self._get_db_path(engine)
-        return load_pose_db_entries(
+        db = load_pose_db_entries(
             self.repo, target_path, engine, roster, PROJECTS_DIR, THEMES_DIR, ROOT_DIR
         )
+        if with_pairs and not is_pack_db(db):  # 팩 작품은 팩 포즈만 씁니다.
+            db.update(load_pair_entries())
+        return db
 
     @staticmethod
     def is_pose_allowed_for_character(

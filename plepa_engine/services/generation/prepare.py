@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Set, Tuple
 
-from plepa_engine import anima, controlnet
+from plepa_engine import anima, anima_pairs, controlnet
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
@@ -166,6 +166,8 @@ def _assemble_item_prompts(
     plan: BatchPlan,
     params: Any,
 ) -> Tuple[str, str, bool, Optional[Any], Optional[str], int, str]:
+    if anima_pairs.pair_meta(pose):
+        return anima_pairs.item_prompts(char, pose, plan.co_chars, params, effective_bg_prompt)
     co_char = getattr(plan, "co_char", None)
     if is_multi_char_pose(pose) and co_char is not None:
         mres = assemble_pose_for_pair(
@@ -216,6 +218,20 @@ def _workflow_seed(workflow: Dict[str, Any]) -> Any:
     return None
 
 
+def _resolve_background(code: str, pose: PoseEntry, roster: str, params: Any, bg_svc: Any, pose_bg_svc: Any) -> str:
+    """배경 우선순위: 즉석 배경 > 고정 프리셋 > 팩·다인 포즈의 배경 > 포즈별 자동 매핑."""
+    if params.bg:
+        return params.bg.strip()
+    if params.bg_preset and params.bg_preset not in ("default", "auto", ""):
+        return bg_svc.get_preset(roster, key=params.bg_preset, engine="sdxl")
+    pack_text = pack_background_text(pose)
+    if pack_text is not None:
+        return pack_text
+    if anima_pairs.pair_meta(pose):
+        return ""  # 다인 포즈는 자료에 적힌 배경을 씁니다.
+    return bg_svc.get_preset(roster, key=pose_bg_svc.get_background_for_pose(roster, code), engine="sdxl")
+
+
 def build_pose_work_item(
     *,
     idx: int,
@@ -240,29 +256,23 @@ def build_pose_work_item(
     existing_qc_failed: Optional[Set[str]] = None,
 ) -> PoseWorkItem:
     """단일 포즈의 3-Track 경로·배경·프롬프트·시드·워크플로우·Target을 조립합니다."""
-    if params.bg:
-        effective_bg_prompt = params.bg.strip()
-    elif params.bg_preset and params.bg_preset not in ("default", "auto", ""):
-        effective_bg_prompt = bg_svc.get_preset(actual_roster, key=params.bg_preset, engine="sdxl")
-    elif pack_background_text(pose) is not None:
-        effective_bg_prompt = pack_background_text(pose)
-    else:
-        pose_bg_key = pose_bg_svc.get_background_for_pose(actual_roster, code)
-        effective_bg_prompt = bg_svc.get_preset(actual_roster, key=pose_bg_key, engine="sdxl")
-
+    effective_bg_prompt = _resolve_background(code, pose, actual_roster, params, bg_svc, pose_bg_svc)
     pos_prompt, neg_prompt, is_nude, regional_prompts, detailer_pos, expected_girls, file_prefix = _assemble_item_prompts(
         char, pose, effective_bg_prompt, plan, params
     )
     is_anima = anima.is_anima(params.engine)
     if is_anima:
-        pos_prompt, neg_prompt = anima.convert_prompts(pos_prompt, params.custom_neg, char.gender, is_nude)
+        pair = regional_prompts if anima_pairs.pair_meta(pose) else None
+        pos_prompt, neg_prompt = anima.convert_prompts(
+            pos_prompt, neg_prompt if pair else params.custom_neg, "" if pair else char.gender, is_nude
+        )
     ckpt_profile = CheckpointService().get_profile_for_checkpoint(plan.ckpt_name)
     ckpt_settings = ckpt_profile.recommended_settings or {}
     if not is_anima and ckpt_settings.get("own_quality_tags") and ckpt_profile.quality_negative:
         neg_prompt = f"{ckpt_profile.quality_negative.strip(' ,')}, {neg_prompt}"
     use_freeu = bool(params.freeu) and ckpt_settings.get("freeu", True) is not False
     out_path, legacy_path, sub_out_dir, sub_origin_dir, legacy_sub_origin = _resolve_3track_paths(
-        output_dir, origin_dir, file_prefix, code, pose.label, params.naming, subfolder_override=pack_subfolder(pose)
+        output_dir, origin_dir, file_prefix, code, getattr(regional_prompts, "file_label", pose.label), params.naming, subfolder_override=pack_subfolder(pose)
     )
     eff_ref_name = None if regional_prompts else ref_file_name
 
@@ -283,9 +293,10 @@ def build_pose_work_item(
 
     loras = resolve_workflow_loras(char, params)
     if is_anima:
-        controlnets = []
+        guides = anima_pairs.prepare_guides(pair, pose, params, plan.client) if pair else None
+        controlnets = [guides.depth] if guides and guides.depth else []
         workflow = anima.build_item_workflow(plan, params, loras, pos_prompt, neg_prompt, f"{file_prefix}_{code}",
-                                             sdxl_seed, (eff_w, eff_h), announce=idx == 1 and not quiet)
+                                             sdxl_seed, (eff_w, eff_h), announce=idx == 1 and not quiet, guides=guides)
     else:
         controlnets = controlnet.resolve_for_plan(plan, pose)
         workflow = build_sdxl_workflow(

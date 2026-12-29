@@ -1,0 +1,174 @@
+"""tests/test_anima_pairs.py - 애니마 2~3인 포즈: 자료 무결성, 자리 배정, 프롬프트, 그래프 연결."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+from PIL import Image
+
+from plepa_engine import anima, anima_pairs as ap
+from plepa_engine.models import CharacterAppearance, CharacterConfig
+from plepa_engine.services.generation.plan import get_optimal_resolution_for_pose
+from plepa_engine.services.pose_service import default_pose_service
+
+LIBRARY = ap.load_pair_entries()
+
+
+def _char(prefix, gender="female", tags="long red hair, blue dress"):
+    return CharacterConfig(prefix=prefix, name=prefix, gender=gender, appearance=CharacterAppearance("", "", ""), sdxl_positive=tags)
+
+
+def _code(pose_id):
+    return next(p for p in LIBRARY.values() if ap.pair_meta(p)["id"] == pose_id)
+
+
+def _params(**kw):
+    return SimpleNamespace(**{"dry_run": True, "mock": False, "controlnet": True, "controlnet_strength_scale": 1.0, **kw})
+
+
+@pytest.mark.parametrize("code", sorted(LIBRARY))
+def test_library_files_match_declared_size(code):
+    meta = ap.pair_meta(LIBRARY[code])
+    assert len(meta["slots"]) in (2, 3) and meta["status"] in ("ok", "check", "untested")
+    for name in [meta["depth"]] + [s["mask"] for s in meta["slots"]]:
+        with Image.open(ap.PAIR_POSE_DIR / name) as img:
+            assert img.size == tuple(meta["size"])
+
+
+def test_uploaded_file_names_are_unique():
+    names = [n for p in LIBRARY.values() for n in [ap.pair_meta(p)["depth"]] + [s["mask"] for s in ap.pair_meta(p)["slots"]]]
+    assert len(names) == len(set(names))
+
+
+def test_pair_poses_only_for_anima_and_not_in_all():
+    db = default_pose_service.load_pose_db(engine="anima", roster="wardrobe_test")
+    assert set(LIBRARY) <= set(db)
+    assert not set(LIBRARY) & set(default_pose_service.load_pose_db(engine="sdxl", roster="wardrobe_test"))
+    assert not set(LIBRARY) & set(default_pose_service.resolve_pose_codes("all", db, roster="wardrobe_test"))
+    assert set(default_pose_service.resolve_pose_codes("pairs", db)) == set(LIBRARY)
+
+
+def test_cast_puts_default_partner_in_male_slot():
+    cast, _ = ap.resolve_cast(_char("aaa"), [], _code("princess_carry"))
+    assert [c.prefix for c in cast] == ["mob", "aaa"]
+
+
+def test_cast_prefers_matching_body_and_reports_missing_people():
+    pose = _code("trio_shoulders")
+    cast, _ = ap.resolve_cast(_char("oto", "otokonoko"), [_char("aaa")], pose)
+    assert [c.prefix for c in cast] == ["aaa", "mob", "oto"]
+    cast, reason = ap.resolve_cast(_char("aaa"), [], pose)
+    assert cast is None and "2명" in reason
+
+
+def test_cast_without_male_changes_action_words():
+    pose = _code("princess_carry")
+    cast, _ = ap.resolve_cast(_char("aaa"), [_char("bbb")], pose)
+    text = ap.assemble_pair_prompts(cast, pose).positive
+    assert "2girls" in text and "woman carrying woman" in text and "boy" not in text
+
+
+def test_looks_stay_in_own_region_only():
+    pose = _code("walk_hands")
+    cast, _ = ap.resolve_cast(_char("aaa"), [], pose)
+    prompts = ap.assemble_pair_prompts(cast, pose, bg_prompt="park")
+    assert "red hair" not in prompts.positive and "park" in prompts.positive
+    assert ["red hair" in text for text, _ in prompts.regions] == [False, True]
+    assert "large breasts" not in prompts.negative_add and "animal ears" in prompts.negative_add
+
+
+def test_otokonoko_keeps_flat_chest_text():
+    pose = _code("princess_carry")
+    cast, _ = ap.resolve_cast(_char("oto", "otokonoko"), [], pose)
+    prompts = ap.assemble_pair_prompts(cast, pose)
+    assert "flat chest" in prompts.regions[1][0] and "large breasts" in prompts.negative_add
+    assert "man carrying otokonoko" in prompts.positive
+
+
+def test_workflow_connects_every_region_and_depth():
+    pose = _code("trio_shoulders")
+    cast, _ = ap.resolve_cast(_char("aaa"), [_char("oto", "otokonoko")], pose)
+    guides = ap.prepare_guides(ap.assemble_pair_prompts(cast, pose), pose, _params(), None)
+    nodes = list(anima.build_anima_workflow("p", "n", "x", seed=1, guides=guides).values())
+    kinds = [n["class_type"] for n in nodes]
+    assert kinds.count("ConditioningSetMask") == kinds.count("ConditioningCombine") == 3
+    apply_id, apply_node = next(
+        (k, n) for k, n in anima.build_anima_workflow("p", "n", "x", seed=1, guides=guides).items()
+        if n["class_type"] == "AnimaLLLiteApply"
+    )
+    sampler = next(n for n in nodes if n["class_type"] == "KSampler")
+    assert sampler["inputs"]["model"][0] == apply_id and apply_node["inputs"]["end_percent"] == ap.DEPTH_END
+
+
+def test_depth_follows_controlnet_options():
+    pose = _code("dance")
+    prompts = ap.assemble_pair_prompts(ap.resolve_cast(_char("aaa"), [], pose)[0], pose)
+    assert ap.prepare_guides(prompts, pose, _params(controlnet=False), None).depth is None
+    assert ap.prepare_guides(prompts, pose, _params(controlnet_strength_scale=0.5), None).depth.strength == 0.5
+
+
+def test_pair_size_ignores_other_size_settings():
+    assert get_optimal_resolution_for_pose(_code("trio_hug"), 832, 1216, user_specified=True) == (1216, 832)
+
+
+def test_too_many_co_chars_is_an_error():
+    with pytest.raises(ValueError):
+        ap.resolve_co_chars("a,b,c", None, "default")
+    assert ap.resolve_co_chars("mob", None, "default")[0].prefix == "mob"
+
+
+def test_file_name_is_readable_by_gallery_and_differs_by_partner():
+    from plepa_engine.reporter import asset_filename
+    from plepa_gui.pages.gallery_parts.lightbox_actions import parse_char_and_pose_code
+
+    params = SimpleNamespace(custom_pos=None, custom_neg=None)
+    pose, names = _code("princess_carry"), []
+    for co in ([], [_char("bbb")]):
+        *_, pair, _detailer, _people, prefix = ap.item_prompts(_char("aaa"), pose, co, params, "")
+        names.append(asset_filename(prefix, pose.code, label=pair.file_label, naming="hybrid"))
+    assert names[0] != names[1]
+    assert {parse_char_and_pose_code(n) for n in names} == {("aaa", pose.code)}
+
+
+@pytest.mark.parametrize("heads,hands,ok", [(2, 4, True), (3, 2, False), (1, 2, False), (2, 5, False)])
+def test_pair_qc_counts_heads_not_bodies(monkeypatch, heads, hands, ok):
+    from plepa_engine import qa_pairs
+
+    found = {"heads": heads, "faces": 1, "hands": hands}
+    monkeypatch.setattr(qa_pairs.qa, "configure_qa_runtime", lambda: None)
+    monkeypatch.setattr(qa_pairs.qa, "HAS_IMGUTILS", True)
+    monkeypatch.setattr(qa_pairs.qa, "_load_rgb_image", lambda image: image)
+    for key, count in found.items():
+        monkeypatch.setattr(qa_pairs.qa, f"detect_{key}", lambda _img, n=count: [((0, 0, 1, 1), "x", 0.9)] * n, raising=False)
+    validate = qa_pairs.select_validator(_code("piggyback"), None)
+    assert validate(image="x", is_solo_scene=False)[0] is ok
+
+
+def test_other_poses_keep_the_original_qc():
+    from plepa_engine.qa_pairs import select_validator
+
+    def original(**_):
+        return True, "", {}
+
+    assert select_validator(SimpleNamespace(flags=None), original) is original
+
+
+@pytest.mark.parametrize("outfit,short", [
+    ("white shirt, black miniskirt", True), ("blue dress", True), ("blazer, trousers", True),
+    ("sweater, long pleated skirt", False), ("floor-length dress", False), ("red evening gown", False),
+])
+def test_kneel_guide_follows_skirt_length(outfit, short):
+    """긴 치마용 가이드에 짧은 치마를 입혀 다리가 꼬인 문제의 재발 방지."""
+    pose = _code("kneel_2")
+    meta = ap.pair_meta(pose)
+    prompts = ap.assemble_pair_prompts([ap.default_partner(), _char("kar", tags=outfit)], pose)
+    guides = ap.prepare_guides(prompts, pose, _params(), None)
+    expected = meta["short_bottom"] if short else {"depth": meta["depth"], "mask": meta["slots"][1]["mask"]}
+    assert guides.depth.image_name == expected["depth"] and guides.regions[1][1] == expected["mask"]
+    with Image.open(ap.PAIR_POSE_DIR / expected["mask"]) as img:
+        assert img.size == tuple(meta["size"])
+
+
+def test_feeding_pose_stays_out():
+    assert "P20" not in LIBRARY and all(ap.pair_meta(p)["id"] != "feed" for p in LIBRARY.values())

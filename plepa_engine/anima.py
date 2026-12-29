@@ -4,7 +4,7 @@ plepa_engine.anima
 
 포즈 DB와 캐릭터 JSON은 SDXL 판과 같은 것을 쓰고, 마지막 단계에서만 애니마 형식으로 바꿉니다.
 SDXL 전용 기능(CLIP skip, FreeU, IP-Adapter, SDXL ControlNet, SDXL LoRA)은 넣지 않습니다.
-얼굴·손 보정과 다인 구도는 아직 검증 전이라 쓰지 않습니다.
+다인 포즈의 자리 배정과 프롬프트는 anima_pairs가 맡습니다. 얼굴·손 보정은 아직 검증 전이라 쓰지 않습니다.
 """
 
 from __future__ import annotations
@@ -145,6 +145,26 @@ def unsupported_notices(params: Any) -> List[str]:
     return notices
 
 
+def _apply_pair_guides(graph: WorkflowGraph, model: Any, clip: Any, positive: Any, guides: Any) -> Tuple[Any, Any]:
+    """사람별 문구를 각자의 영역에만 걸고, 모델에 깊이 가이드를 붙입니다."""
+    for text, mask_name in guides.regions:
+        region = graph.out(graph.add_node("CLIPTextEncode", clip=clip, text=text), 0)
+        mask = graph.out(graph.add_node("LoadImageMask", image=mask_name, channel="red"), 0)
+        region = graph.out(
+            graph.add_node("ConditioningSetMask", conditioning=region, mask=mask, strength=1.0, set_cond_area="default"), 0
+        )
+        positive = graph.out(graph.add_node("ConditioningCombine", conditioning_1=positive, conditioning_2=region), 0)
+    if guides.depth is not None:
+        depth = guides.depth
+        patch = graph.out(graph.add_node("ModelPatchLoader", name=depth.model), 0)
+        image = graph.out(graph.add_node("LoadImage", image=depth.image_name), 0)
+        model = graph.out(graph.add_node(
+            "AnimaLLLiteApply", model=model, model_patch=patch, image=image, strength=depth.strength,
+            start_percent=depth.start_percent, end_percent=depth.end_percent,
+        ), 0)
+    return model, positive
+
+
 def build_anima_workflow(
     positive_prompt: str,
     negative_prompt: str,
@@ -159,8 +179,11 @@ def build_anima_workflow(
     ckpt_name: str = DEFAULT_ANIMA_CKPT,
     loras: Optional[Sequence[Tuple[str, float]]] = None,
     use_upscale: bool = False,
+    guides: Any = None,
 ) -> Dict[str, Any]:
-    """애니마 1인 생성 그래프. 체크포인트에는 확산 모델만 있어 텍스트 인코더와 VAE를 따로 읽습니다."""
+    """애니마 생성 그래프. guides(anima_pairs.PairGuides)가 있으면 사람별 영역과 깊이 가이드를 더합니다.
+
+    체크포인트에는 확산 모델만 있어 텍스트 인코더와 VAE를 따로 읽습니다."""
     if seed < 0:
         seed = random.randint(1, 999999999999999)
     graph = WorkflowGraph()
@@ -175,11 +198,13 @@ def build_anima_workflow(
             strength_model=float(weight), strength_clip=float(weight),
         )
         model, clip = graph.out(lora_id, 0), graph.out(lora_id, 1)
-    positive = graph.add_node("CLIPTextEncode", clip=clip, text=positive_prompt)
+    positive = graph.out(graph.add_node("CLIPTextEncode", clip=clip, text=positive_prompt), 0)
+    if guides is not None:
+        model, positive = _apply_pair_guides(graph, model, clip, positive, guides)
     negative = graph.add_node("CLIPTextEncode", clip=clip, text=negative_prompt)
     latent = graph.add_node("EmptyLatentImage", width=width, height=height, batch_size=1)
     sampled = graph.add_node(
-        "KSampler", model=model, positive=graph.out(positive, 0), negative=graph.out(negative, 0),
+        "KSampler", model=model, positive=positive, negative=graph.out(negative, 0),
         latent_image=graph.out(latent, 0), seed=seed, steps=steps, cfg=cfg,
         sampler_name=sampler, scheduler=scheduler, denoise=1.0,
     )
@@ -203,6 +228,7 @@ def build_item_workflow(
     seed: int,
     size: Tuple[int, int],
     announce: bool = False,
+    guides: Any = None,
 ) -> Dict[str, Any]:
     """배치 계획의 포즈 1개를 애니마 그래프로 만듭니다. SDXL LoRA는 빼고 안내합니다."""
     usable, dropped = filter_loras(loras)
@@ -212,5 +238,5 @@ def build_item_workflow(
         positive_prompt=positive, negative_prompt=negative, output_prefix=output_prefix, seed=seed,
         width=size[0], height=size[1], steps=plan.steps, cfg=plan.cfg,
         sampler=plan.sampler, scheduler=plan.scheduler, ckpt_name=plan.ckpt_name,
-        loras=usable, use_upscale=params.upscale,
+        loras=usable, use_upscale=params.upscale, guides=guides,
     )

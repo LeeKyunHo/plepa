@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from plepa_engine.comfy_client import ComfyClientError, _atomic_replace_with_retry
 from plepa_engine.models import CharacterConfig, GenerationResult, PoseEntry
+from plepa_engine.qa_pairs import select_validator
 from plepa_engine.qa_tags import color_mismatches, find_tag_warnings
 from plepa_engine.services.generation.manifest import QC_CHECK_FAILED_PREFIX
 from plepa_engine.services.generation.prepare import PoseWorkItem
@@ -94,7 +95,7 @@ def _run_qc_checks_for_attempt(
     qc_allow_partner_shadow_face = (pose_mob_shadow and pose_partner_pos == "side_cuddle") or (expected_girls >= 2)
 
     passed, fail_reason, unchecked_reason = _validate_with_retry(
-        validate_fn,
+        select_validator(pose, validate_fn),
         image=item.out_path,
         is_solo_scene=qc_is_solo,
         is_two_person=qc_is_two_person,

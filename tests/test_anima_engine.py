@@ -74,7 +74,9 @@ def test_sdxl_loras_are_dropped():
 
 
 def test_anima_uses_the_shared_pose_db():
-    assert default_pose_service.load_pose_db(engine="anima") == default_pose_service.load_pose_db(engine="sdxl")
+    db = default_pose_service.load_pose_db(engine="anima")
+    shared = {code: pose for code, pose in db.items() if pose.section != "pair_poses"}
+    assert shared == default_pose_service.load_pose_db(engine="sdxl")
 
 
 def test_controlnet_is_disabled_only_for_anima():
