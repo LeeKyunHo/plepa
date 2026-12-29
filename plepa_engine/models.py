@@ -180,6 +180,7 @@ class CharacterConfig:
     file_path: Optional[Path] = None
     pose_restrictions: Dict[str, List[str]] = field(default_factory=dict)
     signature_accessories: List[str] = field(default_factory=list)
+    face_mole: str = ""  # 생성 뒤 눈물점을 찍을 눈. 캐릭터 기준 "right"/"left"
 
     def get_outfit(self, slot: str = "default") -> Optional[str]:
         """지정된 슬롯의 의상 프롬프트를 반환합니다. 기본값은 appearance.outfit 또는 outfits['default']."""
@@ -312,6 +313,7 @@ class CharacterConfig:
             outfits=outfits_raw,
             profiles=dict(profiles_raw) if isinstance(profiles_raw, dict) else {},
             default_mode=default_mode,
+            face_mole=str(data.get("face_mole") or "").strip().lower(),
             file_path=file_path,
             pose_restrictions=dict(data.get("pose_restrictions", {})) if isinstance(data.get("pose_restrictions"), dict) else {},
             signature_accessories=[str(x).strip() for x in (data.get("signature_accessories") or []) if str(x).strip()] if isinstance(data.get("signature_accessories"), list) else [],

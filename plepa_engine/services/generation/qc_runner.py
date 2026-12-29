@@ -10,6 +10,7 @@ import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from plepa_engine.comfy_client import ComfyClientError, _atomic_replace_with_retry
+from plepa_engine.face_mole import apply_face_mole
 from plepa_engine.models import CharacterConfig, GenerationResult, PoseEntry
 from plepa_engine.qa_pairs import select_validator
 from plepa_engine.qa_tags import color_mismatches, find_tag_warnings
@@ -288,10 +289,8 @@ def execute_comfy_with_qc_and_censor(
                     current_wf = _clone_workflow_with_new_seed(item.workflow, new_seed)
 
                 prefetched_id, item.prefetched_prompt_id = item.prefetched_prompt_id, None
-                if attempt == 0 and prefetched_id:
-                    client.generate_image(workflow=current_wf, output_path=item.out_path, prompt_id=prefetched_id)
-                else:
-                    client.generate_image(workflow=current_wf, output_path=item.out_path)
+                reuse = {"prompt_id": prefetched_id} if attempt == 0 and prefetched_id else {}
+                client.generate_image(workflow=current_wf, output_path=item.out_path, **reuse)
                 if not params.auto_qc:
                     break
 
@@ -319,6 +318,7 @@ def execute_comfy_with_qc_and_censor(
             best_attempt_path(item.out_path).unlink(missing_ok=True)
 
         warnings = _collect_tag_warnings(item, quiet) if params.auto_qc else None
+        apply_face_mole(item, char, quiet)
         duration = time.time() - item_start
         if not quiet:
             print(f" [완료: {duration:.1f}초]", end="")

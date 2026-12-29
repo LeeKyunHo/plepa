@@ -231,6 +231,7 @@ class CharacterService:
                 "profiles": dict(src_char.profiles),
                 "pose_restrictions": dict(src_char.pose_restrictions),
                 "signature_accessories": list(src_char.signature_accessories),
+                "face_mole": src_char.face_mole,
                 "is_adult": True,
             }
 

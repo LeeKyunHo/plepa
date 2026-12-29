@@ -181,6 +181,7 @@ class CharacterSchema(BaseModel):
     faction: Optional[str] = Field(default=None, description="소속 진영/세계관 메타데이터")
     is_adult: bool = Field(default=True, description="성인 캐릭터 여부 (가드레일 검증용)")
     signature_accessories: List[str] = Field(default_factory=list, description="캐릭터 고유 장신구·소품 고정 목록 (CLIP 75토큰 전단 우선 배치)")
+    face_mole: str = Field(default="", pattern=r"^(|right|left)$", description="생성 뒤 눈물점을 찍을 눈 (캐릭터 기준 right/left)")
 
     @field_validator("prefix")
     @classmethod
