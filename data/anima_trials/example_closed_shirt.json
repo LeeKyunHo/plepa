@@ -1,0 +1,13 @@
+{
+  "question": "재킷 안 셔츠가 벌어진다",
+  "suspect": "납작한 가슴을 강조하는 문구가 세서 맨가슴을 그린다",
+  "roster": "default",
+  "jobs": [
+    {"char": "oes", "co_char": "mob", "pose": "P05"}
+  ],
+  "seeds": [9001, 9002],
+  "variants": {
+    "부정 문구 추가": {"add_negative": "open shirt, unbuttoned shirt, bare chest"},
+    "설정만 바꿈(CFG 3)": {"params": {"cfg": 3.0}}
+  }
+}
