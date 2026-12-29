@@ -34,6 +34,7 @@ DEFAULT_ENGINE = os.environ.get("PLEPA_DEFAULT_ENGINE", "anima")
 DEFAULT_ANIMA_CKPT = os.environ.get("PLEPA_ANIMA_CKPT", "UnholyDesireMixDarkSerenity_V3_Anima.safetensors")
 DEFAULT_ANIMA_STEPS = 30
 DEFAULT_ANIMA_CFG = 4.0
+ANIMA_CFG_OFF_FROM = 22 / 30  # 이 지점부터 CFG 1(네거티브 계산 생략). 1인 12%, 2인 6% 빨라지고 그림은 같았음
 DEFAULT_ANIMA_SAMPLER = "euler"
 DEFAULT_ANIMA_SCHEDULER = "simple"
 DEFAULT_ANIMA_WIDTH = 832

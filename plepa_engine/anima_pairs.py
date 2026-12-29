@@ -42,6 +42,9 @@ _BODY_TAGS = {
     "otokonoko": "1boy, adult, otokonoko, (flat chest:1.35), (slim flat male torso:1.2), barely noticeable chest",
 }
 _NEGATIVE = "see-through, wet clothes, hand on another's thigh"
+# 납작한 가슴 문구가 강해 재킷 안 셔츠가 벌어지기 쉽습니다. 일부러 풀어 입은 옷이 있으면 넣지 않습니다.
+_CLOSED_SHIRT = "open shirt, unbuttoned shirt, bare chest, topless male"
+_OPEN_OUTFIT_RE = re.compile(r"\b(?:unbuttoned|open (?:shirt|blouse|collar)|cleavage|bare chest)\b", re.IGNORECASE)
 _ANIMAL_EARS_RE = re.compile(r"\b(?:cat|fox|dog|wolf|rabbit|bunny|animal) ears\b", re.IGNORECASE)
 _BODY_NOUNS = {"female": "woman", "male": "man", "otokonoko": "otokonoko"}
 # 다리가 치마에 가려진 가이드에 짧은 하의를 입히면 다리가 꼬입니다. 긴 하의가 아니면 다리가 보이는 가이드로 바꿉니다.
@@ -155,6 +158,16 @@ def resolve_cast(char: Any, co_chars: Sequence[Any], pose: Any) -> Tuple[Optiona
     return [c or default_partner() for c in cast], ""
 
 
+def cast_notes(cast: Sequence[Any], pose: Any) -> List[str]:
+    """그리기 전에 알려 줄 주의점: 검증이 덜 된 포즈, 남자 자리에 들어간 오토코노코."""
+    meta = pair_meta(pose)
+    notes = [meta["note"]] if meta.get("status") == "check" and meta.get("note") else []
+    for person, slot in zip(cast, meta["slots"]):
+        if slot["body"] == "male" and _body(person) == "otokonoko":
+            notes.append(f"{person.prefix}가 남자 자리에 들어가 머리색과 얼굴이 바뀌기 쉽습니다. 남자 역할과 짝을 짓거나 따로 뽑으세요")
+    return notes
+
+
 def pair_file_label(char: Any, cast: Sequence[Any], pose: Any) -> str:
     """상대가 바뀌면 다른 파일이 되도록 포즈 이름 뒤에 상대를 붙입니다. 갤러리가 읽는 `캐릭터_코드` 순서는 지킵니다."""
     return " ".join([pose.label, "with"] + [c.prefix for c in cast if c.prefix != char.prefix])
@@ -209,6 +222,8 @@ def assemble_pair_prompts(cast: Sequence[Any], pose: Any, *, bg_prompt: str = ""
     negative = [_NEGATIVE]
     if not any(_ANIMAL_EARS_RE.search(text) for text, _ in regions):
         negative.append("animal ears")
+    if any(_body(c) == "otokonoko" for c in cast) and not any(_OPEN_OUTFIT_RE.search(_look(c)) for c in cast):
+        negative.append(_CLOSED_SHIRT)
     if all(_body(c) != "female" for c in cast):
         negative.append("large breasts, medium breasts")
     return PairPrompts(positive, ", ".join(negative), regions, depth=depth)

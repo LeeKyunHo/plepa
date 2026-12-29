@@ -14,6 +14,7 @@ import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from plepa_engine.config import (
+    ANIMA_CFG_OFF_FROM,
     ANIMA_CLIP,
     ANIMA_VAE,
     DEFAULT_ANIMA_CFG,
@@ -169,6 +170,24 @@ def _apply_pair_guides(graph: WorkflowGraph, model: Any, clip: Any, positive: An
     return model, positive
 
 
+def _add_sampler(graph: WorkflowGraph, common: Dict[str, Any], *, latent: Any, seed: int, cfg: float) -> str:
+    """앞은 원래 CFG, 끝부분은 CFG 1로 이어 그립니다. 더 일찍 끄면 표정이 약해집니다(16/30에서 확인).
+
+    네거티브에 끝 지점만 거는 방식은 쓰지 않습니다. 빈 네거티브에 CFG가 그대로 곱해져 그림이 깨질 수 있습니다."""
+    steps = common["steps"]
+    switch = round(steps * ANIMA_CFG_OFF_FROM)
+    if cfg <= 1.0 or not 0 < switch < steps:
+        return graph.add_node("KSampler", **common, latent_image=latent, seed=seed, cfg=cfg, denoise=1.0)
+    first = graph.add_node(
+        "KSamplerAdvanced", **common, latent_image=latent, noise_seed=seed, cfg=cfg, add_noise="enable",
+        start_at_step=0, end_at_step=switch, return_with_leftover_noise="enable",
+    )
+    return graph.add_node(
+        "KSamplerAdvanced", **common, latent_image=graph.out(first, 0), noise_seed=seed, cfg=1.0, add_noise="disable",
+        start_at_step=switch, end_at_step=steps, return_with_leftover_noise="disable",
+    )
+
+
 def build_anima_workflow(
     positive_prompt: str,
     negative_prompt: str,
@@ -207,11 +226,10 @@ def build_anima_workflow(
         model, positive = _apply_pair_guides(graph, model, clip, positive, guides)
     negative = graph.add_node("CLIPTextEncode", clip=clip, text=negative_prompt)
     latent = graph.add_node("EmptyLatentImage", width=width, height=height, batch_size=1)
-    sampled = graph.add_node(
-        "KSampler", model=model, positive=positive, negative=graph.out(negative, 0),
-        latent_image=graph.out(latent, 0), seed=seed, steps=steps, cfg=cfg,
-        sampler_name=sampler, scheduler=scheduler, denoise=1.0,
-    )
+    sampled = _add_sampler(graph, {
+        "model": model, "positive": positive, "negative": graph.out(negative, 0),
+        "steps": steps, "sampler_name": sampler, "scheduler": scheduler,
+    }, latent=graph.out(latent, 0), seed=seed, cfg=cfg)
     image = graph.out(graph.add_node("VAEDecode", samples=graph.out(sampled, 0), vae=vae), 0)
     if use_upscale:
         upscaler = graph.add_node("UpscaleModelLoader", model_name=DEFAULT_UPSCALER)

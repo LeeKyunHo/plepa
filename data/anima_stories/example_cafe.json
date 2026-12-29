@@ -1,0 +1,18 @@
+{
+ "title": "비 그친 뒤의 카페",
+ "world": "modern",
+ "roster": "default",
+ "seed": 11,
+ "places": { "door": "outdoors, cafe entrance, wet road, overcast" },
+ "cast": {
+  "oes": { "outfit": "cream knit sweater, long beige skirt, brown shoes" },
+  "xia": { "outfit": "dark green long coat, white shirt, black trousers" }
+ },
+ "cuts": [
+  { "act": "1. 우연", "who": "oes", "pose": "M02", "text": "비가 그치지 않는 오후였다." },
+  { "who": "xia", "scene": "뜻밖의 소식", "place": "door", "text": "“여기서 만날 줄은 몰랐네.”" },
+  { "act": "2. 이야기", "who": "oes", "scene": "긴 대화", "place": "cafe", "text": "식은 커피를 앞에 두고 오래 이야기했다." },
+  { "who": ["oes", "xia"], "pose": "P07", "place": "park", "text": "비가 그친 길을 함께 걸었다." },
+  { "who": "xia", "scene": "작별", "place": "street", "text": "“다음에는 우산 없이 보자.”" }
+ ]
+}

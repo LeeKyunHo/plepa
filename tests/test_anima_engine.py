@@ -67,10 +67,26 @@ def test_negative_is_short_and_keeps_small_chest_rule():
 def test_workflow_has_separate_encoder_and_no_sdxl_nodes():
     wf = anima.build_anima_workflow("a", "b", "t", seed=7, loras=[("mna_anima.safetensors", 0.7)])
     classes = _classes(wf)
-    assert {"CLIPLoader", "VAELoader", "LoraLoader", "KSampler", "SaveImage"} <= set(classes)
+    assert {"CLIPLoader", "VAELoader", "LoraLoader", "KSamplerAdvanced", "SaveImage"} <= set(classes)
     assert not SDXL_ONLY_NODES & set(classes)
-    sampler = next(n["inputs"] for n in wf.values() if n["class_type"] == "KSampler")
-    assert (sampler["seed"], sampler["steps"], sampler["cfg"], sampler["scheduler"]) == (7, 30, 4.0, "simple")
+    sampler = next(n["inputs"] for n in wf.values() if n["class_type"] == "KSamplerAdvanced")
+    assert (sampler["noise_seed"], sampler["steps"], sampler["cfg"], sampler["scheduler"]) == (7, 30, 4.0, "simple")
+
+
+def test_last_part_runs_without_negative():
+    """끝 구간은 CFG 1. 앞에서 남긴 노이즈를 그대로 이어받아야 그림이 깨지지 않습니다."""
+    wf = anima.build_anima_workflow("a", "b", "t", seed=7)
+    (first_id, first), (_, last) = [(k, n["inputs"]) for k, n in wf.items() if n["class_type"] == "KSamplerAdvanced"]
+    assert (first["start_at_step"], first["end_at_step"], first["return_with_leftover_noise"], first["add_noise"]) == (0, 22, "enable", "enable")
+    assert (last["start_at_step"], last["end_at_step"], last["cfg"], last["add_noise"]) == (22, 30, 1.0, "disable")
+    assert last["latent_image"][0] == first_id and first["steps"] == last["steps"] == 30
+    decode = next(n["inputs"] for n in wf.values() if n["class_type"] == "VAEDecode")
+    assert wf[decode["samples"][0]]["inputs"]["start_at_step"] == 22
+
+
+def test_single_sampler_when_there_is_nothing_to_skip():
+    for options in ({"cfg": 1.0}, {"steps": 1}):
+        assert "KSampler" in _classes(anima.build_anima_workflow("a", "b", "t", seed=7, **options))
 
 
 def test_sdxl_loras_are_dropped():

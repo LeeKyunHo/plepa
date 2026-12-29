@@ -97,8 +97,8 @@ def test_workflow_connects_every_region_and_depth():
         (k, n) for k, n in anima.build_anima_workflow("p", "n", "x", seed=1, guides=guides).items()
         if n["class_type"] == "AnimaLLLiteApply"
     )
-    sampler = next(n for n in nodes if n["class_type"] == "KSampler")
-    assert sampler["inputs"]["model"][0] == apply_id and apply_node["inputs"]["end_percent"] == ap.DEPTH_END
+    samplers = [n for n in nodes if n["class_type"] == "KSamplerAdvanced"]
+    assert len(samplers) == 2 and all(n["inputs"]["model"][0] == apply_id for n in samplers) and apply_node["inputs"]["end_percent"] == ap.DEPTH_END
 
 
 def test_depth_follows_controlnet_options():
@@ -172,3 +172,15 @@ def test_kneel_guide_follows_skirt_length(outfit, short):
 
 def test_feeding_pose_stays_out():
     assert "P20" not in LIBRARY and all(ap.pair_meta(p)["id"] != "feed" for p in LIBRARY.values())
+
+
+def test_otokonoko_shirt_stays_closed_unless_outfit_is_open():
+    """납작한 가슴 문구 때문에 재킷 안 셔츠가 벌어지던 문제(2026-12-30)."""
+    pose = _code("dance")
+
+    def negative(tags, gender="otokonoko"):
+        return ap.assemble_pair_prompts(ap.resolve_cast(_char("oto", gender, tags), [], pose)[0], pose).negative_add
+
+    assert "open shirt" in negative("pink hair, leather jacket, white shirt")
+    assert "open shirt" not in negative("pink hair, unbuttoned white shirt")
+    assert "open shirt" not in negative("pink hair, white shirt", "female")
