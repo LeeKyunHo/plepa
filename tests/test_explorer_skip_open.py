@@ -61,3 +61,21 @@ def test_default_always_opens_even_if_already_open(tmp_path, monkeypatch):
     monkeypatch.setattr(ew, "list_open_explorer_folders", lambda timeout=5.0: [str(tmp_path)])
     reporter.open_in_explorer(tmp_path)
     assert len(calls) == 1
+
+
+def test_batch_opens_folder_only_when_asked(monkeypatch, tmp_path, capsys):
+    """생성이 끝날 때마다 창이 떠서 방해되던 문제(2026-12-30)."""
+    from types import SimpleNamespace
+
+    import batch_generator as bg
+
+    opened = []
+    result = SimpleNamespace(image_path=tmp_path / "01_normal" / "a.webp", success=True)
+    result.image_path.parent.mkdir()
+    monkeypatch.setattr(bg, "open_in_explorer", lambda path, **_: opened.append(path))
+    monkeypatch.setattr(bg.default_generation_service, "run_batch", lambda params: [result])
+    for extra in ([], ["--open-folder"]):
+        monkeypatch.setattr("sys.argv", ["batch_generator.py", "-c", "kar", "-p", "U01", *extra])
+        assert bg.main() == 0
+        assert len(opened) == len(extra)
+    assert "저장 위치" in capsys.readouterr().out

@@ -199,6 +199,7 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--anchor-fallback", action="store_true", help="검열 탐지 0건 시 포즈 DB 앵커 좌표 폴백 마스킹 허용 (기본: False)")
     parser.add_argument("--censor-only", action="store_true", help="ComfyUI 호출 없이 기존 생성된 에셋들의 검열본만 초고속(0.2초) 일괄 갱신/생성")
     parser.add_argument("--seed", type=int, default=None, help="생성에 사용할 난수 시드 값 고정 (미지정 시 무작위)")
+    parser.add_argument("--open-folder", action="store_true", help="생성이 끝나면 저장 폴더를 탐색기로 엶 (기본: 위치만 출력)")
     parser.add_argument("--out-dir", default=None, help="별도 출력 루트 폴더 (지정 시 {out_dir}/{roster}/{char}/ 하위에 저장, 기존 에셋 미간섭)")
     parser.add_argument("--reuse-seed", action="store_true", help="_batch_manifest.json에 기록된 기존 골든 시드를 재사용하여 동일 구도로 의상/프롬프트 재생성")
     parser.add_argument("--include-unstable", action="store_true", help="포즈 팩 작품에서 stability가 unstable인 포즈도 전체·그룹·범위 생성에 포함")
@@ -316,7 +317,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.dry_run and all_results:
         for r in reversed(all_results):
             if r.image_path and r.image_path.parent.exists():
-                open_in_explorer(r.image_path.parent.parent, skip_if_open=True)
+                folder = r.image_path.parent.parent
+                print(f"  [저장 위치] {folder.resolve()}")
+                if args.open_folder:
+                    open_in_explorer(folder, skip_if_open=True)
                 break
     return 0
 
