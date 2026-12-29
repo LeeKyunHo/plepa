@@ -10,6 +10,7 @@ from typing import Any, Callable, Dict, List
 
 from nicegui import ui
 from plepa_engine.config import (
+    DEFAULT_ANIMA_CKPT,
     DEFAULT_ENGINE,
     DEFAULT_SDXL_CFG,
     DEFAULT_SDXL_CKPT,
@@ -35,10 +36,23 @@ def get_select_options(discovered: list, current_val: str) -> List[str]:
     return opts
 
 
+def active_engine(conf: Dict[str, Any]) -> str:
+    """설정에 저장된 생성 엔진(anima 또는 sdxl)."""
+    engine = str(conf.get("default_engine") or DEFAULT_ENGINE).lower()
+    return engine if engine in ("anima", "sdxl") else DEFAULT_ENGINE
+
+
+def engine_checkpoint(conf: Dict[str, Any]) -> str:
+    """현재 엔진에 맞는 체크포인트 이름."""
+    if active_engine(conf) == "anima":
+        return conf.get("anima_ckpt") or DEFAULT_ANIMA_CKPT
+    return conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT)
+
+
 def switch_roster_state(state: Dict[str, Any], roster: str, ckpt_options: List[str], on_ckpt_change: Callable[[], None]) -> None:
     """로스터를 바꾸고, 그 작품 설정(generation.json)의 체크포인트로 선택값을 맞춥니다. 체크포인트가 바뀌면 on_ckpt_change를 부릅니다."""
     state["roster"] = roster
-    project_ckpt = effective_generation_config(default_config_service.get_config(), roster).get("sdxl_ckpt")
+    project_ckpt = effective_generation_config(default_config_service.get_config(), roster).get(f"{state.get('engine', 'sdxl')}_ckpt")
     if not project_ckpt or project_ckpt == state.get("sdxl_ckpt"):
         return
     state["sdxl_ckpt"] = project_ckpt
@@ -81,8 +95,9 @@ def build_initial_generate_state(active_roster: str, conf: Dict[str, Any]) -> Di
         "pose_selection_mode": "set",
         "selected_pose_set": "sample10",
         "custom_pose_expr": "000..019",
-        "engine": DEFAULT_ENGINE,
-        "sdxl_ckpt": effective_generation_config(conf, active_roster).get("sdxl_ckpt", DEFAULT_SDXL_CKPT),
+        "engine": active_engine(conf),
+        # 이름은 SDXL 판과의 호환을 위해 그대로 두고, 값은 현재 엔진의 체크포인트를 담습니다.
+        "sdxl_ckpt": engine_checkpoint(effective_generation_config(conf, active_roster)),
         "bg_preset": "auto",
         "is_running": False,
         "cancel_requested": False,
@@ -215,6 +230,11 @@ def sync_generate_status_widgets(widgets: Dict[str, Any], rendered_log_count: in
 def format_config_badge_text(roster: str = "") -> str:
     """작품 설정(generation.json)을 반영한 SDXL 설정 배지 문자열을 생성합니다."""
     conf = effective_generation_config(default_config_service.get_config(), roster)
+    if active_engine(conf) == "anima":
+        return (
+            f"⚙️ 애니마 설정: CFG {conf.get('anima_cfg')} | {conf.get('anima_steps')}스텝 | "
+            f"{conf.get('anima_width')}x{conf.get('anima_height')}"
+        )
     return (
         f"⚙️ SDXL 설정: CFG {conf.get('sdxl_cfg', DEFAULT_SDXL_CFG)} | "
         f"{conf.get('sdxl_steps', DEFAULT_SDXL_STEPS)}스텝 | "

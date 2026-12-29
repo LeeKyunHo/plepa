@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Set, Tuple
 
-from plepa_engine import controlnet
+from plepa_engine import anima, controlnet
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import DEFAULT_REF_WEIGHT, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
@@ -90,6 +90,8 @@ def resolve_char_workspace_and_ref(
             print("  배경 프리셋: 포즈별 자동 매핑(Auto) 적용")
 
     ref_file_name = None
+    if anima.is_anima(params.engine):
+        return output_dir, origin_dir, None, 0.0
     ref_weight = params.ref_weight if params.ref_weight is not None else getattr(char, "ref_weight", DEFAULT_REF_WEIGHT)
     if not params.no_ref and ref_weight > 0.0:
         ref_path = asset_svc.find_reference_image(char.prefix, actual_roster, custom_path=params.ref_image)
@@ -251,9 +253,12 @@ def build_pose_work_item(
     pos_prompt, neg_prompt, is_nude, regional_prompts, detailer_pos, expected_girls, file_prefix = _assemble_item_prompts(
         char, pose, effective_bg_prompt, plan, params
     )
+    is_anima = anima.is_anima(params.engine)
+    if is_anima:
+        pos_prompt, neg_prompt = anima.convert_prompts(pos_prompt, params.custom_neg, char.gender, is_nude)
     ckpt_profile = CheckpointService().get_profile_for_checkpoint(plan.ckpt_name)
     ckpt_settings = ckpt_profile.recommended_settings or {}
-    if ckpt_settings.get("own_quality_tags") and ckpt_profile.quality_negative:
+    if not is_anima and ckpt_settings.get("own_quality_tags") and ckpt_profile.quality_negative:
         neg_prompt = f"{ckpt_profile.quality_negative.strip(' ,')}, {neg_prompt}"
     use_freeu = bool(params.freeu) and ckpt_settings.get("freeu", True) is not False
     out_path, legacy_path, sub_out_dir, sub_origin_dir, legacy_sub_origin = _resolve_3track_paths(
@@ -261,7 +266,7 @@ def build_pose_work_item(
     )
     eff_ref_name = None if regional_prompts else ref_file_name
 
-    outfit_ref_name = None if regional_prompts else resolve_outfit_reference(char, pose, actual_roster, plan, params, ref_weight)
+    outfit_ref_name = None if (regional_prompts or is_anima) else resolve_outfit_reference(char, pose, actual_roster, plan, params, ref_weight)
     eff_ref_name = outfit_ref_name or eff_ref_name
     ref_mode = _resolve_ref_mode(pose, is_nude, bool(outfit_ref_name))
 
@@ -276,19 +281,25 @@ def build_pose_work_item(
     elif sdxl_seed < 0 and params.deterministic_pose_seed:
         sdxl_seed = compute_det_seed_fn(code, char.prefix)
 
-    controlnets = controlnet.resolve_for_plan(plan, pose)
-    workflow = build_sdxl_workflow(
-        positive_prompt=pos_prompt, negative_prompt=neg_prompt,
-        output_prefix=f"{file_prefix}_{code}", seed=sdxl_seed,
-        width=eff_w, height=eff_h, steps=plan.steps, cfg=plan.cfg,
-        sampler=plan.sampler, scheduler=plan.scheduler, ckpt_name=plan.ckpt_name,
-        clip_skip=getattr(plan, "clip_skip", 2),
-        use_face_detailer=params.face_detailer, use_hand_detailer=params.hand_detailer,
-        use_freeu=use_freeu, use_upscale=params.upscale,
-        ref_image_name=eff_ref_name, ref_weight=ref_weight, ref_mode=ref_mode,
-        loras=resolve_workflow_loras(char, params), controlnets=controlnets or None,
-        regional_prompts=regional_prompts, detailer_positive_prompt=detailer_pos,
-    )
+    loras = resolve_workflow_loras(char, params)
+    if is_anima:
+        controlnets = []
+        workflow = anima.build_item_workflow(plan, params, loras, pos_prompt, neg_prompt, f"{file_prefix}_{code}",
+                                             sdxl_seed, (eff_w, eff_h), announce=idx == 1 and not quiet)
+    else:
+        controlnets = controlnet.resolve_for_plan(plan, pose)
+        workflow = build_sdxl_workflow(
+            positive_prompt=pos_prompt, negative_prompt=neg_prompt,
+            output_prefix=f"{file_prefix}_{code}", seed=sdxl_seed,
+            width=eff_w, height=eff_h, steps=plan.steps, cfg=plan.cfg,
+            sampler=plan.sampler, scheduler=plan.scheduler, ckpt_name=plan.ckpt_name,
+            clip_skip=getattr(plan, "clip_skip", 2),
+            use_face_detailer=params.face_detailer, use_hand_detailer=params.hand_detailer,
+            use_freeu=use_freeu, use_upscale=params.upscale,
+            ref_image_name=eff_ref_name, ref_weight=ref_weight, ref_mode=ref_mode,
+            loras=loras, controlnets=controlnets or None,
+            regional_prompts=regional_prompts, detailer_positive_prompt=detailer_pos,
+        )
 
     current_seed = _workflow_seed(workflow)
     if params.seed is not None:

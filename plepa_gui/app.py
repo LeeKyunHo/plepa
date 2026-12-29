@@ -1,7 +1,7 @@
 """
 plepa_gui.app
 플에파(PLEPA) NiceGUI 웹 인터페이스 메인 진입점.
-로컬 호스트(127.0.0.1:8080)에 바인딩되어 동작합니다.
+로컬 호스트(127.0.0.1:8090)에 바인딩되어 동작합니다.
 """
 
 from __future__ import annotations
@@ -164,7 +164,7 @@ def setup_routes():
 setup_routes()
 
 
-def start_server(host: str = "0.0.0.0", port: int = 8080, reload: bool = False):
+def start_server(host: str = "0.0.0.0", port: int = 8090, reload: bool = False):
     """NiceGUI 서버 기동 (0.0.0.0 바인딩으로 동일 네트워크 모바일 접속 지원, 다른 기기는 토큰 필요)."""
     enable_lan_protection(host, port)
     enable_roster_memory()
@@ -172,8 +172,8 @@ def start_server(host: str = "0.0.0.0", port: int = 8080, reload: bool = False):
     ui.run(
         host=host,
         port=port,
-        title="PLEPA - 플에파 에셋 스튜디오",
-        favicon="⚡",
+        title="PLEPA-ANIMA - 플에파 애니마",
+        favicon="🌸",
         dark=False,
         reload=reload,
         show=False,
@@ -183,7 +183,7 @@ def start_server(host: str = "0.0.0.0", port: int = 8080, reload: bool = False):
 if __name__ in {"__main__", "__mp_main__"}:
     parser = argparse.ArgumentParser(description="PLEPA NiceGUI Server")
     parser.add_argument("--host", default="0.0.0.0", help="바인딩 호스트 (기본: 0.0.0.0)")
-    parser.add_argument("--port", type=int, default=8080, help="포트 번호 (기본: 8080)")
+    parser.add_argument("--port", type=int, default=8090, help="포트 번호 (기본: 8090)")
     parser.add_argument("--reload", action="store_true", help="자동 리로드 활성화")
     args = parser.parse_args()
 

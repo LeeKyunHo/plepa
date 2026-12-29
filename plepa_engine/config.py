@@ -27,8 +27,21 @@ COMFY_HOST = os.environ.get("COMFYUI_HOST", "127.0.0.1:8188")
 COMFY_URL = f"http://{COMFY_HOST}"
 COMFY_WS_URL = f"ws://{COMFY_HOST}/ws"
 
-# ── SDXL 메인 엔진 기본 식별자 및 파라미터 (ADR 4, ADR 19 확정) ──
-DEFAULT_ENGINE = os.environ.get("PLEPA_DEFAULT_ENGINE", "sdxl")
+# ── 기본 엔진: 이 폴더(anima 브랜치)는 애니마, 본진(main 브랜치)은 SDXL ──
+DEFAULT_ENGINE = os.environ.get("PLEPA_DEFAULT_ENGINE", "anima")
+
+# ── 애니마 엔진 기본값 (2026-12-29 모델 비교로 확정) ──
+DEFAULT_ANIMA_CKPT = os.environ.get("PLEPA_ANIMA_CKPT", "UnholyDesireMixDarkSerenity_V3_Anima.safetensors")
+DEFAULT_ANIMA_STEPS = 30
+DEFAULT_ANIMA_CFG = 4.0
+DEFAULT_ANIMA_SAMPLER = "euler"
+DEFAULT_ANIMA_SCHEDULER = "simple"
+DEFAULT_ANIMA_WIDTH = 832
+DEFAULT_ANIMA_HEIGHT = 1216
+ANIMA_CLIP = "qwen_3_06b_base.safetensors"
+ANIMA_VAE = "qwen_image_vae.safetensors"
+
+# ── SDXL 엔진 기본 식별자 및 파라미터 (ADR 4, ADR 19 확정) ──
 DEFAULT_SDXL_CKPT = os.environ.get("PLEPA_SDXL_CKPT", "UnholyDesireMixSinisterAesthetic_V9_Illustrious.safetensors")
 DEFAULT_SDXL_STEPS = 28
 DEFAULT_SDXL_CFG = 4.0
@@ -62,6 +75,7 @@ DEFAULT_HEIGHT = 1152
 
 # ── default_mode 맵핑 (키로 roster.py 이식) ──
 _DEFAULT_MODE_MAP = {
+    "anima": "anima",
     "sdxl": "sdxl",
     "flux": "flux",
     "fast": "sdxl",

@@ -9,14 +9,15 @@ from __future__ import annotations
 import logging
 import time
 from contextlib import closing, contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, List, Optional
 
 from plepa_engine.censor import censor_file, is_pose_censor_required, unload_censor_models
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.controlnet import attach_to_plan as attach_controlnet_session
-from plepa_engine.config import DEFAULT_ENGINE, DEFAULT_ROSTER, PROJECTS_DIR
+import plepa_engine.config as runtime_config
+from plepa_engine.config import DEFAULT_ROSTER, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationResult
 from plepa_engine.qa_validator import validate_generated_image
 from plepa_engine.reporter import print_batch_summary, print_overall_batch_summary
@@ -66,7 +67,7 @@ class GenerationParams:
     pose_expr: str = "all"
     roster: str = DEFAULT_ROSTER
     profile: Optional[str] = None
-    engine: str = DEFAULT_ENGINE
+    engine: str = field(default_factory=lambda: runtime_config.DEFAULT_ENGINE)  # 설정 화면에서 바꾼 엔진을 바로 따름
     ckpt: Optional[str] = None
     bg: Optional[str] = None
     bg_preset: str = "default"

@@ -12,7 +12,13 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
+import plepa_engine.config as runtime_config
 from plepa_engine.config import (
+    DEFAULT_ANIMA_CFG,
+    DEFAULT_ANIMA_CKPT,
+    DEFAULT_ANIMA_SAMPLER,
+    DEFAULT_ANIMA_SCHEDULER,
+    DEFAULT_ANIMA_STEPS,
     COMFY_HOST,
     DEFAULT_ENGINE,
     DEFAULT_ROSTER,
@@ -127,7 +133,7 @@ def create_parser() -> argparse.ArgumentParser:
     """배치 생성기 CLI ArgumentParser 생성 (단일 진실 공급원)."""
     parser = argparse.ArgumentParser(
         prog="batch_generator",
-        description="SDXL 단일 파이프라인(Unholy Desire Mix / Pony / Illustrious) 캐릭터 에셋 배치 생성기 (플에파 / PLEPA)"
+        description="애니마(Anima) 캐릭터 에셋 배치 생성기 (플에파-애니마 / PLEPA-ANIMA)"
     )
     parser.add_argument("-c", "--character", "--char", help="생성할 캐릭터 이름 (예: bjh, sample_character, all)")
     parser.add_argument("-p", "--pose", "--codes", default="all", help="생성할 포즈 코드/범위 (all, emotions, 000..019, 000,001 등)")
@@ -137,8 +143,8 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("-l", "--list", action="store_true", help="로스터 내 등록된 캐릭터 프로필 목록을 콘솔 테이블로 출력")
     parser.add_argument("--profile", default=None, help="캐릭터 프로필/의상 선택 (JSON 내 profiles 섹션)")
     parser.add_argument("--co-char", default=None, help="다인 포즈(3P/백합) 생성 시 페어링할 2번째 캐릭터 prefix (예: yur)")
-    parser.add_argument("--engine", choices=["sdxl"], default=DEFAULT_ENGINE, help=f"이미지 생성 엔진 (기본: {DEFAULT_ENGINE} [SDXL 단일 파이프라인])")
-    parser.add_argument("--ckpt", default=None, help=f"SDXL 체크포인트 파일명 (기본: 설정값 또는 {DEFAULT_SDXL_CKPT})")
+    parser.add_argument("--engine", choices=["anima", "sdxl"], default=runtime_config.DEFAULT_ENGINE, help=f"이미지 생성 엔진 (기본: {runtime_config.DEFAULT_ENGINE})")
+    parser.add_argument("--ckpt", default=None, help=f"체크포인트 파일명 (기본: 설정값 또는 애니마 {DEFAULT_ANIMA_CKPT}, SDXL {DEFAULT_SDXL_CKPT})")
     parser.add_argument("--ckpt-tag", default=None, dest="ckpt_tag", help="체크포인트 비교용 서브폴더 태그 (예: wai, unholy) - 지정 시 assets/prefix/ckpt_태그/ 폴더에 저장")
     parser.add_argument("--bg", default=None, help="즉석 배경 프롬프트 직접 주입 (지정 시 --bg-preset 보다 우선 적용)")
     parser.add_argument("--bg-preset", default="default", help="배경 프리셋 키 (기본: default)")
@@ -163,10 +169,10 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-controlnet", dest="controlnet", action="store_false", help="ControlNet 구도 가이드 비활성화")
     parser.add_argument("--controlnet-model", default=None, help="슬롯에 model이 없을 때 쓸 기본 ControlNet 모델 파일명")
     parser.add_argument("--controlnet-strength-scale", type=float, default=1.0, help="모든 ControlNet 슬롯 strength에 곱하는 전역 배율 (기본: 1.0)")
-    parser.add_argument("--steps", type=int, default=None, help=f"샘플링 스텝 수 (기본: {DEFAULT_SDXL_STEPS})")
-    parser.add_argument("--cfg", type=float, default=None, help=f"CFG 스케일 (기본: {DEFAULT_SDXL_CFG})")
-    parser.add_argument("--sampler", default=None, help=f"샘플러 알고리즘 (기본: {DEFAULT_SDXL_SAMPLER})")
-    parser.add_argument("--scheduler", default=None, help=f"스케줄러 (기본: {DEFAULT_SDXL_SCHEDULER})")
+    parser.add_argument("--steps", type=int, default=None, help=f"샘플링 스텝 수 (기본: 애니마 {DEFAULT_ANIMA_STEPS}, SDXL {DEFAULT_SDXL_STEPS})")
+    parser.add_argument("--cfg", type=float, default=None, help=f"CFG 스케일 (기본: 애니마 {DEFAULT_ANIMA_CFG}, SDXL {DEFAULT_SDXL_CFG})")
+    parser.add_argument("--sampler", default=None, help=f"샘플러 알고리즘 (기본: 애니마 {DEFAULT_ANIMA_SAMPLER}, SDXL {DEFAULT_SDXL_SAMPLER})")
+    parser.add_argument("--scheduler", default=None, help=f"스케줄러 (기본: 애니마 {DEFAULT_ANIMA_SCHEDULER}, SDXL {DEFAULT_SDXL_SCHEDULER})")
     parser.add_argument("--unet", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--lora", default=None, help="LoRA 파일명/체이닝 목록 (쉼표 구분, 'none' 지정 시 비활성, 미지정 시 캐릭터 설정 사용)")
     parser.add_argument("--lora-weight", type=float, default=None, help="LoRA 적용 강도 (미지정 시 캐릭터 기본값 또는 0.8)")

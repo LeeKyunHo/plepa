@@ -18,6 +18,8 @@ GENERATION_FILE = "generation.json"
 ALLOWED_KEYS = (
     "sdxl_ckpt", "sdxl_steps", "sdxl_cfg", "sdxl_sampler", "sdxl_scheduler",
     "sdxl_width", "sdxl_height", "artist_tags",
+    "anima_ckpt", "anima_steps", "anima_cfg", "anima_sampler", "anima_scheduler",
+    "anima_width", "anima_height",
 )
 ARTIST_TAG_MODES = ("on", "off")
 

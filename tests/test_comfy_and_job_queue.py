@@ -28,9 +28,9 @@ from plepa_engine.services.generation_service import GenerationParams
 
 
 def test_trinity_defaults_and_cli_parser_sync():
-    """H3: config_service.DEFAULT_CONFIG 단일 SDXL 기본값, 레거시 키 부재 및 CLI 파서 정합성 검증."""
+    """H3: config_service.DEFAULT_CONFIG 기본 엔진(애니마)과 SDXL 보존값, 레거시 키 부재 및 CLI 파서 정합성 검증."""
     dc = config_service.DEFAULT_CONFIG
-    assert dc["default_engine"] == "sdxl"
+    assert dc["default_engine"] == "anima"
     assert dc["default_roster"] == "default"
     assert dc["sdxl_steps"] == 28
     assert dc["sdxl_cfg"] == 4.0
@@ -46,7 +46,7 @@ def test_trinity_defaults_and_cli_parser_sync():
 
     parser = create_parser()
     default_args = parser.parse_args([])
-    assert default_args.engine == "sdxl"
+    assert default_args.engine == "anima"
     assert default_args.anchor_fallback is False
 
     fallback_args = parser.parse_args(["--anchor-fallback"])

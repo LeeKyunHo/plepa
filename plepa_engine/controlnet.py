@@ -191,7 +191,8 @@ class ControlNetSession:
         """GenerationParams에서 세션을 만듭니다. dry-run·mock에서는 업로드하지 않습니다."""
         return cls(
             client,
-            enabled=getattr(params, "controlnet", True),
+            # 애니마는 SDXL ControlNet을 쓸 수 없어 가이드 업로드도 하지 않습니다.
+            enabled=getattr(params, "controlnet", True) and getattr(params, "engine", "sdxl") != "anima",
             default_model=getattr(params, "controlnet_model", None),
             strength_scale=getattr(params, "controlnet_strength_scale", 1.0),
             upload=not (getattr(params, "dry_run", False) or getattr(params, "mock", False)),

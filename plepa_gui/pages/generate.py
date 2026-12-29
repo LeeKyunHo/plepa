@@ -8,8 +8,9 @@ from __future__ import annotations
 from typing import Any, Dict
 
 from nicegui import ui
+from plepa_engine.anima import is_anima_checkpoint
 from plepa_engine.comfy_client import ComfyClient
-from plepa_engine.config import COMFY_HOST, DEFAULT_SDXL_CKPT
+from plepa_engine.config import COMFY_HOST
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.generation_service import (
@@ -144,8 +145,8 @@ def _create_selection_callbacks(
     def render_model_selector() -> None:
         widgets["model_select_container"].clear()
         with widgets["model_select_container"]:
-            ckpts = discovered_models.get("checkpoints", [])
-            lbl = f"SDXL 체크포인트 ({len(ckpts)}종 감지됨)" if ckpts else "SDXL 체크포인트 모델명"
+            engine_name = "애니마" if state["engine"] == "anima" else "SDXL"
+            lbl = f"{engine_name} 체크포인트" + (f" ({len(ckpt_options)}종)" if discovered_models.get("checkpoints") else " 모델명")
             ui.select(
                 options=ckpt_options,
                 value=state["sdxl_ckpt"],
@@ -211,7 +212,7 @@ def _create_generate_callbacks(
             character_expr=char_expr,
             pose_expr=pose_expr,
             roster=state["roster"],
-            engine="sdxl",
+            engine=state["engine"],
             ckpt=state["sdxl_ckpt"],
             bg_preset=state["bg_preset"],
             **normalize_option_values(GENERATION_OPTION_SPECS, state),
@@ -243,7 +244,9 @@ def render_generate_page() -> None:
     conf = default_config_service.get_config()
     discovered_models = ComfyClient(host=conf.get("comfy_host", COMFY_HOST)).get_available_models()
     state = build_initial_generate_state(get_active_roster(), conf)
-    ckpt_options = get_select_options(discovered_models.get("checkpoints", []), conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT))
+    ckpt_options = [
+        c for c in discovered_models.get("checkpoints", []) if is_anima_checkpoint(c) == (state["engine"] == "anima")
+    ]
     ckpt_options = get_select_options(ckpt_options, state["sdxl_ckpt"])
     available_rosters = get_available_rosters(ensure_roster=state["roster"])
     bg_options = get_bg_options(state["roster"], state["engine"])

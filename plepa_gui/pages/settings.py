@@ -8,9 +8,11 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from nicegui import ui
+from plepa_engine.anima import is_anima_checkpoint
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.config import (
     COMFY_HOST,
+    DEFAULT_ENGINE,
     DEFAULT_ROSTER,
     DEFAULT_SDXL_CFG,
     DEFAULT_SDXL_CKPT,
@@ -81,10 +83,10 @@ def _render_runtime_section(form: Dict[str, Any], available_rosters: List[str]) 
         ).props("outlined dense").classes("flex-1")
 
         ui.select(
-            options=["sdxl"],
-            value="sdxl",
-            label="기본 생성 엔진 (SDXL 단일화)",
-            on_change=lambda e: form.update({"default_engine": "sdxl"}),
+            options={"anima": "애니마", "sdxl": "SDXL"},
+            value=form["default_engine"] if form.get("default_engine") in ("anima", "sdxl") else DEFAULT_ENGINE,
+            label="기본 생성 엔진",
+            on_change=lambda e: form.update({"default_engine": e.value}),
         ).props("outlined dense options-dense").classes("w-48")
 
         ui.select(
@@ -93,6 +95,37 @@ def _render_runtime_section(form: Dict[str, Any], available_rosters: List[str]) 
             label="기본 로스터",
             on_change=lambda e: form.update({"default_roster": e.value}),
         ).props("outlined dense options-dense").classes("w-40")
+
+
+def _render_anima_section(form: Dict[str, Any], ckpt_options: List[str]) -> None:
+    """2. 애니마 엔진 파라미터 섹션을 렌더링합니다."""
+    ui.label("🌸 애니마 엔진 파라미터").classes("text-sm font-bold text-pink-700 mt-4 mb-2")
+    with ui.column().classes("w-full gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 mb-4"):
+        ui.select(
+            options=ckpt_options,
+            value=form["anima_ckpt"],
+            label="애니마 체크포인트 모델 선택 (models/checkpoints)",
+            on_change=lambda e: form.update({"anima_ckpt": e.value}),
+        ).props("outlined dense options-dense use-input new-value-mode=add-unique").classes("w-full")
+        numbers = (
+            ("anima_width", "기본 가로 해상도 (width)", int, 1),
+            ("anima_height", "기본 세로 해상도 (height)", int, 1),
+            ("anima_steps", "샘플링 스텝 수 (steps)", int, 1),
+            ("anima_cfg", "CFG 스케일 (cfg)", float, 0.1),
+        )
+        with ui.row().classes("w-full gap-4"):
+            for key, label, caster, step in numbers:
+                ui.number(
+                    label, value=form[key], step=step,
+                    on_change=lambda e, k=key, c=caster: form.update(
+                        {k: c(e.value) if e.value is not None else DEFAULT_CONFIG[k]}
+                    ),
+                ).props("outlined dense").classes("flex-1")
+        with ui.row().classes("w-full gap-4 no-wrap"):
+            for key, label in (("anima_sampler", "샘플러 (sampler)"), ("anima_scheduler", "스케줄러 (scheduler)")):
+                ui.input(
+                    label, value=form[key], on_change=lambda e, k=key: form.update({k: e.value})
+                ).props("outlined dense").classes("flex-1")
 
 
 def _render_sdxl_section(
@@ -104,7 +137,7 @@ def _render_sdxl_section(
     with ui.row().classes("w-full items-center justify-between mt-4 mb-2"):
         with ui.row().classes("items-center gap-2"):
             ui.label("🏷️ SDXL 엔진 파라미터").classes("text-sm font-bold text-emerald-700")
-            ui.label("(플에파 단일 공식 엔진)").classes("text-xs text-slate-600")
+            ui.label("(엔진을 SDXL로 바꿨을 때만 사용)").classes("text-xs text-slate-600")
         if discovered_models.get("checkpoints"):
             ui.label(f"✓ ComfyUI 체크포인트 {len(discovered_models['checkpoints'])}종 감지됨").classes("text-xs text-emerald-700/80")
         else:
@@ -185,6 +218,9 @@ def render_settings_page() -> None:
     available_rosters = _resolve_roster_options(form, get_available_rosters())
 
     ckpt_options = _get_select_options(discovered_models.get("checkpoints", []), form.get("sdxl_ckpt", DEFAULT_SDXL_CKPT))
+    anima_options = _get_select_options(
+        [c for c in discovered_models.get("checkpoints", []) if is_anima_checkpoint(c)], form["anima_ckpt"]
+    )
     upscaler_options = _get_select_options(discovered_models.get("upscalers", []), form.get("upscaler", "4x-UltraSharp.pth"))
 
     def save_settings() -> None:
@@ -216,5 +252,6 @@ def render_settings_page() -> None:
                     ui.button("설정 저장", icon="save", on_click=save_settings).props("unelevated color=indigo-6 text-color=white font-bold px-5")
 
             _render_runtime_section(form, available_rosters)
+            _render_anima_section(form, anima_options)
             _render_sdxl_section(form, ckpt_options, discovered_models)
             _render_upscaler_section(form, upscaler_options)

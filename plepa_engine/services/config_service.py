@@ -11,6 +11,13 @@ from typing import Any, Dict
 
 from plepa_engine.config import (
     COMFY_HOST,
+    DEFAULT_ANIMA_CFG,
+    DEFAULT_ANIMA_CKPT,
+    DEFAULT_ANIMA_HEIGHT,
+    DEFAULT_ANIMA_SAMPLER,
+    DEFAULT_ANIMA_SCHEDULER,
+    DEFAULT_ANIMA_STEPS,
+    DEFAULT_ANIMA_WIDTH,
     DEFAULT_ENGINE,
     DEFAULT_REF_WEIGHT,
     DEFAULT_ROSTER,
@@ -31,6 +38,14 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "comfy_host": COMFY_HOST,
     "default_engine": DEFAULT_ENGINE,
     "default_roster": DEFAULT_ROSTER,
+    # 애니마 설정
+    "anima_ckpt": DEFAULT_ANIMA_CKPT,
+    "anima_steps": DEFAULT_ANIMA_STEPS,
+    "anima_cfg": DEFAULT_ANIMA_CFG,
+    "anima_sampler": DEFAULT_ANIMA_SAMPLER,
+    "anima_scheduler": DEFAULT_ANIMA_SCHEDULER,
+    "anima_width": DEFAULT_ANIMA_WIDTH,
+    "anima_height": DEFAULT_ANIMA_HEIGHT,
     # SDXL 설정
     "sdxl_ckpt": DEFAULT_SDXL_CKPT,
     "sdxl_steps": DEFAULT_SDXL_STEPS,

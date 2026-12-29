@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
+from plepa_engine import anima
 from plepa_engine.checkpoint_service import CheckpointService
 from plepa_engine.config import COMFY_HOST, DEFAULT_SDXL_CKPT, resolve_default_mode
 from plepa_engine.models import CharacterConfig, PoseEntry
@@ -122,6 +123,10 @@ def resolve_effective_sdxl_params(
 
 def normalize_engine_params(params: Any, char_svc: Any, quiet: bool) -> None:
     """단일 캐릭터 default_mode 및 레거시 엔진 지정값을 SDXL 단일 파이프라인으로 정규화합니다."""
+    if anima.is_anima(params.engine):
+        # 캐릭터 JSON의 default_mode("sdxl")는 옛 FLUX와 구분하던 값이라 애니마 실행을 바꾸지 않습니다.
+        params.engine = anima.ENGINE
+        return
     target_chars_prelim = char_svc.resolve_characters(params.character_expr, roster=params.roster)
     if len(target_chars_prelim) == 1:
         char_obj, _ = target_chars_prelim[0]
@@ -145,7 +150,8 @@ def normalize_engine_params(params: Any, char_svc: Any, quiet: bool) -> None:
 
 def _print_batch_banner(plan: BatchPlan, params: Any) -> None:
     print("=" * 60)
-    print(f"  [플에파] SDXL 단일 파이프라인 가동 모드: {plan.ckpt_name}")
+    is_anima = anima.is_anima(params.engine)
+    print(f"  [플에파] {'애니마' if is_anima else 'SDXL'} 파이프라인 가동 모드: {plan.ckpt_name}")
     print(f"  대상 캐릭터: 총 {len(plan.target_chars)}명 ({', '.join(c.prefix for c, _ in plan.target_chars)})")
     print("  젠더별 포즈 필터링:")
     for char, _ in plan.target_chars:
@@ -164,8 +170,11 @@ def _print_batch_banner(plan: BatchPlan, params: Any) -> None:
         print("  시뮬레이션: --mock 모드 활성화 (초고속 더미 생성)")
     print(f"  작업 모드: {'강제 덮어쓰기 (--overwrite / -f)' if params.overwrite else '빈칸 채우기 (기본: 기존 파일 보존)'}")
     print(f"  파일명 형식: {params.naming}")
-    fd_active = True if params.face_detailer is None else params.face_detailer
-    print(f"  보정 옵션: Face Detailer={'활성' if fd_active else '비활성'}, Hand Detailer={'활성' if params.hand_detailer else '비활성'}, Upscale={'활성' if params.upscale else '비활성'}")
+    if is_anima:
+        for notice in anima.unsupported_notices(params):
+            print(f"  [안내] {notice}")
+    fd_active = not is_anima and (True if params.face_detailer is None else params.face_detailer)
+    print(f"  보정 옵션: Face Detailer={'활성' if fd_active else '비활성'}, Hand Detailer={'활성' if params.hand_detailer and not is_anima else '비활성'}, Upscale={'활성' if params.upscale else '비활성'}")
     if params.censor:
         print(f"  자동 검열: 활성 (스타일: {params.censor_style}, 대상: {params.censor_targets}, 앵커폴백: {params.anchor_fallback})")
     print("=" * 60)
@@ -184,10 +193,13 @@ def prepare_batch_plan(
     normalize_engine_params(params, char_svc, quiet)
 
     conf = effective_generation_config(default_config_service.get_config(), params.roster)
-    ckpt_name = params.ckpt or conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT)
-    profile = CheckpointService().get_profile_for_checkpoint(ckpt_name)
-    width, height, steps, cfg, sampler, scheduler = resolve_params_fn(params, conf, profile)
-    if not quiet and params.ckpt:
+    is_anima = anima.is_anima(params.engine)
+    ckpt_name = anima.resolve_checkpoint(params, conf) if is_anima else (params.ckpt or conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT))
+    profile = None if is_anima else CheckpointService().get_profile_for_checkpoint(ckpt_name)
+    width, height, steps, cfg, sampler, scheduler = (
+        anima.resolve_params(params, conf) if is_anima else resolve_params_fn(params, conf, profile)
+    )
+    if not quiet and params.ckpt and profile is not None:
         print(f"  체크포인트 프로필: '{profile.name}' 자동 적용")
 
     db = pose_svc.load_pose_db(engine="sdxl", roster=params.roster)
@@ -218,6 +230,10 @@ def prepare_batch_plan(
         for c in codes:
             pose_obj = db.get(c)
             if not pose_svc.is_pose_allowed_for_character(pose_obj, char, roster=actual_roster, code=c):
+                continue
+            if is_anima and is_multi_char_pose(pose_obj):
+                if not quiet:
+                    print(f"  [안내] 다인 포즈 #{c}는 애니마에서 아직 지원하지 않습니다 (스킵).")
                 continue
             if is_multi_char_pose(pose_obj) and co_char_obj is None:
                 if not quiet:

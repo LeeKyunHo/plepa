@@ -1,0 +1,216 @@
+"""
+plepa_engine.anima
+애니마(Anima) 엔진 전용 설정 해석, 프롬프트 변환, 워크플로우 생성.
+
+포즈 DB와 캐릭터 JSON은 SDXL 판과 같은 것을 쓰고, 마지막 단계에서만 애니마 형식으로 바꿉니다.
+SDXL 전용 기능(CLIP skip, FreeU, IP-Adapter, SDXL ControlNet, SDXL LoRA)은 넣지 않습니다.
+얼굴·손 보정과 다인 구도는 아직 검증 전이라 쓰지 않습니다.
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from plepa_engine.config import (
+    ANIMA_CLIP,
+    ANIMA_VAE,
+    DEFAULT_ANIMA_CFG,
+    DEFAULT_ANIMA_CKPT,
+    DEFAULT_ANIMA_HEIGHT,
+    DEFAULT_ANIMA_SAMPLER,
+    DEFAULT_ANIMA_SCHEDULER,
+    DEFAULT_ANIMA_STEPS,
+    DEFAULT_ANIMA_WIDTH,
+    DEFAULT_UPSCALER,
+)
+from plepa_engine.graph_builder import WorkflowGraph
+
+ENGINE = "anima"
+
+QUALITY_POSITIVE = "masterpiece, best quality"
+# 다크세레니티는 짧은 네거티브에서 옷과 자세가 가장 안정적이었습니다(2026-12-29 비교).
+QUALITY_NEGATIVE = (
+    "worst quality, low quality, blurry, jpeg artifacts, artist name, text, watermark, "
+    "bad anatomy, extra arms, extra hands, extra person, child"
+)
+_CLOTHED_NEGATIVE = "nsfw, nude"
+_OTOKONOKO_NEGATIVE = "large breasts, medium breasts"
+
+_COUNT_TAG_RE = re.compile(r"^(?:\d\+?(?:girl|boy)s?|solo)$", re.IGNORECASE)
+_SDXL_ONLY_TAGS = {"unholy-aesthetic", "unholy-detailing"}
+
+
+def is_anima(engine: Any) -> bool:
+    return str(engine or "").strip().lower() == ENGINE
+
+
+def is_anima_checkpoint(name: Any) -> bool:
+    """파일 이름으로 애니마 모델인지 판별합니다. animagine은 SDXL 모델이라 제외합니다."""
+    low = str(name or "").lower()
+    return "anima" in low and "animagine" not in low
+
+
+def _pick(*values: Any) -> Any:
+    return next((v for v in values if v is not None and str(v).strip()), None)
+
+
+def resolve_checkpoint(params: Any, conf: Dict[str, Any]) -> str:
+    """실효 애니마 체크포인트. SDXL 파일이 지정되면 ComfyUI 오류로 이어지므로 미리 막습니다."""
+    name = str(_pick(params.ckpt, conf.get("anima_ckpt"), DEFAULT_ANIMA_CKPT)).strip()
+    if not is_anima_checkpoint(name):
+        raise ValueError(
+            f"애니마 엔진에서 쓸 수 없는 체크포인트입니다: {name}\n"
+            "이름에 'anima'가 들어간 모델을 고르거나 --engine sdxl로 실행해 주십시오."
+        )
+    return name
+
+
+def resolve_params(params: Any, conf: Dict[str, Any]) -> Tuple[int, int, int, float, str, str]:
+    """생성 값 우선순위: 직접 준 값 > 작품·전역 설정의 anima_* > 기본값."""
+    return (
+        int(_pick(params.width, conf.get("anima_width"), DEFAULT_ANIMA_WIDTH)),
+        int(_pick(params.height, conf.get("anima_height"), DEFAULT_ANIMA_HEIGHT)),
+        int(_pick(params.steps, conf.get("anima_steps"), DEFAULT_ANIMA_STEPS)),
+        float(_pick(params.cfg, conf.get("anima_cfg"), DEFAULT_ANIMA_CFG)),
+        str(_pick(params.sampler, conf.get("anima_sampler"), DEFAULT_ANIMA_SAMPLER)),
+        str(_pick(params.scheduler, conf.get("anima_scheduler"), DEFAULT_ANIMA_SCHEDULER)),
+    )
+
+
+def _split_top_level(text: str) -> List[str]:
+    """괄호 안의 쉼표는 건드리지 않고 태그를 나눕니다."""
+    tags, depth, buf = [], 0, ""
+    for ch in text:
+        depth = max(0, depth + (ch == "(") - (ch == ")"))
+        if ch == "," and depth == 0:
+            tags.append(buf.strip())
+            buf = ""
+        else:
+            buf += ch
+    tags.append(buf.strip())
+    return [t for t in tags if t]
+
+
+def convert_positive(prompt: str, *, is_nude: bool = False) -> str:
+    """SDXL 긍정 프롬프트를 애니마용으로 바꿉니다.
+
+    BREAK를 없애고, 중복 태그와 SDXL 전용 태그를 빼고, 품질 → 인원수 → 나머지 순서로 놓습니다.
+    """
+    tags = _split_top_level(re.sub(r"\s*,?\s*\bBREAK\b\s*,?\s*", ", ", prompt or ""))
+    quality = _split_top_level(QUALITY_POSITIVE) + ([] if is_nude else ["safe"])
+    seen = {t.lower() for t in quality} | _SDXL_ONLY_TAGS
+    counts: List[str] = []
+    rest: List[str] = []
+    for tag in tags:
+        key = tag.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        (counts if _COUNT_TAG_RE.match(tag) else rest).append(tag)
+    return ", ".join(quality + counts + rest)
+
+
+def build_negative(custom_neg: Optional[str] = None, *, is_nude: bool = False, gender: str = "") -> str:
+    """SDXL용 긴 네거티브 대신 애니마용 짧은 네거티브를 만듭니다."""
+    parts = [QUALITY_NEGATIVE]
+    if not is_nude:
+        parts.append(_CLOTHED_NEGATIVE)
+    if str(gender or "").strip().lower() == "otokonoko":
+        parts.append(_OTOKONOKO_NEGATIVE)
+    if custom_neg and custom_neg.strip():
+        parts.append(custom_neg.strip(" ,"))
+    return ", ".join(parts)
+
+
+def convert_prompts(positive: str, custom_neg: Optional[str], gender: str, is_nude: bool) -> Tuple[str, str]:
+    """SDXL 조립 결과를 애니마용 (긍정, 부정) 프롬프트로 바꿉니다."""
+    return convert_positive(positive, is_nude=is_nude), build_negative(custom_neg, is_nude=is_nude, gender=gender)
+
+
+def filter_loras(loras: Sequence[Tuple[str, float]]) -> Tuple[List[Tuple[str, float]], List[str]]:
+    """애니마용 LoRA만 남깁니다. 돌려주는 값은 (쓸 목록, 뺀 파일 이름)입니다."""
+    usable = [(n, w) for n, w in loras if is_anima_checkpoint(n)]
+    return usable, [n for n, _ in loras if not is_anima_checkpoint(n)]
+
+
+def unsupported_notices(params: Any) -> List[str]:
+    """켜져 있지만 애니마에서 적용하지 않는 옵션의 안내 문구."""
+    notices = []
+    if params.face_detailer or params.hand_detailer:
+        notices.append("얼굴·손 보정은 애니마에서 검증 전이라 적용하지 않습니다.")
+    if not params.no_ref:
+        notices.append("IP-Adapter 레퍼런스는 SDXL 전용이라 적용하지 않습니다.")
+    return notices
+
+
+def build_anima_workflow(
+    positive_prompt: str,
+    negative_prompt: str,
+    output_prefix: str,
+    seed: int = -1,
+    width: int = DEFAULT_ANIMA_WIDTH,
+    height: int = DEFAULT_ANIMA_HEIGHT,
+    steps: int = DEFAULT_ANIMA_STEPS,
+    cfg: float = DEFAULT_ANIMA_CFG,
+    sampler: str = DEFAULT_ANIMA_SAMPLER,
+    scheduler: str = DEFAULT_ANIMA_SCHEDULER,
+    ckpt_name: str = DEFAULT_ANIMA_CKPT,
+    loras: Optional[Sequence[Tuple[str, float]]] = None,
+    use_upscale: bool = False,
+) -> Dict[str, Any]:
+    """애니마 1인 생성 그래프. 체크포인트에는 확산 모델만 있어 텍스트 인코더와 VAE를 따로 읽습니다."""
+    if seed < 0:
+        seed = random.randint(1, 999999999999999)
+    graph = WorkflowGraph()
+    model = graph.out(graph.add_node("CheckpointLoaderSimple", ckpt_name=ckpt_name), 0)
+    clip = graph.out(
+        graph.add_node("CLIPLoader", clip_name=ANIMA_CLIP, type="stable_diffusion", device="default"), 0
+    )
+    vae = graph.out(graph.add_node("VAELoader", vae_name=ANIMA_VAE), 0)
+    for name, weight in loras or []:
+        lora_id = graph.add_node(
+            "LoraLoader", model=model, clip=clip, lora_name=name,
+            strength_model=float(weight), strength_clip=float(weight),
+        )
+        model, clip = graph.out(lora_id, 0), graph.out(lora_id, 1)
+    positive = graph.add_node("CLIPTextEncode", clip=clip, text=positive_prompt)
+    negative = graph.add_node("CLIPTextEncode", clip=clip, text=negative_prompt)
+    latent = graph.add_node("EmptyLatentImage", width=width, height=height, batch_size=1)
+    sampled = graph.add_node(
+        "KSampler", model=model, positive=graph.out(positive, 0), negative=graph.out(negative, 0),
+        latent_image=graph.out(latent, 0), seed=seed, steps=steps, cfg=cfg,
+        sampler_name=sampler, scheduler=scheduler, denoise=1.0,
+    )
+    image = graph.out(graph.add_node("VAEDecode", samples=graph.out(sampled, 0), vae=vae), 0)
+    if use_upscale:
+        upscaler = graph.add_node("UpscaleModelLoader", model_name=DEFAULT_UPSCALER)
+        image = graph.out(
+            graph.add_node("ImageUpscaleWithModel", upscale_model=graph.out(upscaler, 0), image=image), 0
+        )
+    graph.add_node("SaveImage", filename_prefix=output_prefix, images=image)
+    return graph.to_dict()
+
+
+def build_item_workflow(
+    plan: Any,
+    params: Any,
+    loras: Sequence[Tuple[str, float]],
+    positive: str,
+    negative: str,
+    output_prefix: str,
+    seed: int,
+    size: Tuple[int, int],
+    announce: bool = False,
+) -> Dict[str, Any]:
+    """배치 계획의 포즈 1개를 애니마 그래프로 만듭니다. SDXL LoRA는 빼고 안내합니다."""
+    usable, dropped = filter_loras(loras)
+    if dropped and announce:
+        print(f"  [안내] 애니마에서 쓸 수 없는 LoRA를 뺐습니다: {', '.join(dropped)}")
+    return build_anima_workflow(
+        positive_prompt=positive, negative_prompt=negative, output_prefix=output_prefix, seed=seed,
+        width=size[0], height=size[1], steps=plan.steps, cfg=plan.cfg,
+        sampler=plan.sampler, scheduler=plan.scheduler, ckpt_name=plan.ckpt_name,
+        loras=usable, use_upscale=params.upscale,
+    )

@@ -221,7 +221,7 @@ def test_dry_run_and_mock_never_upload(tmp_path):
     _guide(tmp_path, "g.png")
     for flag in ("dry_run", "mock"):
         client = _FakeClient()
-        params = GenerationParams(character_expr="x", controlnet_model="m.safetensors", **{flag: True})
+        params = GenerationParams(character_expr="x", engine="sdxl", controlnet_model="m.safetensors", **{flag: True})
         session = cn.ControlNetSession.from_params(params, client, quiet=True)
         session.base_dirs = (tmp_path,)
         assert session.resolve(_pose([{"image": "g.png"}]))[0].image_name == "g.png"
@@ -233,7 +233,7 @@ def test_attach_to_plan_primes_planned_poses(tmp_path):
     client = _FakeClient()
     db = {"P1": _pose([{"image": str(tmp_path / "g.png")}], "P1"), "P2": _pose(None, "P2")}
     plan = SimpleNamespace(client=client, db=db, char_pose_map={"c": ["P1", "P2"]}, controlnet=None)
-    params = GenerationParams(character_expr="x", controlnet_model="m.safetensors")
+    params = GenerationParams(character_expr="x", engine="sdxl", controlnet_model="m.safetensors")
     cn.attach_to_plan(plan, params, quiet=True)
     assert client.calls == ["g.png"]
     assert cn.resolve_for_plan(plan, db["P1"])[0].model == "m.safetensors"
@@ -269,7 +269,7 @@ def test_manifest_records_applied_controlnets(tmp_path):
 
 def test_trinity_sync_specs_params_cli_gui():
     specs = {s["field"]: s for s in GENERATION_OPTION_SPECS}
-    params = GenerationParams(character_expr="x")
+    params = GenerationParams(character_expr="x", engine="sdxl")
     defaults = create_parser().parse_args([])
     for field, default in _CN_FIELDS.items():
         assert specs[field]["default"] == default
@@ -317,7 +317,7 @@ def test_mock_batch_records_controlnet_end_to_end(tmp_path, monkeypatch):
 
     monkeypatch.setattr(svc.pose_svc, "load_pose_db", patched)
     out_root = tmp_path / "out"
-    params = GenerationParams(character_expr=prefix, pose_expr=code, roster=roster, mock=True,
+    params = GenerationParams(character_expr=prefix, pose_expr=code, engine="sdxl", roster=roster, mock=True,
                               out_dir=str(out_root), controlnet_model="m.safetensors", auto_qc=False)
     res = svc.run_batch(params, quiet=True)
     assert len(res) == 1 and res[0].success

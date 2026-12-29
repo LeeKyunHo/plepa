@@ -58,7 +58,8 @@ class PoseService:
         self.repo = repo or default_repo
 
     def _get_db_path(self, engine: str) -> Path:
-        return SDXL_POSE_DB_PATH if engine.lower() == "sdxl" else FLUX_POSE_DB_PATH
+        # 애니마는 SDXL과 같은 포즈 DB를 씁니다.
+        return SDXL_POSE_DB_PATH if engine.lower() in ("sdxl", "anima") else FLUX_POSE_DB_PATH
 
     def get_section_registry(self) -> Dict[str, Dict[str, Any]]:
         """등록된 모든 섹션의 메타데이터(라벨, 아이콘, 정렬순서)를 반환합니다."""
@@ -93,6 +94,7 @@ class PoseService:
         roster: Optional[str] = None,
     ) -> Dict[str, PoseEntry]:
         """기존 CLI 호환: 엔진별 포즈 DB를 로드하여 {코드: PoseEntry} 딕셔너리로 반환. 로스터/테마 포즈 자동 병합."""
+        engine = "sdxl" if engine.lower() == "anima" else engine
         target_path = path or self._get_db_path(engine)
         return load_pose_db_entries(
             self.repo, target_path, engine, roster, PROJECTS_DIR, THEMES_DIR, ROOT_DIR
@@ -216,7 +218,7 @@ class PoseService:
     ) -> Tuple[bool, List[str]]:
         """포즈 데이터베이스(SSOT)와 포즈 매핑 문서(POSE_MAPPING.md) 간의 포즈 코드 동기화 상태를 검증합니다."""
         target_doc = doc_path or (ROOT_DIR / "POSE_MAPPING.md")
-        db_path = SDXL_POSE_DB_PATH if engine == "sdxl" else FLUX_POSE_DB_PATH
+        db_path = self._get_db_path(engine)
         return check_pose_doc_sync_impl(self.repo, db_path, target_doc)
 
 

@@ -191,6 +191,7 @@ def test_pose_139_and_209_pair_assembly_and_all_exclusion(tmp_path):
     # co_char 미지정 시 다인 포즈 139 자동 스킵
     svc = GenerationService()
     skipped = svc.run_batch(GenerationParams(
+        engine="sdxl",
         character_expr="aya", pose_expr="139", roster="campus",
         mock=True, auto_qc=False, out_dir=str(tmp_path),
     ), quiet=True)
@@ -198,6 +199,7 @@ def test_pose_139_and_209_pair_assembly_and_all_exclusion(tmp_path):
 
     # co_char=yur 지정 시 aya/02_h_scenes/aya_yur_139_W펠라.webp 생성
     results = svc.run_batch(GenerationParams(
+        engine="sdxl",
         character_expr="aya", co_char="yur", pose_expr="139", roster="campus",
         mock=True, auto_qc=False, out_dir=str(tmp_path),
     ), quiet=True)
