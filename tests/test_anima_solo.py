@@ -43,3 +43,13 @@ def test_general_poses_are_solo_and_portrait():
     """hug 같은 말이 들어가면 상대 남자가 자동으로 끼고, 가로로 뽑으면 몸을 숙이거나 눕습니다."""
     assert not [c for c, p in LIBRARY.items() if p.is_two_person]
     assert {get_optimal_resolution_for_pose(p, 832, 1216) for p in LIBRARY.values()} == {(832, 1216)}
+
+
+def test_solo_poses_never_read_as_two_people():
+    """`self hug`를 넣자 엔진이 포옹으로 읽고 상대 남자를 그려 넣었습니다(2026-12-30)."""
+    from plepa_engine.services.pose_service import default_pose_service
+
+    solo = [p for p in default_pose_service.load_pose_db(engine="anima").values() if p.section.endswith("general_poses")]
+    assert solo and [p.code for p in solo if p.is_two_person] == []
+    solo[0].prompt = "scared, self hug"
+    assert solo[0].is_two_person
