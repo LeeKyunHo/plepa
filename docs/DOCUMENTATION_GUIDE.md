@@ -22,6 +22,7 @@
 | **1. 실행·운영**<br>*(How-To)* | **[`RUNBOOK.md`](RUNBOOK.md)** | 환경 구축, ComfyUI 커스텀 노드·모델 설치, 일일 운용/장애 대응 절차 | 실행 환경·모델·포트·API·장애 대처 변경 시 |
 | **1. 실행·운영**<br>*(How-To)* | **[`GUI_GUIDE.md`](GUI_GUIDE.md)** | NiceGUI 웹 스튜디오 **8대 탭**(`/characters`~`/settings`)·REST API 조작 매뉴얼 | 웹 GUI 페이지/버튼/액션 추가·수정 시 |
 | **1. 실행·운영**<br>*(How-To)* | **[`REMOTE_INSPECTION_GUIDE.md`](REMOTE_INSPECTION_GUIDE.md)** | `:8080/mobile` 단일 원격 터널·수동 덧칠·원본복원·FIFO 대기열 런북 | 모바일 뷰어·터널 인증·검수 API 변경 시 |
+| **1. 실행·운영**<br>*(How-To)* | **[`ANIMA_BRANCH.md`](ANIMA_BRANCH.md)** | 애니마 판의 기본 엔진, 실행 방법, SDXL 판과의 차이, 단계별 진행 상태 | `anima` 브랜치의 엔진·설정·진행 단계가 바뀔 때 |
 | **1. 실행·운영**<br>*(How-To)* | **[`LORA_학습_가이드.md`](LORA_학습_가이드.md)** | 별도 venv(`sd-scripts`) 기반 OC SDXL LoRA 데이터셋·8GB 학습·평가 가이드 | LoRA 학습 도구·프로필·평가 절차 변경 시 |
 | **2. 포즈 SSOT**<br>*(Reference)* | **[`POSE_MAPPING.md`](../POSE_MAPPING.md)** | 전체 포즈(`000~202`)·라벨·모브·배경·deprecated 통합 **단일 포즈 매핑표** | **포즈 라벨·코드·프롬프트 추가/수정 시 (필수)** |
 | **3. 개발 규격**<br>*(Reference)* | **[`플에파_기능명세.md`](플에파_기능명세.md)** | V3 데이터 흐름도, 7단계 Mutator 체인, P2.5 검열, 코어 모듈 인터페이스 | 파이프라인·엔진·스키마·검열 API 변경 시 |

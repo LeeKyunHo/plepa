@@ -20,8 +20,10 @@
 ## 3. 코드 및 프롬프트 무결성 (Integrity & Token Optimization)
 - 기존 주석 및 독스트링을 임의로 훼손하지 않습니다.
 - 프롬프트 데이터는 `data/` (`data/sdxl_pose_database.json`, `data/themes/`)에, 파이프라인 로직은 `plepa_engine/`에 철저히 격리합니다.
-- **FLUX 완전 배제 및 SDXL 단일화 원칙 (Token Optimization)**:
-  - 플에파는 SDXL 단일 파이프라인(Danbooru 쉼표 태그, BREAK 문법, 7단계 Mutator 체인)으로 영구 일원화되었습니다.
+- **애니마 기본 엔진 원칙 (`anima` 브랜치 전용)**:
+  - 이 브랜치의 기본 엔진은 애니마입니다. 작업 전에 **[`docs/ANIMA_BRANCH.md`](docs/ANIMA_BRANCH.md)**를 먼저 읽고, SDXL로 되돌리지 마십시오. SDXL 판은 `main` 브랜치에서 관리합니다.
+  - 애니마 로직은 `plepa_engine/anima.py`에 모으고, SDXL 경로(`--engine sdxl`)는 `main`과 합치기 쉽도록 그대로 보존합니다.
+- **FLUX 완전 배제 원칙 (Token Optimization)**:
   - FLUX 관련 파일(`data/legacy/`, `plepa_engine/legacy/`)은 일체 열람·수정하거나 동기화하지 마십시오. (토큰 낭비 및 불필요한 이중 작업 엄격 금지)
   - 모든 포즈 작업의 단일 진실 공급원(SSOT)은 오직 **`data/sdxl_pose_database.json`** 하나입니다.
 - **CLI · Engine · GUI 삼위일체 동기화 원칙 (Trinity Sync Rule)**:
