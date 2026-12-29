@@ -141,3 +141,32 @@ def test_pale_skin_is_not_added_behind_the_design(ckpt, pale):
     pose = next(iter(default_pose_service.load_pose_db(engine="sdxl").values()))
     ctx = PromptContext(char=char, pose=pose, checkpoint_name=ckpt)
     assert ("clean pale skin" in ctx.extra_quality_kws) is pale
+
+
+NOVA_CKPT = "NovaAnimeAL_v80_29B_Anima.safetensors"
+
+
+def test_nova_gets_its_recommended_settings_unless_chosen_otherwise():
+    from plepa_engine.services.config_service import DEFAULT_CONFIG
+
+    conf = {**DEFAULT_CONFIG, "anima_ckpt": NOVA_CKPT}
+    assert anima.resolve_params(_params(), conf)[2:] == (30, 4.0, "euler_ancestral", "normal")
+    assert anima.resolve_params(_params(), dict(DEFAULT_CONFIG))[4:] == ("euler", "simple")
+    assert anima.resolve_params(_params(sampler="euler"), conf)[4] == "euler"
+    assert anima.resolve_params(_params(), {**conf, "anima_steps": 24})[2] == 24
+
+
+def test_nova_quality_words_go_first_without_duplicates():
+    pos, neg = anima.convert_prompts("absurdres, 1girl, smile", "hat", "female", False, NOVA_CKPT)
+    assert pos.startswith("masterpiece, best quality, score_9, score_8, score_7") and pos.count("absurdres") == 1
+    assert pos.endswith("safe, 1girl, smile")
+    assert "score_1" in neg and "child" in neg and neg.endswith("hat")
+    assert "score_" not in "".join(anima.convert_prompts("1girl", None, "female", False))
+
+
+def test_29b_checkpoint_uses_converted_files():
+    from plepa_engine.anima_profiles import matching_file
+
+    assert matching_file(NOVA_CKPT, "mna_anima.safetensors") == "mna_anima_29b.safetensors"
+    assert matching_file(NOVA_CKPT, "mna_anima_29b.safetensors") == "mna_anima_29b.safetensors"
+    assert matching_file(cfg.DEFAULT_ANIMA_CKPT, "mna_anima.safetensors") == "mna_anima.safetensors"

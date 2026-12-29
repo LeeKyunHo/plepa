@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import random
 import re
+from dataclasses import replace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from plepa_engine.anima_profiles import DEFAULT, AnimaProfile, matching_file, profile_for
 from plepa_engine.config import (
     ANIMA_CFG_OFF_FROM,
     ANIMA_CLIP,
@@ -30,12 +32,8 @@ from plepa_engine.graph_builder import WorkflowGraph
 
 ENGINE = "anima"
 
-QUALITY_POSITIVE = "masterpiece, best quality"
-# 다크세레니티는 짧은 네거티브에서 옷과 자세가 가장 안정적이었습니다(2026-12-29 비교).
-QUALITY_NEGATIVE = (
-    "worst quality, low quality, blurry, jpeg artifacts, artist name, text, watermark, "
-    "bad anatomy, extra arms, extra hands, extra person, child"
-)
+# 모델별 품질 문구(anima_profiles) 뒤에 언제나 붙는 네거티브
+_COMMON_NEGATIVE = "bad anatomy, extra arms, extra hands, extra person, child"
 _CLOTHED_NEGATIVE = "nsfw, nude"
 _OTOKONOKO_NEGATIVE = "large breasts, medium breasts"
 
@@ -71,14 +69,22 @@ def resolve_checkpoint(params: Any, conf: Dict[str, Any]) -> str:
 
 
 def resolve_params(params: Any, conf: Dict[str, Any]) -> Tuple[int, int, int, float, str, str]:
-    """생성 값 우선순위: 직접 준 값 > 작품·전역 설정의 anima_* > 기본값."""
+    """생성 값 우선순위: 직접 준 값 > 설정의 anima_* > 모델별 권장값.
+
+    설정 파일에는 공통 기본값이 늘 채워져 있으므로, 기본값과 같으면 고른 적이 없다고 보고 모델 권장값을 씁니다."""
+    best = profile_for(resolve_checkpoint(params, conf))
+
+    def pick(name: str) -> Any:
+        saved = conf.get(f"anima_{name}")
+        return _pick(getattr(params, name), None if saved == getattr(DEFAULT, name) else saved, getattr(best, name))
+
     return (
         int(_pick(params.width, conf.get("anima_width"), DEFAULT_ANIMA_WIDTH)),
         int(_pick(params.height, conf.get("anima_height"), DEFAULT_ANIMA_HEIGHT)),
-        int(_pick(params.steps, conf.get("anima_steps"), DEFAULT_ANIMA_STEPS)),
-        float(_pick(params.cfg, conf.get("anima_cfg"), DEFAULT_ANIMA_CFG)),
-        str(_pick(params.sampler, conf.get("anima_sampler"), DEFAULT_ANIMA_SAMPLER)),
-        str(_pick(params.scheduler, conf.get("anima_scheduler"), DEFAULT_ANIMA_SCHEDULER)),
+        int(pick("steps")),
+        float(pick("cfg")),
+        str(pick("sampler")),
+        str(pick("scheduler")),
     )
 
 
@@ -96,7 +102,7 @@ def _split_top_level(text: str) -> List[str]:
     return [t for t in tags if t]
 
 
-def convert_positive(prompt: str, *, is_nude: bool = False) -> str:
+def convert_positive(prompt: str, *, is_nude: bool = False, profile: AnimaProfile = DEFAULT) -> str:
     """SDXL 긍정 프롬프트를 애니마용으로 바꿉니다.
 
     BREAK를 없애고, 중복 태그와 SDXL 전용 태그를 빼고, 품질 → 인원수 → 나머지 순서로 놓습니다.
@@ -104,7 +110,7 @@ def convert_positive(prompt: str, *, is_nude: bool = False) -> str:
     """
     prompt = _ARTIST_PREFIX_RE.sub("@", prompt or "")
     tags = _split_top_level(re.sub(r"\s*,?\s*\bBREAK\b\s*,?\s*", ", ", prompt or ""))
-    quality = _split_top_level(QUALITY_POSITIVE) + ([] if is_nude else ["safe"])
+    quality = _split_top_level(profile.positive) + ([] if is_nude else ["safe"])
     seen = {t.lower() for t in quality} | _SDXL_ONLY_TAGS
     counts: List[str] = []
     rest: List[str] = []
@@ -117,9 +123,11 @@ def convert_positive(prompt: str, *, is_nude: bool = False) -> str:
     return ", ".join(quality + counts + rest)
 
 
-def build_negative(custom_neg: Optional[str] = None, *, is_nude: bool = False, gender: str = "") -> str:
+def build_negative(
+    custom_neg: Optional[str] = None, *, is_nude: bool = False, gender: str = "", profile: AnimaProfile = DEFAULT,
+) -> str:
     """SDXL용 긴 네거티브 대신 애니마용 짧은 네거티브를 만듭니다."""
-    parts = [QUALITY_NEGATIVE]
+    parts = [profile.negative, _COMMON_NEGATIVE]
     if not is_nude:
         parts.append(_CLOTHED_NEGATIVE)
     if str(gender or "").strip().lower() == "otokonoko":
@@ -129,9 +137,15 @@ def build_negative(custom_neg: Optional[str] = None, *, is_nude: bool = False, g
     return ", ".join(parts)
 
 
-def convert_prompts(positive: str, custom_neg: Optional[str], gender: str, is_nude: bool) -> Tuple[str, str]:
+def convert_prompts(
+    positive: str, custom_neg: Optional[str], gender: str, is_nude: bool, ckpt_name: str = "",
+) -> Tuple[str, str]:
     """SDXL 조립 결과를 애니마용 (긍정, 부정) 프롬프트로 바꿉니다."""
-    return convert_positive(positive, is_nude=is_nude), build_negative(custom_neg, is_nude=is_nude, gender=gender)
+    profile = profile_for(ckpt_name)
+    return (
+        convert_positive(positive, is_nude=is_nude, profile=profile),
+        build_negative(custom_neg, is_nude=is_nude, gender=gender, profile=profile),
+    )
 
 
 def filter_loras(loras: Sequence[Tuple[str, float]]) -> Tuple[List[Tuple[str, float]], List[str]]:
@@ -173,6 +187,7 @@ def _apply_pair_guides(graph: WorkflowGraph, model: Any, clip: Any, positive: An
 def _add_sampler(graph: WorkflowGraph, common: Dict[str, Any], *, latent: Any, seed: int, cfg: float) -> str:
     """앞은 원래 CFG, 끝부분은 CFG 1로 이어 그립니다. 더 일찍 끄면 표정이 약해집니다(16/30에서 확인).
 
+    뒷부분은 시드를 1 올립니다. euler_ancestral처럼 노이즈를 새로 섞는 샘플러가 앞부분의 노이즈를 되풀이하지 않게 합니다.
     네거티브에 끝 지점만 거는 방식은 쓰지 않습니다. 빈 네거티브에 CFG가 그대로 곱해져 그림이 깨질 수 있습니다."""
     steps = common["steps"]
     switch = round(steps * ANIMA_CFG_OFF_FROM)
@@ -183,7 +198,7 @@ def _add_sampler(graph: WorkflowGraph, common: Dict[str, Any], *, latent: Any, s
         start_at_step=0, end_at_step=switch, return_with_leftover_noise="enable",
     )
     return graph.add_node(
-        "KSamplerAdvanced", **common, latent_image=graph.out(first, 0), noise_seed=seed, cfg=1.0, add_noise="disable",
+        "KSamplerAdvanced", **common, latent_image=graph.out(first, 0), noise_seed=seed + 1, cfg=1.0, add_noise="disable",
         start_at_step=switch, end_at_step=steps, return_with_leftover_noise="disable",
     )
 
@@ -254,6 +269,9 @@ def build_item_workflow(
 ) -> Dict[str, Any]:
     """배치 계획의 포즈 1개를 애니마 그래프로 만듭니다. SDXL LoRA는 빼고 안내합니다."""
     usable, dropped = filter_loras(loras)
+    usable = [(matching_file(plan.ckpt_name, name), weight) for name, weight in usable]
+    if guides is not None and guides.depth is not None:
+        guides = replace(guides, depth=replace(guides.depth, model=matching_file(plan.ckpt_name, guides.depth.model)))
     if dropped and announce:
         print(f"  [안내] 애니마에서 쓸 수 없는 LoRA를 뺐습니다: {', '.join(dropped)}")
     return build_anima_workflow(

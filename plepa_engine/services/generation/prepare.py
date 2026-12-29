@@ -265,7 +265,7 @@ def build_pose_work_item(
     if is_anima:
         pair = regional_prompts if anima_pairs.pair_meta(pose) else None
         pos_prompt, neg_prompt = anima.convert_prompts(
-            pos_prompt, neg_prompt if pair else anima_worlds.negative_for(pose, params.custom_neg), "" if pair else char.gender, is_nude
+            pos_prompt, neg_prompt if pair else anima_worlds.negative_for(pose, params.custom_neg), "" if pair else char.gender, is_nude, plan.ckpt_name
         )
     ckpt_profile = CheckpointService().get_profile_for_checkpoint(plan.ckpt_name)
     ckpt_settings = ckpt_profile.recommended_settings or {}
