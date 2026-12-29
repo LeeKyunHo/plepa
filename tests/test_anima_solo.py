@@ -51,5 +51,6 @@ def test_solo_poses_never_read_as_two_people():
 
     solo = [p for p in default_pose_service.load_pose_db(engine="anima").values() if p.section.endswith("general_poses")]
     assert solo and [p.code for p in solo if p.is_two_person] == []
-    solo[0].prompt = "scared, self hug"
-    assert solo[0].is_two_person
+    from dataclasses import replace
+
+    assert replace(solo[0], prompt="scared, self hug").is_two_person
