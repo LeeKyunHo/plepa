@@ -7,7 +7,6 @@ from pathlib import Path
 from plepa_engine.config import (
     DATA_DIR,
     DOCS_DIR,
-    FLUX_POSE_DB_PATH,
     POSE_DB_PATH,
     POSE_SETS_PATH,
     PROJECTS_DIR,
@@ -31,7 +30,6 @@ def test_core_directories_exist():
 def test_data_files_exist_and_loadable():
     """data/ 내부의 포즈 데이터베이스, 포즈 세트, 테마 파일들이 정상 로드되는지 검증."""
     assert SDXL_POSE_DB_PATH.is_file(), f"SDXL 포즈 DB 누락: {SDXL_POSE_DB_PATH}"
-    assert FLUX_POSE_DB_PATH.is_file(), f"FLUX 포즈 DB 누락: {FLUX_POSE_DB_PATH}"
     assert POSE_DB_PATH == SDXL_POSE_DB_PATH
     assert POSE_SETS_PATH.is_file(), f"포즈 세트 파일 누락: {POSE_SETS_PATH}"
 
@@ -40,11 +38,8 @@ def test_data_files_exist_and_loadable():
 
     # 실제 서비스를 통한 로드 검증
     sdxl_db = default_pose_service.load_pose_db(engine="sdxl")
-    flux_db = default_pose_service.load_pose_db(engine="flux")
     assert len(sdxl_db) >= 120
-    assert len(flux_db) >= 120
     assert "A00" in sdxl_db
-    assert "A00" in flux_db
 
     pose_sets = default_pose_service.load_pose_sets()
     assert len(pose_sets) > 0
@@ -58,7 +53,7 @@ def test_root_directory_cleanliness():
     assert not (ROOT_DIR / "themes").exists()
 
     # 필수 루트 파일 존재 확인
-    assert (ROOT_DIR / "flux_batch_generator.py").is_file()
+    assert (ROOT_DIR / "batch_generator.py").is_file()
     assert (ROOT_DIR / "run_gui.bat").is_file()
     assert (ROOT_DIR / "GEMINI.md").is_file()
     assert (ROOT_DIR / "README.md").is_file()

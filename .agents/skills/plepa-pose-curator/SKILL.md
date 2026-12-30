@@ -27,7 +27,6 @@ description: >-
 
 ## 2. 절대 금지 (Blacklist)
 - `plepa_engine/` 파이프라인 코드 임의 수정 금지 (파이프라인 변경이 필요하면 `plepa-pipeline-qc-tuner` 사용).
-- `data/legacy/` 및 `plepa_engine/legacy/`(FLUX 레거시) 열람·수정·동기화 금지.
 - `projects/*/assets/` 및 `*_origin/` 기존 에셋 직접 읽기·수정·리네임·삭제 금지.
 - 가중치 상한(긍정 `1.15`, 부정 `1.25`) 초과 입력 및 `bald`/`faceless`/앞머리 눈가림(`male hair over eyes`) 태그 사용 금지.
 - 공용 섹션(`emotions`, `poses`, `romance`, `h_scenes`, `scenes_otokonoko`)에 `classroom`, `cafe setting` 등 로스터 종속 배경 하드코딩 금지.

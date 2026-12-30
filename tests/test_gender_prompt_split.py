@@ -1,6 +1,6 @@
 import unittest
 from plepa_engine.models import CharacterAppearance, CharacterConfig, PoseEntry
-from plepa_engine.prompt_builder import assemble_flux_prompt, assemble_sdxl_prompt
+from plepa_engine.prompt_builder import assemble_sdxl_prompt
 
 
 class TestGenderPromptSplit(unittest.TestCase):
@@ -79,10 +79,10 @@ class TestGenderPromptSplit(unittest.TestCase):
             required_outfit="default",
         )
 
-        prompt_fem, _ = assemble_flux_prompt(self.fem, pose)
+        prompt_fem, _, _ = assemble_sdxl_prompt(self.fem, pose)
         self.assertIn("standing proudly, gentle smile", prompt_fem)
 
-        prompt_oto, _ = assemble_flux_prompt(self.oto, pose)
+        prompt_oto, _, _ = assemble_sdxl_prompt(self.oto, pose)
         self.assertIn("standing proudly, gentle smile", prompt_oto)
 
 

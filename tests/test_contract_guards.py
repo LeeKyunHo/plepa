@@ -33,10 +33,7 @@ _FUNCTION_LINE_RATCHET_CAPS: Dict[Tuple[str, str], int] = {}
 
 # Wave 4~5 해소 대상 기존 결합 예외 Allowlist
 _REVERSE_LAYER_ALLOWLIST: Set[str] = set()
-_LEGACY_IMPORT_ALLOWLIST: Set[str] = {
-    "plepa_engine/prompt_builder.py",
-    "plepa_engine/workflow_templates.py",
-}
+_LEGACY_IMPORT_ALLOWLIST: Set[str] = set()
 _GUI_DIRECT_RUN_BATCH_ALLOWLIST: Set[str] = set()
 
 

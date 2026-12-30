@@ -25,19 +25,16 @@ COMMON_BACKGROUND_PRESETS: Dict[str, Dict[str, str]] = {
     "none": {
         "name": "배경 없음 (순백색/단색 스튜디오)",
         "sdxl": "simple background, white background, solid background, studio background",
-        "flux": "Isolated on a completely solid pure white background, clean minimalist studio backdrop, plain empty background with no objects, no furniture, no scenery",
         "description": "배경 소품, 가구, 풍경을 원천 차단하고 인물만 깔끔하게 돋보이게 하는 순백색 단색 배경.",
     },
     "white_studio": {
         "name": "화이트 스튜디오 (미니멀)",
         "sdxl": "simple background, white background, clean studio lighting, soft shadows",
-        "flux": "A clean pure white studio setting, minimal diffused soft light, subtle ground shadow, no background objects",
         "description": "발밑에 은은한 바닥 그림자가 떨어지는 깔끔한 미니멀 화이트 스튜디오.",
     },
     "grey_studio": {
         "name": "그레이 스튜디오 (뉴트럴 톤)",
         "sdxl": "simple background, light grey background, clean studio lighting",
-        "flux": "A sleek light grey studio backdrop, neutral studio lighting, clean minimalist composition, no background objects",
         "description": "차분하고 모던한 그레이 톤의 단색 스튜디오 배경.",
     },
 }
@@ -77,9 +74,8 @@ class BackgroundService:
         result: Dict[str, str] = {}
 
         # 1. 공용 프리셋 우선 등록 (none 최우선)
-        eng_key = "flux" if engine == "flux" else "sdxl"
         for k, info in COMMON_BACKGROUND_PRESETS.items():
-            result[k] = info.get(eng_key, info.get("sdxl", ""))
+            result[k] = info.get("sdxl", "")
 
         # 2. 로스터 전용 프리셋 병합
         bg_path = self._get_bg_path(roster)
@@ -110,24 +106,19 @@ class BackgroundService:
         """기존 CLI 호환: 지정된 프리셋 키의 프롬프트를 반환합니다."""
         clean_key = (key or "default").strip().lower()
 
-        # 공용 프리셋 특수 처리 (엔진별 프롬프트 분기 지원)
+        # 공용 프리셋 특수 처리
         if clean_key in COMMON_BACKGROUND_PRESETS:
             info = COMMON_BACKGROUND_PRESETS[clean_key]
-            eng_key = "flux" if engine == "flux" else "sdxl"
             # 로스터 파일에 사용자가 직접 덮어쓴 값이 있는지 먼저 확인
             bg_path = self._get_bg_path(roster)
             if bg_path.exists():
                 try:
                     raw = self.repo.read_json(bg_path)
                     if clean_key in raw and raw[clean_key].strip():
-                        custom_val = str(raw[clean_key]).strip()
-                        # 단, FLUX 엔진인데 SDXL 단축 태그(simple background 등)만 적혀있는 경우 FLUX용 공용 프롬프트 반환
-                        if engine == "flux" and "isolated on" not in custom_val.lower() and "background" in custom_val.lower():
-                            return info.get("flux", custom_val)
-                        return custom_val
+                        return str(raw[clean_key]).strip()
                 except Exception:
                     pass
-            return info.get(eng_key, info.get("sdxl", ""))
+            return info.get("sdxl", "")
 
         bgs = self.get_backgrounds(roster, engine=engine)
         return bgs.get(clean_key, bgs.get("default", ""))

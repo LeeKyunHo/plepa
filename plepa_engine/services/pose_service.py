@@ -12,7 +12,6 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from plepa_engine.config import (
     DEFAULT_ROSTER,
-    FLUX_POSE_DB_PATH,
     POSE_DB_PATH,
     POSE_SETS_PATH,
     PROJECTS_DIR,
@@ -63,7 +62,7 @@ class PoseService:
 
     def _get_db_path(self, engine: str) -> Path:
         # 애니마는 SDXL과 같은 포즈 DB를 씁니다.
-        return SDXL_POSE_DB_PATH if engine.lower() in ("sdxl", "anima") else FLUX_POSE_DB_PATH
+        return SDXL_POSE_DB_PATH
 
     def get_section_registry(self) -> Dict[str, Dict[str, Any]]:
         """등록된 모든 섹션의 메타데이터(라벨, 아이콘, 정렬순서)를 반환합니다."""

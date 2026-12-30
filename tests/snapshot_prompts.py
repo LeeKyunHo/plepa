@@ -2,7 +2,7 @@
 tests/snapshot_prompts.py
 프롬프트 조립 결과 스냅샷 생성/비교 도구 (리팩터링 회귀 방지용).
 
-전체 로스터 x 전체 캐릭터 x 전체 포즈 x (SDXL, FLUX) 조합의 최종 프롬프트를 수집하여
+전체 로스터 x 전체 캐릭터 x 전체 포즈 x SDXL 조합의 최종 프롬프트를 수집하여
 gzip JSON 스냅샷으로 저장하고, 이후 코드 변경 시 한 글자라도 달라지면 차이를 보고합니다.
 
 사용법:
@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from flux_batch_generator import load_background_preset, load_pose_db  # noqa: E402
+from batch_generator import load_background_preset, load_pose_db  # noqa: E402
 from plepa_engine.config import PROJECTS_DIR  # noqa: E402
 from plepa_engine.models import CharacterConfig  # noqa: E402
-from plepa_engine.prompt_builder import assemble_flux_prompt, assemble_sdxl_prompt  # noqa: E402
+from plepa_engine.prompt_builder import assemble_sdxl_prompt  # noqa: E402
 
 SNAPSHOT_PATH = ROOT / "tests" / "snapshots" / "prompt_snapshot.json.gz"
 
@@ -47,7 +47,6 @@ def iter_characters() -> List[Tuple[str, CharacterConfig]]:
 def build_snapshot() -> Dict[str, Dict[str, object]]:
     """현재 코드 기준 전체 프롬프트 조립 결과 수집."""
     sdxl_db = load_pose_db(engine="sdxl")
-    flux_db = load_pose_db(engine="flux")
     snapshot: Dict[str, Dict[str, object]] = {}
 
     for roster, char in iter_characters():
@@ -55,9 +54,6 @@ def build_snapshot() -> Dict[str, Dict[str, object]]:
         for code in sorted(sdxl_db.keys()):
             pos, neg, nude = assemble_sdxl_prompt(char, sdxl_db[code], bg_prompt=bg)
             snapshot[f"{roster}/{char.prefix}/sdxl/{code}"] = {"pos": pos, "neg": neg, "nude": nude}
-        for code in sorted(flux_db.keys()):
-            prompt, nude = assemble_flux_prompt(char, flux_db[code], bg_prompt=bg)
-            snapshot[f"{roster}/{char.prefix}/flux/{code}"] = {"pos": prompt, "nude": nude}
     return snapshot
 
 
@@ -69,7 +65,8 @@ def save_snapshot(data: Dict[str, Dict[str, object]], path: Path = SNAPSHOT_PATH
 
 def load_snapshot(path: Path = SNAPSHOT_PATH) -> Dict[str, Dict[str, object]]:
     with gzip.open(path, "rt", encoding="utf-8") as f:
-        return json.load(f)
+        # 기준 파일에는 지금은 없는 FLUX 항목도 들어 있어 뺍니다.
+        return {key: value for key, value in json.load(f).items() if "/flux/" not in key}
 
 
 def diff_snapshots(

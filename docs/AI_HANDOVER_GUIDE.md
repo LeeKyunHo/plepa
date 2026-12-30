@@ -17,7 +17,7 @@
 
 ## ⚡ 2. 현행 골든 스테이트 15대 핵심 불변식 (Golden State Invariants)
 
-1. **SDXL 단일 파이프라인 일원화**: 플에파는 SDXL(Illustrious 계열, Danbooru 쉼표 태그, `BREAK` 청크, 7단계 Mutator 체인)로 영구 일원화되었습니다. 구 FLUX 경로(`plepa_engine/legacy/`, `data/legacy/`)는 참조·수정 금지입니다.
+1. **SDXL 단일 파이프라인 일원화**: 플에파는 SDXL(Illustrious 계열, Danbooru 쉼표 태그, `BREAK` 청크, 7단계 Mutator 체인)로 영구 일원화되었습니다. 구 FLUX 코드와 자료는 애니마 폴더에서 지웠고(2026-12-31), `main`에는 남아 있습니다.
 2. **하이브리드 최적 해상도 (`get_optimal_resolution_for_pose`)**: `--width`/`--height` 미지정 시 `000~024`(감정·초반 단독)은 세로형 `832×1216`, `025+`(일상·로맨스·H-씬)는 가로형 `1216×832`로 자동 분기합니다. (`GenitExporter` 상용 패키징 시 `1024×1536` Lanczos 중앙 크롭 통일)
 3. **7단계 프롬프트 Mutator 체인 & 가중치 상한**: [`plepa_engine/pipeline/`](../plepa_engine/pipeline/__init__.py) 11모듈(`<=285L`)과 [`prompt_pipeline.py`](../plepa_engine/prompt_pipeline.py) 78L 파사드가 `PoseTagPreparation` ➔ `PositiveAssembly` ➔ `NegativeBase` ➔ `DefectDefense` ➔ `TwoPersonMob` ➔ `CompositionAntiDrift` ➔ `Sanitizer` 순으로 실행되며, `clamp_sdxl_weights`로 긍정 `<= 1.15`, 부정 `<= 1.25` 상한을 강제합니다.
 4. **V3 포즈 DB(`data/sdxl_pose_database.json`) & 단일 매핑 SSOT**: 코어 DB는 `184`개 키(활성 `160`종 + `status="deprecated"` 보존 `24`종)이며, 로스터 전용 `projects/{roster}/events.json` (`051~055`, `130~132`/`200~202`)이 세계관 슬롯을 오버라이드합니다. 포즈 추가·수정 시 루트 [`POSE_MAPPING.md`](../POSE_MAPPING.md) 단일 SSOT를 즉시 동기화합니다.

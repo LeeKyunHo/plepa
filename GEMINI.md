@@ -62,7 +62,6 @@
 ## 10. 그림과 파일 열람
 - **그림은 `agent_runs/`에서 봅니다.** 판정하려면 봐야 하므로 이 폴더는 자유롭게 엽니다. 많으면 `scripts/review_sheet.py`로 묶습니다.
 - `output/`, `temp/`, `models/`는 통째로 훑지 않습니다. ComfyUI 작업 흐름 `.json`은 본문을 읽지 않습니다.
-- `data/legacy/`, `plepa_engine/legacy/`(옛 FLUX)는 읽거나 고치지 않습니다.
 - 같은 오류를 두 번 겪으면 되풀이하지 말고 원인과 현재 상태를 보고합니다.
 - 브리지(`scripts/ask_claude.py`, `scripts/delegate_claude.py`)로 부른 Claude의 결과는 초안입니다. 확인한 뒤 적용합니다.
 - 보고 형식은 작업 지시서를 따릅니다. 코드 작업이면 고친 파일, 검사 결과, Git 상태를 적습니다.

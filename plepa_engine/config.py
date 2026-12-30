@@ -17,9 +17,7 @@ DOCS_DIR = ROOT_DIR / "docs"
 SCRIPTS_DIR = ROOT_DIR / "scripts"
 DEFAULT_ROSTER = "default"
 POSE_SETS_PATH = DATA_DIR / "pose_sets.json"
-LEGACY_DATA_DIR = DATA_DIR / "legacy"
 SDXL_POSE_DB_PATH = DATA_DIR / "sdxl_pose_database.json"
-FLUX_POSE_DB_PATH = LEGACY_DATA_DIR / "flux_pose_database.json"  # [레거시 격리]
 POSE_DB_PATH = SDXL_POSE_DB_PATH  # 시스템 공식 기본 포즈 DB (SDXL 표준 단일화)
 
 # ── ComfyUI 통신 설정 ──
@@ -61,27 +59,14 @@ WEBP_METHOD = 4
 DEFAULT_UPSCALER = os.environ.get("PLEPA_UPSCALER", "4x-UltraSharp.pth")
 DEFAULT_BBOX_DETECTOR = "bbox/face_yolov8m.pt"
 
-# ── [레거시] FLUX.1 [dev] 모델 파라미터 (plepa_engine.legacy 패키지 참조) ──
-DEFAULT_UNET_GGUF = os.environ.get("PLEPA_UNET", "flux1-dev-Q6_K.gguf")
-DEFAULT_CLIP_1 = os.environ.get("PLEPA_CLIP1", "t5xxl_fp8_e4m3fn.safetensors")
-DEFAULT_CLIP_2 = os.environ.get("PLEPA_CLIP2", "clip_l.safetensors")
-DEFAULT_VAE = os.environ.get("PLEPA_VAE", "ae.safetensors")
-DEFAULT_STEPS = 20
-DEFAULT_GUIDANCE = 3.5
-DEFAULT_SAMPLER = "euler"
-DEFAULT_SCHEDULER = "simple"
-DEFAULT_WIDTH = 896
-DEFAULT_HEIGHT = 1152
-
-
 # ── default_mode 맵핑 (키로 roster.py 이식) ──
 _DEFAULT_MODE_MAP = {
     "anima": "anima",
     "sdxl": "sdxl",
-    "flux": "flux",
+    "flux": "sdxl",  # 옛 캐릭터 파일을 읽을 때만 씁니다
     "fast": "sdxl",
-    "quality": "flux",
-    "q": "flux",
+    "quality": "sdxl",
+    "q": "sdxl",
     "f": "sdxl",
 }
 
@@ -89,7 +74,7 @@ def resolve_default_mode(raw_mode: str | None) -> str:
     """
     캐릭터 JSON default_mode 필드를 정규화.
     - None → DEFAULT_ENGINE 반환
-    - 유효한 별칭 → "sdxl" 또는 "flux" 반환
+    - 유효한 별칭 → "anima" 또는 "sdxl" 반환
     - 그 외 → ValueError
     """
     if raw_mode is None:

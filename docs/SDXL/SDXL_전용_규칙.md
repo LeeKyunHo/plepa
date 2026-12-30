@@ -4,7 +4,7 @@
 **애니마 포즈(`U`, `P`, `R`, `K`, `M`, `L` 코드)에는 적용하지 않습니다.** 특히 상대역 눈 가리기는 방식이 반대입니다. 애니마는 `faceless male`과 앞머리 문구로 가립니다.
 
 - **FLUX 완전 배제 원칙 (Token Optimization)**:
-  - FLUX 관련 파일(`data/legacy/`, `plepa_engine/legacy/`)은 일체 열람·수정하거나 동기화하지 마십시오. (토큰 낭비 및 불필요한 이중 작업 엄격 금지)
+  - FLUX 관련 파일은 이 폴더에서 지웠습니다(2026-12-31). 다시 만들지 마십시오.
   - 모든 포즈 작업의 단일 진실 공급원(SSOT)은 오직 **`data/sdxl_pose_database.json`** 하나입니다.
 - **포즈 매핑 문서 실시간 동기화 원칙 (Pose Mapping Sync Rule)**:
   - 포즈가 신규 추가되거나 라벨·프롬프트가 수정될 때는 단일 진실 공급원(SSOT)인 `data/sdxl_pose_database.json`뿐만 아니라, **루트의 [`POSE_MAPPING.md`](../../POSE_MAPPING.md) 단일 SSOT 문서를 반드시 함께 업데이트**하여 포즈 매핑 현황의 단일 정합성을 유지합니다. (구 `docs/POSE_MAPPING_V2.md`·`docs/POSE_CATALOG.md`는 아카이브 이관 완료)

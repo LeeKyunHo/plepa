@@ -76,8 +76,7 @@ plepa/
 ├── data/
 │   ├── sdxl_pose_database.json   # 코어 포즈 DB (184키, 활성 160 / deprecated 24, SSOT)
 │   ├── pose_sets.json            # V3 프리셋 포즈 묶음 (sample10, campus_108 등)
-│   ├── themes/                   # 공용 테마 의상 팩
-│   └── legacy/                   # [격리] 구 FLUX DB (열람/수정 금지)
+│   └── themes/                   # 공용 테마 의상 팩
 ├── plepa_engine/                 # 엔진 전체 98모듈 <=350L / 전 함수 <=120L (Allowlist 0건)
 │   ├── pipeline/                 # 7단계 Mutator 체인 서브패키지 (11모듈, <=285L)
 │   ├── prompt_pipeline.py        # Mutator 체인 호환 파사드 (78L)

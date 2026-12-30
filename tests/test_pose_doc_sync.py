@@ -55,20 +55,8 @@ def test_precheck_includes_doc_sync():
     assert len(doc_sync_errors) == 0, f"사전 점검에서 문서 동기화 위반 감지: {doc_sync_errors}"
 
 
-def test_legacy_flux_isolated_from_core_top_level():
-    """SDXL 메인 모듈 최상단에서 레거시 FLUX 모듈을 즉시 import하지 않는지 검증."""
-    for rel_path in (
-        "batch_generator.py",
-        "plepa_engine/prompt_builder.py",
-        "plepa_engine/workflow_templates.py",
-    ):
-        content = (ROOT_DIR / rel_path).read_text(encoding="utf-8")
-        top_level_legacy_imports = [
-            line
-            for line in content.splitlines()
-            if not line.startswith((" ", "\t", "#"))
-            and "plepa_engine.legacy" in line
-            and ("import " in line or "from " in line)
-        ]
-        assert not top_level_legacy_imports, f"{rel_path} 최상단에 레거시 import 잔존: {top_level_legacy_imports}"
+def test_removed_flux_stays_removed():
+    """지운 FLUX 코드를 main에서 합칠 때 다시 들여오지 않는지 검증."""
+    for rel_path in ("flux_batch_generator.py", "plepa_engine/legacy/__init__.py", "data/legacy/flux_pose_database.json"):
+        assert not (ROOT_DIR / rel_path).exists(), f"지운 FLUX 파일이 돌아왔습니다: {rel_path}"
 

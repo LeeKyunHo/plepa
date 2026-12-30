@@ -45,7 +45,6 @@ class CheckpointService:
     _instance: ClassVar[Optional['CheckpointService']] = None
     _profiles: ClassVar[Dict[str, CheckpointProfile]] = {}
     _default_sdxl: ClassVar[Optional[CheckpointProfile]] = None
-    _default_flux: ClassVar[Optional[CheckpointProfile]] = None
     _loaded: ClassVar[bool] = False
     
     def __new__(cls):
@@ -82,8 +81,6 @@ class CheckpointService:
         # 기본 프로필 로드
         if "default_sdxl" in data:
             self._default_sdxl = self._dict_to_profile(data["default_sdxl"])
-        if "default_flux" in data:
-            self._default_flux = self._dict_to_profile(data["default_flux"])
     
     @staticmethod
     def _dict_to_profile(profile_dict: Dict) -> CheckpointProfile:
@@ -116,7 +113,7 @@ class CheckpointService:
         
         Args:
             ckpt_name: 체크포인트 파일명 (예: "waiIllustriousSDXL_v170.safetensors")
-            engine: "sdxl" 또는 "flux"
+            engine: 엔진 이름 (지금은 모두 SDXL 기본 프로필로 돌아감)
         
         Returns:
             CheckpointProfile: 매칭된 프로필 또는 기본 프로필
@@ -155,8 +152,6 @@ class CheckpointService:
     
     def _get_default_profile(self, engine: str) -> CheckpointProfile:
         """기본 프로필 반환"""
-        if engine == "flux" and self._default_flux:
-            return self._default_flux
         if self._default_sdxl:
             return self._default_sdxl
         

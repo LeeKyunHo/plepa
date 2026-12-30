@@ -38,15 +38,14 @@ class TestCommonBackground(unittest.TestCase):
         self.assertEqual(keys[0], "none")
 
     def test_engine_specific_prompt_resolution(self):
-        """SDXL 및 FLUX 엔진별 프롬프트 자동 분기 검증."""
+        """공용 배경은 SDXL과 애니마에서 같은 태그를 씁니다."""
         sdxl_prompt = self.bg_svc.get_preset("campus", key="none", engine="sdxl")
-        flux_prompt = self.bg_svc.get_preset("campus", key="none", engine="flux")
+        anima_prompt = self.bg_svc.get_preset("campus", key="none", engine="anima")
 
         self.assertIn("simple background", sdxl_prompt)
         self.assertIn("white background", sdxl_prompt)
 
-        self.assertIn("Isolated on a completely solid pure white background", flux_prompt)
-        self.assertIn("no scenery", flux_prompt)
+        self.assertEqual(sdxl_prompt, anima_prompt)
 
     def test_is_no_background_helpers(self):
         """무배경 판별 헬퍼 함수 동작 검증."""
