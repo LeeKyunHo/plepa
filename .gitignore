@@ -96,3 +96,6 @@ projects/wardrobe_test/references/
 # Claude Code bridge handoff logs (local only)
 handoff/
 
+
+# 다른 AI에게 맡긴 생성 결과 (안티그래피티가 열람할 수 있는 위치)
+agent_runs/
