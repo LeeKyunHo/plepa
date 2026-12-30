@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
+from plepa_engine.anima_outfit import short_outfit
 from plepa_engine import anima, anima_pairs as ap
 from plepa_engine.models import CharacterAppearance, CharacterConfig
 from plepa_engine.services.generation.plan import get_optimal_resolution_for_pose
@@ -211,3 +212,28 @@ def test_eyes_are_hidden_only_for_the_default_partner(others, applied):
     prompts = ap.assemble_pair_prompts(cast, pose)
     assert ("male eyes covered by hair" in prompts.positive) is applied
     assert ("male eyes" in prompts.negative_add) is applied
+
+
+@pytest.mark.parametrize("look, expected", [
+    ("black hair, skin-tight light pink ribbed knit short-sleeved scoop neck bodycon mini dress, solid light pink dress", "light pink knit short-sleeved mini dress"),
+    ("(black turtleneck sweater:1.2), long grey skirt, black heels", "black turtleneck sweater and long grey skirt"),
+    ("white shirt, black necktie, black pencil skirt", "white shirt and black pencil skirt"),
+    ("red hair, blue eyes", ""),
+])
+def test_outfit_is_shortened_for_the_whole_prompt(look, expected):
+    assert short_outfit(look) == expected
+
+
+def test_outfit_phrase_names_each_woman_but_not_men_or_trios():
+    """2인 포즈에서 옷 색과 소매가 바뀌던 문제(2026-12-30). 여자 둘과 오토코노코 조합 8장에서 옷이 섞이지 않았다."""
+    dress, knit = _char("aaa", tags="pink mini dress"), _char("bbb", tags="black sweater, grey skirt")
+    boy = _char("ccc", gender="otokonoko", tags="grey hoodie")
+
+    def positive(pose_id, char, others):
+        pose = _code(pose_id)
+        return ap.assemble_pair_prompts(ap.resolve_cast(char, others, pose)[0], pose).positive
+
+    both = positive("princess_carry", dress, [knit])
+    assert "woman in pink mini dress" in both and "woman in black sweater and grey skirt" in both and both.count("another woman in") == 1
+    assert "hoodie" not in positive("princess_carry", dress, [boy])
+    assert "woman in" not in positive("trio_shoulders", dress, [knit])

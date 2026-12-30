@@ -16,6 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from plepa_engine.anima_outfit import outfit_phrases
 from plepa_engine.config import DATA_DIR
 from plepa_engine.controlnet import ResolvedControlNet
 from plepa_engine.models import CharacterAppearance, CharacterConfig, PoseEntry
@@ -240,6 +241,8 @@ def assemble_pair_prompts(cast: Sequence[Any], pose: Any, *, bg_prompt: str = ""
     hair_up = _all_hair_up(cast)
     if hair_up:
         extras.append(_HAIR_UP)
+    if len(cast) == 2:  # 3인은 시험하지 않아 넣지 않습니다.
+        extras += outfit_phrases([_look(c) for c in cast if _body(c) == "female"])
     hide_eyes = _only_default_men(cast)
     if hide_eyes:
         extras.append(_HIDDEN_EYES)
