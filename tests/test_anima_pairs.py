@@ -184,3 +184,20 @@ def test_otokonoko_shirt_stays_closed_unless_outfit_is_open():
     assert "open shirt" in negative("pink hair, leather jacket, white shirt")
     assert "open shirt" not in negative("pink hair, unbuttoned white shirt")
     assert "open shirt" not in negative("pink hair, white shirt", "female")
+
+
+@pytest.mark.parametrize("hair, partner, applied", [
+    ("black hair, single hair bun", None, True),
+    ("brown hair in a low bun", None, True),
+    ("dark blue hair, side updo", "black hair, neat chignon", True),
+    ("long black hair", None, False),
+    ("silver hair, half updo, hair bun", None, False),
+    ("black hair, single hair bun", "long red hair", False),
+])
+def test_hair_up_goes_to_whole_prompt_only_when_everyone_wears_it(hair, partner, applied):
+    """붙어 있는 포즈에서 묶은 머리가 풀리던 문제(2026-12-30). 머리 모양이 섞이면 전체 문구에 넣지 않는다."""
+    pose = _code("trio_shoulders" if partner else "princess_carry")
+    others = [_char("bbb", tags=partner)] if partner else []
+    prompts = ap.assemble_pair_prompts(ap.resolve_cast(_char("aaa", tags=hair), others, pose)[0], pose)
+    assert ("hair bun, hair up" in prompts.positive) is applied
+    assert ("hair down" in prompts.negative_add) is applied

@@ -46,6 +46,12 @@ _NEGATIVE = "see-through, wet clothes, hand on another's thigh"
 _CLOSED_SHIRT = "open shirt, unbuttoned shirt, bare chest, topless male"
 _OPEN_OUTFIT_RE = re.compile(r"\b(?:unbuttoned|open (?:shirt|blouse|collar)|cleavage|bare chest)\b", re.IGNORECASE)
 _ANIMAL_EARS_RE = re.compile(r"\b(?:cat|fox|dog|wolf|rabbit|bunny|animal) ears\b", re.IGNORECASE)
+# 붙어 있는 포즈에서는 인물 영역의 머리 문구가 약해 묶은 머리가 풀립니다. 전체 문구와 네거티브에도 적어야 유지됩니다.
+_HAIR_UP = "hair bun, hair up"
+_HAIR_UP_NEGATIVE = "long hair, hair down, ponytail"
+_HAIR_UP_RE = re.compile(r"\b(?:(?:hair|chignon|low|high|side|single) bun|in an? (?:[\w-]+ )?bun|chignon|updo|hair up)\b", re.IGNORECASE)
+_HAIR_DOWN_RE = re.compile(r"\b(?:half[- ]up|half[- ]updo|hair down|ponytail|twintails|double bun)\b", re.IGNORECASE)
+_LONG_HAIR_RE = re.compile(r"\blong (?:[\w-]+ ){0,3}hair\b", re.IGNORECASE)
 _BODY_NOUNS = {"female": "woman", "male": "man", "otokonoko": "otokonoko"}
 # 다리가 치마에 가려진 가이드에 짧은 하의를 입히면 다리가 꼬입니다. 긴 하의가 아니면 다리가 보이는 가이드로 바꿉니다.
 _LONG_BOTTOM_RE = re.compile(
@@ -196,6 +202,15 @@ def _look(char: Any) -> str:
     return f"{_BODY_TAGS[_body(char)]}, {traits}, fully clothed"
 
 
+def _all_hair_up(cast: Sequence[Any]) -> bool:
+    """여자가 모두 올림머리이고 머리를 내린 사람이 없는지. 섞여 있으면 전체 문구가 다른 사람 머리까지 바꿉니다."""
+    looks = [(_body(c), _look(c)) for c in cast]
+    tied = [bool(_HAIR_UP_RE.search(look)) and not _HAIR_DOWN_RE.search(look) for _, look in looks]
+    loose = any(not up and (body == "female" or _HAIR_DOWN_RE.search(look) or _LONG_HAIR_RE.search(look))
+                for up, (body, look) in zip(tied, looks))
+    return any(tied) and not loose
+
+
 def _guide_files(meta: Dict[str, Any], cast: Sequence[Any]) -> Tuple[str, List[str]]:
     """쓸 깊이 그림과 자리별 영역 그림. 짧은 하의용 가이드가 따로 있으면 옷에 맞춰 고릅니다."""
     masks = [slot["mask"] for slot in meta["slots"]]
@@ -213,13 +228,16 @@ def assemble_pair_prompts(cast: Sequence[Any], pose: Any, *, bg_prompt: str = ""
     action = _replace_nouns(meta["prompt"], slots, cast)
     region_action = _replace_nouns(meta.get("region_prompt") or meta["prompt"], slots, cast)
     extras = [t.strip(" ,") for t in (bg_prompt or meta["background"], custom_pos or "") if t and t.strip(" ,")]
+    hair_up = _all_hair_up(cast)
+    if hair_up:
+        extras.append(_HAIR_UP)
     positive = ", ".join(["masterpiece, best quality, safe", _count_text(cast), action] + extras)
     depth, masks = _guide_files(meta, cast)
     regions = tuple(
         (", ".join(t for t in (slot["action"], region_action, _look(person)) if t), base / mask)
         for slot, person, mask in zip(slots, cast, masks)
     )
-    negative = [_NEGATIVE]
+    negative = [_NEGATIVE] + ([_HAIR_UP_NEGATIVE] if hair_up else [])
     if not any(_ANIMAL_EARS_RE.search(text) for text, _ in regions):
         negative.append("animal ears")
     if any(_body(c) == "otokonoko" for c in cast) and not any(_OPEN_OUTFIT_RE.search(_look(c)) for c in cast):
