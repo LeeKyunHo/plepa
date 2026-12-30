@@ -134,7 +134,7 @@ def collect_active_ssot_docs() -> List[Dict[str, Any]]:
         ("docs/DOCUMENTATION_GUIDE.md", "Diataxis 문서 계층 & Push 전 5단계 게이트"),
         ("docs/플에파_기능명세.md", "엔진 아키텍처·7대 Mutator·REST API 명세"),
         ("docs/캐릭터_포즈_제작_규칙.md", "JSON·프롬프트 불변식·남캐 음영·7단계 precheck"),
-        ("docs/genit/젠잇_캐릭터채팅_제작법_v3.2.md", "젠잇 8탭 작품 제작의 현재 기준 (v3.2)"),
+        ("docs/genit/젠잇_캐릭터채팅_제작법.md", "젠잇 8탭 작품 제작의 현재 기준 (v3.2)"),
         ("docs/babechat/베이비챗_캐릭터채팅_제작법_v1.1.md", "베이비챗 7탭 작품 제작의 현재 기준"),
         ("docs/노벨챗_캐릭터채팅_제작법.md", "노벨챗 6탭·500장·`_` 자동 파싱·변수 제작 가이드"),
         ("docs/platforms/CORE_SPEC.md", "멀티플랫폼 공통 챗봇 핵심 스펙"),
@@ -156,7 +156,7 @@ def collect_chatbot_docs_status(subdir: str) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     if not target_dir.is_dir():
         return rows
-    for p in sorted(target_dir.glob("*.md")):
+    for p in sorted(target_dir.rglob("*.md")):
         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
         head = "\n".join(lines[:15])
         m_st = re.search(r"(?m)^status:\s*(.+)$", head)

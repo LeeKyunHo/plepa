@@ -158,7 +158,7 @@ def validate_document(
 def list_finished_works(target_roster: Optional[str] = None) -> List[Path]:
     """docs/genit/에서 완성본만 골라 반환합니다."""
     works: List[Path] = []
-    for path in sorted(GENIT_DIR.glob("*.md")):
+    for path in sorted(GENIT_DIR.rglob("*.md")):
         meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
         if target_roster and meta.get("roster") != target_roster:
             continue
@@ -185,7 +185,7 @@ def run_all_validations(
             print(f"[WARN] 젠잇 완성본 디렉토리가 존재하지 않습니다: {GENIT_DIR}")
             return True
         files_to_check = list_finished_works(target_roster)
-        skipped = [p.name for p in sorted(GENIT_DIR.glob("*.md")) if p not in files_to_check]
+        skipped = [p.name for p in sorted(GENIT_DIR.rglob("*.md")) if p not in files_to_check]
         if skipped and not target_roster:
             print(f"ℹ️ 완성본이 아니어서 검사하지 않은 문서 {len(skipped)}개: {', '.join(skipped)}")
 

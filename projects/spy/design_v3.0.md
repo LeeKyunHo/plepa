@@ -2,7 +2,7 @@
 roster: spy
 status: draft
 version: v3.0-설계안
-standard: 젠잇_캐릭터채팅_제작법_v3.2.md (PART 8 설계 시트)
+standard: 젠잇_캐릭터채팅_제작법.md (PART 8 설계 시트)
 replaces: 스파이_젠잇_캐릭터_채팅_v2.2_완성본.md (원본은 수정하지 않음)
 ---
 

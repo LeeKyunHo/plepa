@@ -40,7 +40,7 @@ _DIFF_DOC_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("projects/", ("docs/캐릭터_포즈_제작_규칙.md", ".agents/skills/plepa-roster-character/SKILL.md")),
     (".agents/hooks/plepa_guard.py", ("GEMINI.md", "docs/DOCUMENTATION_GUIDE.md")),
     ("scripts/", ("scripts/README.md", "docs/RUNBOOK.md")),
-    ("docs/genit/", ("docs/genit/젠잇_캐릭터채팅_제작법_v3.2.md",)),
+    ("docs/genit/", ("docs/genit/젠잇_캐릭터채팅_제작법.md",)),
     ("docs/babechat/", ("docs/babechat/베이비챗_캐릭터채팅_제작법_v1.1.md",)),
     ("docs/novelchat/", ("docs/노벨챗_캐릭터채팅_제작법.md",)),
 )

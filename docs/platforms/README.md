@@ -8,10 +8,10 @@
 
 | 할 일 | 볼 문서 | 참고용·지난 버전 |
 | :--- | :--- | :--- |
-| 젠잇 작품 | [`젠잇_캐릭터채팅_제작법_v3.2.md`](../genit/%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95_v3.2.md) | [`젠잇_캐릭터채팅_제작법.md`](../%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md)(v3.0), 템플릿 v2.2·v3.0 |
+| 젠잇 작품 | [`젠잇_캐릭터채팅_제작법.md`](../genit/%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) | [`젠잇_캐릭터채팅_제작법_v3.0.md`](../genit/%EC%A7%80%EB%82%9C%EB%B2%84%EC%A0%84/%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95_v3.0.md)(v3.0), 템플릿 v2.2·v3.0 |
 | 베이비챗 작품 | [`베이비챗_캐릭터채팅_제작법_v1.1.md`](../babechat/%EB%B2%A0%EC%9D%B4%EB%B9%84%EC%B1%97_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95_v1.1.md) | [`베이비챗 제작툴 구성 정리.md`](../babechat/%EB%B2%A0%EC%9D%B4%EB%B9%84%EC%B1%97%20%EC%A0%9C%EC%9E%91%ED%88%B4%20%EA%B5%AC%EC%84%B1%20%EC%A0%95%EB%A6%AC.md)(위젯 탭 추가 전 기록) |
 | 노벨챗 작품 | [`노벨챗_캐릭터채팅_제작법.md`](../%EB%85%B8%EB%B2%A8%EC%B1%97_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) | - |
-| 던전과 주점(젠잇) | [`dungeon_tavern_v2.9.md`](../genit/dungeon_tavern_v2.9.md) | `dungeon_tavern_v2.0_완성본.md`(실제 v2.8. 제작법 v3.2가 줄 번호로 인용하니 지우지 않음) |
+| 던전과 주점(젠잇) | [`dungeon_tavern_v2.9.md`](../genit/작품/dungeon_tavern_v2.9.md) | `dungeon_tavern_v2.8.md`(실제 v2.8. 제작법 v3.2가 줄 번호로 인용하니 지우지 않음) |
 | 던전과 주점(베이비챗) | `docs/babechat/`의 라이트판 v1.3 | 라이트판 v1.1, v1.2 |
 | 스파이 세계관 | `스파이_세계관_이벤트_설계서_v1.1.md` | `…_설계서_v1.md` |
 | 스파이 포즈 | `스파이_포즈_설계서_v1.1.md`와 `v1.2.md` **둘 다**(v1.2는 추가분) | - |
