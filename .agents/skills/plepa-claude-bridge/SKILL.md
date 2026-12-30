@@ -23,14 +23,14 @@ description: >-
 
 ### A. 자문 (`ask_claude.py`)
 1. `handoff/requests/<id>.json` 작성 (`scripts/claude_bridge/request.schema.json` 준수, 6,000자/8파일 이하, `facts`엔 원수치+출처, 추정은 `hypotheses`, 콘텐츠 성격은 `content_note` 한 줄).
-2. 실행: `.\.venv\Scripts\python.exe scripts/ask_claude.py handoff/requests/<id>.json`
+2. 실행: `..\plepa\.venv\Scripts\python.exe scripts/ask_claude.py handoff/requests/<id>.json`
 3. `handoff/<id>/response.json`의 `code_verified` 위치를 직접 열어 확인하고, `inferred`는 검증 전 사실로 보고하지 않습니다.
 
 ### B. 격리 구축 위임 (`delegate_claude.py`)
 1. `handoff/requests/<id>.json` 작성 (`id`, `goal`, `files`<=12, `write_files`>=1, `test_files`, `constraints`, `content_note`; 8,000자 이하).
 2. 실행 (기본 `--run-tests` 꺼짐 — Claude 작성 코드를 OS 샌드박스 없이 자동 실행하지 않음):
    ```powershell
-   .\.venv\Scripts\python.exe scripts/delegate_claude.py handoff/requests/<id>.json
+   ..\plepa\.venv\Scripts\python.exe scripts/delegate_claude.py handoff/requests/<id>.json
    ```
 3. `handoff/<id>/patch.diff`를 전부 읽고 검수한 뒤 메인에서 `git apply --check handoff/<id>/patch.diff` 확인 → 사용자 승인(또는 요청 범위 내 적용) 후 메인 Gate `pytest`를 실행합니다.
 4. `delegate` 후에도 실패하면 재시도 루프 없이 즉시 중단·보고합니다.
@@ -48,5 +48,5 @@ description: >-
 
 ## 5. 브리지 수정 시 검증 커맨드 (Gate)
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_ask_claude.py tests/test_delegate_claude.py tests/test_contract_guards.py -q
+..\plepa\.venv\Scripts\python.exe -m pytest tests/test_ask_claude.py tests/test_delegate_claude.py tests/test_contract_guards.py -q
 ```

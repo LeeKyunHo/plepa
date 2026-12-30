@@ -222,3 +222,15 @@ LoRA와 깊이 가이드는 2.9B용 변환본(`_29b`)이 있어야 합니다. �
 - [ ] 4단계: 얼굴 보정과 대량 생성 검증. 지금은 얼굴·손 보정을 적용하지 않습니다. 시험할 생성 팁은 [`예정/이미지_생성_시험_항목.md`](예정/이미지_생성_시험_항목.md)에 모아 둡니다.
 
 IP-Adapter, FreeU, CLIP skip, SDXL ControlNet은 애니마에서 쓰지 않습니다.
+
+## 7. 원래 있던 검사 실패
+
+`main`에서 아직 커밋하지 않은 레퍼런스 생성 스크립트(make_references)가 `scripts/`에 없어서 생깁니다. **이 목록에 없는 실패만 새 문제로 봅니다.** 파일이 `main`에 올라오면 합친 뒤 이 절을 지웁니다.
+
+| 검사 | 실패 |
+|---|---|
+| `check_doc_sync.py --strict` | `make_references.py`를 가리키는 2건(`AI_HANDOVER_GUIDE.md`, `scripts/README.md`) |
+| `tests/test_outfit_references.py` | 파일 전체 |
+| `tests/test_doc_sync_guard.py` | `test_real_repo_has_zero_doc_sync_drift` |
+
+`tests/test_delegate_claude.py`의 3개는 Claude Code 안에서 돌릴 때만 실패합니다. 환경변수 `ANTHROPIC_BASE_URL`을 막는 규칙이 걸리기 때문이며, 다른 터미널에서는 통과해야 합니다.

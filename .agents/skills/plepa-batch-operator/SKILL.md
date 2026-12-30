@@ -1,35 +1,40 @@
 ---
 name: plepa-batch-operator
 description: >-
-  Use this skill when running image generation batches, --censor-only retroactive
-  censoring, --dry-run checks, roster asset audits, or launching the mobile
-  inspection tunnel server.
+  Use this skill when running Anima image generation batches, --dry-run checks,
+  reviewing generated images with scripts/review_sheet.py, SDXL-only
+  --censor-only runs and asset audits, or launching the mobile inspection
+  tunnel server.
 ---
 
-# PLEPA Batch & Inspection Operator (배치 생성 · 검열 · 원격 검수 운영 전담)
+# 이미지 생성과 검수 담당
 
-이 스킬이 활성화되면 **소스 코드나 포즈 DB를 수정하지 않고** 검증된 CLI·서버 운영 절차만 실행합니다.
+소스 코드와 포즈 자료를 고치지 않고 생성과 확인만 합니다. 애니마 생성의 순서와 판정 기준은 [`docs/안티그래피티_생성지시서.md`](../../../docs/안티그래피티_생성지시서.md)를 따릅니다. 이 문서와 다르면 지시서가 맞습니다.
 
-## 1. 허용 대상 (Whitelist)
-- CLI 실행: `.\.venv\Scripts\python.exe batch_generator.py ...`
-- 사전 점검/감사 실행: `plepa_engine.precheck`, `scripts/audit_asset_alignment.py` (`audit_alignment_helpers.py` 포함, 조회 전용), `scripts/audit_sector_assets.py`, `scripts/validate_genit_work.py` (`validate_genit_rules.py` 포함)
-- 원격 검수 서버 실행: [`scripts/start_remote.py`](../../../scripts/start_remote.py) (포트 `8080`, `PLEPA_MOBILE_TOKEN` 발급 — 구 `:8085` 뷰어는 `scripts/archive/` 격리 완료)
+## 1. 허용 대상
+- 생성: `..\plepa\.venv\Scripts\python.exe batch_generator.py ... --out-dir agent_runs\<이름>`
+- 묶어 보기: [`scripts/review_sheet.py`](../../../scripts/review_sheet.py)
+- 원격 검수 서버: [`scripts/start_remote.py`](../../../scripts/start_remote.py). 주소는 누를 수 있는 링크로 줍니다.
+- SDXL 작품 점검(조회만): `plepa_engine.precheck`, `scripts/audit_asset_alignment.py`, `scripts/audit_sector_assets.py`, `scripts/validate_genit_work.py`
 
-## 2. 절대 금지 (Blacklist)
-- 사용자 명시적 승인 없이 `--overwrite` / `-f`로 기존 완성 에셋 덮어쓰기 실행 금지 (`GEMINI.md` 6·9조).
-- `projects/*/assets/` 및 `*_origin/` 이미지 직접 열람(`read_file`) 또는 쉘 파일 삭제/이동 금지.
-- **`scripts/sync_to_kiro.py` 실행 금지** (최신 Kiro 파손 위험).
-- 백그라운드 생성 작업 완료(`Task Status: DONE`) 전 중간 수치로 성급한 통계 보고 금지 (`GEMINI.md` 8조).
-- 탐지 성공 건수와 `--anchor-fallback` 폴백 마스킹 건수를 혼동 보고하지 마십시오.
+## 2. 절대 금지
+- 사용자가 직접 시키지 않은 `--overwrite`(`-f`).
+- `projects/*/assets/`, `*_origin/` 그림의 열람·수정·이동·삭제.
+- `scripts/sync_to_kiro.py` 실행.
+- 생성이 끝나기 전의 수치로 결론 내기.
+- SDXL `--anchor-fallback`으로 채운 건수를 탐지 성공과 섞어 보고하기.
 
-## 3. 고정 실행 절차 (Step-by-Step)
-1. **서버 및 사전점검**: ComfyUI(`http://127.0.0.1:8188/system_stats`) 가동 여부와 `plepa_engine.precheck -r {roster}` 통과를 먼저 확인합니다.
-2. **Dry-Run 검증**: 실 생성 전 반드시 `batch_generator.py ... --dry-run`으로 조립된 프롬프트와 해상도를 확인합니다.
-3. **비동기 실행 및 대기**: 생성 명령 실행 시 완료 알림까지 대기하고, 종료 후 `_batch_manifest.json` 통계(성공·QC 불량·탐지/폴백 분리)를 정직하게 집계합니다.
-4. **URL 표기**: 웹/터널 URL은 반드시 클릭 가능한 마크다운 하이퍼링크(`[📱 모바일 검수 바로가기](URL)`)로 제공합니다 (`GEMINI.md` 1조).
+## 3. 순서
+1. `http://127.0.0.1:8188/system_stats`와 `/queue`를 확인합니다. 꺼져 있거나 다른 작업이 있으면 알리고 멈춥니다.
+2. `--dry-run`으로 **장수와 파일 이름**을 확인합니다. 문구는 나오지 않으며, 이때 나오는 "검사 통과"는 그림을 검사한 결과가 아닙니다.
+3. 계획을 보고하고 승인을 받습니다.
+4. 생성합니다. 끝나면 `_batch_manifest.json`에서 성공, 불량, 시드, 실제 문구(`assembled_prompt`)를 읽습니다.
+5. 시트로 묶어 판정하고 보고합니다.
 
-## 4. 필수 종료 검증 커맨드 (Gate)
+`plepa_engine.precheck`는 SDXL 작품용이라 애니마 시험 작품에서는 위반이 나옵니다. 애니마 생성을 막는 기준으로 쓰지 않습니다.
+
+## 4. 종료 검증
 ```powershell
-.\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
-.\.venv\Scripts\python.exe batch_generator.py -r campus -p 000 --dry-run
+..\plepa\.venv\Scripts\python.exe scripts\review_sheet.py agent_runs\<이름>
+git status -s
 ```

@@ -1,16 +1,25 @@
 ---
 name: plepa-pose-curator
 description: >-
-  Use this skill when adding, modifying, or renaming SDXL poses, prompt tags,
+  Use this skill when adding or modifying Anima poses in data/anima_poses, or
+  when adding, modifying, or renaming SDXL poses, prompt tags,
   mob_tier/partner_pos/mob_shadow flags, required_outfit slots, theme packs, or
   roster event poses in PLEPA.
 ---
 
 # PLEPA Pose Curator (포즈 · 프롬프트 DB 전담)
 
-이 스킬이 활성화되면 아래 허용 범위와 고정 절차를 벗어나지 않고 포즈 작업만 수행합니다.
+**먼저 어느 엔진의 포즈인지 가릅니다.** `U`, `P`, `R`, `K`, `M`, `L` 코드는 애니마, 숫자 세 자리는 SDXL입니다.
 
-## 1. 허용 파일 (Whitelist)
+## 0. 애니마 포즈 (이 폴더의 기본)
+- 허용 파일: `data/anima_poses/`, `docs/ANIMA_BRANCH.md`, `docs/세계관_포즈_가이드.md`, `docs/애니마_다인포즈_제작가이드.md`
+- 만드는 법: 1인은 [`세계관_포즈_가이드.md`](../../../docs/세계관_포즈_가이드.md), 2~3인은 [`어려운_포즈_제작법.md`](../../../docs/어려운_포즈_제작법.md).
+- 새 포즈는 캐릭터 3명, 시드 2개로 6장을 보고 `grades.json`에 기록한 뒤 `scripts/build_pose_grades.py`로 표를 만듭니다.
+- 자세가 어색하거나 대화에 쓸 일이 적으면 등록하지 않습니다.
+- **아래 1~3절은 SDXL 포즈용입니다.** 애니마 상대역은 `faceless male`과 앞머리 문구로 눈을 가리므로 2절의 금지어를 적용하지 않습니다.
+- 검증: `..\plepa\.venv\Scripts\python.exe -m pytest tests/test_anima_solo.py tests/test_anima_pairs.py tests/test_anima_worlds.py tests/test_anima_grades.py -q`
+
+## 1. SDXL 허용 파일 (Whitelist)
 - [`data/sdxl_pose_database.json`](../../../data/sdxl_pose_database.json) (단, 전체 열람 금지 — 타겟 라인 범위 250줄 이하 또는 Python 키 추출만 허용)
 - [`data/themes/*.json`](../../../data/themes)
 - `projects/*/events.json`
@@ -31,7 +40,7 @@ description: >-
 
 ## 4. 필수 종료 검증 커맨드 (Gate)
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_pose_db_contracts.py tests/test_pose_doc_sync.py tests/test_prompt_pipeline.py -q
-.\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
-.\.venv\Scripts\python.exe -m plepa_engine.precheck -r spy
+..\plepa\.venv\Scripts\python.exe -m pytest tests/test_pose_db_contracts.py tests/test_pose_doc_sync.py tests/test_prompt_pipeline.py -q
+..\plepa\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
+..\plepa\.venv\Scripts\python.exe -m plepa_engine.precheck -r spy
 ```

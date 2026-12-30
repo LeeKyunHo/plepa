@@ -12,6 +12,7 @@ description: >-
 
 ## 1. 허용 파일 (Whitelist)
 - [`plepa_engine/prompt_pipeline.py`](../../../plepa_engine/prompt_pipeline.py) (78L 호환 파사드) & [`plepa_engine/pipeline/`](../../../plepa_engine/pipeline/__init__.py) 서브패키지 (11모듈: `__init__` · `constants` · `context` · `tags` · `pose_prep` · `assembly` · `negative_base` · `defense` · `mob_helpers` · `mob` · `sanitizer` — 전 모듈 `<=285L` · 함수 `<=89L`)
+- 애니마: `plepa_engine/anima*.py`, 내용 검사 `plepa_engine/qa_tags.py` · `plepa_engine/qa_props.py` · `plepa_engine/qa_pair_outfit.py` · `plepa_engine/qa_pairs.py`. 기준값을 바꾸면 [`docs/자동_검사_가이드.md`](../../../docs/자동_검사_가이드.md)에 측정 결과를 적습니다. 검증은 `tests/test_anima_*.py`와 `tests/test_qa_*.py`입니다.
 - [`plepa_engine/prompt_builder.py`](../../../plepa_engine/prompt_builder.py)
 - [`plepa_engine/qa_validator.py`](../../../plepa_engine/qa_validator.py) & [`plepa_engine/qa_checks.py`](../../../plepa_engine/qa_checks.py) & [`plepa_engine/qa_multi_rules.py`](../../../plepa_engine/qa_multi_rules.py) (다인 머리 크롭 장면 규칙: 머리·얼굴 수 ≤ 캐릭터 수, 위 가장자리에 걸친 잘린 머리의 얇은 박스는 초과분만큼 제외, 캐릭터 머리 높이 비율 0.55 미만은 축소 불량) & [`plepa_engine/qa_hair_color.py`](../../../plepa_engine/qa_hair_color.py) (같은 장면에서 캐릭터 face_and_hair의 은발·흑발 기대값과 정수리 머리색 비교, 그 밖의 색은 검사 생략)
 - [`plepa_engine/precheck.py`](../../../plepa_engine/precheck.py) & [`plepa_engine/precheck_rules.py`](../../../plepa_engine/precheck_rules.py)
@@ -33,5 +34,5 @@ description: >-
 
 ## 4. 필수 종료 검증 커맨드 (Gate)
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_prompt_pipeline.py tests/test_prompt_conflict.py tests/test_qa_validator.py tests/test_censor_and_pipeline_fixes.py tests/test_contract_guards.py -q
+..\plepa\.venv\Scripts\python.exe -m pytest tests/test_prompt_pipeline.py tests/test_prompt_conflict.py tests/test_qa_validator.py tests/test_censor_and_pipeline_fixes.py tests/test_contract_guards.py -q
 ```

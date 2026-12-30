@@ -10,6 +10,8 @@ description: >-
 
 이 스킬이 활성화되면 캐릭터·로스터 설정과 Gen-IT 시나리오 문서 정합성 작업만 수행합니다.
 
+애니마도 같은 캐릭터 JSON을 씁니다. 피부, 광택, 몸매 문구는 [`docs/프롬프트_거푸집.md`](../../../docs/프롬프트_거푸집.md)를 따르고, 바꾼 뒤에는 `U01,U21,U23`을 뽑아 얼굴·옷·손을 봅니다.
+
 ## 1. 허용 파일 (Whitelist)
 - `projects/{roster}/characters/*.json`
 - `projects/{roster}/background.json`, `projects/{roster}/pose_background_mapping.json`, `projects/{roster}/pose_overrides.json`, `projects/{roster}/genit_map.json`
@@ -35,8 +37,8 @@ description: >-
 
 ## 4. 필수 종료 검증 커맨드 (Gate)
 ```powershell
-.\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
-.\.venv\Scripts\python.exe -m plepa_engine.precheck -r spy
-.\.venv\Scripts\python.exe scripts/validate_genit_work.py --force
-.\.venv\Scripts\python.exe -m pytest tests/test_wave0_hotfixes.py tests/test_pose_background_integration.py tests/test_genit_work_integrity.py -q
+..\plepa\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
+..\plepa\.venv\Scripts\python.exe -m plepa_engine.precheck -r spy
+..\plepa\.venv\Scripts\python.exe scripts/validate_genit_work.py --force
+..\plepa\.venv\Scripts\python.exe -m pytest tests/test_wave0_hotfixes.py tests/test_pose_background_integration.py tests/test_genit_work_integrity.py -q
 ```

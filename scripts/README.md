@@ -1,6 +1,6 @@
 # 📂 PLEPA `scripts/` 디렉토리 안내 (Wave 5-B 계층 정리 + 브리지/LoRA/검증기 확장)
 
-## 1. 루트 활성 운영 CLI (Production CLIs — 전 모듈 `<=350L` / `<=120L`, 총 27개)
+## 1. 루트 활성 운영 CLI (Production CLIs — 전 모듈 `<=350L` / `<=120L`, 총 28개)
 | 스크립트 | 역할 |
 | :--- | :--- |
 | `export_context.py` + `context_exporter/` | Gemini 노트북·인계용 `context_snapshot/` 5종 번들 추출기 |
@@ -26,6 +26,7 @@
 | `compare_anima.py` | 같은 시드로 한 가지만 바꾼 애니마 그림을 나란히 뽑고 기록 틀을 만드는 비교 시험 CLI |
 | `build_pose_grades.py` | 포즈 시험 기록(`data/anima_poses/grades.json`)으로 `docs/포즈_등급표.md`를 다시 만드는 CLI |
 | `pose_guide.py` | 관절 설계(`data/anima_poses/sketches`)나 잘 나온 그림 한 장으로 다인 포즈의 깊이 그림과 사람별 영역을 만드는 CLI |
+| `review_sheet.py` | 생성한 그림을 4장씩 묶어 전체·얼굴·손을 한 장에 담는 판정용 시트 CLI |
 | `face_mole_tool.py` | 얼굴 점 위치 재기(`measure`)와 이미 뽑은 그림에 미리 찍어 보기(`preview`) CLI |
 | `plepa_upscaler.py` | 단독 4x AI 업스케일 CLI 래퍼 |
 | `sync_to_kiro.py` | 레거시 `kiro` 덮어쓰기 브릿지 (**기본 `exit 2` 차단, `--force-unsafe` 전용**) |

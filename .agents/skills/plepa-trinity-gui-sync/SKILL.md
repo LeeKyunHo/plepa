@@ -33,5 +33,5 @@ description: >-
 
 ## 4. 필수 종료 검증 커맨드 (Gate)
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_cli_gui_sync.py tests/test_gui_all_features.py tests/test_mobile_inspection_api.py tests/test_wave0_hotfixes.py tests/test_contract_guards.py -q
+..\plepa\.venv\Scripts\python.exe -m pytest tests/test_cli_gui_sync.py tests/test_gui_all_features.py tests/test_mobile_inspection_api.py tests/test_wave0_hotfixes.py tests/test_contract_guards.py -q
 ```
