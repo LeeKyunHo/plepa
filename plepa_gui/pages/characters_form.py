@@ -6,7 +6,7 @@ plepa_gui.pages.characters_form
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from nicegui import app, ui
 from plepa_engine.services.asset_service import default_asset_service
@@ -15,6 +15,7 @@ from plepa_engine.services.schemas import (
     CharacterAppearanceSchema,
     CharacterSchema,
 )
+from plepa_gui.pages.character_prompt_panel import render_prompt_panel
 
 
 def build_updated_character_schema(char: CharacterSchema, fields: Dict[str, Any]) -> CharacterSchema:
@@ -62,46 +63,58 @@ def _render_reference_banner(char: CharacterSchema, roster: str) -> None:
         app.add_static_files(f"/ref_imgs_{char.prefix}", str(ref_path.parent))
         ui.image(f"/ref_imgs_{char.prefix}/{ref_path.name}").classes("w-16 h-16 object-cover rounded shadow border border-slate-300")
         with ui.column().classes("gap-0"):
-            ui.label("IP-Adapter 레퍼런스 이미지").classes("text-xs font-semibold text-slate-700")
+            ui.label("레퍼런스 이미지 (SDXL 전용)").classes("text-xs font-semibold text-slate-700")
             ui.label(f"{ref_path.name} (가중치: {char.ref_weight})").classes("text-xs text-slate-500 font-mono")
 
 
 def _render_char_form_inputs(char: CharacterSchema, fields: Dict[str, Any]) -> None:
-    """캐릭터 기본 식별·외형·SDXL/LoRA 입력 위젯들을 렌더링합니다."""
+    """캐릭터 식별·외형·문구·LoRA 입력 칸을 그립니다. 애니마에서 쓰지 않는 칸은 접어 둡니다."""
+    refresh_notes: List[Callable[[], None]] = []
+
+    def update(key: str, value: Any) -> None:
+        fields[key] = value
+        for refresh in refresh_notes:
+            refresh()
+
+    def area(label: str, key: str) -> None:
+        ui.textarea(label, value=fields[key], on_change=lambda e: update(key, e.value or "")).props("outlined autogrow rows=2").classes("w-full")
+
     with ui.row().classes("w-full gap-4 mb-4"):
-        ui.input("식별자 (Prefix, 영문/소문자/숫자)", value=fields["prefix"], on_change=lambda e: fields.update({"prefix": e.value})).props("outlined dense").classes("w-1/3")
-        ui.input("캐릭터 이름 (한글/영문)", value=fields["name"], on_change=lambda e: fields.update({"name": e.value})).props("outlined dense").classes("w-1/3")
-        ui.select(options=["female", "male", "otokonoko"], value=fields["gender"], on_change=lambda e: fields.update({"gender": e.value})).props("outlined dense").classes("w-1/4")
+        ui.input("식별자 (Prefix, 영문/소문자/숫자)", value=fields["prefix"], on_change=lambda e: update("prefix", e.value)).props("outlined dense").classes("w-1/3")
+        ui.input("캐릭터 이름 (한글/영문)", value=fields["name"], on_change=lambda e: update("name", e.value)).props("outlined dense").classes("w-1/3")
+        ui.select(options=["female", "male", "otokonoko"], value=fields["gender"], on_change=lambda e: update("gender", e.value)).props("outlined dense").classes("w-1/4")
 
-    with ui.row().classes("w-full gap-4 mb-4 items-center"):
-        ui.label("⚡ 기본 엔진 모드 (default_mode):").classes("text-xs font-semibold text-slate-600 w-48")
-        ui.select(
-            options=["", "sdxl", "fast"],
-            value=fields["default_mode"],
-            on_change=lambda e: fields.update({"default_mode": e.value}),
-        ).props("outlined dense clearable").classes("flex-1").tooltip("빈칸: 시스템 기본값 | sdxl/fast: SDXL 단일 파이프라인")
-
-    ui.label("🎨 외형 묘사 (Appearance)").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
+    ui.label("🎨 외형 (머리색 검사와 문구 만들기에 씀)").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
     with ui.column().classes("w-full gap-3"):
-        ui.textarea("얼굴 및 헤어스타일 (face_and_hair)", value=fields["face_and_hair"], on_change=lambda e: fields.update({"face_and_hair": e.value})).props("outlined autogrow rows=2").classes("w-full")
-        ui.textarea("체형 및 신체 묘사 (physique: 슬랜더, 글래머, 키 등)", value=fields["physique"], on_change=lambda e: fields.update({"physique": e.value})).props("outlined autogrow rows=2").classes("w-full")
-        ui.textarea("기본 착용 의상 (outfit)", value=fields["outfit"], on_change=lambda e: fields.update({"outfit": e.value})).props("outlined autogrow rows=2").classes("w-full")
+        area("머리·눈·얼굴 특징 (face_and_hair)", "face_and_hair")
+        area("피부색·몸매 (physique)", "physique")
+        area("기본 옷 (outfit)", "outfit")
 
-    ui.label("⚙️ 엔진 및 프롬프트 세부 설정").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
+    refresh_notes.append(render_prompt_panel(fields, lambda: build_updated_character_schema(char, fields)))
+
+    ui.label("⚙️ 캐릭터 LoRA").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
     with ui.row().classes("w-full gap-4"):
-        ui.input("LoRA 파일명 (확장자 포함)", value=fields["lora_name"], on_change=lambda e: fields.update({"lora_name": e.value})).props("outlined dense").classes("flex-1")
+        ui.input("LoRA 파일명 (확장자 포함)", value=fields["lora_name"], on_change=lambda e: update("lora_name", e.value)).props("outlined dense").classes("flex-1").tooltip(
+            "이름에 anima가 들어간 파일만 적용됩니다. SDXL용 LoRA는 자동으로 빠집니다."
+        )
         with ui.column().classes("w-48 gap-0"):
-            ui.label(f"LoRA 강도: {fields['lora_weight']}").classes("text-xs text-slate-600")
-            ui.slider(min=0.0, max=1.5, step=0.05, value=fields["lora_weight"], on_change=lambda e: fields.update({"lora_weight": e.value})).props("dense")
-        with ui.column().classes("w-48 gap-0"):
-            ui.label(f"IP-Adapter 가중치: {fields['ref_weight']}").classes("text-xs text-slate-600")
-            ui.slider(min=0.0, max=1.0, step=0.05, value=fields["ref_weight"], on_change=lambda e: fields.update({"ref_weight": e.value})).props("dense")
+            ui.label().bind_text_from(fields, "lora_weight", lambda v: f"LoRA 강도: {v}").classes("text-xs text-slate-600")
+            ui.slider(min=0.0, max=1.5, step=0.05, value=fields["lora_weight"], on_change=lambda e: update("lora_weight", e.value)).props("dense")
 
-    with ui.column().classes("w-full gap-3 mt-3"):
-        ui.textarea("화풍 및 공통 스타일 (style_keywords)", value=fields["style_keywords"], on_change=lambda e: fields.update({"style_keywords": e.value})).props("outlined autogrow rows=2").classes("w-full")
-        ui.textarea("SDXL 전용 긍정 태그 (sdxl_positive)", value=fields["sdxl_positive"], on_change=lambda e: fields.update({"sdxl_positive": e.value})).props("outlined autogrow rows=2").classes("w-full")
-        ui.textarea("SDXL 탈의/누드 전용 긍정 태그 (sdxl_nude_positive)", value=fields["sdxl_nude_positive"], on_change=lambda e: fields.update({"sdxl_nude_positive": e.value})).props("outlined autogrow rows=2").classes("w-full")
-        ui.textarea("SDXL 전용 부정 태그 (sdxl_negative)", value=fields["sdxl_negative"], on_change=lambda e: fields.update({"sdxl_negative": e.value})).props("outlined autogrow rows=2").classes("w-full")
+    with ui.expansion("SDXL로 뽑을 때만 쓰는 칸", icon="history").classes("w-full mt-4 border border-slate-200 rounded-lg text-sm"):
+        ui.label("애니마 그림에는 들어가지 않습니다. 값은 그대로 저장됩니다.").classes("text-xs text-slate-600 mb-2")
+        with ui.column().classes("w-full gap-3"):
+            area("SDXL 부정 태그 (sdxl_negative)", "sdxl_negative")
+            area("SDXL 탈의 긍정 태그 (sdxl_nude_positive)", "sdxl_nude_positive")
+            area("화풍 공통 문구 (style_keywords)", "style_keywords")
+            with ui.row().classes("w-full gap-4 items-center"):
+                ui.select(
+                    options=sorted({"", "sdxl", "fast", fields["default_mode"]}), value=fields["default_mode"], label="기본 엔진 모드 (default_mode)",
+                    on_change=lambda e: update("default_mode", e.value or ""),
+                ).props("outlined dense").classes("w-64")
+                with ui.column().classes("w-64 gap-0"):
+                    ui.label().bind_text_from(fields, "ref_weight", lambda v: f"IP-Adapter 가중치: {v}").classes("text-xs text-slate-600")
+                    ui.slider(min=0.0, max=1.0, step=0.05, value=fields["ref_weight"], on_change=lambda e: update("ref_weight", e.value)).props("dense")
 
 
 def render_character_detail_form(
@@ -197,7 +210,7 @@ def open_clone_character_dialog(
                     overrides={"appearance": {"physique": c_physique.value.strip()}},
                 )
                 dialog.close()
-                ui.notify(f"새 캐릭터 '{new_n}' 복제 성공!", type="positive")
+                ui.notify(f"새 캐릭터 '{new_n}'을(를) 만들었습니다. 체형을 바꿨으면 '외형 칸으로 만들기'로 문구도 고칩니다.", type="positive")
                 raw_cloned = default_character_service.repo.read_json(saved_path)
                 new_schema = CharacterSchema.model_validate(raw_cloned)
                 on_cloned(new_schema, saved_path)

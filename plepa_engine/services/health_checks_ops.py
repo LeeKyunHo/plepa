@@ -279,7 +279,7 @@ def format_diagnostics_table_impl(results: List[DiagnosticResult]) -> str:
     """진단 결과를 터미널 콘솔에 출력하기 위한 표 형식 문자열로 변환합니다."""
     lines: List[str] = [
         "=" * 88,
-        "  [플에파] 10단계 시스템 통합 무결성 진단 (Unified System Health Diagnostics)",
+        "  [플에파] 통합 진단 (Unified System Health Diagnostics)",
         "=" * 88,
         f"  {'단계':<6} {'구분':<16} {'진단 항목':<34} {'상태':<8} {'소요시간':<10}",
         "-" * 88,

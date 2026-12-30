@@ -1,6 +1,6 @@
 """
 plepa_gui.pages.pair_pose_picker
-배치 생성 화면의 애니마 전용 포즈(1인 범용, 세계관, 2~3인) 선택 상자. 고른 포즈를 "코드 직접 입력" 표현식으로 넘긴다.
+배치 생성 화면의 애니마 전용 포즈(등급, 1인 범용, 세계관, 2~3인) 선택 상자. 고른 포즈를 "코드 직접 입력" 표현식으로 넘긴다.
 """
 
 from __future__ import annotations
@@ -9,12 +9,30 @@ from typing import Any, Callable, Dict, List
 
 from nicegui import ui
 
+from plepa_engine.anima_grades import GRADES, load_grades
 from plepa_engine.anima_pairs import load_pair_entries, pair_meta
 from plepa_engine.anima_solo import load_general_entries
 from plepa_engine.anima_worlds import WORLD_SECTION, load_world_entries, load_worlds, world_of
 from plepa_gui.pages.pack_pose_choices import block_core_set_on_pack
 
 _STATUS_MARK = {"check": " ⚠️", "untested": " ❔"}
+
+
+def grade_options() -> Dict[str, str]:
+    """{등급-종류: 표시 이름}. 뽑을 수 있는 등급(A~C) 가운데 포즈가 있는 것만 보여 줍니다."""
+    options: Dict[str, str] = {}
+    for letter in "ABC":
+        name, count = GRADES[letter]
+        for kind, title in (("solo", "1인"), ("pairs", "2~3인")):
+            codes = codes_of_grade(f"{letter}-{kind}")
+            if codes:
+                options[f"{letter}-{kind}"] = f"{letter} {name} · {title} {len(codes)}개 (캐릭터당 {count}장 권장)"
+    return options
+
+
+def codes_of_grade(key: str) -> List[str]:
+    letter, _, kind = key.partition("-")
+    return [c for c, item in load_grades().items() if item["grade"] == letter and c.startswith("P") == (kind == "pairs")]
 
 
 def pair_pose_options() -> Dict[str, str]:
@@ -39,12 +57,12 @@ def world_pose_options(world_id: str) -> Dict[str, str]:
 
 
 def render_anima_pose_pickers(state: Dict[str, Any], widgets: Dict[str, Any], on_mode_changed: Callable[[str], None]) -> None:
-    """범용, 세계관, 2~3인 포즈를 고르는 상자를 그린다. 세 상자에서 고른 코드를 합쳐 직접 입력 칸에 넣는다."""
-    chosen: Dict[str, List[str]] = {"general": [], "world": [], "pair": []}
+    """등급, 범용, 세계관, 2~3인 포즈를 고르는 상자를 그린다. 모든 상자에서 고른 코드를 합쳐 직접 입력 칸에 넣는다."""
+    chosen: Dict[str, List[str]] = {"grade": [], "general": [], "world": [], "pair": []}
 
     def _changed(kind: str, codes: List[str]) -> None:
-        chosen[kind] = sorted(codes)
-        merged = chosen["general"] + chosen["world"] + chosen["pair"]
+        chosen[kind] = [c for key in sorted(codes) for c in codes_of_grade(key)] if kind == "grade" else sorted(codes)
+        merged = list(dict.fromkeys(code for group in chosen.values() for code in group))
         if not merged or block_core_set_on_pack(state["roster"]):
             return
         state["custom_pose_expr"] = ",".join(merged)
@@ -58,6 +76,10 @@ def render_anima_pose_pickers(state: Dict[str, Any], widgets: Dict[str, Any], on
         box.tooltip(tip)
         return box
 
+    grades = grade_options()
+    if grades:
+        _picker("grade", "🏅 등급으로 한꺼번에 고르기", grades,
+                "시험에서 잘 나온 순서입니다. 한 번 실행하면 포즈마다 1장이므로 B와 C는 여러 번 뽑아 고릅니다.")
     general = general_pose_options()
     with ui.row().classes("w-full items-center gap-2 no-wrap"):
         box = _picker("general", "🎭 범용 포즈 고르기 (1인)", general, "여러 채팅 장면에 돌려 쓰는 1인 표정과 동작입니다.")

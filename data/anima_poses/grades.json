@@ -1,535 +1,659 @@
 {
- "_description": "Nova 기준 육안 판정 누적(2026-12-30). ok=성공, total=시험 장수. 포즈 문구를 고치면 그 포즈는 새 문구의 결과만 셉니다. 2인은 옷이 바뀐 장도 실패로 셉니다.",
+ "_description": "Nova 기준 육안 판정 누적(2026-12-30). ok=성공, total=시험 장수. 포즈 문구를 고치면 그 포즈는 새 문구의 결과만 셉니다. 2인은 옷이 바뀐 장도 실패로 셉니다. pose는 시험할 때의 포즈 내용을 줄인 값이며 scripts/build_pose_grades.py가 적습니다.",
  "poses": {
   "U01": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "1c9120372d"
   },
   "U02": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "650d39c3d2"
   },
   "U03": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "e3b184855d"
   },
   "U04": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "6b05278292"
   },
   "U05": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "a8ed86a0b2"
   },
   "U06": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "37d8d5c6e7"
   },
   "U07": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "e4f611f8de"
   },
   "U08": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "9fc8a3c378"
   },
   "U09": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "6d6de72aa8"
   },
   "U10": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "6f4880fe5d"
   },
   "U11": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "3f921d8da7"
   },
   "U12": {
    "ok": 3,
    "total": 6,
-   "check": "눈물이 또렷한지. 캐릭터에 따라 거의 안 나온다"
+   "check": "눈물이 또렷한지. 캐릭터에 따라 거의 안 나온다",
+   "pose": "82d198b59f"
   },
   "U13": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "c1b3ba83c1"
   },
   "U14": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "5810d2d3e0"
   },
   "U15": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "2cfb9bf4da"
   },
   "U16": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "76ec7b271a"
   },
   "U17": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "13d101edf7"
   },
   "U18": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "1737dba3e7"
   },
   "U19": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "283d0bfee2"
   },
   "U20": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "2b3d07bdb7"
   },
   "U21": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "73a850bd10"
   },
   "U22": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "568cea2992"
   },
   "U23": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "f0cfb7f2cf"
   },
   "U24": {
    "ok": 6,
    "total": 8,
-   "check": "정면을 보지 않는지, 옷의 등 모양이 바뀌지 않았는지"
+   "check": "정면을 보지 않는지, 옷의 등 모양이 바뀌지 않았는지",
+   "pose": "dda01fdb2c"
   },
   "U25": {
    "ok": 9,
    "total": 11,
-   "check": "옷의 등 모양이 바뀌지 않았는지"
+   "check": "옷의 등 모양이 바뀌지 않았는지",
+   "pose": "ae57f54ff6"
   },
   "U26": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "d25f9d8c5a"
   },
   "U27": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "433e7d0be3"
   },
   "U28": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "151bc7243d"
   },
   "U29": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "e2dec40ec1"
   },
   "U30": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "68600ae596"
   },
   "U31": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "cef390a08d"
   },
   "U32": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "25031f3450"
   },
   "U33": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "53a6769c70"
   },
   "U34": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "3356a0250b"
   },
   "U35": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "cfb1eeefa0"
   },
   "U36": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "42e69f734a"
   },
   "U37": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "b4d0af81c0"
   },
   "U38": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "2bcdd8e4ea"
   },
   "U39": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "b884d282ef"
   },
   "U40": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "8e18e1e1cc"
   },
   "U41": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "017333b58c"
   },
   "U42": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "f5286ccadd"
   },
   "U43": {
    "ok": 7,
-   "total": 7
+   "total": 7,
+   "pose": "8f6c3ce155"
   },
   "U44": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "ba02a2cc55"
   },
   "U45": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "3416081dba"
   },
   "U46": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "5d8e85d72e"
   },
   "U47": {
    "ok": 5,
    "total": 6,
-   "check": "소매 길이와 손 모양"
+   "check": "소매 길이와 손 모양",
+   "pose": "64302e5673"
   },
   "U48": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "2b963cf0ae"
   },
   "U49": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "55e3327383"
   },
   "U50": {
    "ok": 3,
    "total": 6,
-   "check": "눈물이 또렷한지. 닦는 동작은 안정적"
+   "check": "눈물이 또렷한지. 닦는 동작은 안정적",
+   "pose": "2c083a1bcc"
   },
   "U51": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "80e035ad26"
   },
   "U52": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "0ea55382eb"
   },
   "U53": {
    "ok": 7,
-   "total": 7
+   "total": 7,
+   "pose": "cb7848390d"
   },
   "U54": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "6c96a4088d"
   },
   "U55": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "50127357c7"
   },
   "U56": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "cd265b7973"
   },
   "U57": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "20fdc324a7"
   },
   "R01": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "989a28a95b"
   },
   "R02": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "0a32b60336"
   },
   "R03": {
    "ok": 2,
    "total": 3,
-   "check": "소매 길이"
+   "check": "소매 길이",
+   "pose": "892dd10320"
   },
   "R04": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "e5b8ccbe0a"
   },
   "R05": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "d4aaa5a809"
   },
   "R06": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "f0d43cd13d"
   },
   "K01": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "3b0471a414"
   },
   "K02": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "53eb267608"
   },
   "K03": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "d03ea5fcce"
   },
   "K04": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "983726ee37"
   },
   "K05": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "e5081c5dbf"
   },
   "K06": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "86261e1b2f"
   },
   "M01": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "fe0053687d"
   },
   "M02": {
    "ok": 2,
    "total": 3,
-   "check": "우산대가 손잡이까지 이어지는지"
+   "check": "우산대가 손잡이까지 이어지는지",
+   "pose": "fbfe617810"
   },
   "M03": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "76e541a167"
   },
   "M04": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "8bfe98a164"
   },
   "M05": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "8a287eeac7"
   },
   "M06": {
    "ok": 2,
    "total": 3,
-   "check": "쿠션을 실제로 안았는지"
+   "check": "쿠션을 실제로 안았는지",
+   "pose": "407e2b4af9"
   },
   "M07": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "7888b2011a"
   },
   "M08": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "2f592fd2e7"
   },
   "M09": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "93a8d7ce9e"
   },
   "M10": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "065b4f22a0"
   },
   "M11": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "4eaf5fae9c"
   },
   "M12": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "586bfeb99c"
   },
   "M13": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "544b27b81f"
   },
   "M14": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "2f61fd9739"
   },
   "M15": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "f26c13093c"
   },
   "M16": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "3cbdfeaa8d"
   },
   "M17": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "ea8f44261b"
   },
   "M18": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "f3ed991173"
   },
   "M19": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "6a392d4632"
   },
   "M20": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "fbf757beef"
   },
   "M21": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "0ad1055a96"
   },
   "L01": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "f3760477cc"
   },
   "L02": {
    "ok": 2,
    "total": 3,
-   "check": "술잔이 하나인지"
+   "check": "술잔이 하나인지",
+   "pose": "7528681b9a"
   },
   "L03": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "5407fc6983"
   },
   "L04": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "85d0f47cea"
   },
   "L05": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "cd57bf1f91"
   },
   "L06": {
    "ok": 3,
-   "total": 3
+   "total": 3,
+   "pose": "d23dafe685"
   },
   "P01": {
    "ok": 3,
    "total": 4,
-   "check": "다리 옆 비치는 천"
+   "check": "다리 옆 비치는 천",
+   "pose": "d388e4fb5e"
   },
   "P02": {
    "ok": 3,
    "total": 4,
-   "check": "바지 통이 양쪽 같은지"
+   "check": "바지 통이 양쪽 같은지",
+   "pose": "0124f88496"
   },
   "P03": {
    "ok": 3,
    "total": 4,
-   "check": "두 사람의 옷과 바지가 섞이지 않았는지"
+   "check": "두 사람의 옷과 바지가 섞이지 않았는지",
+   "pose": "e4310a4719"
   },
   "P04": {
    "ok": 3,
    "total": 4,
-   "check": "소매 색과 바지"
+   "check": "소매 색과 바지",
+   "pose": "a93d415948"
   },
   "P05": {
    "ok": 4,
    "total": 4,
-   "check": "치마 뒤에 남는 천이 없는지. 시험 4장"
+   "check": "치마 뒤에 남는 천이 없는지. 시험 4장",
+   "pose": "bbdc5c605e"
   },
   "P06": {
    "ok": 5,
    "total": 7,
-   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공"
+   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공",
+   "pose": "a82571b2ac"
   },
   "P07": {
    "ok": 6,
    "total": 7,
-   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공"
+   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공",
+   "pose": "0f567a126f"
   },
   "P08": {
    "ok": 6,
    "total": 7,
-   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공"
+   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공",
+   "pose": "949ea7c972"
   },
   "P09": {
    "ok": 6,
    "total": 7,
-   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공"
+   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공",
+   "pose": "be244b27de"
   },
   "P10": {
    "ok": 5,
    "total": 7,
-   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공"
+   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공",
+   "pose": "748ff587d9"
   },
   "P11": {
    "ok": 7,
-   "total": 7
+   "total": 7,
+   "pose": "40ae9bfdd2"
   },
   "P12": {
    "ok": 1,
    "total": 4,
-   "check": "머리색이 바뀜"
+   "check": "머리색이 바뀜",
+   "pose": "97bf3ee969"
   },
   "P13": {
    "ok": 1,
    "total": 4,
-   "check": "남자 얼굴이 빔"
+   "check": "남자 얼굴이 빔",
+   "pose": "dc2332f37a"
   },
   "P14": {
    "ok": 1,
    "total": 2,
-   "check": "세 사람의 얼굴과 옷이 섞이지 않았는지"
+   "check": "세 사람의 얼굴과 옷이 섞이지 않았는지",
+   "pose": "dada86c50f"
   },
   "P15": {
    "ok": 1,
    "total": 2,
-   "check": "세 사람의 얼굴과 옷이 섞이지 않았는지"
+   "check": "세 사람의 얼굴과 옷이 섞이지 않았는지",
+   "pose": "4a7fe71e28"
   },
   "P16": {
    "ok": 1,
    "total": 2,
-   "check": "세 사람의 얼굴과 옷이 섞이지 않았는지"
+   "check": "세 사람의 얼굴과 옷이 섞이지 않았는지",
+   "pose": "0c1590d90f"
   },
   "P17": {
    "ok": 1,
    "total": 4,
-   "check": "춤이 아니라 나란히 섬, 옷이 섞임"
+   "check": "춤이 아니라 나란히 섬, 옷이 섞임",
+   "pose": "b85f8ade29"
   },
   "P18": {
    "ok": 2,
    "total": 4,
-   "check": "손을 맞잡았는지"
+   "check": "손을 맞잡았는지",
+   "pose": "981909a623"
   },
   "P19": {
    "ok": 3,
    "total": 4,
-   "check": "없던 겉옷과 책 권수"
+   "check": "없던 겉옷과 책 권수",
+   "pose": "30b6145440"
   },
   "P21": {
    "ok": 1,
    "total": 3,
-   "check": "바지 통과 올림머리"
+   "check": "바지 통과 올림머리",
+   "pose": "4ae4e15a45"
   },
   "P22": {
    "ok": 0,
    "total": 1,
-   "check": "얼굴과 옷이 섞임. P14를 쓴다"
+   "check": "얼굴과 옷이 섞임. P14를 쓴다",
+   "pose": "c7367c6ab1"
   },
   "P23": {
    "ok": 6,
    "total": 7,
-   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공"
+   "check": "옷 색과 소매·치마 길이. 자세는 7/7 성공",
+   "pose": "c7a27132ed"
   },
   "P24": {
    "ok": 2,
    "total": 4,
-   "check": "상의와 바지가 바뀌지 않았는지"
+   "check": "상의와 바지가 바뀌지 않았는지",
+   "pose": "babea189bc"
   },
   "P25": {
    "ok": 5,
    "total": 7,
-   "check": "목둘레에 없던 터틀넥이 생기지 않았는지, 소매. 자세는 7/7 성공"
+   "check": "목둘레에 없던 터틀넥이 생기지 않았는지, 소매. 자세는 7/7 성공",
+   "pose": "7a1295a035"
   },
   "P26": {
    "ok": 7,
-   "total": 7
+   "total": 7,
+   "pose": "ff6b4dafe2"
   },
   "P27": {
    "ok": 1,
    "total": 4,
-   "check": "무릎 꿇은 남자가 너무 큼"
+   "check": "무릎 꿇은 남자가 너무 큼",
+   "pose": "c65042dfd0"
   },
   "P28": {
    "ok": 7,
-   "total": 7
+   "total": 7,
+   "pose": "def11f54d6"
   },
   "P29": {
    "ok": 4,
    "total": 6,
-   "check": "덧입은 겉옷. 자세와 얼굴은 6/6 성공"
+   "check": "덧입은 겉옷. 자세와 얼굴은 6/6 성공",
+   "pose": "b00b4807be"
   }
  }
 }

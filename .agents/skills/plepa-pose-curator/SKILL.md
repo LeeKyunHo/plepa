@@ -13,11 +13,11 @@ description: >-
 
 ## 0. 애니마 포즈 (이 폴더의 기본)
 - 허용 파일: `data/anima_poses/`, `docs/ANIMA_BRANCH.md`, `docs/애니마/세계관_포즈_가이드.md`, `docs/애니마/애니마_다인포즈_제작가이드.md`
-- 만드는 법: 1인은 [`세계관_포즈_가이드.md`](../../../docs/애니마/세계관_포즈_가이드.md), 2~3인은 [`어려운_포즈_제작법.md`](../../../docs/애니마/어려운_포즈_제작법.md).
-- 새 포즈는 캐릭터 3명, 시드 2개로 6장을 보고 `grades.json`에 기록한 뒤 `scripts/build_pose_grades.py`로 표를 만듭니다.
+- 만드는 법과 피할 말은 [`포즈_제작법.md`](../../../docs/애니마/포즈_제작법.md)를 먼저 봅니다.
+- 새 포즈는 캐릭터 3명, 시드 2개로 6장을 보고 `scripts/build_pose_grades.py --add 코드 성공/장수`로 적습니다. 포즈를 고쳐도 다시 적습니다.
 - 자세가 어색하거나 대화에 쓸 일이 적으면 등록하지 않습니다.
 - **아래 1~3절은 SDXL 포즈용입니다.** 애니마 상대역은 `faceless male`과 앞머리 문구로 눈을 가리므로 2절의 금지어를 적용하지 않습니다.
-- 검증: `..\plepa\.venv\Scripts\python.exe -m pytest tests/test_anima_solo.py tests/test_anima_pairs.py tests/test_anima_worlds.py tests/test_anima_grades.py -q`
+- 검증: `..\plepa\.venv\Scripts\python.exe -m pytest tests/test_anima_solo.py tests/test_anima_pairs.py tests/test_anima_worlds.py tests/test_anima_grades.py tests/test_anima_prompt_rules.py -q`
 
 ## 1. SDXL 허용 파일 (Whitelist)
 - [`data/sdxl_pose_database.json`](../../../data/sdxl_pose_database.json) (단, 전체 열람 금지 — 타겟 라인 범위 250줄 이하 또는 Python 키 추출만 허용)

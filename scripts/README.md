@@ -1,6 +1,6 @@
 # 📂 PLEPA `scripts/` 디렉토리 안내 (Wave 5-B 계층 정리 + 브리지/LoRA/검증기 확장)
 
-## 1. 루트 활성 운영 CLI (Production CLIs — 전 모듈 `<=350L` / `<=120L`, 총 29개)
+## 1. 루트 활성 운영 CLI (Production CLIs — 전 모듈 `<=350L` / `<=120L`, 총 30개)
 | 스크립트 | 역할 |
 | :--- | :--- |
 | `export_context.py` + `context_exporter/` | Gemini 노트북·인계용 `context_snapshot/` 5종 번들 추출기 |
@@ -25,7 +25,8 @@
 | `render_story.py` | 이야기 파일(JSON) 순서대로 여러 캐릭터의 애니마 그림을 뽑고 읽기 페이지·인물별 검수 시트를 만드는 CLI |
 | `convert_anima_29b.py` | 애니마 2B용 LoRA·깊이 가이드의 블록 번호를 2.9B용으로 옮긴 사본을 만드는 CLI |
 | `compare_anima.py` | 같은 시드로 한 가지만 바꾼 애니마 그림을 나란히 뽑고 기록 틀을 만드는 비교 시험 CLI |
-| `build_pose_grades.py` | 포즈 시험 기록(`data/anima_poses/grades.json`)으로 `docs/애니마/포즈_등급표.md`를 다시 만드는 CLI |
+| `build_pose_grades.py` | 포즈 시험 결과를 `data/anima_poses/grades.json`에 더하고(`--add U12 5/6`) `docs/애니마/포즈_등급표.md`를 다시 만드는 CLI |
+| `check_prompt.py` | 뽑기 전에 캐릭터·포즈 문구에서 피할 말을 찾고 최종 문구를 보여 주는 CLI |
 | `pose_guide.py` | 관절 설계(`data/anima_poses/sketches`)나 잘 나온 그림 한 장으로 다인 포즈의 깊이 그림과 사람별 영역을 만드는 CLI |
 | `review_sheet.py` | 생성한 그림을 4장씩 묶어 전체·얼굴·손을 한 장에 담는 판정용 시트 CLI |
 | `face_mole_tool.py` | 얼굴 점 위치 재기(`measure`)와 이미 뽑은 그림에 미리 찍어 보기(`preview`) CLI |

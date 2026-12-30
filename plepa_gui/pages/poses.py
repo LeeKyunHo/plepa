@@ -1,6 +1,6 @@
 """
 plepa_gui.pages.poses
-포즈 DB 조회, 섹션별 탭, 라벨/설명/플래그 동시 편집, 에셋 리네임 트랜잭션 및 인스펙터 연동 페이지.
+포즈 화면. 애니마 포즈를 먼저 보여 주고, SDXL 포즈 DB(라벨·설명·플래그 편집, 파일 이름 변경)는 두 번째 탭에 둡니다.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.pose_service import SECTION_METADATA, default_pose_service, pose_display_sort_key
 from plepa_gui.components.header import get_active_roster, render_header
 from plepa_gui.components.prompt_inspector import open_prompt_inspector_dialog
+from plepa_gui.pages.anima_pose_view import render_anima_poses
 from plepa_gui.pages.pose_pack_view import render_pack_poses_page
 from plepa_engine.services.pose_packs import roster_has_pack
 
@@ -175,6 +176,22 @@ def render_poses_page() -> None:
     if roster_has_pack(active_roster):
         render_pack_poses_page(active_roster)
         return
+    with ui.tabs().classes("w-full max-w-7xl mx-auto px-6 pt-3 text-indigo-700") as engine_tabs:
+        ui.tab("anima", label="애니마 포즈")
+        ui.tab("sdxl", label="SDXL 포즈 (번호 코드)")
+    body = ui.column().classes("w-full gap-0 pt-3")
+
+    def show(engine: str) -> None:
+        body.clear()
+        with body:
+            render_anima_poses(active_roster) if engine == "anima" else _render_sdxl_poses(active_roster)
+
+    engine_tabs.on_value_change(lambda e: show(e.value))
+    engine_tabs.set_value("anima")
+
+
+def _render_sdxl_poses(active_roster: str) -> None:
+    """SDXL 포즈 DB를 보고 고치는 화면. 번호 포즈는 애니마에서도 뽑을 수 있지만 등급은 없습니다."""
     active_sections = default_pose_service.get_active_sections(engine="sdxl", roster=active_roster)
     default_sec = active_sections[0]["id"] if active_sections else "emotions"
     state: Dict[str, Any] = {"current_section": default_sec, "selected_code": "000", "details": None}
@@ -182,7 +199,7 @@ def render_poses_page() -> None:
 
     with ui.row().classes("w-full max-w-7xl mx-auto p-6 gap-6 items-start"):
         with ui.card().classes("w-[420px] bg-white border border-slate-200 p-4 rounded-xl shadow-lg"):
-            ui.label("🧘 포즈 데이터베이스").classes("text-lg font-bold text-slate-900 mb-2")
+            ui.label("🧘 SDXL 포즈 DB").classes("text-lg font-bold text-slate-900 mb-2")
             with ui.tabs(value=state["current_section"]).classes("w-full text-indigo-700 text-xs flex-wrap") as section_tabs:
                 for sec in active_sections:
                     ui.tab(sec["id"], label=f"{sec['short_label']} ({sec['count']})")

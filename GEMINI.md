@@ -25,7 +25,8 @@
 ## 3. 엔진과 자료
 - **기본 엔진은 애니마입니다.** SDXL로 되돌리지 않습니다. `--engine sdxl` 경로는 `main`과 합치기 쉽게 그대로 둡니다.
 - **애니마 포즈의 기준은 `data/anima_poses/`입니다.** `data/sdxl_pose_database.json`은 SDXL 포즈의 기준입니다. 어느 쪽인지 먼저 확인합니다.
-- 포즈 등급은 `data/anima_poses/grades.json`에 적고 `scripts/build_pose_grades.py`로 표를 다시 만듭니다. 표를 직접 고치지 않습니다.
+- 포즈를 고치거나 더할 때는 [`포즈_제작법.md`](docs/애니마/포즈_제작법.md), 캐릭터 문구는 [`캐릭터_조립법.md`](docs/애니마/캐릭터_조립법.md)를 따릅니다.
+- 포즈를 시험한 결과는 `scripts/build_pose_grades.py --add 코드 성공/장수`로 적습니다. `grades.json`의 수와 등급표를 직접 고치지 않습니다.
 - 애니마 로직은 `plepa_engine/anima*.py`에 둡니다. 특정 포즈 번호, 파일명, 작품 이름을 코드에 박지 않고 JSON으로 늘립니다.
 - 생성 옵션을 더하거나 바꾸면 엔진(`GENERATION_OPTION_SPECS`, `GenerationParams`), `batch_generator.py`, `plepa_gui`, `tests/test_cli_gui_sync.py`를 함께 맞춥니다.
 - 기존 주석과 설명을 이유 없이 지우지 않습니다.

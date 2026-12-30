@@ -109,12 +109,12 @@ def set_active_roster(roster: str, manual: bool = True) -> None:
 
 
 def open_diagnostics_dialog() -> None:
-    """시스템 10단계 통합 무결성 자가 진단 모달 열기."""
+    """통합 진단 창 열기."""
     with ui.dialog() as dialog, ui.card().classes("w-full max-w-4xl p-6 bg-white text-slate-900 border border-slate-200 rounded-xl shadow-xl"):
         with ui.row().classes("w-full justify-between items-center mb-4 pb-3 border-b border-slate-200"):
             with ui.row().classes("items-center gap-2"):
-                ui.label("🩺 시스템 10단계 통합 무결성 진단").classes("text-lg font-bold text-indigo-700")
-                ui.label("(Unified Diagnostics)").classes("text-xs text-slate-500")
+                ui.label("🩺 통합 진단").classes("text-lg font-bold text-indigo-700")
+                ui.label("애니마 항목을 먼저 보고, SDXL이 붙은 항목은 --engine sdxl로 뽑을 때만 관계있습니다").classes("text-xs text-slate-500")
             ui.button(icon="close", on_click=dialog.close).props("flat round dense color=grey-7")
 
         container = ui.column().classes("w-full gap-3")
@@ -124,7 +124,7 @@ def open_diagnostics_dialog() -> None:
             with container:
                 with ui.row().classes("items-center gap-3 py-6 justify-center w-full"):
                     ui.spinner("dots", size="lg", color="primary")
-                    ui.label("시스템 10개 핵심 코어 무결성 전수 검증 중... (약 5~8초 소요)").classes("text-sm text-indigo-700 font-medium")
+                    ui.label("점검하는 중입니다... (약 5~8초)").classes("text-sm text-indigo-700 font-medium")
 
             def worker():
                 return default_health_service.run_full_diagnostics(check_comfy=True)
@@ -143,10 +143,10 @@ def open_diagnostics_dialog() -> None:
                         with ui.row().classes("w-full justify-between items-center"):
                             with ui.row().classes("items-center gap-4"):
                                 if fail_cnt == 0:
-                                    ui.label("✔ 정상 가동 보장").classes("text-base font-bold text-emerald-700")
+                                    ui.label("✔ 멈추게 하는 문제 없음").classes("text-base font-bold text-emerald-700")
                                 else:
-                                    ui.label("🚨 시스템 결함 발견").classes("text-base font-bold text-rose-700")
-                                ui.label(f"검사 항목: 10개 중 {pass_cnt} 통과 | {warn_cnt} 주의 | {fail_cnt} 결함").classes("text-xs text-slate-700")
+                                    ui.label("🚨 고쳐야 할 문제 있음").classes("text-base font-bold text-rose-700")
+                                ui.label(f"검사 항목: {len(results)}개 중 {pass_cnt} 통과 | {warn_cnt} 주의 | {fail_cnt} 결함").classes("text-xs text-slate-700")
                             ui.label(f"총 소요: {total_ms/1000.0:.2f}초").classes("text-xs font-mono text-slate-500")
 
                     with ui.column().classes("w-full gap-2 mt-2"):
@@ -211,7 +211,7 @@ def render_header(current_page: str = "") -> None:
         with ui.row().classes("items-center gap-2.5"):
             ui.button("🩺 진단", on_click=open_diagnostics_dialog).props("outline dense color=indigo-7 no-caps").classes(
                 "plepa-action-btn text-xs bg-white"
-            ).tooltip("플에파 10단계 시스템 통합 무결성 자가 진단")
+            ).tooltip("포즈 자료, 모델 파일, 문구 변환 등 통합 진단")
 
             available_rosters = get_available_rosters()
             current_r = get_active_roster()

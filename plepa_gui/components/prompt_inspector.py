@@ -6,13 +6,14 @@ plepa_gui.components.prompt_inspector
 from __future__ import annotations
 
 from nicegui import ui
+from plepa_engine.anima_preview import current_checkpoint, preview
 from plepa_engine.models import CharacterConfig, PoseEntry
 from plepa_engine.prompt_builder import assemble_sdxl_prompt
 from plepa_engine.services.background_service import default_background_service
 
 
 def open_prompt_inspector_dialog(char_config: CharacterConfig, pose_entry: PoseEntry, bg_prompt: str = "") -> None:
-    """프롬프트 인스펙터 모달 다이얼로그 열기 (SDXL 단일 파이프라인 전용)."""
+    """프롬프트 인스펙터 모달 다이얼로그 열기 (SDXL 문구. 애니마 최종 문구는 접힌 칸에 함께 보여 줌)."""
     with ui.dialog() as dialog, ui.card().classes("w-full max-w-4xl p-6 bg-white text-slate-900 border border-slate-300"):
         with ui.row().classes("w-full justify-between items-center mb-4"):
             with ui.column().classes("gap-0"):
@@ -39,6 +40,14 @@ def open_prompt_inspector_dialog(char_config: CharacterConfig, pose_entry: PoseE
 
             ui.label("Negative Prompt:").classes("text-xs font-semibold text-rose-600")
             ui.textarea(value=sdxl_neg).props("readonly outlined autogrow rows=3").classes("w-full bg-white font-mono text-xs text-slate-800")
+
+        with ui.expansion("애니마로 뽑을 때의 최종 문구", icon="auto_awesome").classes("w-full mt-3 border border-slate-200 rounded"):
+            try:
+                shown = preview(char_config, pose_entry, current_checkpoint())
+                for title, text in (("긍정", shown.positive), ("부정", shown.negative)):
+                    ui.textarea(title, value=text).props("readonly outlined autogrow").classes("w-full font-mono text-xs")
+            except ValueError as ex:
+                ui.label(str(ex)).classes("text-xs text-amber-700")
 
         if warnings:
             with ui.column().classes("w-full mt-3 p-3 bg-amber-50 border border-amber-300 rounded"):

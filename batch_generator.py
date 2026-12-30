@@ -119,7 +119,7 @@ def print_roster_audit(roster: str = DEFAULT_ROSTER) -> int:
 
 
 def run_self_test() -> int:
-    """플에파 10단계 시스템 통합 무결성 진단 실행 (HealthService)."""
+    """플에파 통합 진단 실행 (HealthService)."""
     results = default_health_service.run_full_diagnostics(check_comfy=True)
     table_str = format_diagnostics_table(results)
     print(table_str)

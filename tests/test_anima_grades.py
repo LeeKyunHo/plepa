@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from plepa_engine.anima_grades import GRADE_DOC, grade_doc, grade_of, load_grades, resolve_grade_expr
+from plepa_engine.anima_grades import GRADE_DOC, add_result, grade_doc, grade_of, load_grades, pose_stamps, resolve_grade_expr
 from plepa_engine.services.pose_service import default_pose_service
 
 
@@ -46,6 +46,8 @@ def test_records_match_the_pose_library():
     sections = ("general_poses", "world_poses", "pair_poses")
     assert set(grades) == {code for code, pose in db.items() if pose.section in sections}
     assert all(0 <= g["ok"] <= g["total"] for g in grades.values())
+    stale = [c for c, g in grades.items() if g["stale"]]
+    assert not stale, f"포즈를 고친 뒤 시험하지 않았습니다. scripts/build_pose_grades.py --add로 적으세요: {stale}"
     assert not [c for c, g in grades.items() if g["grade"] != "A" and not g.get("check")]
 
 
@@ -56,3 +58,30 @@ def test_grade_works_in_pose_expression():
 
 def test_grade_doc_is_up_to_date():
     assert GRADE_DOC.read_text(encoding="utf-8") == grade_doc(_db()), "python scripts/build_pose_grades.py를 실행하세요"
+
+
+def _grades_file(tmp_path, poses):
+    path = tmp_path / "grades.json"
+    path.write_text(json.dumps({"poses": poses}), encoding="utf-8")
+    return path
+
+
+def test_edited_pose_loses_its_old_grade(tmp_path):
+    """문구를 고치면 옛 문구의 성공률이 새 문구의 등급으로 남지 않아야 합니다."""
+    path = _grades_file(tmp_path, {"U01": {"ok": 9, "total": 9, "pose": "old"}, "U02": {"ok": 3, "total": 3, "pose": pose_stamps()["U02"]}})
+    grades = load_grades(path)
+    assert (grades["U01"]["grade"], grades["U01"]["stale"]) == ("?", True)
+    assert (grades["U02"]["grade"], grades["U02"]["stale"]) == ("A", False)
+    assert resolve_grade_expr("grade:A", _db(), path) == ["U02"]
+    assert "다시 시험" in grade_doc(_db(), path)
+
+
+def test_results_add_up_only_for_the_same_pose(tmp_path):
+    path = _grades_file(tmp_path, {"U02": {"ok": 3, "total": 3, "pose": pose_stamps()["U02"]}, "U01": {"ok": 9, "total": 9, "pose": "old"}})
+    assert {k: v for k, v in add_result("U02", 2, 3, "손", path).items() if k != "pose"} == {"ok": 5, "total": 6, "check": "손"}
+    assert add_result("U01", 3, 3, path=path)["total"] == 3
+    assert add_result("P01", 7, 7, path=path)["ok"] == 7
+    assert list(load_grades(path)) == ["U01", "U02", "P01"]
+    for code, ok, total in (("U03", 1, 3), ("U03", 4, 3), ("Z99", 1, 1)):
+        with pytest.raises(ValueError):
+            add_result(code, ok, total, path=path)

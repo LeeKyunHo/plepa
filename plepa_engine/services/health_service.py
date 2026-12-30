@@ -1,14 +1,17 @@
 """
 plepa_engine.services.health_service
-플에파 시스템 전체 10단계 통합 무결성 진단 서비스 (HealthService) 호환 파사드.
+플에파 통합 진단 서비스 (HealthService). 애니마 항목을 먼저, 이어받은 SDXL 항목과 공통 항목을 뒤에 봅니다.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import List
 
 from plepa_engine.comfy_client import ComfyClient
+from plepa_engine.comfy_transport import fetch_node_options
 from plepa_engine.qa_validator import validate_generated_image
+from plepa_engine.services.health_checks_anima import run_anima_checks
 from plepa_engine.services.health_checks_core import (
     DiagnosticResult,
     run_stage_1_pose_db,
@@ -28,8 +31,12 @@ from plepa_engine.services.health_checks_ops import (
 from plepa_engine.workflow_templates import build_sdxl_workflow
 
 
+# 애니마 생성에는 쓰지 않는, SDXL 기준의 항목
+_SDXL_STAGES = frozenset({1, 3, 4, 5, 6})
+
+
 class HealthService:
-    """플에파 10단계 시스템 통합 무결성 진단기."""
+    """플에파 통합 진단기."""
 
     def __init__(self, comfy_host: str = "127.0.0.1:8188"):
         self.comfy_host = comfy_host
@@ -75,7 +82,7 @@ class HealthService:
         return run_stage_10_comfy_connection(self.comfy_host, ComfyClient)
 
     def run_full_diagnostics(self, check_comfy: bool = True) -> List[DiagnosticResult]:
-        """10단계 전체 진단을 일괄 순차 실행합니다."""
+        """애니마 진단과 이어받은 진단을 차례로 돌리고 번호를 이어 붙입니다."""
         stages = [
             self.check_stage_1_pose_db,
             self.check_stage_2_characters_rosters,
@@ -87,10 +94,12 @@ class HealthService:
             self.check_stage_8_audit_genit,
             self.check_stage_9_gui_trinity_sync,
         ]
-        results = [stage_func() for stage_func in stages]
+        anima = run_anima_checks(ComfyClient(host=self.comfy_host) if check_comfy else None, fetch_node_options)
+        inherited = [stage_func() for stage_func in stages]
         if check_comfy:
-            results.append(self.check_stage_10_comfy_connection())
-        return results
+            inherited.append(self.check_stage_10_comfy_connection())
+        labeled = [replace(r, category=f"SDXL {r.category}") if r.stage_index in _SDXL_STAGES else r for r in inherited]
+        return [replace(r, stage_index=n) for n, r in enumerate(anima + labeled, start=1)]
 
 
 def format_diagnostics_table(results: List[DiagnosticResult]) -> str:
