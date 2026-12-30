@@ -913,34 +913,6 @@
    ],
    "status": "check",
    "note": "관절 스케치로 만든 포즈. 자세 6/6. 셔츠 단추 사이가 벌어지거나 겉옷이 덧입혀진 장이 있었다."
-  },
-  "P30": {
-   "id": "lift_up",
-   "label": "마주 보고 들어 올리기",
-   "size": [
-    832,
-    1216
-   ],
-   "prompt": "The man lifts the woman high into the air with both hands on her waist, face to face, she looks down at him with her hands on his shoulders, feet off the ground, from side",
-   "region_prompt": "",
-   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
-   "depth": "anima_P30_depth.png",
-   "slots": [
-    {
-     "role": "들어 올리는 사람",
-     "body": "male",
-     "action": "standing upright, lifting the woman up with both hands on her waist, looking up, smile",
-     "mask": "anima_P30_mask_A.png"
-    },
-    {
-     "role": "들린 사람",
-     "body": "female",
-     "action": "lifted into the air, feet off the ground, hands on his shoulders, looking down, smile",
-     "mask": "anima_P30_mask_B.png"
-    }
-   ],
-   "status": "check",
-   "note": "관절 스케치로 만든 포즈. 자세 6/6. 옆모습이라 원피스 등이 파이거나 머리 길이가 바뀐 장이 있었다."
   }
  }
 }

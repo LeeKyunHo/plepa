@@ -171,8 +171,8 @@ def test_kneel_guide_follows_skirt_length(outfit, short):
         assert img.size == tuple(meta["size"])
 
 
-def test_feeding_pose_stays_out():
-    assert "P20" not in LIBRARY and all(ap.pair_meta(p)["id"] != "feed" for p in LIBRARY.values())
+def test_dropped_poses_stay_out():
+    assert "P20" not in LIBRARY and not {"feed", "lift_up"} & {ap.pair_meta(p)["id"] for p in LIBRARY.values()}
 
 
 def test_otokonoko_shirt_stays_closed_unless_outfit_is_open():
