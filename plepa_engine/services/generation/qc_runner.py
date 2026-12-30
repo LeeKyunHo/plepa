@@ -12,6 +12,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from plepa_engine.comfy_client import ComfyClientError, _atomic_replace_with_retry
 from plepa_engine.face_mole import apply_face_mole
 from plepa_engine.models import CharacterConfig, GenerationResult, PoseEntry
+from plepa_engine.qa_pair_outfit import pair_outfit_warnings
 from plepa_engine.qa_pairs import select_validator
 from plepa_engine.qa_tags import find_tag_warnings, redo_warnings
 from plepa_engine.services.generation.manifest import QC_CHECK_FAILED_PREFIX
@@ -151,13 +152,12 @@ def _collect_tag_warnings(item: PoseWorkItem, quiet: bool) -> Optional[List[str]
     is_two_person = bool(getattr(item.pose, "is_two_person", False)) or getattr(item.pose, "mob_tier", None) in (1, 2, 3)
     sec_low = str(getattr(item.target, "section", "") or "").strip().lower()
     skip_garments = bool(getattr(item, "is_nude", False)) or sec_low in {
-        "h_scenes", "special_h", "special_female_h",
-        "scenes_otokonoko", "special_otokonoko", "special_otokonoko_h", "adult", "bdsm",
+        "h_scenes", "special_h", "special_female_h", "scenes_otokonoko", "special_otokonoko", "special_otokonoko_h", "adult", "bdsm",
     }
-    warnings = find_tag_warnings(
-        item.out_path, item.target.assembled_prompt,
-        two_person=is_two_person, skip_garments=skip_garments,
-    )
+    item_regions = getattr(item, "pair_regions", ())
+    warnings = find_tag_warnings(item.out_path, item.target.assembled_prompt, two_person=is_two_person, skip_garments=skip_garments or bool(item_regions))
+    if warnings is not None:
+        warnings = pair_outfit_warnings(item.out_path, () if skip_garments else item_regions) + warnings
     if warnings and not quiet:
         print(f" [👗 확인 필요: {' / '.join(warnings)}]", end="", flush=True)
     return warnings

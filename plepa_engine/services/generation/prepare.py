@@ -46,6 +46,7 @@ class PoseWorkItem:
     prefetched_prompt_id: Optional[str] = None
     expected_girls: int = 1
     char_hair_descs: Tuple[str, ...] = ()  # 다인 씬 캐릭터별 face_and_hair (머리색 QC용)
+    pair_regions: Tuple[Tuple[str, Path], ...] = ()  # 애니마 다인 포즈의 (사람별 문구, 영역 그림)
 
 
 def announce_pose_work_item(item: PoseWorkItem) -> None:
@@ -321,13 +322,11 @@ def build_pose_work_item(
         reused = existing_manifest_seeds[code_key]
         _apply_seed_override_to_workflow(workflow, reused)
         current_seed = reused
-
     regen_round = resolve_regen_round(code_key, existing_regen_rounds or {}, existing_qc_failed or set(), params)
     if regen_round > 0 and params.seed is None and isinstance(current_seed, int):  # 명시 --seed는 존중
         is_reused, prev_round = params.reuse_seed and code_key in existing_manifest_seeds, (existing_regen_rounds or {}).get(code_key, 0)
         current_seed = apply_regen_round(current_seed, regen_round, prev_round, reused=is_reused)
         _apply_seed_override_to_workflow(workflow, current_seed)
-
     target = GenerationTarget(
         code=code, section=pose.section, label=pose.label,
         assembled_prompt=pos_prompt, is_nude=is_nude,
@@ -344,6 +343,7 @@ def build_pose_work_item(
         workflow=workflow, target=target,
         header_line=f"  [{idx:02d}/{total_char_codes:02d}] #{code} {pose.label:<10} ({pose.section}){track_info} -> {out_path.name}",
         expected_girls=expected_girls, char_hair_descs=_multi_char_hair_descs(char, plan, expected_girls),
+        pair_regions=pair.regions if is_anima and pair else (),
     )
     if not quiet:
         announce_pose_work_item(item)
