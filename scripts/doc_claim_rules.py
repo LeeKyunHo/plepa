@@ -1,7 +1,7 @@
 """
 scripts/doc_claim_rules.py
 --strict 모드 확장 규칙: 서류 수치 주장 ↔ 실측 사실(doc_facts) 대조, scripts/README.md 양방향 색인,
-RUNBOOK 아카이브 스크립트 실행 금지, 핸드오버/개발일지 줄 수 예산 검사. 표준 라이브러리만 사용합니다.
+핸드오버/개발일지 줄 수 예산 검사. 표준 라이브러리만 사용합니다.
 """
 
 from __future__ import annotations
@@ -32,7 +32,6 @@ _OPTION_NUM_RE = re.compile(r"(\d+)\s*종")
 _SKILL_NUM_RE = re.compile(r"(\d+)\s*(?:종|개)")
 _POSE_NUM_RE = re.compile(r"(\d+)\s*(?:개\s*)?키")
 _SCRIPT_TOKEN_RE = re.compile(r"`([A-Za-z0-9_]+\.py)`")
-_ARCHIVE_CMD_RE = re.compile(r"scripts/archive/[\w./-]+\.py")
 
 
 def _read_lines(path: Path) -> Optional[List[str]]:
@@ -129,27 +128,6 @@ def check_scripts_readme_index(root_dir: Path, facts: DocFacts) -> List[DocDrift
     return issues
 
 
-def check_runbook_archive_commands(root_dir: Path) -> List[DocDriftIssue]:
-    """RUNBOOK에서 scripts/archive/ 하위 스크립트 실행 안내를 금지합니다."""
-    rel = "docs/운영/RUNBOOK.md"
-    lines = _read_lines(root_dir / rel)
-    if lines is None:
-        return []
-    issues: List[DocDriftIssue] = []
-    for line_no, line in enumerate(lines, 1):
-        if line.lstrip().startswith("#") or IGNORE_MARKER in line:
-            continue
-        for match in _ARCHIVE_CMD_RE.finditer(line):
-            issues.append(DocDriftIssue(
-                rule="ARCHIVED_CMD_IN_RUNBOOK",
-                file_path=rel,
-                line_no=line_no,
-                message=f"아카이브 스크립트 실행 안내 `{match.group(0)}` 감지",
-                fix_hint="현역 대체 스크립트로 교체하거나 해당 줄을 제거",
-            ))
-    return issues
-
-
 def check_doc_line_budgets(root_dir: Path, facts: DocFacts) -> List[DocDriftIssue]:
     """핸드오버 가이드/개발일지 줄 수 예산 초과를 검사합니다."""
     issues: List[DocDriftIssue] = []
@@ -173,6 +151,5 @@ def run_extended_doc_checks(root_dir: Path) -> List[DocDriftIssue]:
     issues: List[DocDriftIssue] = []
     issues.extend(check_numeric_claims(root_dir, facts))
     issues.extend(check_scripts_readme_index(root_dir, facts))
-    issues.extend(check_runbook_archive_commands(root_dir))
     issues.extend(check_doc_line_budgets(root_dir, facts))
     return issues

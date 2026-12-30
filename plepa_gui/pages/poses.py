@@ -1,6 +1,6 @@
 """
 plepa_gui.pages.poses
-포즈 화면. 애니마 포즈를 먼저 보여 주고, SDXL 포즈 DB(라벨·설명·플래그 편집, 파일 이름 변경)는 두 번째 탭에 둡니다.
+포즈 화면. 애니마 포즈를 먼저 보여 주고, 본진과 함께 쓰는 번호 포즈(라벨·설명·플래그 편집, 파일 이름 변경)는 두 번째 탭에 둡니다.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ def _render_pose_detail_panel(
     sample_char: CharacterConfig,
     on_save_pose: Callable[[str, dict, str], None],
 ) -> None:
-    """우측 포즈 상세 편집 패널(메타데이터·플래그·SDXL 프롬프트)을 렌더링합니다."""
+    """우측 포즈 상세 편집 패널(메타데이터·플래그·프롬프트)을 렌더링합니다."""
     detail_card.clear()
     code = state["selected_code"]
     details = default_pose_service.get_pose_details(code)
@@ -132,7 +132,7 @@ def _render_pose_detail_panel(
             ui.checkbox("수증기/젖은 질감 (wet)", value=fields["wet"], on_change=lambda e: fields.update({"wet": e.value})).props("dense")
             ui.checkbox("소프트 삭제 (disabled)", value=fields["disabled"], on_change=lambda e: fields.update({"disabled": e.value})).props("dense")
 
-        ui.label("🏷️ SDXL 프롬프트 (Danbooru 순수 쉼표 태그)").classes("text-xs font-bold text-emerald-700 mt-3 mb-1")
+        ui.label("🏷️ 프롬프트 (Danbooru 순수 쉼표 태그)").classes("text-xs font-bold text-emerald-700 mt-3 mb-1")
         ui.textarea(value=fields["sdxl_prompt"], on_change=lambda e: fields.update({"sdxl_prompt": e.value})).props("outlined autogrow rows=4").classes("w-full font-mono text-xs mb-4")
 
 
@@ -143,15 +143,15 @@ def _render_pose_items_column(
 ) -> None:
     """현재 선택된 섹션의 포즈 항목 스크롤 리스트를 렌더링합니다."""
     items_container.clear()
-    sdxl_db = default_pose_service.load_pose_db(engine="sdxl", roster=get_active_roster())
+    pose_db = default_pose_service.load_pose_db(engine="sdxl", roster=get_active_roster())
     sec_codes = sorted(
-        [c for c, e in sdxl_db.items() if e.section == state["current_section"]],
-        key=lambda c: pose_display_sort_key(c, sdxl_db.get(c)),
+        [c for c, e in pose_db.items() if e.section == state["current_section"]],
+        key=lambda c: pose_display_sort_key(c, pose_db.get(c)),
     )
 
     with items_container:
         for code in sec_codes:
-            entry = sdxl_db[code]
+            entry = pose_db[code]
             is_selected = code == state["selected_code"]
             card_classes = "w-full p-2.5 rounded-lg cursor-pointer transition-all border "
             card_classes += "bg-indigo-50 text-indigo-700 border-indigo-300" if is_selected else "bg-slate-50 text-slate-800 border-transparent hover:bg-slate-100"
@@ -176,22 +176,22 @@ def render_poses_page() -> None:
     if roster_has_pack(active_roster):
         render_pack_poses_page(active_roster)
         return
-    with ui.tabs().classes("w-full max-w-7xl mx-auto px-6 pt-3 text-indigo-700") as engine_tabs:
+    with ui.tabs().classes("w-full max-w-7xl mx-auto px-6 pt-3 text-indigo-700") as pose_tabs:
         ui.tab("anima", label="애니마 포즈")
-        ui.tab("sdxl", label="SDXL 포즈 (번호 코드)")
+        ui.tab("numbered", label="번호 포즈 (성공률 미측정)")
     body = ui.column().classes("w-full gap-0 pt-3")
 
-    def show(engine: str) -> None:
+    def show(tab: str) -> None:
         body.clear()
         with body:
-            render_anima_poses(active_roster) if engine == "anima" else _render_sdxl_poses(active_roster)
+            render_anima_poses(active_roster) if tab == "anima" else _render_numbered_poses(active_roster)
 
-    engine_tabs.on_value_change(lambda e: show(e.value))
-    engine_tabs.set_value("anima")
+    pose_tabs.on_value_change(lambda e: show(e.value))
+    pose_tabs.set_value("anima")
 
 
-def _render_sdxl_poses(active_roster: str) -> None:
-    """SDXL 포즈 DB를 보고 고치는 화면. 번호 포즈는 애니마에서도 뽑을 수 있지만 등급은 없습니다."""
+def _render_numbered_poses(active_roster: str) -> None:
+    """번호 포즈를 보고 고치는 화면. 애니마로 뽑을 수 있지만 성공률은 재지 않았습니다."""
     active_sections = default_pose_service.get_active_sections(engine="sdxl", roster=active_roster)
     default_sec = active_sections[0]["id"] if active_sections else "emotions"
     state: Dict[str, Any] = {"current_section": default_sec, "selected_code": "000", "details": None}
@@ -199,7 +199,7 @@ def _render_sdxl_poses(active_roster: str) -> None:
 
     with ui.row().classes("w-full max-w-7xl mx-auto p-6 gap-6 items-start"):
         with ui.card().classes("w-[420px] bg-white border border-slate-200 p-4 rounded-xl shadow-lg"):
-            ui.label("🧘 SDXL 포즈 DB").classes("text-lg font-bold text-slate-900 mb-2")
+            ui.label("🧘 번호 포즈").classes("text-lg font-bold text-slate-900 mb-2")
             with ui.tabs(value=state["current_section"]).classes("w-full text-indigo-700 text-xs flex-wrap") as section_tabs:
                 for sec in active_sections:
                     ui.tab(sec["id"], label=f"{sec['short_label']} ({sec['count']})")
@@ -251,7 +251,7 @@ def _render_sdxl_poses(active_roster: str) -> None:
                 code=code, label=new_label, description=fields["description"],
                 flags=new_flags, sdxl_prompt=fields["sdxl_prompt"], roster=get_active_roster(),
             )
-            ui.notify(f"#{code} '{new_label}' 포즈가 SDXL DB에 안전하게 저장되었습니다.", type="positive")
+            ui.notify(f"#{code} '{new_label}' 포즈가 안전하게 저장되었습니다.", type="positive")
             refresh_items_list()
             load_and_render_detail()
         except Exception as ex:

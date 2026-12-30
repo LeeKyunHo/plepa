@@ -162,7 +162,7 @@ def build_single_grid_html(
         if (now_ts - mtime_val) < 3600:
             badge_html = '<span style="background:#4f46e5;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;">NEW</span>'
         elif a.get("censored_path"):
-            badge_html = '<span style="background:#0284c7;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px;">검열본</span>'
+            badge_html = '<span style="background:#0284c7;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px;">손질함</span>'
         v_html = f'<div style="font-size:11px;font-weight:600;color:#4f46e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[{_esc(vkey)}] {_esc(vdesc)}</div>' if vkey else ""
         flat_idx = start_idx + local_i
         cards.append(

@@ -55,10 +55,6 @@ def pack_orientation(pose: Any) -> Optional[str]:
     return _field(pose, "orientation")
 
 
-def pack_censor(pose: Any) -> Optional[str]:
-    return _field(pose, "censor")
-
-
 def pack_stability(pose: Any) -> Optional[str]:
     return _field(pose, "stability")
 
@@ -143,15 +139,3 @@ def pack_size(pose: Any, default_w: int, default_h: int) -> Optional[Tuple[int, 
         return int(w), int(h)
     short_side, long_side = min(default_w, default_h), max(default_w, default_h)
     return (short_side, long_side) if orient == "portrait" else (long_side, short_side)
-
-
-def pack_censor_required(pose: Any, is_nude: bool = False) -> Optional[bool]:
-    """팩 포즈의 검열 의무. none=면제, required=대상, auto=누드 칸(또는 호출자가 누드라고 알린 경우)일 때만 대상."""
-    censor = pack_censor(pose)
-    if censor is None:
-        return None
-    if censor == "none":
-        return False
-    if censor == "required":
-        return True
-    return bool(is_nude or pack_is_nude(pose))

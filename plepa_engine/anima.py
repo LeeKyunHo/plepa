@@ -2,8 +2,8 @@
 plepa_engine.anima
 애니마(Anima) 엔진 전용 설정 해석, 프롬프트 변환, 워크플로우 생성.
 
-포즈 DB와 캐릭터 JSON은 SDXL 판과 같은 것을 쓰고, 마지막 단계에서만 애니마 형식으로 바꿉니다.
-SDXL 전용 기능(CLIP skip, FreeU, IP-Adapter, SDXL ControlNet, SDXL LoRA)은 넣지 않습니다.
+조립기(prompt_builder)가 만든 태그 문구를 마지막 단계에서 애니마 형식으로 바꿉니다.
+캐릭터와 포즈 파일의 형식은 본진(SDXL)과 같아서 두 폴더가 서로 주고받을 수 있습니다.
 다인 포즈의 자리 배정과 프롬프트는 anima_pairs가 맡습니다. 얼굴·손 보정은 아직 검증 전이라 쓰지 않습니다.
 """
 
@@ -32,6 +32,12 @@ from plepa_engine.graph_builder import WorkflowGraph
 
 ENGINE = "anima"
 
+# 다인 포즈에 필요한 노드 (노드 이름: 들어 있는 곳)
+REQUIRED_CUSTOM_NODES: Dict[str, str] = {
+    "ModelPatchLoader": "ComfyUI 최신판",
+    "AnimaLLLiteApply": "ComfyUI 최신판",
+}
+
 # 모델별 품질 문구(anima_profiles) 뒤에 언제나 붙는 네거티브
 _COMMON_NEGATIVE = "bad anatomy, extra arms, extra hands, extra person, child"
 _CLOTHED_NEGATIVE = "nsfw, nude"
@@ -47,10 +53,6 @@ _NO_SKIN = "skin:none"  # 기본 피부 광택을 쓰지 않음
 _OWN_SKIN_RE = re.compile(r"skin:none|\b(?:shiny|glistening|wet|matte|dewy|oiled|oily) skin\b", re.IGNORECASE)
 _WET_SCENE_RE = re.compile(r"\b(?:rain\w*|umbrella|water|swim\w*|bath|shower|pool|beach|onsen)\b", re.IGNORECASE)
 _SHINY_CLOTH_RE = re.compile(r"\b(?:leather|latex|satin|silk\w*|glossy|shiny|metallic|swimsuit)\b", re.IGNORECASE)
-
-
-def is_anima(engine: Any) -> bool:
-    return str(engine or "").strip().lower() == ENGINE
 
 
 def is_anima_checkpoint(name: Any) -> bool:
@@ -69,7 +71,7 @@ def resolve_checkpoint(params: Any, conf: Dict[str, Any]) -> str:
     if not is_anima_checkpoint(name):
         raise ValueError(
             f"애니마 엔진에서 쓸 수 없는 체크포인트입니다: {name}\n"
-            "이름에 'anima'가 들어간 모델을 고르거나 --engine sdxl로 실행해 주십시오."
+            "이름에 'anima'가 들어간 모델을 골라 주십시오. SDXL 모델은 본진 폴더에서 씁니다."
         )
     return name
 
@@ -172,16 +174,6 @@ def filter_loras(loras: Sequence[Tuple[str, float]]) -> Tuple[List[Tuple[str, fl
     """애니마용 LoRA만 남깁니다. 돌려주는 값은 (쓸 목록, 뺀 파일 이름)입니다."""
     usable = [(n, w) for n, w in loras if is_anima_checkpoint(n)]
     return usable, [n for n, _ in loras if not is_anima_checkpoint(n)]
-
-
-def unsupported_notices(params: Any) -> List[str]:
-    """켜져 있지만 애니마에서 적용하지 않는 옵션의 안내 문구."""
-    notices = []
-    if params.face_detailer or params.hand_detailer:
-        notices.append("얼굴·손 보정은 애니마에서 검증 전이라 적용하지 않습니다.")
-    if not params.no_ref:
-        notices.append("IP-Adapter 레퍼런스는 SDXL 전용이라 적용하지 않습니다.")
-    return notices
 
 
 def _apply_pair_guides(graph: WorkflowGraph, model: Any, clip: Any, positive: Any, guides: Any) -> Tuple[Any, Any]:

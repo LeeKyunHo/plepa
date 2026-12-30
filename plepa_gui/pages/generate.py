@@ -32,7 +32,7 @@ from plepa_gui.components.option_controls import (
     render_option_controls,
 )
 from plepa_engine.services.pose_packs import roster_has_pack
-from plepa_gui.pages.pack_pose_choices import PACK_SET_HINT, block_core_set_on_pack, generate_set_options, pack_set_options
+from plepa_gui.pages.pack_pose_choices import PACK_SET_HINT, generate_set_options, pack_set_options
 from plepa_gui.pages.pair_pose_picker import render_anima_pose_pickers
 from plepa_gui.pages.generate_sections import (
     build_initial_generate_state,
@@ -40,7 +40,6 @@ from plepa_gui.pages.generate_sections import (
     format_config_badge_text,
     get_bg_options,
     get_select_options,
-    render_pose_quick_pack_bar,
     resolve_state_pose_codes,
     sync_generate_status_widgets,
     switch_roster_state,
@@ -79,7 +78,7 @@ def _create_selection_callbacks(
             return  # 팩 작품은 포즈마다 팩 배경(background_id)이 자동 적용된다
         try:
             codes = resolve_state_pose_codes(state)
-            bg_options_list = get_bg_options(state["roster"], state["engine"])
+            bg_options_list = get_bg_options(state["roster"])
             if len(codes) == 1:
                 single_bg = default_pose_bg_service.get_background_for_pose(state["roster"], codes[0])
                 if single_bg in bg_options_list:
@@ -110,7 +109,7 @@ def _create_selection_callbacks(
             else:
                 state["pose_selection_mode"] = "custom"
                 ui.input(
-                    "포즈 표현식 (예: all, 000..019, 020,027,080, sample10)",
+                    "포즈 표현식 (예: all, 000..019, 020,027, grade:A)",
                     value=state["custom_pose_expr"],
                     on_change=lambda e: state.update({"custom_pose_expr": e.value}),
                 ).props("outlined dense").classes("w-full text-sm")
@@ -122,21 +121,11 @@ def _create_selection_callbacks(
         ui.notify(msg, type="info")
         refresh_char_checkboxes(keep_selection=True)
 
-    def select_genit_set(set_id: str, label_name: str) -> None:
-        if block_core_set_on_pack(state["roster"]):
-            return
-        state["pose_selection_mode"] = "set"
-        state["selected_pose_set"] = set_id
-        widgets["mode_set_btn"].value = "포즈 세트 사용"
-        on_pose_mode_changed("포즈 세트 사용")
-        auto_match_background()
-        ui.notify(f"👑 Genit {label_name} 선택 완료!", type="positive")
-
     def on_roster_changed(new_r: str) -> None:
         switch_roster_state(state, new_r, ckpt_options, on_ckpt_change=lambda: render_model_selector())
         refresh_char_checkboxes()
         on_pose_mode_changed(widgets["mode_set_btn"].value)
-        new_opts = get_bg_options(new_r, state["engine"])
+        new_opts = get_bg_options(new_r)
         widgets["bg_sel"].options = new_opts
         if state["bg_preset"] not in new_opts:
             state["bg_preset"] = "none" if "none" in new_opts else list(new_opts.keys())[0]
@@ -146,13 +135,12 @@ def _create_selection_callbacks(
     def render_model_selector() -> None:
         widgets["model_select_container"].clear()
         with widgets["model_select_container"]:
-            engine_name = "애니마" if state["engine"] == "anima" else "SDXL"
-            lbl = f"{engine_name} 체크포인트" + (f" ({len(ckpt_options)}종)" if discovered_models.get("checkpoints") else " 모델명")
+            lbl = "애니마 모델" + (f" ({len(ckpt_options)}종)" if discovered_models.get("checkpoints") else " 파일명")
             ui.select(
                 options=ckpt_options,
-                value=state["sdxl_ckpt"],
+                value=state["ckpt"],
                 label=lbl,
-                on_change=lambda e: state.update({"sdxl_ckpt": e.value}),
+                on_change=lambda e: state.update({"ckpt": e.value}),
             ).props("dense outlined options-dense use-input new-value-mode=add-unique").classes("w-full text-xs").tooltip(
                 "ComfyUI models/checkpoints 폴더 내 모델을 선택하거나 직접 입력합니다."
             )
@@ -163,7 +151,6 @@ def _create_selection_callbacks(
         "auto_match_background": auto_match_background,
         "on_pose_mode_changed": on_pose_mode_changed,
         "select_all_chars": select_all_chars,
-        "select_genit_set": select_genit_set,
         "on_roster_changed": on_roster_changed,
         "render_model_selector": render_model_selector,
     }
@@ -213,8 +200,7 @@ def _create_generate_callbacks(
             character_expr=char_expr,
             pose_expr=pose_expr,
             roster=state["roster"],
-            engine=state["engine"],
-            ckpt=state["sdxl_ckpt"],
+            ckpt=state["ckpt"],
             bg_preset=state["bg_preset"],
             **normalize_option_values(GENERATION_OPTION_SPECS, state),
         )
@@ -245,12 +231,10 @@ def render_generate_page() -> None:
     conf = default_config_service.get_config()
     discovered_models = ComfyClient(host=conf.get("comfy_host", COMFY_HOST)).get_available_models()
     state = build_initial_generate_state(get_active_roster(), conf)
-    ckpt_options = [
-        c for c in discovered_models.get("checkpoints", []) if is_anima_checkpoint(c) == (state["engine"] == "anima")
-    ]
-    ckpt_options = get_select_options(ckpt_options, state["sdxl_ckpt"])
+    ckpt_options = [c for c in discovered_models.get("checkpoints", []) if is_anima_checkpoint(c)]
+    ckpt_options = get_select_options(ckpt_options, state["ckpt"])
     available_rosters = get_available_rosters(ensure_roster=state["roster"])
-    bg_options = get_bg_options(state["roster"], state["engine"])
+    bg_options = get_bg_options(state["roster"])
     widgets: Dict[str, Any] = {}
     log_state = {"rendered": 0}
     cbs = _create_generate_callbacks(state, widgets, discovered_models, ckpt_options, log_state)
@@ -272,16 +256,8 @@ def render_generate_page() -> None:
 
             with ui.row().classes("w-full items-center justify-between mb-1"):
                 ui.label("2. 포즈 선택").classes("text-xs font-bold text-indigo-700")
-                with ui.row().classes("gap-1"):
-                    ui.button("🌟 10대 골든 (sample10)", icon="star", on_click=lambda: cbs["select_genit_set"]("sample10", "10대 대표 골든 샘플러")).props("unelevated dense size=xs color=indigo-6 text-color=white font-bold").tooltip("000, 020, 034, 044, 048, 060, 067, 088, 130, 131 (10대 대표 골든 샘플러)")
-                    ui.button("🏫 캠퍼스 108종", icon="school", on_click=lambda: cbs["select_genit_set"]("campus_108", "캠퍼스 108종 풀패키지")).props("unelevated dense size=xs color=amber-500/20 text-color=amber-300 border border-amber-500/40").tooltip("000~052, 060~079(활성), 080~124, 130~132 (108종 풀패키지, 오토코노코 자동 +70 대칭)")
 
-            if state["engine"] == "anima":
-                render_anima_pose_pickers(state, widgets, cbs["on_pose_mode_changed"])
-                with ui.expansion("SDXL용 포즈 세트 (애니마에서는 성공률을 재지 않음)", icon="inventory_2").classes("w-full mb-2 text-xs"):
-                    render_pose_quick_pack_bar(cbs["select_genit_set"])
-            else:
-                render_pose_quick_pack_bar(cbs["select_genit_set"])
+            render_anima_pose_pickers(state, widgets, cbs["on_pose_mode_changed"])
 
             with ui.row().classes("w-full gap-4 mb-2"):
                 widgets["mode_set_btn"] = ui.radio(["포즈 세트 사용", "코드 직접 입력"], value="포즈 세트 사용", on_change=lambda e: cbs["on_pose_mode_changed"](e.value)).props("inline dense")
@@ -296,7 +272,6 @@ def render_generate_page() -> None:
                 widgets["config_badge"] = ui.label("").classes("text-xs font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-amber-500/30")
 
             with ui.row().classes("w-full gap-4 mb-2 items-center"):
-                ui.badge("애니마 엔진" if state["engine"] == "anima" else "SDXL 공식 엔진", color="emerald-700").props("dense text-xs")
                 widgets["bg_sel"] = ui.select(options=bg_options, value=state["bg_preset"], label="배경 프리셋", on_change=lambda e: state.update({"bg_preset": e.value})).props("dense outlined options-dense").classes("flex-1")
                 ui.button("🎯", on_click=lambda: cbs["auto_match_background"]()).props("flat dense color=indigo-7").tooltip("선택된 포즈에 맞는 배경 자동 매칭 (로스터별 최적화)")
 

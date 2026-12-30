@@ -18,7 +18,7 @@ _ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(_ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(_ROOT_DIR))
 
-from plepa_engine.config import DEFAULT_ROSTER, ROOT_DIR as PLEPA_ROOT, configure_stdio
+from plepa_engine.config import ROOT_DIR as PLEPA_ROOT, configure_stdio
 
 configure_stdio()
 
@@ -89,15 +89,12 @@ def collect_snapshot_data() -> Dict[str, Any]:
 
 def export_context_snapshot(
     out_dir: Optional[Path] = None,
-    kiro_root: Optional[Path] = None,
     include_prompts: bool = False,
     full_code: bool = False,
-    run_tests: bool = False,
 ) -> Dict[str, Any]:
     """5대 고정 스냅샷 파일(+선택적 40_CORE_CODE)을 덮어쓰고 구버전 파일을 정리합니다."""
     snap_dir = out_dir or (PLEPA_ROOT / "context_snapshot")
     snap_dir.mkdir(parents=True, exist_ok=True)
-    target_kiro = kiro_root or Path("C:/Users/rbsgh/kiro")
 
     hashes_path = snap_dir / ".hashes.json"
     prev_meta: Dict[str, Any] = {}
@@ -129,7 +126,7 @@ def export_context_snapshot(
         "00_README_FOR_AI.md": build_readme(snap, delta, prev_id, generated_list),
         "10_TIER1_CONSTITUTION.md": build_tier1(snap),
         "20_TIER2_CORE_LOGIC.md": build_tier2(snap, include_prompts=include_prompts),
-        "30_TIER3_RUNTIME.md": build_tier3(snap, target_kiro, run_tests, delta),
+        "30_TIER3_RUNTIME.md": build_tier3(snap),
         "50_REFACTORING_PLAN.md": build_refactoring_plan(snap),
     }
     if full_code:
@@ -164,18 +161,14 @@ def export_context_snapshot(
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="PLEPA Gemini 노트북 스냅샷 생성기 v2")
     parser.add_argument("--out-dir", type=Path, default=None, help="출력 폴더 (기본: context_snapshot/)")
-    parser.add_argument("--kiro-dir", type=Path, default=Path("C:/Users/rbsgh/kiro"), help="Kiro 레포 경로")
     parser.add_argument("--include-prompts", action="store_true", help="H-씬 주요 프롬프트 상수 추가 포함")
     parser.add_argument("--full-code", action="store_true", help="40_CORE_CODE.md 전체 소스 번들 생성")
-    parser.add_argument("--run-tests", action="store_true", help="(호환 옵션) 런타임 테스트 메타 기록")
     args = parser.parse_args(argv)
 
     res = export_context_snapshot(
         out_dir=args.out_dir,
-        kiro_root=args.kiro_dir,
         include_prompts=args.include_prompts,
         full_code=args.full_code,
-        run_tests=args.run_tests,
     )
     print(
         f"[export_context v2] {len(res['files'])}개 파일 갱신 완료 "

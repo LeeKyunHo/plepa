@@ -22,7 +22,7 @@ from plepa_engine import config, folder_env  # noqa: E402
 Result = Tuple[str, str, List[str]]  # (정상/주의/고칠 것, 항목, 자세한 내용)
 OK, WARN, BAD = "정상", "주의", "고칠 것"
 NEEDED_MODULES = ("nicegui", "PIL", "cv2", "websocket", "imgutils")
-SKIP_DOCS = ("docs/archive/", "docs/genit/", "docs/novelchat/", "scripts/archive/", "scripts/benchmarks/")
+SKIP_DOCS = ("docs/genit/", "docs/novelchat/")
 _LINK = re.compile(r"\]\(<?([^)>\s]+)>?\)")
 _CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 _FILE_NAME = re.compile(r"\.[A-Za-z0-9]{1,5}$")
@@ -145,8 +145,6 @@ def check_left_behind(root: Path) -> Result:
     """Git에 없어서 복사 때 따라오지 않는 파일. 없어도 그림은 나오고 해당 기능만 막힙니다."""
     optional = {
         "cloudflared.exe": "외부 접속(start_remote)",
-        "models/censor_seg.pt": "SDXL 검열 처리",
-        "sam2.1_s.pt": "SDXL 검열 처리",
     }
     problems = [f"{name}: {use}에 필요" for name, use in optional.items() if not (root / name).is_file()]
     return _state(problems, WARN), "Git에 없는 파일", problems

@@ -2,7 +2,7 @@
 plepa_gui.pages.character_prompt_panel
 캐릭터 화면의 애니마 문구 칸: 문구 입력, 피할 말 점검, 외형 칸으로 문구 만들기, 최종 문구 보기.
 
-저장하는 칸 이름(`sdxl_positive`)은 SDXL 판과 캐릭터 파일을 함께 쓰기 위해 그대로 둡니다.
+저장하는 칸 이름(`sdxl_positive`)은 본진과 캐릭터 파일을 함께 쓰기 위해 그대로 둡니다.
 """
 
 from __future__ import annotations

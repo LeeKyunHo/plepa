@@ -24,7 +24,6 @@ def build_updated_character_schema(char: CharacterSchema, fields: Dict[str, Any]
     lora_name_val = str(fields.get("lora_name") or "").strip()
     pos_val = str(fields.get("sdxl_positive") or "").strip()
     neg_val = str(fields.get("sdxl_negative") or "").strip()
-    mode_val = str(fields.get("default_mode") or "").strip()
 
     base_dict.update({
         "prefix": fields["prefix"],
@@ -45,8 +44,6 @@ def build_updated_character_schema(char: CharacterSchema, fields: Dict[str, Any]
         "style_keywords": fields["style_keywords"],
         "sdxl_positive": pos_val if pos_val else None,
         "sdxl_negative": neg_val if neg_val else None,
-        "ref_weight": fields["ref_weight"],
-        "default_mode": mode_val if mode_val else None,
     })
     if "sdxl_nude_positive" in fields:
         nude_val = str(fields.get("sdxl_nude_positive") or "").strip()
@@ -63,12 +60,12 @@ def _render_reference_banner(char: CharacterSchema, roster: str) -> None:
         app.add_static_files(f"/ref_imgs_{char.prefix}", str(ref_path.parent))
         ui.image(f"/ref_imgs_{char.prefix}/{ref_path.name}").classes("w-16 h-16 object-cover rounded shadow border border-slate-300")
         with ui.column().classes("gap-0"):
-            ui.label("레퍼런스 이미지 (SDXL 전용)").classes("text-xs font-semibold text-slate-700")
-            ui.label(f"{ref_path.name} (가중치: {char.ref_weight})").classes("text-xs text-slate-500 font-mono")
+            ui.label("참고 그림 (생성에는 쓰지 않음)").classes("text-xs font-semibold text-slate-700")
+            ui.label(ref_path.name).classes("text-xs text-slate-500 font-mono")
 
 
 def _render_char_form_inputs(char: CharacterSchema, fields: Dict[str, Any]) -> None:
-    """캐릭터 식별·외형·문구·LoRA 입력 칸을 그립니다. 애니마에서 쓰지 않는 칸은 접어 둡니다."""
+    """캐릭터 식별·외형·문구·LoRA 입력 칸을 그립니다."""
     refresh_notes: List[Callable[[], None]] = []
 
     def update(key: str, value: Any) -> None:
@@ -95,26 +92,18 @@ def _render_char_form_inputs(char: CharacterSchema, fields: Dict[str, Any]) -> N
     ui.label("⚙️ 캐릭터 LoRA").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
     with ui.row().classes("w-full gap-4"):
         ui.input("LoRA 파일명 (확장자 포함)", value=fields["lora_name"], on_change=lambda e: update("lora_name", e.value)).props("outlined dense").classes("flex-1").tooltip(
-            "이름에 anima가 들어간 파일만 적용됩니다. SDXL용 LoRA는 자동으로 빠집니다."
+            "이름에 anima가 들어간 파일만 적용됩니다. 다른 모델용 LoRA는 자동으로 빠집니다."
         )
         with ui.column().classes("w-48 gap-0"):
             ui.label().bind_text_from(fields, "lora_weight", lambda v: f"LoRA 강도: {v}").classes("text-xs text-slate-600")
             ui.slider(min=0.0, max=1.5, step=0.05, value=fields["lora_weight"], on_change=lambda e: update("lora_weight", e.value)).props("dense")
 
-    with ui.expansion("SDXL로 뽑을 때만 쓰는 칸", icon="history").classes("w-full mt-4 border border-slate-200 rounded-lg text-sm"):
-        ui.label("애니마 그림에는 들어가지 않습니다. 값은 그대로 저장됩니다.").classes("text-xs text-slate-600 mb-2")
+    with ui.expansion("본진에서만 쓰는 칸", icon="history").classes("w-full mt-4 border border-slate-200 rounded-lg text-sm"):
+        ui.label("이 폴더의 그림에는 들어가지 않습니다. 본진과 캐릭터 파일을 주고받을 때를 위해 값을 그대로 보관합니다.").classes("text-xs text-slate-600 mb-2")
         with ui.column().classes("w-full gap-3"):
-            area("SDXL 부정 태그 (sdxl_negative)", "sdxl_negative")
-            area("SDXL 탈의 긍정 태그 (sdxl_nude_positive)", "sdxl_nude_positive")
+            area("부정 태그 (sdxl_negative)", "sdxl_negative")
+            area("탈의 긍정 태그 (sdxl_nude_positive)", "sdxl_nude_positive")
             area("화풍 공통 문구 (style_keywords)", "style_keywords")
-            with ui.row().classes("w-full gap-4 items-center"):
-                ui.select(
-                    options=sorted({"", "sdxl", "fast", fields["default_mode"]}), value=fields["default_mode"], label="기본 엔진 모드 (default_mode)",
-                    on_change=lambda e: update("default_mode", e.value or ""),
-                ).props("outlined dense").classes("w-64")
-                with ui.column().classes("w-64 gap-0"):
-                    ui.label().bind_text_from(fields, "ref_weight", lambda v: f"IP-Adapter 가중치: {v}").classes("text-xs text-slate-600")
-                    ui.slider(min=0.0, max=1.0, step=0.05, value=fields["ref_weight"], on_change=lambda e: update("ref_weight", e.value)).props("dense")
 
 
 def render_character_detail_form(
@@ -149,8 +138,6 @@ def render_character_detail_form(
         "sdxl_positive": char.sdxl_positive or "",
         "sdxl_nude_positive": char.sdxl_nude_positive or "",
         "sdxl_negative": char.sdxl_negative or "",
-        "ref_weight": char.ref_weight,
-        "default_mode": char.default_mode or "",
     }
 
     def save_current_form():

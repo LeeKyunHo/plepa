@@ -6,7 +6,6 @@ plepa_engine.services.config_service
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any, Dict
 
 from plepa_engine.config import (
@@ -18,16 +17,7 @@ from plepa_engine.config import (
     DEFAULT_ANIMA_SCHEDULER,
     DEFAULT_ANIMA_STEPS,
     DEFAULT_ANIMA_WIDTH,
-    DEFAULT_ENGINE,
-    DEFAULT_REF_WEIGHT,
     DEFAULT_ROSTER,
-    DEFAULT_SDXL_CFG,
-    DEFAULT_SDXL_CKPT,
-    DEFAULT_SDXL_HEIGHT,
-    DEFAULT_SDXL_SAMPLER,
-    DEFAULT_SDXL_SCHEDULER,
-    DEFAULT_SDXL_STEPS,
-    DEFAULT_SDXL_WIDTH,
     ROOT_DIR,
 )
 from plepa_engine.services.repository import Repository, default_repo
@@ -36,7 +26,6 @@ CONFIG_FILE = ROOT_DIR / ".plepa_state" / "config.json"
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "comfy_host": COMFY_HOST,
-    "default_engine": DEFAULT_ENGINE,
     "default_roster": DEFAULT_ROSTER,
     # 애니마 설정
     "anima_ckpt": DEFAULT_ANIMA_CKPT,
@@ -46,18 +35,17 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "anima_scheduler": DEFAULT_ANIMA_SCHEDULER,
     "anima_width": DEFAULT_ANIMA_WIDTH,
     "anima_height": DEFAULT_ANIMA_HEIGHT,
-    # SDXL 설정
-    "sdxl_ckpt": DEFAULT_SDXL_CKPT,
-    "sdxl_steps": DEFAULT_SDXL_STEPS,
-    "sdxl_cfg": DEFAULT_SDXL_CFG,
-    "sdxl_sampler": DEFAULT_SDXL_SAMPLER,
-    "sdxl_scheduler": DEFAULT_SDXL_SCHEDULER,
-    "sdxl_width": DEFAULT_SDXL_WIDTH,
-    "sdxl_height": DEFAULT_SDXL_HEIGHT,
-    "sdxl_ref_weight": DEFAULT_REF_WEIGHT,
-    # 업스케일러 및 보정
+    # 업스케일러
     "upscaler": "4x-UltraSharp.pth",
 }
+
+# 이 폴더가 더는 쓰지 않는 옛 SDXL 설정. 저장 파일에 남아 있으면 읽을 때 버립니다.
+_OLD_KEYS = frozenset({"default_engine", "strict_censor_qc"})
+_OLD_PREFIXES = ("sdxl_", "censor_")
+
+
+def _drop_old(conf: Dict[str, Any]) -> Dict[str, Any]:
+    return {k: v for k, v in conf.items() if k not in _OLD_KEYS and not k.startswith(_OLD_PREFIXES)}
 
 
 class ConfigService:
@@ -78,7 +66,7 @@ class ConfigService:
         try:
             saved = self.repo.read_json(CONFIG_FILE)
             merged = dict(DEFAULT_CONFIG)
-            merged.update(saved)
+            merged.update(_drop_old(saved))
             return merged
         except Exception:
             return dict(DEFAULT_CONFIG)
@@ -87,7 +75,7 @@ class ConfigService:
         """설정을 업데이트하고 원자적으로 저장합니다."""
         CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
         current = self.get_config()
-        current.update(new_config)
+        current.update(_drop_old(new_config))
         self.repo.write_json(CONFIG_FILE, current)
         self._apply_runtime(current)
         return current
@@ -101,22 +89,6 @@ class ConfigService:
             cfg.COMFY_WS_URL = f"ws://{conf['comfy_host']}/ws"
         if "default_roster" in conf:
             cfg.DEFAULT_ROSTER = conf["default_roster"]
-        if "default_engine" in conf:
-            cfg.DEFAULT_ENGINE = conf["default_engine"]
-        if "sdxl_ckpt" in conf:
-            cfg.DEFAULT_SDXL_CKPT = conf["sdxl_ckpt"]
-        if "sdxl_steps" in conf:
-            cfg.DEFAULT_SDXL_STEPS = int(conf["sdxl_steps"])
-        if "sdxl_cfg" in conf:
-            cfg.DEFAULT_SDXL_CFG = float(conf["sdxl_cfg"])
-        if "sdxl_sampler" in conf:
-            cfg.DEFAULT_SDXL_SAMPLER = conf["sdxl_sampler"]
-        if "sdxl_scheduler" in conf:
-            cfg.DEFAULT_SDXL_SCHEDULER = conf["sdxl_scheduler"]
-        if "sdxl_width" in conf:
-            cfg.DEFAULT_SDXL_WIDTH = int(conf["sdxl_width"])
-        if "sdxl_height" in conf:
-            cfg.DEFAULT_SDXL_HEIGHT = int(conf["sdxl_height"])
 
 
 default_config_service = ConfigService()

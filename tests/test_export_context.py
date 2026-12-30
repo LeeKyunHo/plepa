@@ -2,24 +2,12 @@
 scripts/export_context.py 스냅샷 생성기 무결성 및 정상 생성 단위 테스트.
 """
 
-from pathlib import Path
 try:
     import pytest
 except ImportError:
     pytest = None
 
-from scripts.export_context import (
-    sha,
-    parse_module,
-    extract_constants,
-    extract_signatures,
-    extract_dataclass_fields,
-    build_tier1,
-    build_tier2,
-    build_readme,
-    git_info,
-    PLEPA_ROOT,
-)
+from scripts.export_context import sha, parse_module, extract_constants, extract_signatures, extract_dataclass_fields, build_tier1, build_tier2, build_readme, PLEPA_ROOT
 
 
 def test_sha():
@@ -35,7 +23,7 @@ def test_extract_constants_and_signatures():
     assert tree is not None
 
     consts = dict(extract_constants(tree))
-    assert "DEFAULT_CKPT" in consts or "DEFAULT_ENGINE" in consts or "DEFAULT_PROMPT_CONFIG" in consts
+    assert "DEFAULT_ANIMA_CKPT" in consts
 
     sigs = extract_signatures(tree)
     assert isinstance(sigs, list)
@@ -57,7 +45,7 @@ def test_extract_dataclass_fields():
     tree_gen = parse_module(py_gen)
     assert tree_gen is not None
     gen_fields = extract_dataclass_fields(tree_gen, "GenerationParams")
-    assert len(gen_fields) >= 30
+    assert len(gen_fields) >= 25
     gen_field_names = [f[0] for f in gen_fields]
     assert "character_expr" in gen_field_names
     assert "pose_expr" in gen_field_names
@@ -69,7 +57,6 @@ def test_build_tier1_content():
         "snapshot_id": "TEST-SNAPSHOT-ID",
         "generated_at": "2026-10-16 00:00:00",
         "plepa": {"sha": "1111111", "branch": "main", "dirty": 0, "dirty_files": []},
-        "kiro": {"sha": "2222222", "branch": "main", "dirty": 0, "dirty_files": []},
     }
     tier1_md = build_tier1(dummy_snap)
     assert "TEST-SNAPSHOT-ID" in tier1_md
@@ -82,7 +69,6 @@ def test_build_tier2_content():
         "snapshot_id": "TEST-SNAPSHOT-ID",
         "generated_at": "2026-10-16 00:00:00",
         "plepa": {"sha": "1111111", "branch": "main", "dirty": 0, "dirty_files": []},
-        "kiro": {"sha": "2222222", "branch": "main", "dirty": 0, "dirty_files": []},
     }
     tier2_md = build_tier2(dummy_snap, include_prompts=False)
     assert "TEST-SNAPSHOT-ID" in tier2_md
@@ -97,17 +83,16 @@ def test_build_readme_content():
         "snapshot_id": "TEST-SNAPSHOT-ID",
         "generated_at": "2026-10-16 00:00:00",
         "plepa": {"sha": "1111111", "branch": "main", "dirty": 0, "dirty_files": []},
-        "kiro": {"sha": "2222222", "branch": "main", "dirty": 0, "dirty_files": []},
     }
     files = ["00_README_FOR_AI.md", "10_TIER1_CONSTITUTION.md"]
-    delta = ["- plepa_engine/censor.py (modified)"]
+    delta = ["- plepa_engine/anima.py (modified)"]
     readme_md = build_readme(dummy_snap, delta, "PREV-SNAPSHOT-ID", files)
 
     assert "TEST-SNAPSHOT-ID" in readme_md
     assert "PREV-SNAPSHOT-ID" in readme_md
     assert "외부 AI 읽기 규칙" in readme_md
     assert "폐지 목록 (Deprecation Ledger)" in readme_md
-    assert "censor.py" in readme_md
+    assert "plepa_engine/anima.py" in readme_md
 
 
 def test_export_context_v2_fixed_five_files_cleanup_and_budget(tmp_path):
@@ -149,6 +134,4 @@ def test_export_context_v2_fixed_five_files_cleanup_and_budget(tmp_path):
     plan_md = (tmp_path / "50_REFACTORING_PLAN.md").read_text(encoding="utf-8")
     assert "Live AST 래칫 텔레메트리" in plan_md
     assert "외부 Gemini 노트북" in plan_md
-    assert "Wave 5-B 완료" in plan_md
-    assert "Wave 3 - plepa_engine/censor/" not in plan_md
     assert r"..\plepa\.venv\Scripts\python.exe -m plepa_engine.precheck" in plan_md

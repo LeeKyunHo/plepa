@@ -1,20 +1,11 @@
-"""작품별 포즈 팩 3단계: 해상도·검열·체위 분류·앵커·저장 폴더·배경 ID 훅 회귀 테스트 (임시 폴더의 가짜 팩 사용)."""
-
-import json
-from pathlib import Path
+"""작품별 포즈 팩 3단계: 해상도·저장 폴더·배경 ID 훅 회귀 테스트 (임시 폴더의 가짜 팩 사용)."""
 
 import pytest
 
-import plepa_engine.censor as censor_pkg
-import plepa_engine.config as config
-from plepa_engine.censor import get_pose_anchor_box, get_pose_category, is_pose_censor_required
-from plepa_engine.censor.pack_policy import infer_pack_roster
 from plepa_engine.pipeline.pack_rules import pack_background_text, pack_size, pack_subfolder
 from plepa_engine.services.generation.plan import get_optimal_resolution_for_pose
 from plepa_engine.services.generation.prepare import _resolve_3track_paths
 from plepa_engine.services.pose_packs import build_pack_entries, validate_pack, PosePackError
-
-ROSTER = "packwork"
 
 
 def _item(**over):
@@ -52,15 +43,6 @@ def db():
     return build_pack_entries(PACK, "trap", 1, background_overrides={"street": "rainy city street at night", "moon": "x"})
 
 
-@pytest.fixture
-def pack_roster(tmp_path, monkeypatch, db):
-    (tmp_path / ROSTER).mkdir()
-    (tmp_path / ROSTER / "pose_pack.json").write_text(json.dumps({"pack": "trap", "version": 1}), encoding="utf-8")
-    monkeypatch.setattr(config, "PROJECTS_DIR", tmp_path)
-    monkeypatch.setattr(censor_pkg, "_get_cached_pose_db", lambda roster=None: db if roster == ROSTER else {}, raising=False)
-    return tmp_path
-
-
 # ── H10 해상도 ──
 def test_orientation_uses_pack_generation_sizes(db):
     assert get_optimal_resolution_for_pose(db["080"], 832, 1216) == (896, 1152)
@@ -85,67 +67,15 @@ def test_invalid_generation_block_rejected(gen):
         validate_pack(dict(PACK, generation=gen), "trap", 1)
 
 
-# ── H11 검열 의무·체위 분류·앵커 ──
-@pytest.mark.parametrize("code,nude,expected", [
-    ("005", False, True),   # required
-    ("019", False, True),   # auto + 누드 칸
-    ("064", False, False),  # auto + 착의 칸
-    ("064", True, True),    # auto + 호출자가 누드라고 알림
-    ("037", True, False),   # none (코어였다면 037은 검열 대상)
-    ("080", False, False),  # none (코어였다면 080~139는 검열 대상)
-    ("150", False, False),  # none (코어였다면 오토코노코 대역)
-])
-def test_censor_follows_pack_field_with_pose(pack_roster, db, code, nude, expected):
-    assert is_pose_censor_required(pose_code=code, pose=db[code], is_nude=nude, roster=ROSTER) is expected
-    assert is_pose_censor_required(pose_code=code, is_nude=nude, roster=ROSTER) is expected
-
-
-def test_censor_from_file_name_ignores_folder_exemption(pack_roster):
-    exempt_folder = f"C:/x/projects/{ROSTER}/assets/tst/01_emotions/tst_005_성인.webp"
-    assert is_pose_censor_required(file_path=exempt_folder, roster=ROSTER) is True
-    h_folder = f"C:/x/projects/{ROSTER}/assets/tst/02_h_scenes/tst_080_일상080.webp"
-    assert is_pose_censor_required(file_path=h_folder, roster=ROSTER) is False
-
-
-def test_unknown_code_in_pack_roster_is_censored_conservatively(pack_roster):
-    assert is_pose_censor_required(pose_code="999", roster=ROSTER) is True
-
-
-def test_category_and_anchor_follow_scene(pack_roster):
-    assert get_pose_category("005", roster=ROSTER) == "missionary"
-    assert get_pose_category("080", roster=ROSTER) is None, "일상 팩 포즈는 체위 분류 대상이 아님"
-    assert get_pose_anchor_box("080", 1000, 1000, roster=ROSTER) is None
-    assert get_pose_anchor_box("005", 1000, 1000, roster=ROSTER) is not None
-
-
-# ── H12 폴더 일괄 검열 시 작품 추론 ──
-def test_infer_pack_roster_only_for_pack_works(pack_roster):
-    (pack_roster / "plainwork").mkdir()
-    assert infer_pack_roster(f"C:/x/projects/{ROSTER}/assets/tst/01_normal/tst_080_a.webp") == ROSTER
-    assert infer_pack_roster("C:/x/projects/plainwork/assets/tst/01_normal/tst_080_a.webp") is None
-    assert infer_pack_roster("C:/x/elsewhere/tst_080_a.webp") is None
-
-
-def test_batch_censor_passes_pack_roster(pack_roster, monkeypatch):
-    folder = pack_roster / ROSTER / "assets" / "tst" / "02_h_scenes"
-    folder.mkdir(parents=True)
-    (folder / "tst_080_일상080.webp").write_bytes(b"x")
-    (folder / "tst_005_성인.webp").write_bytes(b"x")
-    seen = []
-    monkeypatch.setattr(censor_pkg, "censor_file", lambda **kw: seen.append((Path(kw["src_path"]).name, kw.get("roster"))) or None, raising=False)
-    censor_pkg.run_batch_censor(folder)
-    assert seen == [("tst_005_성인.webp", ROSTER)], "일상 080은 건너뛰고 성인 005만 작품 정보와 함께 검열"
-
-
 # ── H13 저장 폴더 ──
 def test_subfolder_follows_scene(db, tmp_path):
     assert pack_subfolder(db["080"]) == "01_normal"
     assert pack_subfolder(db["005"]) == "02_h_scenes"
     assert pack_subfolder(db["019"]) == "02_h_scenes"
-    out, _legacy, sub_out, _sub_origin, legacy_origin = _resolve_3track_paths(
+    out, _legacy, sub_out, sub_origin = _resolve_3track_paths(
         tmp_path / "out", tmp_path / "origin", "tst", "080", "일상080", "hybrid", subfolder_override=pack_subfolder(db["080"])
     )
-    assert sub_out.name == "01_normal" and out.parent.name == "01_normal" and legacy_origin.name == "01_normal"
+    assert sub_out.name == "01_normal" and out.parent.name == "01_normal" and sub_origin.name == "01_normal"
 
 
 # ── 배경 ID ──

@@ -100,7 +100,7 @@ def test_diff_mapping_and_git_hook_installer(tmp_path: Path):
     """--diff 파일 매핑과 install_git_hooks의 설치/상태/제거 멱등성을 검증합니다."""
     affected = compute_affected_docs([
         "plepa_engine/services/generation_options.py",
-        "plepa_engine/censor/pipeline.py",
+        "plepa_engine/pipeline/mob.py",
     ])
     assert "사용법.txt" in affected
     assert "docs/운영/GUI_GUIDE.md" in affected
@@ -131,7 +131,6 @@ import json
 from scripts.doc_claim_rules import (
     check_doc_line_budgets,
     check_numeric_claims,
-    check_runbook_archive_commands,
     check_scripts_readme_index,
     run_extended_doc_checks,
 )
@@ -240,19 +239,6 @@ def test_scripts_readme_bidirectional_missing_and_ghost(tmp_path: Path):
     pairs = sorted((i.rule, i.message.split("`")[1]) for i in issues)
     assert pairs == [("SCRIPT_INDEX_GHOST", "ghost.py"), ("SCRIPT_INDEX_MISSING", "unlisted.py")]
     assert check_scripts_readme_index(tmp_path / "none", collect_doc_facts(tmp_path)) == []
-
-
-def test_runbook_archive_execution_check(tmp_path: Path):
-    """RUNBOOK의 scripts/archive/*.py 실행 안내는 적발하고 주석/ignore 줄은 허용하는지 검증합니다."""
-    _write(
-        tmp_path / "docs" / "운영" / "RUNBOOK.md",
-        "# scripts/archive/old_tool.py 제목은 허용\n"
-        "python scripts/archive/legacy/run_old.py --x\n"
-        "python scripts/archive/skip.py <!-- doc-sync:ignore -->\n"
-        "python scripts/check_doc_sync.py\n",
-    )
-    issues = check_runbook_archive_commands(tmp_path)
-    assert [(i.rule, i.line_no) for i in issues] == [("ARCHIVED_CMD_IN_RUNBOOK", 2)]
 
 
 def test_doc_line_budgets(tmp_path: Path):

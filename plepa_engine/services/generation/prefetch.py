@@ -26,7 +26,7 @@ def should_overwrite(params: Any, out_path: Any) -> bool:
 
 def will_reach_comfy(item: PoseWorkItem, existing_manifest_qc_failed: set[str], params: Any) -> bool:
     """handle_existing_or_legacy_item()이 기존 파일 보존/레거시 복제로 단락하지 않는 항목인지 판별합니다 (부작용 없음)."""
-    if params.dry_run or params.mock or getattr(params, "censor_only", False):
+    if params.dry_run or params.mock:
         return False
     if should_overwrite(params, item.out_path):
         return True

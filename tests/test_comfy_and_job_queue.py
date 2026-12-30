@@ -12,7 +12,6 @@ import os
 import threading
 import time
 import urllib.request
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -28,32 +27,32 @@ from plepa_engine.services.generation_service import GenerationParams
 
 
 def test_trinity_defaults_and_cli_parser_sync():
-    """H3: config_service.DEFAULT_CONFIG 기본 엔진(애니마)과 SDXL 보존값, 레거시 키 부재 및 CLI 파서 정합성 검증."""
+    """설정 기본값이 애니마 값이고 옛 엔진의 키와 옵션이 되돌아오지 않는지 확인합니다."""
     dc = config_service.DEFAULT_CONFIG
-    assert dc["default_engine"] == "anima"
     assert dc["default_roster"] == "default"
-    assert dc["sdxl_steps"] == 28
-    assert dc["sdxl_cfg"] == 4.0
-    assert dc["sdxl_sampler"] == "dpmpp_2m"
-    assert dc["sdxl_scheduler"] == "karras"
-    assert dc["sdxl_width"] == 832
-    assert dc["sdxl_height"] == 1216
-    assert dc["sdxl_ref_weight"] == 0.0
+    assert dc["anima_ckpt"] == cfg.DEFAULT_ANIMA_CKPT
     assert dc["comfy_host"] == cfg.COMFY_HOST
-
-    for legacy_key in ("unet_gguf", "steps", "guidance", "lora"):
-        assert legacy_key not in dc
+    assert not [k for k in dc if k.startswith(("sdxl_", "censor_")) or k in ("default_engine", "unet_gguf", "steps", "guidance", "lora")]
 
     parser = create_parser()
-    default_args = parser.parse_args([])
-    assert default_args.engine == "anima"
-    assert default_args.anchor_fallback is False
+    parser.parse_args([])
+    for old in (["--engine", "sdxl"], ["--censor"], ["--face-detailer"], ["--use-ref"]):
+        with pytest.raises(SystemExit):
+            parser.parse_args(old)
 
-    fallback_args = parser.parse_args(["--anchor-fallback"])
-    assert fallback_args.anchor_fallback is True
 
-    with pytest.raises(SystemExit):
-        parser.parse_args(["--engine", "flux"])
+def test_old_settings_are_ignored_on_read_and_save(tmp_path, monkeypatch):
+    """예전 폴더에서 복사한 설정 파일의 옛 키는 읽을 때도 저장할 때도 버립니다."""
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"sdxl_cfg": 9.0, "default_engine": "sdxl", "censor_style": "bar", "anima_steps": 24}), encoding="utf-8")
+    monkeypatch.setattr(config_service, "CONFIG_FILE", path)
+    monkeypatch.setattr(config_service.ConfigService, "_apply_runtime", lambda self, conf: None)
+    service = config_service.ConfigService()
+    old = {"sdxl_cfg", "default_engine", "censor_style"}
+    assert service.get_config()["anima_steps"] == 24 and not old & set(service.get_config())
+    service.save_config({"anima_cfg": 4.5, "censor_targets": "all"})
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["anima_cfg"] == 4.5 and not (old | {"censor_targets"}) & set(saved)
 
 
 def test_global_job_manager_fifo_serialization_and_cancel(monkeypatch):

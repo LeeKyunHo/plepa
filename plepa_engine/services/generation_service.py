@@ -1,6 +1,6 @@
 """
 plepa_engine.services.generation_service
-SDXL 단일 파이프라인 배치 이미지 생성 핵심 서비스.
+애니마 배치 이미지 생성 핵심 서비스.
 CLI와 GUI가 공통으로 호출하며, 진행률 콜백 및 취소 인터럽트를 지원합니다.
 """
 
@@ -9,14 +9,12 @@ from __future__ import annotations
 import logging
 import time
 from contextlib import closing, contextmanager, nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, List, Optional
 
-from plepa_engine.censor import censor_file, is_pose_censor_required, unload_censor_models
 from plepa_engine.comfy_client import ComfyClient
-from plepa_engine.controlnet import attach_to_plan as attach_controlnet_session
-import plepa_engine.config as runtime_config
+from plepa_engine import anima
 from plepa_engine.config import DEFAULT_ROSTER, PROJECTS_DIR
 from plepa_engine.models import CharacterConfig, GenerationResult
 from plepa_engine.qa_validator import validate_generated_image
@@ -36,17 +34,14 @@ from plepa_engine.services.generation.plan import (
     get_optimal_resolution_for_pose,
     is_portrait_emotion_pose,
     prepare_batch_plan,
-    resolve_effective_sdxl_params,
 )
 from plepa_engine.services.generation.prefetch import iter_pose_work_items
 from plepa_engine.services.generation.prepare import (
     build_pose_work_item,
-    resolve_char_workspace_and_ref,
+    resolve_char_workspace,
 )
 from plepa_engine.services.generation.runner import (
-    apply_censor_to_asset_atomic,
     dispatch_pose_work_item,
-    resolve_origin_path_compat,
 )
 from plepa_engine.services.generation_options import (  # CLI·Engine·GUI 단일 진실 공급원(SSOT)
     GENERATION_OPTION_SPECS,
@@ -67,53 +62,39 @@ class GenerationParams:
     pose_expr: str = "all"
     roster: str = DEFAULT_ROSTER
     profile: Optional[str] = None
-    engine: str = field(default_factory=lambda: runtime_config.DEFAULT_ENGINE)  # 설정 화면에서 바꾼 엔진을 바로 따름
+    engine: str = anima.ENGINE  # 기록용 이름. 이 폴더는 애니마만 씁니다
     ckpt: Optional[str] = None
     bg: Optional[str] = None
     bg_preset: str = "default"
     custom_pos: Optional[str] = None
     custom_neg: Optional[str] = None
-    ref_image: Optional[str] = None
-    ref_weight: Optional[float] = None
-    no_ref: bool = True
     mock: bool = False
     dry_run: bool = False
     overwrite: bool = False
     overwrite_since: Optional[float] = None  # 이어 하기: 이 시각(epoch) 뒤에 새로 만든 파일은 덮어쓰지 않음
-    face_detailer: Optional[bool] = None
-    hand_detailer: bool = False
     upscale: bool = False
     steps: Optional[int] = None
     cfg: Optional[float] = None
     sampler: Optional[str] = None
     scheduler: Optional[str] = None
-    unet: Optional[str] = None
     lora: Optional[str] = None
     lora_weight: Optional[float] = None
     width: Optional[int] = None
     height: Optional[int] = None
     naming: str = "hybrid"
-    censor: bool = False
-    censor_style: str = "white_silhouette"
-    censor_targets: str = "penis"
-    censor_only: bool = False  # 신규 이미지 생성 없이 기존 에셋의 검열본만 일괄 생성
-    ckpt_tag: Optional[str] = None  # 체크포인트 비교용 서브폴더 태그 (예: "unholy", "wai")
+    ckpt_tag: Optional[str] = None  # 체크포인트 비교용 서브폴더 태그 (예: "nova")
     auto_qc: bool = True
     max_retries: int = 3
-    freeu: bool = True  # ComfyUI FreeU_Advanced SDXL 선명도/질감 부스팅
     prompt_alert_threshold: int = 2  # 연속 불량 시 프롬프트 점검 경고 발령 임계치
     reuse_seed: bool = False  # _batch_manifest.json의 이전 골든 시드 고정 재생성
     deterministic_pose_seed: bool = False  # 포즈 코드·캐릭터 기반 결정론적 시드 자동 고정
     include_unstable: bool = False  # 포즈 팩 작품에서 unstable 포즈도 전체·그룹·범위 생성에 포함
-    strict_censor_qc: bool = False  # 필수 성인 노출 씬에서 성기 미탐지 시 자동 리롤
     retry_qc_failed: bool = True  # _batch_manifest.json 내 qc_passed=False 항목 overwrite=False 시 자동 재시도
-    anchor_fallback: bool = False  # 검열 탐지 실패 시 포즈 기반 안전 앵커 폴백 마스킹 (기본 False)
     seed: Optional[int] = None  # 특정 난수 시드 고정 생성
     out_dir: Optional[str] = None  # 별도 테스트 출력 루트 폴더 (지정 시 out_dir/{roster}/{char}/에 저장)
-    controlnet: bool = True  # 포즈 DB에 controlnets 정의가 있는 포즈에만 ControlNet 적용
-    controlnet_model: Optional[str] = None  # 슬롯 model 미지정 시 쓸 기본 ControlNet 모델 파일명
-    controlnet_strength_scale: float = 1.0  # 모든 슬롯 strength에 곱하는 전역 배율
-    co_char: Optional[str] = None  # 다인 포즈(139/209) 생성 시 페어링할 2번째 캐릭터 prefix
+    controlnet: bool = True  # 다인 포즈의 깊이 가이드 사용 여부
+    controlnet_strength_scale: float = 1.0  # 깊이 가이드 강도에 곱하는 배율
+    co_char: Optional[str] = None  # 다인 포즈에 함께 나올 캐릭터 prefix(쉼표로 2명까지)
 
 
 class GenerationService:
@@ -136,44 +117,6 @@ class GenerationService:
         self.asset_svc = asset_svc
         self.pose_bg_svc = pose_bg_svc
 
-    @staticmethod
-    def _resolve_origin_path(
-        filename: str,
-        sub_origin_dir: Path,
-        legacy_sub_origin: Optional[Path],
-        origin_dir: Path,
-    ) -> Path:
-        """2대/6대/플랫 구조 호환 원본(_origin) 백업 경로를 우선순위에 따라 탐색합니다."""
-        return resolve_origin_path_compat(filename, sub_origin_dir, legacy_sub_origin, origin_dir)
-
-    @staticmethod
-    def _apply_censor_to_asset(
-        origin_path: Path,
-        out_path: Path,
-        sub_origin_dir: Optional[Path],
-        params: GenerationParams,
-        pose_code: str,
-        roster: str,
-        src_for_backup: Optional[Path] = None,
-        overwrite_origin: bool = False,
-        is_nude: bool = False,
-        is_otokonoko: Optional[bool] = None,
-    ) -> bool:
-        """단일 무검열 원본(_origin) 백업을 보장한 뒤 검열본을 원자적 임시파일로 생성하여 out_path를 안전 교체합니다."""
-        del sub_origin_dir
-        return apply_censor_to_asset_atomic(
-            censor_file_fn=censor_file,
-            origin_path=origin_path,
-            out_path=out_path,
-            params=params,
-            pose_code=pose_code,
-            roster=roster,
-            src_for_backup=src_for_backup,
-            overwrite_origin=overwrite_origin,
-            is_nude=is_nude,
-            is_otokonoko=is_otokonoko,
-        )
-
     def run_batch(
         self,
         params: GenerationParams,
@@ -184,13 +127,11 @@ class GenerationService:
         """배치 생성 루프를 실행합니다 (on_progress 및 is_cancelled 인터럽트 지원)."""
         plan = prepare_batch_plan(
             params=params, char_svc=self.char_svc, pose_svc=self.pose_svc,
-            resolve_params_fn=resolve_effective_sdxl_params, comfy_client_cls=ComfyClient, quiet=quiet,
+            comfy_client_cls=ComfyClient, quiet=quiet,
         )
-        if not getattr(params, "censor_only", False):
-            attach_controlnet_session(plan, params, quiet=quiet)  # 포즈별 가이드 이미지 사전 업로드 (없으면 무동작)
         current_item_index = 0
         all_results: List[GenerationResult] = []
-        session_cm = plan.client.session() if (not params.dry_run and not params.mock and not params.censor_only) else nullcontext()
+        session_cm = plan.client.session() if (not params.dry_run and not params.mock) else nullcontext()
         total_batch_start = time.time()
 
         with session_cm:
@@ -200,9 +141,9 @@ class GenerationService:
                         print("\n[알림] 사용자에 의해 배치가 취소되었습니다.")
                     break
 
-                output_dir, origin_dir, ref_file_name, ref_weight = resolve_char_workspace_and_ref(
+                output_dir, origin_dir = resolve_char_workspace(
                     char_idx=char_idx, total_chars=len(plan.target_chars), char=char, actual_roster=actual_roster,
-                    params=params, asset_svc=self.asset_svc, client=plan.client, quiet=quiet, projects_dir=PROJECTS_DIR,
+                    params=params, quiet=quiet, projects_dir=PROJECTS_DIR,
                 )
                 char_results: List[GenerationResult] = []
                 unsaved: List[GenerationResult] = []
@@ -216,7 +157,7 @@ class GenerationService:
                     return build_pose_work_item(
                         idx=idx, total_char_codes=len(char_codes), code=code, pose=plan.db[code],
                         char=char, actual_roster=actual_roster, output_dir=output_dir, origin_dir=origin_dir,
-                        ref_file_name=ref_file_name, ref_weight=ref_weight, existing_manifest_seeds=manifest_seeds,
+                        existing_manifest_seeds=manifest_seeds,
                         plan=plan, params=params, bg_svc=self.bg_svc, pose_bg_svc=self.pose_bg_svc,
                         get_opt_res_fn=get_optimal_resolution_for_pose, compute_det_seed_fn=compute_deterministic_pose_seed,
                         quiet=item_quiet,
@@ -225,7 +166,7 @@ class GenerationService:
 
                 work_iter = iter_pose_work_items(
                     char_codes=char_codes, build_item=_build_item, client=plan.client,
-                    enabled=self.prefetch_enabled and not params.censor_only,
+                    enabled=self.prefetch_enabled,
                     existing_manifest_qc_failed=manifest_qc_failed,
                     params=params, quiet=quiet,
                 )
@@ -237,11 +178,8 @@ class GenerationService:
                             break
                         current_item_index += 1
                         res = dispatch_pose_work_item(
-                            item=item, char=char, origin_dir=origin_dir, actual_roster=actual_roster,
-                            plan=plan, existing_manifest_qc_failed=manifest_qc_failed, params=params,
-                            validate_fn=validate_generated_image, is_censor_req_fn=is_pose_censor_required,
-                            apply_censor_fn=self._apply_censor_to_asset, quiet=quiet,
-                            unchecked_codes=manifest_unchecked,
+                            item=item, char=char, plan=plan, existing_manifest_qc_failed=manifest_qc_failed, params=params,
+                            validate_fn=validate_generated_image, quiet=quiet, unchecked_codes=manifest_unchecked,
                         )
                         char_results.append(res)
                         unsaved.append(res)
@@ -255,8 +193,6 @@ class GenerationService:
                 if not quiet:
                     print_batch_summary(char.prefix, char_results, output_dir, time.time() - char_start, char_name=char.name)
 
-        if params.censor or params.censor_only or params.strict_censor_qc:
-            unload_censor_models()
         if not quiet and all_results:
             print_overall_batch_summary(all_results, time.time() - total_batch_start)
         return all_results

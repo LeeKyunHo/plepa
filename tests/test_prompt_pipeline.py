@@ -6,7 +6,6 @@ H-씬 4-Tier 모브·성기 제어 파이프라인(Phase H1), 파일럿 8종 포
 
 from __future__ import annotations
 
-from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
@@ -113,13 +112,13 @@ def test_mob_tier_pilot_8_poses_db_and_prompt_pipeline():
         "100": 3,
     }
 
-    w_emo, h_emo = get_optimal_resolution_for_pose(db["000"], 832, 1216, engine="sdxl", user_specified=False)
+    w_emo, h_emo = get_optimal_resolution_for_pose(db["000"], 832, 1216, user_specified=False)
     assert (w_emo, h_emo) == (832, 1216), f"#000 감정 포즈 세로 해상도 유지 실패: {(w_emo, h_emo)}"
 
     for code, expected_tier in expected_tiers.items():
         pose = db[code]
         assert pose.mob_tier == expected_tier, f"#{code} mob_tier 불일치: {pose.mob_tier}"
-        w, h = get_optimal_resolution_for_pose(pose, 832, 1216, engine="sdxl", user_specified=False)
+        w, h = get_optimal_resolution_for_pose(pose, 832, 1216, user_specified=False)
         assert (w, h) == (1216, 832), f"#{code} 020+ 가로 해상도 분기 실패: {(w, h)}"
 
         pos, neg, _ = assemble_sdxl_prompt(char=char, pose=pose, bg_prompt="bedroom")
@@ -225,103 +224,6 @@ def test_otokonoko_symmetry_preserved_on_150_to_209_and_romance_072():
     assert "3boys" in neg_72.lower()
     assert "(2boys:" not in neg_72.lower()
     _assert_no_oversized_or_legacy_penis_tags(pos_72, neg_72)
-
-
-def test_generation_service_auto_qc_and_strict_censor_qc_tier_routing(tmp_path: Path):
-    """
-    Step 3:
-    1) mob_tier=0 -> is_solo_scene=True, is_two_person=False 로 validate_generated_image 전달.
-    2) mob_tier in (1, 2, 3) -> is_two_person=True, is_offscreen_partner=True 전달 및 heads/faces>=2 시 리롤.
-    3) strict_censor_qc=True 일 때 mob_tier in (0, 1, 2)는 성기 필수 검출/리롤에서 제외, mob_tier==3만 작동.
-    """
-    char = _make_female_char()
-    db = default_pose_service.load_pose_db(engine="sdxl", roster="campus")
-    pilot_poses = {c: db[c] for c in ("080", "086", "088", "100")}
-
-    recorded_qc_calls = []
-
-    class _FakeComfyClient:
-        def __init__(self, host=None):
-            self.host = host
-
-        def check_connection(self):
-            return True
-
-        def session(self):
-            return nullcontext()
-
-        def generate_image(self, workflow, output_path: Path):
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            Image.new("RGB", (256, 384), color=(180, 170, 165)).save(output_path, "WEBP")
-
-    def _spy_validate(image, **kwargs):
-        recorded_qc_calls.append(kwargs)
-        # Tier 2 (086) 1차 시도는 모브 얼굴 침범으로 리롤 유도, 2차 시도 통과
-        if "lying on back on bed, legs spread" in (kwargs.get("prompt") or "").lower():
-            attempt_086 = sum(
-                1 for c in recorded_qc_calls
-                if "lying on back on bed, legs spread" in (c.get("prompt") or "").lower()
-            )
-            if attempt_086 == 1:
-                return False, "오프스크린 파트너 씬 모브 얼굴 노출 감지 (얼굴: 2개, 단독 1인 얼굴만 허용)", {"persons": 2, "heads": 1, "faces": 2, "hands": 2}
-        return True, "", {"persons": 1, "heads": 1, "faces": 1, "hands": 2}
-
-    svc = GenerationService()
-    with patch("plepa_engine.services.generation_service.ComfyClient", _FakeComfyClient), \
-         patch.object(svc.char_svc, "resolve_characters", return_value=[(char, "campus")]), \
-         patch.object(svc.pose_svc, "load_pose_db", return_value=pilot_poses), \
-         patch.object(svc.pose_svc, "resolve_pose_codes", return_value=["080", "088", "086", "100"]), \
-         patch("plepa_engine.services.generation_service.validate_generated_image", side_effect=_spy_validate), \
-         patch("plepa_engine.censor.detect_genitals", return_value=[((100, 150, 150, 220), "penis", 0.85)]) as m_detect:
-        params = GenerationParams(
-            character_expr=char.prefix,
-            pose_expr="080,088,086,100",
-            roster="campus",
-            overwrite=True,
-            auto_qc=True,
-            strict_censor_qc=True,
-            censor=False,
-            max_retries=1,
-            out_dir=str(tmp_path),
-        )
-        results = svc.run_batch(params, quiet=True)
-
-    assert len(results) == 4
-    assert all(r.success for r in results)
-
-    # 1. Auto-QC 플래그 전달 검증 (086은 1회 리롤 포함 총 5회 호출)
-    assert len(recorded_qc_calls) == 5
-    qc_by_prompt = {c["prompt"]: c for c in recorded_qc_calls}
-
-    c_080 = next(v for k, v in qc_by_prompt.items() if "solo focus" in k.lower())
-    assert c_080["is_solo_scene"] is True
-    assert c_080["is_two_person"] is False
-
-    for marker in ("on all fours", "lying on back on bed, legs spread", "fellatio"):
-        c_t = next(v for k, v in qc_by_prompt.items() if marker in k.lower())
-        assert c_t["is_solo_scene"] is False
-        assert c_t["is_two_person"] is True
-        assert c_t["is_offscreen_partner"] is True
-
-    # 2. strict_censor_qc는 mob_tier==3(100) 1회만 detect_genitals를 호출해야 함 (080/088/086 제외)
-    assert m_detect.call_count == 1
-    assert m_detect.call_args.kwargs.get("pose_code") == "100"
-
-    # 3. 실제 qa_validator가 Tier 2(086)의 남캐 얼굴 침입(faces=2 또는 heads=2)을 즉시 거부하는지 검증
-    img = Image.new("RGB", (256, 384), color=(190, 190, 190))
-    with patch("plepa_engine.qa_validator.detect_person", return_value=[((0, 0, 150, 350), "person", 0.9)] * 2), \
-         patch("plepa_engine.qa_validator.detect_heads", return_value=[((30, 30, 90, 90), "head", 0.9)]), \
-         patch("plepa_engine.qa_validator.detect_faces", return_value=[((35, 35, 85, 85), "face", 0.9)] * 2), \
-         patch("plepa_engine.qa_validator.detect_hands", return_value=[]):
-        passed_t2, reason_t2, _ = validate_generated_image(
-            img,
-            is_solo_scene=False,
-            is_two_person=True,
-            is_offscreen_partner=True,
-            prompt=pilot_poses["086"].prompt,
-        )
-        assert passed_t2 is False
-        assert "오프스크린 파트너" in reason_t2
 
 
 def test_adr101_style_guard_comic_expression_and_accessory_lock(monkeypatch):
@@ -1039,7 +941,6 @@ def test_phase_s8b_composition_anti_drift_and_deterministic_seed(tmp_path):
             mock=True,
             overwrite=True,
             auto_qc=False,
-            censor=False,
             deterministic_pose_seed=True,
             out_dir=str(tmp_path),
         )

@@ -130,13 +130,13 @@ def resolve_safe_project_file(rel_path: str, projects_dir: Optional[Path] = None
 
 
 def ensure_not_origin_target(target_path: Path) -> None:
-    """무검열 원본(_origin) 경로 직접 덮어쓰기를 403으로 차단합니다."""
+    """손질 전 원본(_origin) 경로 직접 덮어쓰기를 403으로 차단합니다."""
     if any(part == "_origin" or part.endswith("_origin") for part in target_path.parts):
-        raise HTTPException(status_code=403, detail="무검열 원본(_origin) 경로는 직접 덮어쓸 수 없습니다.")
+        raise HTTPException(status_code=403, detail="손질 전 원본(_origin) 경로는 직접 덮어쓸 수 없습니다.")
 
 
 def find_project_origin_for_asset(target_path: Path, projects_dir: Optional[Path] = None) -> Optional[Path]:
-    """2-Track(_origin) 구조에서 본체 에셋에 대응하는 무검열 원본 파일을 탐색합니다."""
+    """2-Track(_origin) 구조에서 본체 에셋에 대응하는 손질 전 원본 파일을 탐색합니다."""
     projects_root = (projects_dir or PROJECTS_DIR).resolve()
     resolved_target = target_path.resolve()
     parts = resolved_target.parts

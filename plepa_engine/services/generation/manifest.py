@@ -163,7 +163,7 @@ def save_batch_manifest_atomic(
         "roster": roster,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "engine": params.engine,
-        "checkpoint": getattr(params, "ckpt", None) or getattr(params, "sdxl_ckpt", None) or "default",
+        "checkpoint": getattr(params, "ckpt", None) or "default",
         "total_count": len(items),
         "success_count": sum(1 for item in items if item.get("success")),
         "failed_count": sum(1 for item in items if not item.get("success")),

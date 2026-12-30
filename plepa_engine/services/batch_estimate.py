@@ -12,7 +12,7 @@ from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.services.asset_label_match import current_codes
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.character_service import default_character_service
-from plepa_engine.services.generation.plan import prepare_batch_plan, resolve_effective_sdxl_params
+from plepa_engine.services.generation.plan import prepare_batch_plan
 from plepa_engine.services.generation_service import GenerationParams
 from plepa_engine.services.pose_service import default_pose_service
 
@@ -30,7 +30,7 @@ class BatchEstimate:
     to_make: int
     seconds: float
     overwrite: bool
-    free: bool  # 미리보기·mock·소급 검열이라 ComfyUI 생성이 없음
+    free: bool  # 미리보기·mock이라 ComfyUI 생성이 없음
 
 
 def average_seconds(completed_items: Iterable[Dict[str, Any]]) -> float:
@@ -52,14 +52,14 @@ def estimate_batch(params: GenerationParams, completed_items: Optional[List[Dict
     """실제 생성과 같은 규칙으로 대상 조합을 풀어 장수를 센다. 포즈 표현식이 잘못되면 ValueError를 그대로 올린다."""
     plan = prepare_batch_plan(
         params=replace(params, dry_run=True), char_svc=default_character_service, pose_svc=default_pose_service,
-        resolve_params_fn=resolve_effective_sdxl_params, comfy_client_cls=ComfyClient, quiet=True,
+        comfy_client_cls=ComfyClient, quiet=True,
     )
     existing = 0
     for char, roster in plan.target_chars:
         have = current_codes(default_asset_service.list_character_assets(char.prefix, roster))
         existing += sum(1 for code in plan.char_pose_map[char.prefix] if code in have)
     to_make = plan.total_items if params.overwrite else plan.total_items - existing
-    free = bool(params.dry_run or params.mock or params.censor_only)
+    free = bool(params.dry_run or params.mock)
     seconds = 0.0 if free else to_make * average_seconds(completed_items or [])
     return BatchEstimate(
         char_count=sum(1 for codes in plan.char_pose_map.values() if codes),

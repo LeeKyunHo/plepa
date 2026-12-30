@@ -126,7 +126,7 @@ def test_file_name_is_readable_by_gallery_and_differs_by_partner():
     params = SimpleNamespace(custom_pos=None, custom_neg=None)
     pose, names = _code("princess_carry"), []
     for co in ([], [_char("bbb")]):
-        *_, pair, _detailer, _people, prefix = ap.item_prompts(_char("aaa"), pose, co, params, "")
+        *_, pair, _people, prefix = ap.item_prompts(_char("aaa"), pose, co, params, "")
         names.append(asset_filename(prefix, pose.code, label=pair.file_label, naming="hybrid"))
     assert names[0] != names[1]
     assert {parse_char_and_pose_code(n) for n in names} == {("aaa", pose.code)}

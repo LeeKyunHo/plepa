@@ -2,9 +2,8 @@
 .agents/hooks/plepa_guard.py
 Antigravity PreToolUse 물리 가드레일:
 1. 생성 에셋 불가침: projects/*/assets/ 및 *_origin/ 직접 수정·삭제 차단 (단, read_file·Image.open 검수 시트·Move-Item 격리 이동 및 pytest/precheck/export_context/audit 등 검증 스크립트는 허용)
-2. 토큰 세이빙: data/legacy/, plepa_engine/legacy/, flux_batch_generator.py, 워크플로우 JSON, 대용량 미디어, 무범위 sdxl_pose_database.json 전문 열람 차단
-3. 위험 스크립트: scripts/sync_to_kiro.py 일반 실행 차단 (--force-unsafe 명시 시 제외)
-4. 깃 커밋 가이드라인: 민감 어휘 포함 커밋 메시지 차단
+2. 토큰 세이빙: 대용량 산출물, 워크플로우 JSON, 무범위 sdxl_pose_database.json 전문 열람 차단
+3. 깃 커밋 가이드라인: 민감 어휘 포함 커밋 메시지 차단
 """
 
 from __future__ import annotations
@@ -42,16 +41,11 @@ _SENSITIVE_COMMIT_B64 = [
 _SENSITIVE_TERMS = tuple(base64.b64decode(item).decode("utf-8") for item in _SENSITIVE_COMMIT_B64)
 
 _MEDIA_EXTS = {".webp", ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".mp4", ".avi"}
-_LEGACY_PATH_PREFIXES = ("data/legacy/", "plepa_engine/legacy/", "flux_batch_generator.py")
 _BLOCKED_READ_SUBTREES = (
     "output/",
     "temp/",
     "models/",
     "benchmarks/",
-    "docs/archive/assets/",
-    "docs/archive/benchmarks/",
-    "scripts/archive/",
-    "scripts/benchmarks/",
 )
 _FILE_READ_TOOLS = {"read_file", "view_file"}
 _FILE_WRITE_TOOLS = {"write_file", "edit_file", "write_to_file", "replace_file_content", "multi_replace_file_content"}
@@ -63,7 +57,7 @@ _DESTRUCTIVE_SHELL_RE = re.compile(
 )
 _SAFE_READONLY_TOOL_RE = re.compile(
     r"(?i)(?:\bpytest\b|-m\s+pytest\b|-m\s+plepa_engine\.precheck\b"
-    r"|scripts[/\\](?:export_context|validate_genit_work|audit_asset_alignment|audit_sector_assets|ml[/\\]benchmark_censor_metrics|benchmark_censor_metrics)\.py"
+    r"|scripts[/\\](?:export_context|validate_genit_work|audit_asset_alignment)\.py"
     r"|^\s*git\s+(?:status|diff|log|show|branch)\b)"
 )
 _ASSETS_OR_ORIGIN_RE = re.compile(r"(?i)(?:projects[/\\][^/\\;\s\"']+[/\\]assets\b|[^/\\;\s\"']*_origin\b)")
@@ -170,15 +164,10 @@ def _check_file_tool(tool_name: str, args: Dict[str, Any], roots: List[Path]) ->
             f"[PLEPA Guard] 생성 에셋 보호 구역({rel_lower})에 대한 직접 수정·덮어쓰기는 금지되어 있습니다."
         )
 
-    if any(rel_lower == pref or rel_lower.startswith(pref) for pref in _LEGACY_PATH_PREFIXES):
-        return _deny(
-            f"[PLEPA Guard] 은퇴한 FLUX 레거시 경로({rel_lower})는 열람 및 수정이 금지되어 있습니다 (GEMINI.md 3·10조)."
-        )
-
     if tool_name in _FILE_READ_TOOLS:
         ext = Path(rel_lower).suffix.lower()
         if any(rel_lower.startswith(sub) for sub in _BLOCKED_READ_SUBTREES):
-            return _deny(f"[PLEPA Guard] 대용량 산출물/모델/아카이브 미디어 경로({rel_lower}) 열람은 금지되어 있습니다.")
+            return _deny(f"[PLEPA Guard] 대용량 산출물·모델 경로({rel_lower}) 열람은 금지되어 있습니다.")
         if ext == ".json" and "workflow" in Path(rel_lower).name:
             return _deny("[PLEPA Guard] ComfyUI 워크플로우 JSON 전문 열람은 금지되어 있습니다. workflow_templates.py를 참조하세요.")
         if rel_lower == "data/sdxl_pose_database.json":
@@ -211,13 +200,6 @@ def _check_run_command(args: Dict[str, Any]) -> Dict[str, str]:
     for seg in segments:
         seg_low = seg.lower()
 
-        is_git_meta_cmd = bool(re.match(r"^\s*git\s+(?:add|commit|restore|reset|checkout|status|diff|log)\b", seg_low))
-        if (not is_git_meta_cmd) and "sync_to_kiro" in seg_low and "--force-unsafe" not in seg_low:
-            return _deny(
-                "[PLEPA Guard] scripts/sync_to_kiro.py 실행은 최신 Kiro(Wave 0~4) 파손 방지를 위해 차단되었습니다. "
-                "단위 기능별 어댑팅 이식을 사용하세요."
-            )
-
         if re.search(r"\bgit\s+commit\b", seg_low):
             msg = _extract_commit_message(seg)
             msg_low = msg.lower()
@@ -240,12 +222,6 @@ def _check_run_command(args: Dict[str, Any]) -> Dict[str, str]:
             return _deny(
                 "[PLEPA Guard] 쉘 명령으로 projects/*/assets/ 또는 *_origin/ 파일을 직접 삭제·이동·변경할 수 없습니다."
             )
-
-        if any(p.rstrip("/") in seg_low for p in _LEGACY_PATH_PREFIXES) and re.search(
-            r"(?i)\b(?:get-content|cat|type|sed|head|tail|more|less|open\(|read_text|write_text|rm|del|remove-item)\b",
-            seg_low,
-        ):
-            return _deny("[PLEPA Guard] 쉘 명령으로 FLUX 레거시 파일을 직접 열람하거나 수정할 수 없습니다.")
 
     return _allow()
 

@@ -160,7 +160,7 @@ class ComfyClient:
         서버 미가동이거나 모두 등록되어 있으면 빈 딕셔너리를 반환합니다.
         """
         if required_nodes is None:
-            from plepa_engine.workflow_templates import REQUIRED_CUSTOM_NODES
+            from plepa_engine.anima import REQUIRED_CUSTOM_NODES
             required_nodes = REQUIRED_CUSTOM_NODES
 
         if not self.check_connection():

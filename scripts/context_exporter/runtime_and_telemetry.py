@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from plepa_engine.config import DEFAULT_SDXL_CKPT, PROJECTS_DIR, ROOT_DIR as PLEPA_ROOT
+from plepa_engine.config import PROJECTS_DIR, ROOT_DIR as PLEPA_ROOT
 
 COLLECTED_FILE_BUDGETS: Dict[str, int] = {
     "00_README_FOR_AI.md": 20 * 1024,
@@ -127,18 +127,22 @@ def collect_active_ssot_docs() -> List[Dict[str, Any]]:
         ("GEMINI.md", "최상위 에이전트 행동 헌법 (규칙 1~11)"),
         ("POSE_MAPPING.md", "V3 전체 포즈·모브·배경·deprecated 단일 SSOT"),
         ("사용법.txt", "CLI 플래그·포즈 표현식 치트시트"),
-        ("README.md", "프로젝트 개요·SDXL 스택·디렉토리 요약"),
-        ("docs/AI_HANDOVER_GUIDE.md", "현행 15대 불변식 + Active ADR-80~115+ 요약"),
+        ("README.md", "프로젝트 개요·폴더 구조"),
+        ("docs/ANIMA_BRANCH.md", "애니마 판의 기본값·포즈·진행 상태"),
+        ("docs/운영/두_폴더_나눔_안내.md", "본진과 애니마 폴더가 좋은 점을 나누는 법"),
+        ("docs/AI_HANDOVER_GUIDE.md", "지금 지켜야 할 규칙과 그 이유"),
         ("docs/운영/RUNBOOK.md", "모델 설치·운영 게이트·트러블슈팅"),
-        ("docs/운영/GUI_GUIDE.md", "NiceGUI 8대 탭 + 수동 검열 에디터 안내"),
+        ("docs/운영/GUI_GUIDE.md", "웹 화면 사용법"),
         ("docs/DOCUMENTATION_GUIDE.md", "Diataxis 문서 계층 & Push 전 5단계 게이트"),
-        ("docs/플에파_기능명세.md", "엔진 아키텍처·7대 Mutator·REST API 명세"),
-        ("docs/SDXL/캐릭터_포즈_제작_규칙.md", "JSON·프롬프트 불변식·남캐 음영·7단계 precheck"),
+        ("docs/플에파_기능명세.md", "엔진 구조·문구 조립 순서·REST API 명세"),
+        ("docs/애니마/캐릭터_조립법.md", "캐릭터 문구를 적는 순서와 피할 말"),
+        ("docs/애니마/포즈_제작법.md", "포즈 만들기·시험·등급 적기"),
+        ("docs/운영/번호_포즈_규칙.md", "번호 포즈·작품 이벤트·사전 점검 규칙"),
         ("docs/platforms/젠잇_캐릭터채팅_제작법.md", "Gen-IT v2.2 5탭 시스템·Status/Line JSX 명세"),
         ("docs/platforms/노벨챗_캐릭터채팅_제작법.md", "노벨챗 6탭·500장·`_` 자동 파싱·변수 제작 가이드"),
         ("docs/platforms/CORE_SPEC.md", "멀티플랫폼 공통 챗봇 핵심 스펙"),
         ("docs/운영/REMOTE_INSPECTION_GUIDE.md", ":8090/mobile 단일 원격 터널·수동 덧칠·보안 런북"),
-        ("docs/개발일지.md", "Quick Symptom Index + 최근 10회차 플레이북"),
+        ("docs/개발일지.md", "애니마 판 작업 기록"),
     ]
     rows: List[Dict[str, Any]] = []
     for rel, role in doc_specs:
@@ -230,47 +234,3 @@ def build_asset_matrix() -> Tuple[str, List[List[Any]]]:
     for r in rows:
         lines.append(f"| `{r[0]}` | `{r[1]}` | {r[2]}명 | {r[3]} | {r[4]} | {r[5]}장 | {r[6]}장 |")
     return "\n".join(lines), rows
-
-
-def build_drift(kiro_root: Path) -> str:
-    """`kiro` 레거시 브릿지 차단 상태 및 경로 존재 여부를 요약합니다."""
-    exists_txt = "로컬 존재" if kiro_root.is_dir() else "미발견"
-    return (
-        f"- **동기화 정책**: `scripts/sync_to_kiro.py`는 `--force-unsafe` 없이 **기본 차단(`exit 2`)**됨 (구형 V2 덮어쓰기 방지).\n"
-        f"- **대상 경로 (`{kiro_root.as_posix()}`)**: {exists_txt} · 현재 체크포인트 기본: `{DEFAULT_SDXL_CKPT}`"
-    )
-
-
-def parse_refactoring_progress(plan_path: Optional[Path] = None) -> List[Dict[str, Any]]:
-    """Wave 0~5 마스터 계획서의 체크박스를 파싱하여 진행 현황을 요약합니다."""
-    target = plan_path or (PLEPA_ROOT / "docs" / "archive" / "plepa_refactoring_analysis.md")
-    if not target.is_file() and plan_path is None:
-        target = PLEPA_ROOT / "plepa_refactoring_analysis.md"
-    if not target.is_file():
-        return []
-    out: List[Dict[str, Any]] = []
-    cur_wave: Optional[str] = None
-    for line in target.read_text(encoding="utf-8", errors="replace").splitlines():
-        s = line.strip()
-        m_flat = re.match(r"^-\s+\[( |x|X)\]\s+\*\*(Wave\s+\d+[^*]*)\*\*[:\s]*(.*)$", s)
-        if m_flat:
-            checked = m_flat.group(1).lower() == "x"
-            title = m_flat.group(2).strip()
-            detail = m_flat.group(3).lstrip(": ").strip()
-            out.append({
-                "wave": title,
-                "done": 1 if checked else 0,
-                "todo": 0 if checked else 1,
-                "detail": detail,
-            })
-            cur_wave = None
-            continue
-        m_wave = re.match(r"^###\s+(Wave\s+\d+[^#\n]*)$", s)
-        if m_wave:
-            cur_wave = m_wave.group(1).strip()
-            out.append({"wave": cur_wave, "done": 0, "todo": 0, "detail": ""})
-            continue
-        if cur_wave and re.match(r"^-\s+\[( |x|X)\]\s+", s):
-            checked = s[3].lower() == "x"
-            out[-1]["done" if checked else "todo"] += 1
-    return out

@@ -459,16 +459,6 @@
             return headers;
         }
 
-        function getSelectedCensorOptions() {
-            const styleEl = document.getElementById('censorStyleSelect');
-            return {
-                censor_style: styleEl ? styleEl.value : 'white_silhouette',
-                censor_targets: 'penis',
-                min_confidence: 0.16,
-                enable_anchor_fallback: false
-            };
-        }
-
         // 로스터 즉시 전환 (페이지 리로드 없이 부드럽게 전환)
         async function switchRoster(newRoster) {
             if (!newRoster || newRoster === rawData.roster) return;
@@ -576,12 +566,12 @@
             }
         }
 
-        // 무검열 원본(_origin) 즉시 복원
+        // 손질 전 원본(_origin) 즉시 복원
         async function triggerRestoreOrigin(e) {
             if (e) e.stopPropagation();
             if (filteredItems.length === 0) return;
             const item = filteredItems[currentIndex];
-            if (!confirm('#' + item.code + ' [' + item.char + '] 이미지를 무검열 원본(_origin)으로 복원하시겠습니까?')) return;
+            if (!confirm('#' + item.code + ' [' + item.char + '] 이미지를 손질 전 원본(_origin)으로 복원하시겠습니까?')) return;
 
             try {
                 const res = await fetch('/api/assets/restore-origin', {
@@ -602,42 +592,7 @@
             }
         }
 
-        // 0.2초 즉시 재검열
-        async function triggerReapplyCensor(e) {
-            if (e) e.stopPropagation();
-            if (filteredItems.length === 0) return;
-            const item = filteredItems[currentIndex];
-            const opts = getSelectedCensorOptions();
-
-            showToast('⚡ #' + item.code + ' ' + opts.censor_style + ' 재검열 중...');
-            try {
-                const res = await fetch('/api/assets/reapply-censor', {
-                    method: 'POST',
-                    headers: getPlepaAuthHeaders({ 'Content-Type': 'application/json' }),
-                    body: JSON.stringify({
-                        rel_path: item.rel_path,
-                        roster: rawData.roster,
-                        pose_code: item.code,
-                        censor_style: opts.censor_style,
-                        censor_targets: opts.censor_targets,
-                        min_confidence: opts.min_confidence,
-                        enable_anchor_fallback: opts.enable_anchor_fallback
-                    })
-                });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    item.url = item.url.split('?')[0] + '?t=' + Date.now();
-                    updateView();
-                    showToast('⚡ 재검열 완료 (' + opts.censor_style + ', 탐지 ' + (data.detected_count ?? 0) + '건)');
-                } else {
-                    showToast('❌ 재검열 실패: ' + (data.detail || '알 수 없는 오류'));
-                }
-            } catch (err) {
-                showToast('❌ 요청 오류: ' + err.message);
-            }
-        }
-
-        // 수동 캔버스 직접 검열/덧칠 에디터 열기
+        // 그림 손질 편집기 열기
         function triggerRetouch(e) {
             if (e) e.stopPropagation();
             if (filteredItems.length === 0) return;
@@ -663,7 +618,6 @@
                 return;
             }
             if (!confirm('#' + item.code + ' [' + formatCharSubtitle(item) + '] 이미지를 새 시드로 리롤 대기열에 등록하시겠습니까?')) return;
-            const opts = getSelectedCensorOptions();
 
             showToast('🎲 #' + item.code + ' [' + item.char + '] 리롤 대기열 등록 중...');
             try {
@@ -675,8 +629,6 @@
                         code: item.code,
                         roster: rawData.roster,
                         reuse_seed: false,
-                        censor_style: opts.censor_style,
-                        censor_targets: opts.censor_targets,
                         auto_qc: true
                     })
                 });
@@ -702,7 +654,6 @@
             if (!confirm('현재 로스터의 비어있는 포즈 ' + count + '개를 모두 백그라운드로 자동 생성하시겠습니까?')) return;
 
             closeSettingsSheet();
-            const opts = getSelectedCensorOptions();
             showToast('⚡ 누락 포즈 ' + count + '개 백그라운드 생성 시작...');
             try {
                 const res = await fetch('/api/assets/fill-missing', {
@@ -710,8 +661,6 @@
                     headers: getPlepaAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({
                         roster: rawData.roster,
-                        censor_style: opts.censor_style,
-                        censor_targets: opts.censor_targets,
                         auto_qc: true
                     })
                 });

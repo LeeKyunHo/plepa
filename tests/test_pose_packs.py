@@ -82,13 +82,12 @@ def test_pack_meta_exposed_through_flags(env):
     assert meta["id"] == "test_pack" and meta["version"] == 1 and meta["group"] == "대화"
     assert pack_rules.pack_scene(pose) == "daily"
     assert pack_rules.pack_orientation(pose) == "portrait"
-    assert pack_rules.pack_censor(pose) == "none"
     assert pack_rules.pack_is_nude(pose) is False
 
 
 def test_pack_rules_return_none_for_core_pose(env):
     pose = _load(env, "plain")["000"]
-    for fn in (pack_rules.pack_scene, pack_rules.pack_censor, pack_rules.pack_orientation, pack_rules.pack_is_nude):
+    for fn in (pack_rules.pack_scene, pack_rules.pack_orientation, pack_rules.pack_is_nude):
         assert fn(pose) is None
 
 

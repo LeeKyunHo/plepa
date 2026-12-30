@@ -24,7 +24,7 @@ from plepa_gui.pages.gallery_parts.filter_logic import (
 
 
 def mount_retouch_assets(active_lightbox_retouch_cb: Dict[str, Any]) -> None:
-    """갤러리 페이지용 수동 검열 에디터 정적 HTML/CSS/JS와 완료 이벤트를 바인딩합니다."""
+    """갤러리 페이지용 그림 손질 편집기 정적 HTML/CSS/JS와 완료 이벤트를 바인딩합니다."""
     retouch_script = build_retouch_editor_script(
         on_saved_js="if (typeof emitEvent === 'function') { emitEvent('plepa_retouch_saved', savedPayload); }",
         on_notify_js=(
@@ -39,10 +39,10 @@ def mount_retouch_assets(active_lightbox_retouch_cb: Dict[str, Any]) -> None:
         cb = active_lightbox_retouch_cb.get("fn")
         if callable(cb):
             cb(e.args if hasattr(e, "args") else {})
-        ui.notify("✅ 수동 검열 저장 및 파일 교체가 완료되었습니다!", type="positive")
+        ui.notify("✅ 손질 저장 및 파일 교체가 완료되었습니다!", type="positive")
 
     def _on_err(e) -> None:
-        msg = (e.args or {}).get("msg", "수동 검열 저장 실패") if hasattr(e, "args") else "수동 검열 저장 실패"
+        msg = (e.args or {}).get("msg", "손질 저장 실패") if hasattr(e, "args") else "손질 저장 실패"
         ui.notify(str(msg), type="negative")
 
     ui.on("plepa_retouch_saved", _on_saved)
@@ -52,7 +52,6 @@ def mount_retouch_assets(active_lightbox_retouch_cb: Dict[str, Any]) -> None:
 def build_initial_gallery_state(
     roster: str,
     roster_scope: Dict[str, Any],
-    conf: Dict[str, Any],
 ) -> Dict[str, Any]:
     """로스터 크기(>120장 대형 로스터 경량 진입)에 맞춘 초기 갤러리 상태를 생성합니다."""
     char_counts = roster_scope["char_counts"]
@@ -79,8 +78,6 @@ def build_initial_gallery_state(
         "misc_filter": "all",
         "matrix_sort": "code_asc",
         "single_sort": "mtime_desc",
-        "censor_style": conf.get("censor_style", "white_silhouette"),
-        "censor_targets": conf.get("censor_targets", "penis"),
         "_hydrated": False,
     }
 

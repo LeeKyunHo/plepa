@@ -4,7 +4,8 @@ plepa_engine.services.project_generation
 
 전역 설정(.plepa_state/config.json)은 프로그램 전체에 하나뿐이라, 작품마다 다른 모델을 쓰려면
 작품 폴더에 이 파일을 둡니다. 파일이 없거나 키가 비어 있으면 전역 설정을 그대로 씁니다.
-우선순위: 명령에 직접 준 값 > 작품 설정 > 전역 설정 > 체크포인트 프로필.
+우선순위: 명령에 직접 준 값 > 작품 설정 > 전역 설정 > 모델별 권장값.
+본진에서 옮겨 온 파일의 sdxl_* 값은 읽지 않습니다.
 """
 
 from __future__ import annotations
@@ -16,8 +17,7 @@ from plepa_engine.config import PROJECTS_DIR
 
 GENERATION_FILE = "generation.json"
 ALLOWED_KEYS = (
-    "sdxl_ckpt", "sdxl_steps", "sdxl_cfg", "sdxl_sampler", "sdxl_scheduler",
-    "sdxl_width", "sdxl_height", "artist_tags",
+    "artist_tags",
     "anima_ckpt", "anima_steps", "anima_cfg", "anima_sampler", "anima_scheduler",
     "anima_width", "anima_height",
 )

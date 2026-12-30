@@ -26,7 +26,6 @@ from plepa_engine.services.generation_service import (
     GenerationParams,
 )
 from plepa_engine.services.pose_service import default_pose_service
-from plepa_engine.workflow_templates import build_sdxl_workflow
 from plepa_gui.components.header import get_active_roster, set_active_roster
 
 
@@ -62,53 +61,10 @@ def test_generation_option_specs_default_values_sync_with_cli():
         field = spec["field"]
         spec_default = spec["default"]
 
-        if field == "face_detailer":
-            assert getattr(default_args, field) is None
-            assert spec_default is True
-        elif field == "censor":
-            assert getattr(default_args, field) is False
-            assert spec_default is True
-        else:
-            cli_val = getattr(default_args, field, None)
-            assert cli_val == spec_default, (
-                f"옵션 '{field}'의 CLI 기본값({cli_val})이 GENERATION_OPTION_SPECS 기본값({spec_default})과 불일치합니다."
-            )
-
-
-def test_workflow_templates_detailer_default_behavior():
-    """build_sdxl_workflow에서 use_face_detailer=None 시 FaceDetailer가 기본 활성화되는지 검증."""
-    wf_default = build_sdxl_workflow(
-        positive_prompt="test",
-        negative_prompt="test",
-        output_prefix="test",
-        use_face_detailer=None,
-    )
-    class_types_default = [node.get("class_type") for node in wf_default.values() if isinstance(node, dict)]
-    assert "FaceDetailer" in class_types_default, "기본 워크플로우(use_face_detailer=None)에 FaceDetailer 노드가 누락되었습니다."
-
-    wf_disabled = build_sdxl_workflow(
-        positive_prompt="test",
-        negative_prompt="test",
-        output_prefix="test",
-        use_face_detailer=False,
-    )
-    class_types_disabled = [node.get("class_type") for node in wf_disabled.values() if isinstance(node, dict)]
-    assert "FaceDetailer" not in class_types_disabled, "use_face_detailer=False 워크플로우에 FaceDetailer 노드가 잔류합니다."
-
-    wf_hand = build_sdxl_workflow(
-        positive_prompt="test",
-        negative_prompt="test",
-        output_prefix="test",
-        use_hand_detailer=True,
-    )
-    hand_detectors = [
-        node["inputs"]["model_name"]
-        for node in wf_hand.values()
-        if isinstance(node, dict)
-        and node.get("class_type") == "UltralyticsDetectorProvider"
-        and "hand" in node.get("inputs", {}).get("model_name", "")
-    ]
-    assert len(hand_detectors) >= 1, "use_hand_detailer=True 워크플로우에 손 검출기 노드가 누락되었습니다."
+        cli_val = getattr(default_args, field, None)
+        assert cli_val == spec_default, (
+            f"옵션 '{field}'의 CLI 기본값({cli_val})이 GENERATION_OPTION_SPECS 기본값({spec_default})과 불일치합니다."
+        )
 
 
 def test_no_flux_in_gui_pages():
@@ -201,15 +157,6 @@ def test_grounding_production_asset_lossless_guardrail():
             assert len(origin_files) >= min_origins, (
                 f"[{roster}/{char}] 원본 백업 수량이 최소 기준({min_origins}장) 미달입니다 (현재: {len(origin_files)}장)."
             )
-
-
-def test_no_ref_default_and_use_ref_toggle():
-    """IP-Adapter 기본 비활성화(ADR-36) 및 --use-ref 토글 반전 정합성을 검증."""
-    parser = create_parser()
-    assert parser.parse_args([]).no_ref is True
-    assert parser.parse_args(["--no-ref"]).no_ref is True
-    assert parser.parse_args(["--use-ref"]).no_ref is False
-    assert GenerationParams(character_expr="aya", pose_expr="072").no_ref is True
 
 
 def test_option_specs_widgets_supported_by_gui():

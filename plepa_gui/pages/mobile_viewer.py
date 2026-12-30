@@ -28,7 +28,7 @@ _STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 
 def _find_origin_for_asset_path(assets_dir: Path, char: str, asset_file: Path) -> Optional[Path]:
-    """에셋 파일에 대응하는 {char}_origin 무검열 원본 경로를 탐색합니다."""
+    """에셋 파일에 대응하는 {char}_origin 손질 전 원본 경로를 탐색합니다."""
     subfolder = asset_file.parent.name if asset_file.parent != (assets_dir / char) else ""
     candidates: List[Path] = []
     if subfolder:

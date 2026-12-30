@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
-from plepa_engine.services.controlnet_options import CONTROLNET_OPTION_SPECS
 from plepa_engine.services.multi_char_options import MULTI_CHAR_OPTION_SPECS
 
 
@@ -17,68 +16,12 @@ _DISABLED_LORA_TOKENS = {"none", "null", "off", "false"}
 # CLI와 GUI가 단일 진실 공급원(SSOT)으로 공유하는 생성 옵션 메타데이터 레지스트리
 GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
     {
-        "field": "face_detailer",
-        "cli_flag": "--face-detailer",
-        "label": "Face Detailer",
-        "tooltip": "얼굴 디테일러(Face Detailer) 후처리 적용 (기본 권장)",
-        "default": True,
-        "widget": "checkbox",
-    },
-    {
-        "field": "hand_detailer",
-        "cli_flag": "--hand-detailer",
-        "label": "Hand Detailer",
-        "tooltip": "손 디테일러(Hand Detailer) 체이닝으로 손가락 왜곡 자동 보정",
-        "default": False,
-        "widget": "checkbox",
-    },
-    {
-        "field": "freeu",
-        "cli_flag": "--freeu",
-        "label": "FreeU 화질 부스팅",
-        "tooltip": "ComfyUI FreeU 노드로 SDXL 선명도, 콘트라스트 및 피부 질감 극대화",
-        "default": True,
-        "widget": "checkbox",
-    },
-    {
         "field": "upscale",
         "cli_flag": "--upscale",
         "label": "4x AI 업스케일",
         "tooltip": "4x-UltraSharp 모델을 통한 4K 초해상화",
         "default": False,
         "widget": "checkbox",
-    },
-    {
-        "field": "censor",
-        "cli_flag": "--censor",
-        "label": "화이트 실루엣 검열",
-        "tooltip": "YOLO 자동 탐지 기반 화이트 실루엣 검열 (_origin 백업 유지)",
-        "default": True,
-        "widget": "checkbox",
-    },
-    {
-        "field": "censor_style",
-        "cli_flag": "--censor-style",
-        "label": "검열 스타일",
-        "tooltip": "자동 검열 시 적용할 마스킹 스타일",
-        "default": "white_silhouette",
-        "widget": "select",
-        "choices": {
-            "white_silhouette": "화이트 실루엣", "black_silhouette": "블랙 실루엣",
-            "manga_bar": "망가 회전 바", "manga_glow": "망가 화이트 글로우",
-            "silhouette": "실루엣(기본)", "bar": "와이드 솔리드 바",
-            "wide_bar": "와이드 바", "slim_bar": "슬림 사선 바",
-            "shadow": "그림자 음영", "mosaic": "모자이크", "debug_bbox": "디버그 BBox",
-        },
-    },
-    {
-        "field": "censor_targets",
-        "cli_flag": "--censor-targets",
-        "label": "검열 대상",
-        "tooltip": "검열 탐지 및 마스킹 대상 부위",
-        "default": "penis",
-        "widget": "select",
-        "choices": {"penis": "남성기 (penis)", "pussy": "여성기 (pussy)", "all": "전체 (all)"},
     },
     {
         "field": "naming",
@@ -160,30 +103,6 @@ GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
         "widget": "int",
     },
     {
-        "field": "strict_censor_qc",
-        "cli_flag": "--strict-censor-qc",
-        "label": "🛡️ 엄격 검열 리롤 (Auto-QC)",
-        "tooltip": "성인 H씬에서 성기 미탐지(구도 왜곡 등) 시 통과시키지 않고 자동 리롤",
-        "default": False,
-        "widget": "checkbox",
-    },
-    {
-        "field": "anchor_fallback",
-        "cli_flag": "--anchor-fallback",
-        "label": "안전 앵커 폴백",
-        "tooltip": "성기 미탐지 시 체위별 안전 앵커 좌표로 폴백 마스킹 (오검열 방지를 위해 기본 비활성)",
-        "default": False,
-        "widget": "checkbox",
-    },
-    {
-        "field": "censor_only",
-        "cli_flag": "--censor-only",
-        "label": "⚡ 0.2초 소급 검열 전용",
-        "tooltip": "신규 생성 없이 기존 에셋에 실루엣 검열만 즉시 일괄 적용",
-        "default": False,
-        "widget": "checkbox",
-    },
-    {
         "field": "overwrite",
         "cli_flag": "--overwrite",
         "label": "강제 덮어쓰기 (리롤)",
@@ -192,25 +111,24 @@ GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
         "widget": "checkbox",
     },
     {
-        "field": "no_ref",
-        "cli_flag": "--no-ref",
-        "label": "순수 프롬프트 (IP-Adapter 끄기)",
-        "tooltip": "레퍼런스 이미지(IP-Adapter) 색감·화풍 간섭 차단 (기본 권장)",
+        "field": "controlnet",
+        "cli_flag": "--controlnet",
+        "label": "다인 포즈 깊이 가이드",
+        "tooltip": "2~3인 포즈의 자세를 깊이 그림으로 잡아 줍니다. 1인 포즈에는 영향 없음 (CLI 해제: --no-controlnet)",
         "default": True,
         "widget": "checkbox",
     },
     {
-        "field": "ref_weight",
-        "cli_flag": "--ref-weight",
-        "label": "IP-Adapter 가중치",
-        "tooltip": "참조 이미지 반영 강도 (0.0~1.5, 비워두면 캐릭터/엔진 기본값)",
-        "default": None,
+        "field": "controlnet_strength_scale",
+        "cli_flag": "--controlnet-strength-scale",
+        "label": "깊이 가이드 강도 배율",
+        "tooltip": "깊이 가이드 강도에 곱하는 배율 (1.0=검증된 값 그대로, 0=끔)",
+        "default": 1.0,
         "widget": "float",
         "min": 0.0,
-        "max": 1.5,
+        "max": 2.0,
         "step": 0.05,
     },
-    *CONTROLNET_OPTION_SPECS,
     *MULTI_CHAR_OPTION_SPECS,
     {
         "field": "lora",
@@ -257,7 +175,7 @@ GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
         "tooltip": "생성 시 추가로 억제할 네거티브 태그",
         "default": None,
         "widget": "text",
-        "placeholder": "예: comic, monochrome",
+        "placeholder": "예: rain, umbrella",
     },
     {
         "field": "ckpt_tag",
@@ -266,7 +184,7 @@ GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
         "tooltip": "지정 시 assets/{prefix}/ckpt_{태그}/ 하위 폴더에 분리 저장",
         "default": None,
         "widget": "text",
-        "placeholder": "예: wai, unholy",
+        "placeholder": "예: nova, base",
     },
     {
         "field": "mock",

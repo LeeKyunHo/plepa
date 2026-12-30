@@ -18,15 +18,12 @@ SCRIPTS_DIR = ROOT_DIR / "scripts"
 DEFAULT_ROSTER = "default"
 POSE_SETS_PATH = DATA_DIR / "pose_sets.json"
 SDXL_POSE_DB_PATH = DATA_DIR / "sdxl_pose_database.json"
-POSE_DB_PATH = SDXL_POSE_DB_PATH  # 시스템 공식 기본 포즈 DB (SDXL 표준 단일화)
+POSE_DB_PATH = SDXL_POSE_DB_PATH  # 시스템 번호 포즈 파일. 파일 이름은 본진과 같게 둡니다
 
 # ── ComfyUI 통신 설정 ──
 COMFY_HOST = os.environ.get("COMFYUI_HOST", "127.0.0.1:8188")
 COMFY_URL = f"http://{COMFY_HOST}"
 COMFY_WS_URL = f"ws://{COMFY_HOST}/ws"
-
-# ── 기본 엔진: 이 폴더(anima 브랜치)는 애니마, 본진(main 브랜치)은 SDXL ──
-DEFAULT_ENGINE = os.environ.get("PLEPA_DEFAULT_ENGINE", "anima")
 
 # ── 애니마 엔진 기본값 (2026-12-29 모델 비교로 확정) ──
 DEFAULT_ANIMA_CKPT = os.environ.get("PLEPA_ANIMA_CKPT", "NovaAnimeAL_v80_29B_Anima.safetensors")
@@ -40,58 +37,12 @@ DEFAULT_ANIMA_HEIGHT = 1216
 ANIMA_CLIP = "qwen_3_06b_base.safetensors"
 ANIMA_VAE = "qwen_image_vae.safetensors"
 
-# ── SDXL 엔진 기본 식별자 및 파라미터 (ADR 4, ADR 19 확정) ──
-DEFAULT_SDXL_CKPT = os.environ.get("PLEPA_SDXL_CKPT", "UnholyDesireMixSinisterAesthetic_V9_Illustrious.safetensors")
-DEFAULT_SDXL_STEPS = 28
-DEFAULT_SDXL_CFG = 4.0
-DEFAULT_SDXL_SAMPLER = "dpmpp_2m"
-DEFAULT_SDXL_SCHEDULER = "karras"
-DEFAULT_SDXL_WIDTH = 832
-DEFAULT_SDXL_HEIGHT = 1216
-DEFAULT_CLIP_SKIP = 2
-DEFAULT_REF_WEIGHT = 0.0
-
 # ── 웹포맷(WebP) 저장 품질 ──
 WEBP_QUALITY = 95
 WEBP_METHOD = 4
 
-# ── 공용 후처리 모델 (Face Detailer & Upscaler) ──
+# ── 업스케일 모델 ──
 DEFAULT_UPSCALER = os.environ.get("PLEPA_UPSCALER", "4x-UltraSharp.pth")
-DEFAULT_BBOX_DETECTOR = "bbox/face_yolov8m.pt"
-
-# ── default_mode 맵핑 (키로 roster.py 이식) ──
-_DEFAULT_MODE_MAP = {
-    "anima": "anima",
-    "sdxl": "sdxl",
-    "flux": "sdxl",  # 옛 캐릭터 파일을 읽을 때만 씁니다
-    "fast": "sdxl",
-    "quality": "sdxl",
-    "q": "sdxl",
-    "f": "sdxl",
-}
-
-def resolve_default_mode(raw_mode: str | None) -> str:
-    """
-    캐릭터 JSON default_mode 필드를 정규화.
-    - None → DEFAULT_ENGINE 반환
-    - 유효한 별칭 → "anima" 또는 "sdxl" 반환
-    - 그 외 → ValueError
-    """
-    if raw_mode is None:
-        return DEFAULT_ENGINE
-    
-    normalized = str(raw_mode).strip().lower()
-    if not normalized:
-        return DEFAULT_ENGINE
-    
-    if normalized in _DEFAULT_MODE_MAP:
-        return _DEFAULT_MODE_MAP[normalized]
-    
-    valid_keys = ", ".join(sorted(_DEFAULT_MODE_MAP.keys()))
-    raise ValueError(
-        f"Invalid default_mode '{raw_mode}'. "
-        f"Valid options: {valid_keys}"
-    )
 
 
 def configure_stdio() -> None:

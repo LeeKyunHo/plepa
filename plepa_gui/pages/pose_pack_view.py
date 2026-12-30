@@ -3,7 +3,7 @@ plepa_gui.pages.pose_pack_view
 포즈 팩 작품의 포즈 관리 화면(읽기 전용).
 
 팩 포즈는 발행 잠금으로 고정되므로 화면에서 고칠 수 없다. 그룹 칩으로 나눠 보여 주고,
-명시 필드(의상 칸·장면·인원·배경·방향·검열·안정성)와 프롬프트를 읽기 전용으로 표시한다.
+명시 필드(의상 칸·장면·인원·배경·방향·안정성)와 프롬프트를 읽기 전용으로 표시한다.
 저장은 서비스(`PoseService.update_pose`)에서도 거부한다(이중 보호).
 """
 
@@ -25,7 +25,7 @@ UNGROUPED = "__none__"
 FIELD_ROWS = (
     ("group", "그룹"), ("outfit", "의상 칸"), ("scene", "장면"), ("people", "인원"),
     ("background", "배경 적용"), ("background_id", "배경 ID"), ("orientation", "방향"),
-    ("censor", "검열"), ("stability", "안정성"),
+    ("stability", "안정성"),
 )
 
 
@@ -67,7 +67,7 @@ def _render_detail(card: Any, entry: Optional[PoseEntry], roster: str) -> None:
             for key, label in FIELD_ROWS:
                 ui.label(label).classes("text-slate-500")
                 ui.label(str(meta.get(key) or "-")).classes("font-mono text-slate-900")
-        for title, value in (("SDXL 프롬프트", entry.prompt), ("추가 네거티브", entry.negative_add), ("배경 문구", pack_background_text(entry) or "")):
+        for title, value in (("프롬프트", entry.prompt), ("추가 네거티브", entry.negative_add), ("배경 문구", pack_background_text(entry) or "")):
             ui.label(title).classes("text-xs font-bold text-emerald-700 mt-2")
             ui.textarea(value=value or "").props("readonly outlined autogrow").classes("w-full font-mono text-xs")
 

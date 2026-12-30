@@ -1,6 +1,6 @@
 """
 plepa_gui.pages.generate_sections
-배치 생성 페이지의 배경 옵션, V3 퀵 팩 바, 실시간 프리뷰/상태 동기화 헬퍼.
+배치 생성 페이지의 배경 옵션, 실시간 프리뷰/상태 동기화 헬퍼.
 """
 
 from __future__ import annotations
@@ -11,12 +11,6 @@ from typing import Any, Callable, Dict, List
 from nicegui import ui
 from plepa_engine.config import (
     DEFAULT_ANIMA_CKPT,
-    DEFAULT_ENGINE,
-    DEFAULT_SDXL_CFG,
-    DEFAULT_SDXL_CKPT,
-    DEFAULT_SDXL_HEIGHT,
-    DEFAULT_SDXL_STEPS,
-    DEFAULT_SDXL_WIDTH,
     PROJECTS_DIR,
 )
 from plepa_engine.services.background_service import default_background_service
@@ -36,34 +30,21 @@ def get_select_options(discovered: list, current_val: str) -> List[str]:
     return opts
 
 
-def active_engine(conf: Dict[str, Any]) -> str:
-    """설정에 저장된 생성 엔진(anima 또는 sdxl)."""
-    engine = str(conf.get("default_engine") or DEFAULT_ENGINE).lower()
-    return engine if engine in ("anima", "sdxl") else DEFAULT_ENGINE
-
-
-def engine_checkpoint(conf: Dict[str, Any]) -> str:
-    """현재 엔진에 맞는 체크포인트 이름."""
-    if active_engine(conf) == "anima":
-        return conf.get("anima_ckpt") or DEFAULT_ANIMA_CKPT
-    return conf.get("sdxl_ckpt", DEFAULT_SDXL_CKPT)
-
-
 def switch_roster_state(state: Dict[str, Any], roster: str, ckpt_options: List[str], on_ckpt_change: Callable[[], None]) -> None:
     """로스터를 바꾸고, 그 작품 설정(generation.json)의 체크포인트로 선택값을 맞춥니다. 체크포인트가 바뀌면 on_ckpt_change를 부릅니다."""
     state["roster"] = roster
-    project_ckpt = effective_generation_config(default_config_service.get_config(), roster).get(f"{state.get('engine', 'sdxl')}_ckpt")
-    if not project_ckpt or project_ckpt == state.get("sdxl_ckpt"):
+    project_ckpt = effective_generation_config(default_config_service.get_config(), roster).get("anima_ckpt")
+    if not project_ckpt or project_ckpt == state.get("ckpt"):
         return
-    state["sdxl_ckpt"] = project_ckpt
+    state["ckpt"] = project_ckpt
     if project_ckpt not in ckpt_options:
         ckpt_options.insert(0, project_ckpt)
     on_ckpt_change()
 
 
-def get_bg_options(roster: str, eng: str = "sdxl") -> Dict[str, str]:
-    """로스터 및 엔진 기준 배경 프리셋 선택지 맵을 구성합니다."""
-    bgs = default_background_service.get_backgrounds(roster, engine=eng)
+def get_bg_options(roster: str) -> Dict[str, str]:
+    """로스터의 배경 프리셋 선택지 맵을 구성합니다."""
+    bgs = default_background_service.get_backgrounds(roster)
     opts: Dict[str, str] = {"auto": "🎯 [Auto] 포즈별 자동 매핑 (권장)"}
     special_labels = {
         "spy": {
@@ -95,9 +76,7 @@ def build_initial_generate_state(active_roster: str, conf: Dict[str, Any]) -> Di
         "pose_selection_mode": "set",
         "selected_pose_set": "sample10",
         "custom_pose_expr": "000..019",
-        "engine": active_engine(conf),
-        # 이름은 SDXL 판과의 호환을 위해 그대로 두고, 값은 현재 엔진의 체크포인트를 담습니다.
-        "sdxl_ckpt": engine_checkpoint(effective_generation_config(conf, active_roster)),
+        "ckpt": effective_generation_config(conf, active_roster).get("anima_ckpt") or DEFAULT_ANIMA_CKPT,
         "bg_preset": "auto",
         "is_running": False,
         "cancel_requested": False,
@@ -121,28 +100,13 @@ def resolve_state_pose_codes(state: Dict[str, Any]) -> List[str]:
         else:
             expr = state["custom_pose_expr"].strip()
             if expr:
-                db = default_pose_service.load_pose_db(engine=state["engine"], roster=state["roster"])
+                db = default_pose_service.load_pose_db(engine="anima", roster=state["roster"])
                 return default_pose_service.resolve_pose_codes(
                     expr, db, roster=state["roster"], include_unstable=bool(state.get("include_unstable"))
                 )
     except Exception:
         pass
     return []
-
-
-def render_pose_quick_pack_bar(select_genit_set: Callable[[str, str], None]) -> None:
-    """V3 상용 표준 퀵 셀렉트 버튼 바를 렌더링합니다."""
-    with ui.row().classes("w-full items-center gap-1.5 p-1.5 bg-indigo-50 border border-indigo-700/50 rounded-lg mb-2 flex-wrap"):
-        ui.label("👑 V3 표준 팩:").classes("text-[11px] font-bold text-indigo-700 mr-1")
-        ui.button("🎀 오토코노코 108", on_click=lambda: select_genit_set("oto_108", "오토코노코 108종 풀패키지")).props("unelevated dense size=xs color=pink-600 text-color=white font-bold").tooltip("000~052, 060~079(활성), 150~194, 200~202 (오토코노코 108종 표준)")
-        ui.button("☀️ 일상 53종", on_click=lambda: select_genit_set("v3_daily_53", "일상·감정·이벤트 53종 (000~052)")).props("unelevated dense size=xs color=sky-600 text-color=white font-bold").tooltip("감정(20) + 일상포즈(20) + 이벤트(13)")
-        ui.button("여성 100종", on_click=lambda: select_genit_set("unified_100", "여성 100종 표준 패키지")).props("unelevated dense size=xs color=indigo-500 text-color=white font-bold").tooltip("감정(20) + 일상(20) + 이벤트(8) + 로맨스/봉사(14) + H씬(38)")
-        ui.button("마스터(142종)", on_click=lambda: select_genit_set("unified_152", "통합 마스터 142종")).props("outline dense size=xs color=indigo-300").tooltip("여성 100종 + 오토코노코 고유 성인 42종 전체")
-        ui.button("🔥 성인 H씬(52)", on_click=lambda: select_genit_set("h_scenes_52", "여성 성인 H씬 52종 (060~079 활성, 080~124)")).props("outline dense size=xs color=rose-300")
-        ui.button("🎀 오토코노코 H(52)", on_click=lambda: select_genit_set("otokonoko_52", "오토코노코 성인 52종 (060~079 활성, 150~194)")).props("outline dense size=xs color=pink-300")
-        ui.button("⚔️ 무협 C", on_click=lambda: select_genit_set("wuxia_actions", "무협 전용 10종 (C1~C10)")).props("unelevated dense size=xs color=amber-700 text-color=white font-bold").tooltip("운기수련, 전투대치, 초식공격, 내공주입, 주화입마, 경공 등")
-        ui.button("🔫 첩보 S", on_click=lambda: select_genit_set("spy_actions", "첩보 살롱 전용 10종 (S1~S10)")).props("unelevated dense size=xs color=rose-700 text-color=white font-bold").tooltip("기밀열람, 권총겨눔, 밀실심문, 자백제투여, 살롱접대, 도청감시, 잠입수색, 포박위기, 밀실거래, 밀실독욕")
-        ui.button("👗 의상 D/E/F", on_click=lambda: select_genit_set("genit_costumes", "의상 팩 22종 (수영복/BDSM/바니걸)")).props("outline dense size=xs color=indigo-300")
 
 
 def build_status_preview_widgets() -> Dict[str, Any]:
@@ -228,15 +192,9 @@ def sync_generate_status_widgets(widgets: Dict[str, Any], rendered_log_count: in
 
 
 def format_config_badge_text(roster: str = "") -> str:
-    """작품 설정(generation.json)을 반영한 SDXL 설정 배지 문자열을 생성합니다."""
+    """작품 설정(generation.json)을 반영한 설정 배지 문자열을 생성합니다."""
     conf = effective_generation_config(default_config_service.get_config(), roster)
-    if active_engine(conf) == "anima":
-        return (
-            f"⚙️ 애니마 설정: CFG {conf.get('anima_cfg')} | {conf.get('anima_steps')}스텝 | "
-            f"{conf.get('anima_width')}x{conf.get('anima_height')}"
-        )
     return (
-        f"⚙️ SDXL 설정: CFG {conf.get('sdxl_cfg', DEFAULT_SDXL_CFG)} | "
-        f"{conf.get('sdxl_steps', DEFAULT_SDXL_STEPS)}스텝 | "
-        f"{conf.get('sdxl_width', DEFAULT_SDXL_WIDTH)}x{conf.get('sdxl_height', DEFAULT_SDXL_HEIGHT)}"
+        f"⚙️ CFG {conf.get('anima_cfg')} | {conf.get('anima_steps')}스텝 | "
+        f"{conf.get('anima_width')}x{conf.get('anima_height')}"
     )

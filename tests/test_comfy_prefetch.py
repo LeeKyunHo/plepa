@@ -122,7 +122,7 @@ def _item(tmp_path: Path, code: str) -> PoseWorkItem:
     return PoseWorkItem(
         code=code, pose=SimpleNamespace(), out_path=tmp_path / f"t_{code}.webp",
         legacy_path=tmp_path / "legacy" / f"t_{code}.webp", sub_out_dir=tmp_path, sub_origin_dir=tmp_path,
-        legacy_sub_origin=tmp_path, is_nude=False, workflow={"code": code}, target=target, header_line=f"#{code}",
+        is_nude=False, workflow={"code": code}, target=target, header_line=f"#{code}",
     )
 
 
@@ -195,3 +195,29 @@ def test_qc_runner_consumes_prompt_id_only_on_first_attempt(tmp_path):
     )
     assert res.qc_passed and calls == ["pid-000", None]
     assert item.prefetched_prompt_id is None
+
+
+def test_regenerated_image_drops_stale_original(tmp_path, monkeypatch):
+    """다시 뽑은 그림 옆에 옛 원본이 남으면 "원본 복원"이 다른 그림을 불러옵니다."""
+    from plepa_engine.services.generation import runner
+
+    item = _item(tmp_path, "000")
+    item.sub_origin_dir = tmp_path / "x_origin" / "01_normal"
+    item.sub_origin_dir.mkdir(parents=True)
+    stale = item.sub_origin_dir / item.out_path.name
+    stale.write_bytes(b"old")
+    monkeypatch.setattr(runner, "handle_existing_or_legacy_item", lambda **k: None)
+    outcome = {"success": False}
+    monkeypatch.setattr(runner, "execute_comfy_with_qc", lambda **k: SimpleNamespace(**outcome))
+
+    def run():
+        runner.dispatch_pose_work_item(
+            item=item, char=SimpleNamespace(), plan=SimpleNamespace(client=None), existing_manifest_qc_failed=set(),
+            params=SimpleNamespace(dry_run=False, mock=False), validate_fn=None, quiet=True,
+        )
+
+    run()
+    assert stale.exists(), "실패한 생성은 원본을 건드리지 않습니다."
+    outcome["success"] = True
+    run()
+    assert not stale.exists()

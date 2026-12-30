@@ -21,13 +21,11 @@ from plepa_gui.api_file_ops import (
     atomic_save_webp as _atomic_save_webp,
     enqueue_fill_missing_jobs,
     enqueue_reroll_job,
-    execute_reapply_censor,
     execute_retouch_asset,
 )
 from plepa_gui.api_schemas import (
     DeleteAssetRequest,
     FillMissingRequest,
-    ReapplyCensorAssetRequest,
     RerollRequest,
     RestoreOriginAssetRequest,
     RetouchAssetRequest,
@@ -120,7 +118,7 @@ async def api_fill_missing(req: FillMissingRequest) -> Dict[str, Any]:
 
 @api_router.post("/restore-origin")
 async def api_restore_origin(req: RestoreOriginAssetRequest) -> Dict[str, Any]:
-    """매핑되는 무검열 원본(_origin) 이미지로 본체 에셋을 원자적으로 복원합니다."""
+    """보관해 둔 손질 전 원본(_origin) 이미지로 본체 에셋을 원자적으로 복원합니다."""
     if req.roster:
         _validate_roster_name(req.roster)
     target_path = _resolve_safe_project_file(req.rel_path)
@@ -140,26 +138,9 @@ async def api_restore_origin(req: RestoreOriginAssetRequest) -> Dict[str, Any]:
     }
 
 
-@api_router.post("/reapply-censor")
-async def api_reapply_censor(req: ReapplyCensorAssetRequest) -> Dict[str, Any]:
-    """ComfyUI 재생성 없이 무검열 원본(_origin)으로부터 0.2초 만에 재검열하여 저장합니다."""
-    if req.roster:
-        _validate_roster_name(req.roster)
-    target_path = _resolve_safe_project_file(req.rel_path)
-    _ensure_not_origin_target(target_path)
-
-    origin_path = _find_project_origin_for_asset(target_path)
-    if origin_path is None:
-        raise HTTPException(status_code=404, detail=f"원본(_origin) 파일을 찾을 수 없습니다: {req.rel_path}")
-
-    result = execute_reapply_censor(req, target_path, origin_path, PROJECTS_DIR)
-    invalidate_roster_cache(req.roster or (req.rel_path.split("/")[0] if "/" in req.rel_path else None))
-    return result
-
-
 @api_router.post("/retouch")
 async def api_retouch_asset(req: RetouchAssetRequest) -> Dict[str, Any]:
-    """수동 캔버스 덧칠/검열 결과를 본체 에셋 파일에 원자적으로 덮어씁니다 (_origin 무손실 보존)."""
+    """직접 고친 그림을 본체 파일에 덮어씁니다. 고치기 전 그림은 _origin에 보관합니다."""
     if req.roster:
         _validate_roster_name(req.roster)
     target_path = _resolve_safe_project_file(req.rel_path)
@@ -174,7 +155,6 @@ async def api_retouch_asset(req: RetouchAssetRequest) -> Dict[str, Any]:
 __all__ = [
     "DeleteAssetRequest",
     "FillMissingRequest",
-    "ReapplyCensorAssetRequest",
     "RerollRequest",
     "RestoreOriginAssetRequest",
     "RetouchAssetRequest",

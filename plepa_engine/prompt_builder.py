@@ -142,8 +142,6 @@ _HAIR_KEYWORDS = (
     "twintails", "braid", "updo", "ahoge", "curls"
 )
 
-DEFAULT_SDXL_QUALITY_TAGS = "masterpiece, best quality, highly detailed, soft lighting, delicate anime coloring, soft shaded skin, finely detailed beautiful eyes"
-
 # 언홀리(Unholy) 전용 베스트 프랙티스 네거티브 (2D 미소녀 작화 극대화, 실사/3D 및 다중 인물/마네킹 차단)
 DEFAULT_SDXL_NEGATIVE = (
     "lowres, worst quality, bad quality, bad anatomy, bad proportions, bad hands, "

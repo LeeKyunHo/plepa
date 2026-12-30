@@ -1,6 +1,6 @@
 """
 plepa_gui.pages.gallery_parts.lightbox_actions
-라이트박스 내 리롤, 삭제, 직접 검열, 원본 복원, 4K 업스케일 액션 핸들러.
+라이트박스 내 리롤, 삭제, 직접 고치기, 원본 복원, 4K 업스케일 액션 핸들러.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def parse_char_and_pose_code(filename: str) -> Tuple[Optional[str], Optional[str
 
 
 def find_origin_candidate(roster: str, main_asset_p: Path, prefix_val: Optional[str]) -> Path:
-    """2-Track(_origin) 구조에서 본체 파일에 대응하는 무검열 원본 후보를 탐색합니다."""
+    """2-Track(_origin) 구조에서 본체 파일에 대응하는 손질 전 원본 후보를 탐색합니다."""
     char_pfx = prefix_val or main_asset_p.name.split("_")[0]
     cand_sub = PROJECTS_DIR / roster / "assets" / f"{char_pfx}_origin" / main_asset_p.parent.name / main_asset_p.name
     cand_flat = PROJECTS_DIR / roster / "assets" / f"{char_pfx}_origin" / main_asset_p.name
@@ -72,7 +72,7 @@ def render_lightbox_meta(meta_box: Any, curr_path: Path, manifest_cache: Dict[Pa
             ui.label(f"🕒 생성시각: {ts_val}").classes("text-slate-600")
             ui.label(f"📁 {curr_path.name}").classes("text-slate-500 truncate max-w-sm")
         with ui.row().classes("items-center gap-2"):
-            ui.label("단축키: ←/→ 포즈 | ↑/↓ 캐릭터 | Space 원본/검열 | Del 삭제 | Esc 닫기").classes("text-[11px] text-slate-500")
+            ui.label("단축키: ←/→ 포즈 | ↑/↓ 캐릭터 | Space 원본/손질본 | Del 삭제 | Esc 닫기").classes("text-[11px] text-slate-500")
 
 
 def _extract_profile_tag(file_path: Path) -> Optional[str]:
@@ -101,9 +101,6 @@ async def enqueue_lightbox_reroll(
             profile=prof_tag,
             ckpt_tag=prof_tag,
             overwrite=True,
-            censor=True,
-            censor_style=state["censor_style"],
-            censor_targets=state["censor_targets"],
             reuse_seed=reuse_seed,
         )
         done_event = threading.Event()
@@ -161,7 +158,7 @@ def add_origin_and_retouch_buttons(
     code_val: Optional[str],
     ctx: Dict[str, Any],
 ) -> None:
-    """직접 검열 에디터, 원본 토글, 원본 복원 버튼을 추가합니다."""
+    """직접 고치기 편집기, 원본 토글, 원본 복원 버튼을 추가합니다."""
     items, nav_state, state = ctx["items"], ctx["nav_state"], ctx["state"]
     main_asset_p = ctx["curr"].get("main_path") or (items[nav_state["idx"]] if items else p)
     origin_cand = find_origin_candidate(state["roster"], main_asset_p, prefix_val)
@@ -170,7 +167,7 @@ def add_origin_and_retouch_buttons(
     retouch_payload = {
         "relPath": rel_main_asset,
         "roster": state["roster"],
-        "title": f"✏️ {main_asset_p.name} 수동 검열/덧칠",
+        "title": f"✏️ {main_asset_p.name} 직접 고치기",
         "imageUrl": f"/projects_static/{urllib.parse.quote(rel_main_asset, safe='/')}",
         "originUrl": (
             f"/projects_static/{urllib.parse.quote(origin_cand.relative_to(PROJECTS_DIR).as_posix(), safe='/')}"
@@ -199,9 +196,9 @@ def add_origin_and_retouch_buttons(
     async def open_manual_retouch():
         await ui.run_javascript(f"openRetouchEditor({json.dumps(retouch_payload, ensure_ascii=False)});")
 
-    ui.button("직접 검열", icon="brush", on_click=open_manual_retouch).props(
+    ui.button("직접 고치기", icon="brush", on_click=open_manual_retouch).props(
         "unelevated dense size=sm color=emerald-700 text-white font-bold"
-    ).tooltip("기존 검열 제거(원본 로드) 후 직접 화이트 브러시/지우개로 편집하고 파일을 즉시 교체합니다")
+    ).tooltip("흰 붓과 지우개로 그림을 고치고 파일을 바로 바꿉니다. 처음 고치기 전 그림은 따로 보관합니다")
 
     if not origin_cand.is_file():
         ctx["toggle_origin_holder"]["fn"] = None
@@ -212,22 +209,22 @@ def add_origin_and_retouch_buttons(
         target_f = origin_cand if ctx["showing_origin"]["val"] else main_asset_p
         ctx["curr"]["path"] = target_f
         ctx["curr"]["url"] = ctx["get_cached_url"](target_f)
-        toggle_btn.text = "검열본" if ctx["showing_origin"]["val"] else "원본"
+        toggle_btn.text = "손질본" if ctx["showing_origin"]["val"] else "원본"
         ctx["refresh_img"]()
 
     ctx["toggle_origin_holder"]["fn"] = on_toggle_origin
     toggle_btn = ui.button(
-        "검열본" if ctx["showing_origin"]["val"] else "원본",
+        "손질본" if ctx["showing_origin"]["val"] else "원본",
         icon="visibility",
         on_click=on_toggle_origin,
-    ).props("outline dense size=sm color=amber-8").classes("bg-amber-50").tooltip("무검열 원본과 검열본을 번갈아 비교합니다 (단축키: Space)")
+    ).props("outline dense size=sm color=amber-8").classes("bg-amber-50").tooltip("손질 전 그림과 손질한 그림을 번갈아 비교합니다 (단축키: Space)")
 
     async def on_restore_origin():
         ok = await run.io_bound(default_asset_service.restore_from_origin, prefix_val, code_val, state["roster"], main_asset_p.name)
         if not ok:
             ui.notify("복원 실패: 이 이미지와 짝이 맞는 원본이 없습니다.", type="negative")
             return
-        ui.notify("⏪ 무검열 원본으로 복원되었습니다!", type="positive")
+        ui.notify("⏪ 손질 전 그림으로 복원되었습니다!", type="positive")
         ctx["showing_origin"]["val"] = False
         ctx["curr"]["path"] = main_asset_p
         ctx["curr"]["main_path"] = main_asset_p
@@ -242,7 +239,7 @@ def add_origin_and_retouch_buttons(
         ctx["refresh_all"]()
 
     ui.button("원본 복원", icon="undo", on_click=on_restore_origin).props("flat dense size=sm color=negative").tooltip(
-        "assets/{char}_origin/의 무검열 원본을 본 폴더로 복사해 검열을 해제합니다"
+        "assets/{char}_origin/에 보관한 손질 전 그림으로 되돌립니다"
     )
 
 

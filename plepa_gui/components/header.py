@@ -114,7 +114,7 @@ def open_diagnostics_dialog() -> None:
         with ui.row().classes("w-full justify-between items-center mb-4 pb-3 border-b border-slate-200"):
             with ui.row().classes("items-center gap-2"):
                 ui.label("🩺 통합 진단").classes("text-lg font-bold text-indigo-700")
-                ui.label("애니마 항목을 먼저 보고, SDXL이 붙은 항목은 --engine sdxl로 뽑을 때만 관계있습니다").classes("text-xs text-slate-500")
+                ui.label("애니마 항목을 먼저, 공통 항목을 뒤에 봅니다").classes("text-xs text-slate-500")
             ui.button(icon="close", on_click=dialog.close).props("flat round dense color=grey-7")
 
         container = ui.column().classes("w-full gap-3")

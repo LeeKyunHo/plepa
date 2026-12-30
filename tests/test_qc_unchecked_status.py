@@ -16,7 +16,7 @@ from plepa_engine.models import GenerationResult, GenerationTarget
 from plepa_engine.reporter import print_batch_summary, print_overall_batch_summary
 from plepa_engine.services.generation.manifest import load_manifest_state, save_batch_manifest_atomic
 from plepa_engine.services.generation.qc_runner import QC_DISABLED_REASON, execute_comfy_with_qc
-from plepa_engine.services.health_checks_ops import run_stage_7_auto_qc_manifest
+from plepa_engine.services.health_checks_ops import run_auto_qc_check
 
 _BYPASS = (True, "", {"qc_bypassed": True, "error": "모델 로드 실패"})
 _OK = (True, "", {})
@@ -126,5 +126,5 @@ def test_summaries_do_not_claim_all_passed(tmp_path, capsys):
 
 
 def test_health_check_warns_when_qc_cannot_run():
-    res = run_stage_7_auto_qc_manifest(lambda *a, **kw: _BYPASS)
+    res = run_auto_qc_check(lambda *a, **kw: _BYPASS)
     assert res.status in ("WARN", "FAIL") and "모델 로드 실패" in res.message

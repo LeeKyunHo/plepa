@@ -107,7 +107,6 @@ def test_gui_public_facade_exports_intact():
         "RerollRequest",
         "FillMissingRequest",
         "RestoreOriginAssetRequest",
-        "ReapplyCensorAssetRequest",
         "RetouchAssetRequest",
         "get_optional_mobile_token",
         "verify_optional_request_auth",
@@ -123,7 +122,7 @@ def test_gui_public_facade_exports_intact():
         (poses, ("render_poses_page", "SECTION_LABELS")),
         (pose_sets, ("render_pose_sets_page",)),
         (backgrounds, ("render_backgrounds_page",)),
-        (settings, ("render_settings_page", "apply_settings_preset")),
+        (settings, ("render_settings_page",)),
         (mobile_viewer, ("render_mobile_viewer_page", "generate_mobile_viewer_html", "get_mobile_gallery_data", "_short_char_label")),
     ):
         for fn_name in fn_names:

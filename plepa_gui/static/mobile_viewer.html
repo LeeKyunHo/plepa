@@ -33,7 +33,7 @@ __ROSTER_OPTIONS_HTML__
                     <button type="button" id="viewToggleBtn" class="hdr-pill-btn" onclick="toggleViewMode()" title="3열 그리드 모아보기 전환">⊞ 그리드</button>
                     <div id="counterBadge" class="counter-badge">0 / 0</div>
                     <button type="button" id="refreshBtn" class="hdr-icon-btn" onclick="manualRefreshGallery()" title="최신 에셋 새로고침">🔄</button>
-                    <button type="button" id="settingsBtn" class="hdr-icon-btn" onclick="toggleSettingsSheet()" title="검열/정렬/일괄 설정">⚙️</button>
+                    <button type="button" id="settingsBtn" class="hdr-icon-btn" onclick="toggleSettingsSheet()" title="정렬/일괄 설정">⚙️</button>
                 </div>
             </div>
             <div class="filter-strip">
@@ -82,14 +82,11 @@ __CHAR_BUTTONS_HTML__
                 <button type="button" class="btn-action btn-delete" onclick="triggerDelete(event)" title="에셋 삭제 및 휴지통 이동">
                     <span class="act-ico">🗑️</span><span class="act-lbl">삭제</span>
                 </button>
-                <button type="button" class="btn-action btn-origin" onclick="triggerRestoreOrigin(event)" title="무검열 원본(_origin) 복원">
+                <button type="button" class="btn-action btn-origin" onclick="triggerRestoreOrigin(event)" title="손질 전 원본(_origin) 복원">
                     <span class="act-ico">🔄</span><span class="act-lbl">원본</span>
                 </button>
-                <button type="button" class="btn-action btn-retouch" onclick="triggerRetouch(event)" title="브러시 직접 검열/덧칠">
+                <button type="button" class="btn-action btn-retouch" onclick="triggerRetouch(event)" title="붓으로 직접 고치기">
                     <span class="act-ico">✏️</span><span class="act-lbl">직접</span>
-                </button>
-                <button type="button" class="btn-action btn-recensor" onclick="triggerReapplyCensor(event)" title="0.2초 즉시 재검열">
-                    <span class="act-ico">⚡</span><span class="act-lbl">재검열</span>
                 </button>
                 <button type="button" class="btn-action btn-reroll" onclick="triggerReroll(event)" title="새 시드 즉시 리롤">
                     <span class="act-ico">🎲</span><span class="act-lbl">리롤</span>
@@ -102,22 +99,8 @@ __CHAR_BUTTONS_HTML__
     <div id="settingsBackdrop" class="sheet-backdrop" onclick="closeSettingsSheet()"></div>
     <div id="settingsSheet" class="settings-sheet" onclick="event.stopPropagation()">
         <div class="sheet-head">
-            <span class="sheet-title">⚙️ 검열 · 정렬 · 일괄 작업</span>
+            <span class="sheet-title">⚙️ 정렬 · 일괄 작업</span>
             <button type="button" class="sheet-close" onclick="closeSettingsSheet()">✕</button>
-        </div>
-        <div class="sheet-row">
-            <span class="sheet-label">검열 스타일</span>
-            <select id="censorStyleSelect" class="censor-select-mini" title="즉시 재검열 및 리롤 스타일">
-                <option value="white_silhouette" selected>white_silhouette</option>
-                <option value="black_silhouette">black_silhouette</option>
-                <option value="manga_bar">manga_bar</option>
-                <option value="manga_glow">manga_glow</option>
-                <option value="mosaic">mosaic</option>
-                <option value="bar">bar</option>
-                <option value="slim_bar">slim_bar</option>
-                <option value="shadow">shadow</option>
-                <option value="debug_bbox">debug_bbox</option>
-            </select>
         </div>
         <div class="queue-section">
             <div class="queue-section-title">

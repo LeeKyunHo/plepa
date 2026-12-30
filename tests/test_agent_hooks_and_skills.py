@@ -9,7 +9,6 @@ import importlib.util
 import json
 import subprocess
 import sys
-from pathlib import Path
 from typing import Any, Dict
 
 import pytest
@@ -43,7 +42,7 @@ def test_hooks_json_and_guard_script_valid():
     """Antigravity 공식 hooks.json 구조와 상대경로 가드 스크립트 존재를 검증합니다."""
     assert HOOKS_JSON.is_file()
     assert GUARD_SCRIPT.is_file()
-    assert not (AGENTS_DIR / "tasks").exists(), "구 .agents/tasks 디렉토리는 docs/archive/로 이관되어야 합니다."
+    assert not (AGENTS_DIR / "tasks").exists(), "옛 .agents/tasks 폴더가 되돌아왔습니다."
 
     cfg = json.loads(HOOKS_JSON.read_text(encoding="utf-8"))
     assert "plepa-safety-guard" in cfg
@@ -87,15 +86,7 @@ def test_all_six_mini_agent_skills_valid():
             {"toolCall": {"name": "read_file", "args": {"Path": "C:/Users/rbsgh/.gemini/antigravity/brain/conv-1/media.png"}}},
             "allow",
         ),
-        # 3. FLUX 레거시 및 워크플로우 JSON 차단
-        (
-            {"toolCall": {"name": "read_file", "args": {"Path": str(ROOT_DIR / "data/legacy/flux_pose_database.json")}}},
-            "deny",
-        ),
-        (
-            {"toolCall": {"name": "edit_file", "args": {"Path": str(ROOT_DIR / "plepa_engine/legacy/flux_workflows.py")}}},
-            "deny",
-        ),
+        # 3. 워크플로우 JSON 차단
         (
             {"toolCall": {"name": "read_file", "args": {"Path": str(ROOT_DIR / "data/sample_workflow.json")}}},
             "deny",
@@ -134,7 +125,7 @@ def test_all_six_mini_agent_skills_valid():
             {"toolCall": {"name": "run_command", "args": {"CommandLine": r".\.venv\Scripts\python.exe batch_generator.py -r campus -p 000 --dry-run"}}},
             "allow",
         ),
-        # 6. 쉘에서 assets 파괴 조작 및 sync_to_kiro 일반 실행 차단
+        # 6. 쉘에서 assets 파괴 조작 차단
         (
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "Remove-Item projects/campus/assets/aya/01_normal/*.webp"}}},
             "deny",
@@ -149,14 +140,6 @@ def test_all_six_mini_agent_skills_valid():
         ),
         (
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "python -c \"from PIL import Image; Image.open('projects/dungeon_tavern/assets/v2_extra/npc/mar_001_기본.webp')\""}}},
-            "allow",
-        ),
-        (
-            {"toolCall": {"name": "run_command", "args": {"CommandLine": "python scripts/sync_to_kiro.py --dry-run"}}},
-            "deny",
-        ),
-        (
-            {"toolCall": {"name": "run_command", "args": {"CommandLine": "git add -- scripts/sync_to_kiro.py"}}},
             "allow",
         ),
         # 7. 커밋 메시지 검증 (기술적 메시지 허용 / 민감어 차단)

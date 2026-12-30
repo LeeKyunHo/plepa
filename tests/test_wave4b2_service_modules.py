@@ -6,72 +6,20 @@ Wave 4-B2: 서비스 레이어 4대 모듈 · workflow_templates · novelchat_va
 
 from __future__ import annotations
 
-import io
-import json
-from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from PIL import Image
 
-import plepa_engine.services.generation_service as gen_svc_mod
-from plepa_engine.checkpoint_service import CheckpointProfile
-from plepa_engine.models import PoseEntry
 from plepa_engine.services.asset_helpers import restore_trash_bundle
-from plepa_engine.services.asset_service import AssetService, default_asset_service
-from plepa_engine.services.generation_service import (
-    GENERATION_OPTION_SPECS,
-    GenerationParams,
-    GenerationService,
-    default_generation_service,
-    resolve_effective_sdxl_params,
-    resolve_workflow_loras,
-)
+from plepa_engine.services.asset_service import AssetService
+from plepa_engine.services.generation_service import GenerationParams, GenerationService, default_generation_service
 from plepa_engine.services.health_service import DiagnosticResult, HealthService, format_diagnostics_table
 from plepa_engine.services.novelchat_validator import validate_novelchat_markdown
-from plepa_engine.services.pose_service import PoseService, SECTION_METADATA, default_pose_service
-from plepa_engine.workflow_templates import build_sdxl_workflow
+from plepa_engine.services.pose_service import SECTION_METADATA, default_pose_service
 
 
-def test_workflow_templates_lora_bypass_and_chaining_invariant():
-    """LoRA 미지정 시 0노드 무변경 바이패스 및 다중 LoRA 직렬 체이닝 계약을 검증합니다."""
-    wf_plain = build_sdxl_workflow("pos", "neg", "pref", seed=42, ref_image_name="ref.webp")
-    plain_classes = [n["class_type"] for n in wf_plain.values() if isinstance(n, dict)]
-    assert "LoraLoader" not in plain_classes
-    assert plain_classes[0] == "CheckpointLoaderSimple"
-    ipa_node = next(n for n in wf_plain.values() if n.get("class_type") == "IPAdapterUnifiedLoader")
-    freeu_id = next(nid for nid, n in wf_plain.items() if isinstance(n, dict) and n.get("class_type") == "FreeU")
-    assert ipa_node["inputs"]["model"] == [freeu_id, 0]
-    assert any(n.get("class_type") == "FaceDetailer" for n in wf_plain.values())
-
-    wf_lora = build_sdxl_workflow(
-        "pos", "neg", "pref", seed=42,
-        loras=[("style_a.safetensors", 0.75), ("char_b.safetensors", 0.6)],
-    )
-    lora_nodes = [(nid, n) for nid, n in wf_lora.items() if n.get("class_type") == "LoraLoader"]
-    assert len(lora_nodes) == 2
-    assert lora_nodes[0][1]["inputs"]["lora_name"] == "style_a.safetensors"
-    assert lora_nodes[0][1]["inputs"]["model"] == ["1", 0]
-    assert lora_nodes[1][1]["inputs"]["lora_name"] == "char_b.safetensors"
-    assert lora_nodes[1][1]["inputs"]["model"] == [lora_nodes[0][0], 0]
-
-
-def test_generation_service_priority_dryrun_and_manifest_isolation(tmp_path):
-    """설정 우선순위(params > conf > profile), dry-run 매니페스트 무누수 및 mock 실행을 검증합니다."""
-    profile = CheckpointProfile(
-        name="Test", engine="sdxl",
-        width=832, height=1216, steps=28, cfg=4.0, sampler="dpmpp_2m", scheduler="karras",
-        quality_positive="q", quality_negative="n", match_patterns=[".*"],
-    )
-    conf = {"sdxl_ckpt": "ckpt_a.safetensors", "sdxl_steps": 32, "sdxl_cfg": 5.5}
-    p_default = GenerationParams(character_expr="aya", width=960)
-    w, h, s, c, smp, sch = resolve_effective_sdxl_params(p_default, conf, profile)
-    assert (w, h, s, c, smp, sch) == (960, 1216, 32, 5.5, "dpmpp_2m", "karras")
-
-    # 일회성 ckpt 오버라이드 시 다른 ckpt의 saved conf(steps=32) 무시하고 해당 profile 우선
-    p_override = GenerationParams(character_expr="aya", ckpt="other.safetensors")
-    _, _, s2, c2, _, _ = resolve_effective_sdxl_params(p_override, conf, profile)
-    assert (s2, c2) == (28, 4.0)
-
+def test_generation_service_dryrun_and_manifest_isolation(tmp_path):
+    """dry-run 매니페스트 무누수 및 mock 실행을 검증합니다."""
     out_root = tmp_path / "dry_out"
     dry_params = GenerationParams(
         character_expr="aya", pose_expr="000,034", roster="campus",
@@ -134,17 +82,10 @@ def test_pose_health_asset_and_novelchat_service_contracts(tmp_path):
     assert len(default_pose_service.resolve_pose_codes("000..002", db, roster="campus")) == 3
     assert len(default_pose_service.resolve_pose_codes("sample10", db, roster="campus")) == 10
 
-    health = HealthService()
-    for st in (
-        health.check_stage_1_pose_db(),
-        health.check_stage_3_prompt_pipeline(),
-        health.check_stage_4_precheck(),
-        health.check_stage_5_workflows(),
-        health.check_stage_9_gui_trinity_sync(),
-    ):
-        assert isinstance(st, DiagnosticResult)
-        assert st.status == "PASS", f"Stage {st.stage_index} failed: {st.message}"
-    table_str = format_diagnostics_table([health.check_stage_1_pose_db()])
+    results = HealthService().run_full_diagnostics(check_comfy=False)
+    assert results and all(isinstance(r, DiagnosticResult) for r in results)
+    assert "FAIL" not in {r.status for r in results}, [r.message for r in results if r.status == "FAIL"]
+    table_str = format_diagnostics_table(results)
     assert "Unified System Health Diagnostics" in table_str
 
     # AssetService 스캔 및 휴지통 복원 계약 검증

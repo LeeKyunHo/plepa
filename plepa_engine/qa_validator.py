@@ -123,7 +123,6 @@ def validate_generated_image(
     max_color_burn_ratio: float = 0.22,
     require_subject: Optional[bool] = None,
     expected_girls: int = 1,
-    char_hair_descs: Sequence[str] = (),
     **kwargs: Any,
 ) -> Tuple[bool, str, Dict[str, Any]]:
     """
@@ -179,7 +178,7 @@ def validate_generated_image(
         if person_err:
             return False, person_err, metrics
 
-        heads_fn, faces_fn = crop_aware_detectors(detect_heads, detect_faces, p_text=p_text, expected_girls=expected_girls, img_height=img.size[1], head_conf=conf_threshold, metrics=metrics, hair_descs=char_hair_descs)
+        heads_fn, faces_fn = crop_aware_detectors(detect_heads, detect_faces, p_text=p_text, expected_girls=expected_girls, img_height=img.size[1], head_conf=conf_threshold, metrics=metrics)
         head_err = check_head_count(
             detect_heads_fn=heads_fn, img=img, conf_threshold=conf_threshold,
             is_solo=is_solo, is_two_person=is_two_person, is_offscreen_partner=is_offscreen_partner,

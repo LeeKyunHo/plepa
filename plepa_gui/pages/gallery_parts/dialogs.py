@@ -121,7 +121,7 @@ def open_genit_export_dialog(state: Dict[str, Any]) -> None:
         ui.select(
             options={
                 "1024x1536": "✨ 1024×1536 / 가로 1536×1024 통일 (권장 · 방향 자동 감지 고해상도)",
-                "832x1216": "832×1216 / 가로 1216×832 통일 (SDXL 표준 · 방향 자동 감지)",
+                "832x1216": "832×1216 / 가로 1216×832 통일 (생성 크기 · 방향 자동 감지)",
                 "original": "원본 해상도 그대로 (무손실 복사)",
             },
             value="1024x1536",
@@ -177,7 +177,6 @@ def _render_audit_row(r: Dict[str, Any], state: Dict[str, Any], dlg: Any, sync_q
                     dlg.close()
                     m_params = GenerationParams(
                         character_expr=char_p, pose_expr=",".join(miss_codes), roster=state["roster"],
-                        censor=True, censor_style=state["censor_style"], censor_targets=state["censor_targets"],
                     )
                     started, pos = global_job_manager.enqueue_job(m_params, label=f"결손 보완 {char_p} ({len(miss_codes)}종)")
                     ui.notify(f"⚡ {char_p} 누락 포즈 {len(miss_codes)}개 생성 시작!" if started else f"📋 {char_p} 대기열 #{pos} 등록!", type="info")
@@ -209,7 +208,7 @@ def open_audit_dialog(state: Dict[str, Any], sync_queue_cb: Callable[[bool], Non
                 with ui.element("tr").classes("border-b-2 border-slate-300 bg-slate-100"):
                     for col_title, extra_cls in (
                         ("식별자", ""), ("이름", ""), ("보유 / 기대", ""),
-                        ("완비율", ""), ("무검열 백업(_origin)", ""),
+                        ("완비율", ""), ("손질 전 원본(_origin)", ""),
                         ("누락 포즈 코드", ""), ("원클릭 액션", " text-right"),
                     ):
                         ui.element("th").classes(f"p-2.5 text-slate-700 font-bold{extra_cls}")._text = col_title

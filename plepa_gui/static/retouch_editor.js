@@ -200,7 +200,7 @@
 
     window.loadOriginToCanvas = function() {
         if (!retouchState.originReady || !retouchState.originImgObj) {
-            notifyRetouch('무검열 원본(_origin) 이미지를 찾을 수 없습니다.', true);
+            notifyRetouch('손질 전 원본(_origin) 이미지를 찾을 수 없습니다.', true);
             return;
         }
         if (retouchState.ctx && retouchState.canvas) {
@@ -208,7 +208,7 @@
                 retouchState.originImgObj, 0, 0, retouchState.canvas.width, retouchState.canvas.height
             );
             pushUndoState();
-            notifyRetouch('🧹 기존 검열을 제거하고 무검열 원본을 캔버스에 불러왔습니다.', false);
+            notifyRetouch('🧹 손질 전 그림을 불러왔습니다.', false);
         }
     };
 
@@ -244,15 +244,15 @@
         window.setRetouchTool('brush');
 
         const titleEl = document.getElementById('plepaRetouchTitle');
-        if (titleEl) titleEl.textContent = (opts && opts.title) || '✏️ 수동 검열 에디터';
+        if (titleEl) titleEl.textContent = (opts && opts.title) || '✏️ 그림 손질 편집기';
 
         const loadOriginBtn = document.getElementById('plepaBtnLoadOrigin');
         const subEl = document.getElementById('plepaRetouchSubtitle');
         if (loadOriginBtn) loadOriginBtn.disabled = true;
         if (subEl) {
             subEl.textContent = retouchState.originUrl
-                ? '무검열 원본(_origin) 연동됨 · 검열 제거 후 덧칠하거나 저장 시 파일이 즉시 교체됩니다'
-                : '원본 백업(_origin) 없음 · 지우개는 초기 이미지 기준으로 동작합니다';
+                ? '손질 전 그림이 보관되어 있음 · 저장하면 파일이 바로 바뀝니다'
+                : '처음 고치는 그림 · 저장할 때 지금 그림을 원본으로 보관합니다';
         }
 
         const initImg = new Image();
@@ -344,7 +344,7 @@
                 filename: data.filename || ''
             };
             __ON_SAVED_JS__
-            notifyRetouch('✅ 수동 검열 저장 및 파일 교체 완료!', false);
+            notifyRetouch('✅ 손질 저장 및 파일 교체 완료!', false);
             window.closeRetouchEditor();
         } catch (err) {
             notifyRetouch('❌ 저장 실패: ' + (err && err.message ? err.message : err), true);

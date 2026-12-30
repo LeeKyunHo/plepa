@@ -9,10 +9,10 @@ import ast
 import dataclasses
 import re
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 # docs/ 아래에서 검사할 폴더. 빈 문자열은 docs/ 바로 아래입니다.
-ACTIVE_DOC_DIRS = ("", "애니마", "안티그래피티", "운영", "SDXL", "platforms")
+ACTIVE_DOC_DIRS = ("", "애니마", "안티그래피티", "운영", "platforms")
 ACTIVE_ROOT_DOCS = ("GEMINI.md", "README.md", "사용법.txt")
 _BACKTICK_PATH_RE = re.compile(r"`((?:plepa_engine|plepa_gui|scripts|docs|tests)/[^`\s\)]+)`")
 _DEPRECATION_CTX_WORDS = (
@@ -21,25 +21,28 @@ _DEPRECATION_CTX_WORDS = (
     "삭제", "제외", "stale", "deprecated", "archive/",
 )
 _DEPRECATED_TERMS: Tuple[Tuple[str, str], ...] = (
-    (":8085/inspect", "구 `:8085` 뷰어는 `scripts/archive/`로 은퇴 — `:8090/mobile`로 표기 통일"),
+    (":8085/inspect", "구 `:8085` 뷰어는 삭제됨. `:8090/mobile`로 표기 통일"),
     ("POSE_MAPPING_V2.md", "포즈 단일 SSOT는 루트 `POSE_MAPPING.md`"),
     ("POSE_CATALOG.md", "포즈 단일 SSOT는 루트 `POSE_MAPPING.md`"),
     ("40_CORE_CODE.md", "`40_CORE_CODE.md`는 `--full-code` 임시 번들로 기본 5종에서 제외됨"),
-    ("flux_pose_database.json", "SDXL 단일화로 FLUX DB 참조 금지"),
+    ("flux_pose_database.json", "지운 FLUX 자료"),
+    ("--engine sdxl", "애니마 판에는 SDXL 엔진이 없음"),
+    ("docs/archive/", "지운 옛 기록 폴더. `main` 저장소에서 확인"),
 )
 
 _DIFF_DOC_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("plepa_engine/services/generation_options.py", ("사용법.txt", "docs/운영/GUI_GUIDE.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
     ("plepa_engine/services/generation/", ("docs/AI_HANDOVER_GUIDE.md", "docs/플에파_기능명세.md")),
     ("batch_generator.py", ("사용법.txt", "docs/운영/RUNBOOK.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
-    ("plepa_engine/censor/", ("docs/AI_HANDOVER_GUIDE.md", "docs/플에파_기능명세.md", ".agents/skills/plepa-pipeline-qc-tuner/SKILL.md")),
     ("plepa_engine/pipeline/", ("docs/AI_HANDOVER_GUIDE.md", "docs/플에파_기능명세.md", ".agents/skills/plepa-pipeline-qc-tuner/SKILL.md")),
     ("plepa_engine/qa_", ("docs/AI_HANDOVER_GUIDE.md", ".agents/skills/plepa-pipeline-qc-tuner/SKILL.md")),
     ("plepa_gui/", ("docs/운영/GUI_GUIDE.md", "docs/운영/REMOTE_INSPECTION_GUIDE.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
     ("data/sdxl_pose_database.json", ("POSE_MAPPING.md", ".agents/skills/plepa-pose-curator/SKILL.md")),
+    ("data/anima_poses/", ("docs/애니마/포즈_제작법.md", "docs/애니마/포즈_등급표.md")),
+    ("plepa_engine/anima", ("docs/ANIMA_BRANCH.md",)),
     ("data/themes/", ("POSE_MAPPING.md", "docs/운영/GUI_GUIDE.md")),
     ("data/pose_sets.json", ("사용법.txt", "docs/운영/GUI_GUIDE.md")),
-    ("projects/", ("docs/SDXL/캐릭터_포즈_제작_규칙.md", ".agents/skills/plepa-roster-character/SKILL.md")),
+    ("projects/", ("docs/운영/번호_포즈_규칙.md", ".agents/skills/plepa-roster-character/SKILL.md")),
     (".agents/hooks/plepa_guard.py", ("GEMINI.md", "docs/DOCUMENTATION_GUIDE.md")),
     ("scripts/", ("scripts/README.md", "docs/운영/RUNBOOK.md")),
     ("docs/genit/", ("docs/platforms/젠잇_캐릭터채팅_제작법.md",)),
@@ -242,8 +245,8 @@ def check_guard_and_gemini_sync(root_dir: Path) -> List[DocDriftIssue]:
     sec11 = m_sec.group(1) if m_sec else gemini_text
     sec11_line = gemini_text[: m_sec.start()].count("\n") + 1 if m_sec else 1
 
-    for required_prefix in ("scripts/archive/", "scripts/benchmarks/"):
-        if required_prefix in subtrees and required_prefix.rstrip("/") not in sec11:
+    for required_prefix in subtrees:
+        if required_prefix.rstrip("/") not in sec11:
             issues.append(DocDriftIssue(
                 rule="GUARD_DOC_DESYNC",
                 file_path="GEMINI.md",

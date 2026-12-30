@@ -1,11 +1,4 @@
 {
-  "_설명": "spy 작품 전용 생성 기본값. 전역 설정(.plepa_state/config.json)보다 우선하고, 명령에 직접 준 값보다는 뒤입니다. 2026-12-23 Anim8 정식 기준.",
-  "sdxl_ckpt": "anim8Draw_v70f.fp16.safetensors",
-  "sdxl_steps": 22,
-  "sdxl_cfg": 6.0,
-  "sdxl_sampler": "dpmpp_2m",
-  "sdxl_scheduler": "karras",
-  "sdxl_width": 832,
-  "sdxl_height": 1216,
+  "_설명": "spy 작품 전용 생성 기본값. 전역 설정(.plepa_state/config.json)보다 우선하고, 명령에 직접 준 값보다는 뒤입니다.",
   "artist_tags": "on"
 }

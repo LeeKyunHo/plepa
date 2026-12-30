@@ -8,8 +8,7 @@ from __future__ import annotations
 import json
 import threading
 import time
-from pathlib import Path
-from typing import Any, List
+from typing import List
 
 from batch_generator import create_parser
 from plepa_engine.config import PROJECTS_DIR, ROOT_DIR
@@ -28,7 +27,6 @@ from plepa_engine.services.generation_service import GenerationParams
 from plepa_engine.services.job_manager import GlobalJobManager
 from plepa_engine.services.pose_service import default_pose_service
 from plepa_engine.services.schemas import PoseItemSchema
-from plepa_engine.workflow_templates import build_sdxl_workflow
 from plepa_gui.components.option_controls import normalize_option_values
 
 
@@ -61,58 +59,6 @@ def test_pose_entry_and_schema_unification_on_all_sdxl_db_keys():
     assert validated_count >= 150
 
 
-def test_workflow_lora_chaining_and_conditional_bypass():
-    """Lora 미지정 시 그래프 무변경(0노드 차이) 바이패스 및 지정 시 LoraLoader 직렬 체이닝을 검증."""
-    common_kwargs: dict[str, Any] = dict(
-        positive_prompt="1girl, smile",
-        negative_prompt="bad quality",
-        output_prefix="test_bypass",
-        seed=42,
-        use_face_detailer=False,
-        use_freeu=True,
-        ref_image_name=None,
-    )
-    wf_none = build_sdxl_workflow(**common_kwargs)
-    wf_empty = build_sdxl_workflow(**common_kwargs, loras=[])
-    wf_off = build_sdxl_workflow(**common_kwargs, lora_name="none")
-
-    assert wf_none == wf_empty == wf_off
-    assert all(
-        n.get("class_type") != "LoraLoader"
-        for n in wf_none.values()
-        if isinstance(n, dict)
-    )
-
-    wf_chained = build_sdxl_workflow(
-        **common_kwargs,
-        loras=[("style_a.safetensors", 0.7), ("detail_b.safetensors", 0.45)],
-    )
-    lora_nodes = [
-        (nid, n) for nid, n in wf_chained.items()
-        if isinstance(n, dict) and n.get("class_type") == "LoraLoader"
-    ]
-    assert len(lora_nodes) == 2
-
-    ckpt_id = next(nid for nid, n in wf_chained.items() if n.get("class_type") == "CheckpointLoaderSimple")
-    first_id, first_node = lora_nodes[0]
-    second_id, second_node = lora_nodes[1]
-    assert first_node["inputs"]["lora_name"] == "style_a.safetensors"
-    assert first_node["inputs"]["strength_model"] == 0.7
-    assert first_node["inputs"]["model"] == [ckpt_id, 0]
-    assert first_node["inputs"]["clip"] == [ckpt_id, 1]
-
-    assert second_node["inputs"]["lora_name"] == "detail_b.safetensors"
-    assert second_node["inputs"]["strength_clip"] == 0.45
-    assert second_node["inputs"]["model"] == [first_id, 0]
-    assert second_node["inputs"]["clip"] == [first_id, 1]
-
-    clip_skip_node = next(n for n in wf_chained.values() if n.get("class_type") == "CLIPSetLastLayer")
-    assert clip_skip_node["inputs"]["clip"] == [second_id, 1]
-
-    freeu_node = next(n for n in wf_chained.values() if n.get("class_type") == "FreeU")
-    assert freeu_node["inputs"]["model"] == [second_id, 0]
-
-
 def test_resolve_workflow_loras_precedence():
     """resolve_workflow_loras의 캐릭터·파라미터 우선순위 및 multi-LoRA 파싱 검증."""
     char = CharacterConfig(
@@ -133,8 +79,8 @@ def test_resolve_workflow_loras_precedence():
     ) == [("a.safetensors", 0.9), ("b.safetensors", 0.6)]
 
 
-def test_global_job_manager_fifo_censor_only_and_progress_callback(monkeypatch):
-    """GlobalJobManager.enqueue_censor_only와 on_progress 콜백의 순차 FIFO 직렬화 검증."""
+def test_global_job_manager_fifo_and_progress_callback(monkeypatch):
+    """GlobalJobManager.enqueue_job과 on_progress 콜백의 순차 FIFO 직렬화 검증."""
     mgr = GlobalJobManager()
     active_count = 0
     max_concurrent = 0
@@ -168,10 +114,9 @@ def test_global_job_manager_fifo_censor_only_and_progress_callback(monkeypatch):
         label="job1",
         on_progress=lambda c, t, r: events.append(f"p:{r.target.code}"),
     )
-    mgr.enqueue_censor_only(
-        roster="campus",
-        character_expr="aya",
-        label="censor1",
+    mgr.enqueue_job(
+        GenerationParams(character_expr="aya", pose_expr="000", roster="campus"),
+        label="job2",
         on_complete=lambda _res, _err: done.set(),
     )
     assert done.wait(timeout=3.0)
@@ -192,12 +137,12 @@ def test_trinity_option_controls_normalization_and_cli_toggles():
     assert args_off.include_legacy is True
 
     raw_state = {s["field"]: s["default"] for s in GENERATION_OPTION_SPECS}
-    raw_state.update({"seed": 1234.0, "max_retries": "4", "lora": "  ", "ref_weight": "0.65"})
+    raw_state.update({"seed": 1234.0, "max_retries": "4", "lora": "  ", "controlnet_strength_scale": "0.65"})
     normalized = normalize_option_values(GENERATION_OPTION_SPECS, raw_state)
     assert normalized["seed"] == 1234 and isinstance(normalized["seed"], int)
     assert normalized["max_retries"] == 4 and isinstance(normalized["max_retries"], int)
     assert normalized["lora"] is None
-    assert normalized["ref_weight"] == 0.65
+    assert normalized["controlnet_strength_scale"] == 0.65
 
 
 def test_legacy_rosters_metadata_isolation():

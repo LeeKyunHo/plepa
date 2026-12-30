@@ -1,6 +1,6 @@
 """
 plepa_gui.components.retouch_editor
-PC 갤러리(/gallery)와 모바일 뷰어(/mobile)에서 공용으로 사용하는 HTML5 캔버스 수동 검열/덧칠 에디터 컴포넌트.
+PC 갤러리(/gallery)와 모바일 뷰어(/mobile)에서 공용으로 사용하는 HTML5 캔버스 그림 손질 편집기 컴포넌트.
 정적 CSS/HTML/JS 리소스(plepa_gui/static/retouch_editor.*)를 로드하여 제공합니다.
 """
 
@@ -24,7 +24,7 @@ def build_retouch_editor_script(
     on_saved_js: str = "",
     on_notify_js: str = "console.log(msg);",
 ) -> str:
-    """PC 갤러리 및 모바일 뷰어에서 공용으로 삽입할 수동 검열 캔버스 JS 블록을 생성합니다."""
+    """PC 갤러리 및 모바일 뷰어에서 공용으로 삽입할 그림 손질 캔버스 JS 블록을 생성합니다."""
     js_body = (
         _read_static("retouch_editor.js")
         .rstrip()

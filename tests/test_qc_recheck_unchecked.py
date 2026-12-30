@@ -48,7 +48,7 @@ class _Lab:
             lab.checked += 1
             return outcome
 
-        base = dict(character_expr="aya", pose_expr="000", roster="campus", no_ref=True, max_retries=0, out_dir=str(self.root))
+        base = dict(character_expr="aya", pose_expr="000", roster="campus", max_retries=0, out_dir=str(self.root))
         with patch(f"{_SVC}.ComfyClient", _Comfy), patch(f"{_SVC}.validate_generated_image", side_effect=_validate):
             GenerationService().run_batch(GenerationParams(**{**base, **kw}), quiet=True)
         return self.item()

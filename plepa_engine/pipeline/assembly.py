@@ -6,7 +6,7 @@ plepa_engine.pipeline.assembly
 from __future__ import annotations
 
 import re
-from typing import List, Optional
+from typing import List
 
 from plepa_engine.pipeline.constants import (
     _ACCESSORY_BASE_NOUNS,
@@ -26,10 +26,12 @@ from plepa_engine.pipeline.tags import (
     normalize_tag,
 )
 from plepa_engine.prompt_builder import (
-    DEFAULT_SDXL_QUALITY_TAGS,
     get_character_outfit_prompt,
     strip_sdxl_outfit_tags,
 )
+
+# 캐릭터 파일에 조립 문구(sdxl_positive)가 없을 때 앞에 붙이는 품질 태그
+_FALLBACK_QUALITY_TAGS = "masterpiece, best quality, very aesthetic, absurdres"
 
 # 'flawless hourglass figure' → 'flawless figure'처럼 앞뒤 단어를 붙이지 않고 hourglass만 제거한다.
 _HOURGLASS_RE = re.compile(
@@ -77,25 +79,11 @@ def _inject_wet_skin_tags(text: str, ctx: PromptContext) -> str:
     return text
 
 
-def _profile_own_quality_tags(ctx: PromptContext) -> Optional[str]:
-    """체크포인트 프로필이 recommended_settings.own_quality_tags=true면, 캐릭터의 작가·품질 태그 대신 쓸 프로필 품질 태그를 돌려줍니다."""
-    if not ctx.checkpoint_name:
-        return None
-    try:
-        from plepa_engine.checkpoint_service import CheckpointService
-        prof = CheckpointService().get_profile_for_checkpoint(ctx.checkpoint_name, engine="sdxl")
-    except Exception:
-        return None
-    if prof and (prof.recommended_settings or {}).get("own_quality_tags") and prof.quality_positive:
-        return prof.quality_positive.strip(" ,")
-    return None
-
-
 _ARTIST_TAG_RE = re.compile(r"\(artist:[^()]*\)|\bartist:[^,()]+", re.IGNORECASE)
 
 
 def _artist_tag_mode(project_mode: str = "") -> str:
-    """작가 태그 켬/끔. off면 작가 태그를 빼고, on이면 자체 품질 태그를 쓰는 모델에도 캐릭터 작가 태그를 붙입니다.
+    """작가 태그 켬/끔. off면 캐릭터의 작가 태그를 뺍니다.
     시험용 PLEPA_ARTIST_TAGS 환경변수가 있으면 우선하고, 없으면 작품 설정(generation.json의 artist_tags)을 씁니다. 둘 다 없으면 기본 동작입니다."""
     import os
     mode = (os.environ.get("PLEPA_ARTIST_TAGS") or "").strip().lower()
@@ -108,16 +96,6 @@ def _artist_tag_mode(project_mode: str = "") -> str:
 def _strip_artist_tags(text: str) -> str:
     cleaned = _ARTIST_TAG_RE.sub("", text)
     return re.sub(r"\s*,\s*(,\s*)+", ", ", cleaned).strip(" ,")
-
-
-def _artist_tags_of(text: str) -> str:
-    return ", ".join(m.group(0).strip() for m in _ARTIST_TAG_RE.finditer(text))
-
-
-def _uses_unholy_trigger(ctx: PromptContext) -> bool:
-    """`unholy-aesthetic`은 Unholy Desire 계열 전용 트리거라 그 체크포인트(또는 미지정 기본값)일 때만 붙입니다."""
-    ckpt = (ctx.checkpoint_name or "").lower()
-    return not ckpt or "unholy" in ckpt
 
 
 def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) -> str:
@@ -135,16 +113,9 @@ def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) 
             )
             char_part = re.sub(r",?\s*\bsolo\b", "", char_part, flags=re.IGNORECASE)
             char_part = re.sub(r"^\s*,\s*", "", char_part)
-        own_quality = _profile_own_quality_tags(ctx)
-        artist_mode = _artist_tag_mode(ctx.artist_tags)
-        if artist_mode == "off":
+        if _artist_tag_mode(ctx.artist_tags) == "off":
             quality_part = _strip_artist_tags(quality_part)
-        if own_quality is not None:
-            quality_clean = own_quality
-            artists = _artist_tags_of(quality_part) if artist_mode == "on" else ""
-            if artists:
-                quality_clean = f"{artists}, {quality_clean}"
-        elif not ctx.is_steamy_h_scene:
+        if not ctx.is_steamy_h_scene:
             quality_clean = _DAILY_AMBIENT_CLEANUP_RE.sub("", quality_part).strip(" ,")
         else:
             quality_clean = re.sub(
@@ -155,13 +126,10 @@ def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) 
             ).strip(" ,")
             if not _is_outdoor_daylight_pose(clean_pose_tag):
                 quality_clean = re.sub(r",?\s*\bsoft lighting\b", "", quality_clean, flags=re.IGNORECASE).strip(" ,")
-        if own_quality is None:
-            for kw in ctx.extra_quality_kws:
-                if kw.lower() not in quality_clean.lower():
-                    quality_clean = f"{quality_clean}, {kw}"
-            quality_clean = _inject_style_positive_guard(quality_clean, ctx)
-        if own_quality is None and _uses_unholy_trigger(ctx) and "unholy-aesthetic" not in quality_clean.lower():
-            quality_clean = f"unholy-aesthetic, {quality_clean}" if quality_clean else "unholy-aesthetic"
+        for kw in ctx.extra_quality_kws:
+            if kw.lower() not in quality_clean.lower():
+                quality_clean = f"{quality_clean}, {kw}"
+        quality_clean = _inject_style_positive_guard(quality_clean, ctx)
         prefix_tags = f"{ctx.custom_pos.strip()}, {quality_clean.strip()}" if ctx.custom_pos and ctx.custom_pos.strip() else quality_clean.strip()
         first_chunk = f"{prefix_tags}, {clean_pose_tag}" if clean_pose_tag else prefix_tags
         first_chunk = _inject_wet_skin_tags(first_chunk, ctx)
@@ -173,8 +141,6 @@ def _assemble_positive_prompt(base_pos: str, pose_tag: str, ctx: PromptContext) 
     if ctx.is_two_person:
         base_pos = re.sub(r",?\s*\b(solo|1girl, solo)\b", ", 1girl", base_pos, flags=re.IGNORECASE)
     base_pos = _inject_style_positive_guard(base_pos, ctx)
-    if "unholy-aesthetic" not in base_pos.lower():
-        base_pos = f"unholy-aesthetic, {base_pos}" if base_pos else "unholy-aesthetic"
     prefix_tags = f"{ctx.custom_pos.strip()}, {base_pos}" if ctx.custom_pos and ctx.custom_pos.strip() else base_pos
     assembled = f"{prefix_tags}, {clean_pose_tag}" if clean_pose_tag else prefix_tags
     return _inject_wet_skin_tags(assembled, ctx)
@@ -305,16 +271,7 @@ class PositiveAssemblyMutator(PromptMutator):
             if outfit_tag:
                 char_desc += f", {outfit_tag}"
 
-        quality_tags = DEFAULT_SDXL_QUALITY_TAGS
-        if ctx.checkpoint_name:
-            try:
-                from plepa_engine.checkpoint_service import CheckpointService
-                ckpt_prof = CheckpointService().get_profile_for_checkpoint(ctx.checkpoint_name, engine="sdxl")
-                if ckpt_prof and ckpt_prof.quality_positive:
-                    quality_tags = ckpt_prof.quality_positive
-            except Exception:
-                pass
-
+        quality_tags = _FALLBACK_QUALITY_TAGS
         if ctx.custom_pos and ctx.custom_pos.strip():
             quality_tags = f"{ctx.custom_pos.strip()}, {quality_tags}"
         first_chunk = f"{quality_tags}, {pose_tag}" if pose_tag else quality_tags.strip()

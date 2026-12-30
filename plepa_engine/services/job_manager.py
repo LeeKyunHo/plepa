@@ -11,11 +11,12 @@ import threading
 import time
 from typing import Any, Callable, Deque, Dict, List, Optional, Tuple
 
-from plepa_engine.config import DEFAULT_SDXL_CFG, DEFAULT_SDXL_STEPS
+from plepa_engine import anima
 from plepa_engine.models import GenerationResult
 from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.generation_service import GenerationParams, default_generation_service
 from plepa_engine.services.job_resume import ResumableJobsMixin
+from plepa_engine.services.project_generation import effective_generation_config
 
 
 class GlobalJobManager(ResumableJobsMixin):
@@ -100,12 +101,15 @@ class GlobalJobManager(ResumableJobsMixin):
 
     @staticmethod
     def _format_start_log(params: GenerationParams, prefix_label: str = "가동") -> Dict[str, Any]:
-        conf = default_config_service.get_config()
-        cfg_val = params.cfg if params.cfg is not None else conf.get("sdxl_cfg", DEFAULT_SDXL_CFG)
-        steps_val = params.steps if params.steps is not None else conf.get("sdxl_steps", DEFAULT_SDXL_STEPS)
+        conf = effective_generation_config(default_config_service.get_config(), params.roster)
+        try:
+            ckpt = anima.resolve_checkpoint(params, conf)
+            _, _, steps_val, cfg_val, _, _ = anima.resolve_params(params, conf)
+        except ValueError:  # 잘못된 모델 이름은 생성 단계에서 자세히 알립니다
+            ckpt, steps_val, cfg_val = params.ckpt, params.steps, params.cfg
         return {
             "success": True,
-            "text": f"[{prefix_label}] 파이프라인: SDXL | 대상: {params.character_expr}:{params.pose_expr} | CFG: {cfg_val} | 스텝: {steps_val}",
+            "text": f"[{prefix_label}] 모델: {ckpt} | 대상: {params.character_expr}:{params.pose_expr} | CFG: {cfg_val} | 스텝: {steps_val}",
             "timestamp": time.strftime("%H:%M:%S"),
         }
 
@@ -129,14 +133,6 @@ class GlobalJobManager(ResumableJobsMixin):
         self._thread = threading.Thread(target=self._run_worker, args=(params, on_complete, on_progress), daemon=True)
         self._thread.start()
 
-    def start_job(self, params: GenerationParams) -> bool:
-        """새 배치 작업을 전역 백그라운드 스레드로 시작합니다. 실행 중이면 False를 반환합니다."""
-        with self._lock:
-            if self.is_running:
-                return False
-            self._activate_job_locked(params)
-            return True
-
     def enqueue_job(
         self, params: GenerationParams, label: str = "",
         on_complete: Optional[Callable[[List[GenerationResult], Optional[Exception]], None]] = None,
@@ -156,21 +152,6 @@ class GlobalJobManager(ResumableJobsMixin):
             if len(self.logs) > 200:
                 self.logs.pop(0)
             return False, pos
-
-    def enqueue_censor_only(
-        self, roster: str, character_expr: str = "all", pose_expr: str = "all",
-        censor_style: str = "white_silhouette", censor_targets: str = "penis",
-        anchor_fallback: bool = False, overwrite: bool = False, label: str = "",
-        on_complete: Optional[Callable[[List[GenerationResult], Optional[Exception]], None]] = None,
-        on_progress: Optional[Callable[[int, int, GenerationResult], None]] = None,
-    ) -> Tuple[bool, int]:
-        """기존 에셋 소급 검열(--censor-only) 작업도 단일 FIFO 대기열을 통해 실행합니다."""
-        params = GenerationParams(
-            character_expr=character_expr, pose_expr=pose_expr, roster=roster,
-            censor=True, censor_only=True, censor_style=censor_style,
-            censor_targets=censor_targets, anchor_fallback=anchor_fallback, overwrite=overwrite,
-        )
-        return self.enqueue_job(params, label=label or f"소급 검열 {roster}:{character_expr}", on_complete=on_complete, on_progress=on_progress)
 
     def cancel_job(self, include_queue: bool = True) -> None:
         """진행 중인 작업을 중단합니다. include_queue=False면 대기 중인 작업은 남겨 이어서 실행합니다."""

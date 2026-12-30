@@ -14,9 +14,7 @@ from nicegui import ui
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.reporter import open_in_explorer
 from plepa_engine.services.asset_service import default_asset_service
-from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.generation_service import (
-    GENERATION_OPTION_SPECS,
     GenerationParams,
 )
 from plepa_engine.services.job_manager import global_job_manager
@@ -164,12 +162,11 @@ def _create_gallery_actions(state: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[
 def _build_gallery_header_controls(
     state: Dict[str, Any],
     available_rosters: List[str],
-    censor_spec_map: Dict[str, Any],
     actions: Dict[str, Callable],
     sync_queue_cb: Callable[[bool], None],
     toggle_queue_cb: Callable[[], None],
 ) -> Any:
-    """상단 통합 컨트롤 바(뷰 탭, 로스터, 검열 옵션, 일괄 액션 버튼)를 렌더링합니다."""
+    """상단 통합 컨트롤 바(뷰 탭, 로스터, 일괄 액션 버튼)를 렌더링합니다."""
 
     async def quick_fill_missing():
         missing_map = default_asset_service.get_missing_poses_by_character(state["roster"])
@@ -184,7 +181,7 @@ def _build_gallery_header_controls(
         for c_pfx, c_codes in targets.items():
             g_params = GenerationParams(
                 character_expr=c_pfx, pose_expr=",".join(c_codes), roster=state["roster"],
-                overwrite=False, censor=True, censor_style=state["censor_style"], censor_targets=state["censor_targets"],
+                overwrite=False,
             )
             global_job_manager.enqueue_job(g_params, label=f"누락 채우기 {c_pfx} ({len(c_codes)}종)")
         sync_queue_cb(True)
@@ -225,16 +222,6 @@ def _build_gallery_header_controls(
                 ui.select(options=available_rosters, value=state["roster"], on_change=lambda e: actions["on_roster_changed"](e.value)).props(
                     "dense outlined options-dense"
                 ).classes("w-44 text-xs font-semibold")
-
-            with ui.row().classes("items-center gap-2 pl-3 border-l border-slate-200 flex-wrap"):
-                ui.label("검열 옵션").classes("text-xs text-slate-600 font-bold")
-                for c_field, w_cls in (("censor_style", "w-44"), ("censor_targets", "w-44")):
-                    c_spec = censor_spec_map.get(c_field)
-                    if c_spec:
-                        ui.select(
-                            options=c_spec["choices"], value=state[c_field], label=c_spec["label"],
-                            on_change=lambda e, fld=c_field: (state.update({fld: e.value}), default_config_service.save_config({fld: e.value})),
-                        ).props("dense outlined options-dense").classes(f"{w_cls} text-xs").tooltip(c_spec["tooltip"])
     return queue_drawer_btn
 
 
@@ -244,9 +231,7 @@ def render_gallery_page() -> None:
 
     default_roster = detect_best_default_roster()
     roster_scope = get_roster_gallery_pose_scope(default_roster)
-    conf = default_config_service.get_config()
-    censor_spec_map = {s["field"]: s for s in GENERATION_OPTION_SPECS if s["field"] in ("censor_style", "censor_targets")}
-    state = build_initial_gallery_state(default_roster, roster_scope, conf)
+    state = build_initial_gallery_state(default_roster, roster_scope)
 
     active_lightbox_retouch_cb: Dict[str, Any] = {"fn": None}
     image_widgets_by_rel: Dict[str, Any] = {}
@@ -314,7 +299,7 @@ def render_gallery_page() -> None:
     with ui.column().classes("w-full max-w-[1600px] mx-auto p-5 gap-4"):
         with ui.card().classes("w-full bg-white border border-slate-200 p-4 rounded-xl shadow-sm"):
             queue_drawer_btn = _build_gallery_header_controls(
-                state, get_available_rosters(ensure_roster=default_roster), censor_spec_map, actions, sync_queue_panel, toggle_queue_panel
+                state, get_available_rosters(ensure_roster=default_roster), actions, sync_queue_panel, toggle_queue_panel
             )
             ctx["matrix_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")
             ctx["single_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")

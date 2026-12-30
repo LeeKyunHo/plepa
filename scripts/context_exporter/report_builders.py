@@ -5,21 +5,18 @@ scripts.context_exporter.report_builders
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any, Dict, List
 
 from plepa_engine.config import ROOT_DIR as PLEPA_ROOT
 
-from .ast_extract import ast_telemetry, count_quarantined_scripts
+from .ast_extract import ast_telemetry
 from .builders import get_live_modules
 from .runtime_and_telemetry import (
     COLLECTED_FILE_BUDGETS,
     DEFAULT_BASE_TOTAL_BUDGET,
     build_asset_matrix,
-    build_drift,
     collect_genit_status,
     collect_novelchat_status,
-    parse_refactoring_progress,
 )
 
 
@@ -35,8 +32,8 @@ def _format_chatbot_doc_table(heading: str, rows: List[Dict[str, Any]]) -> List[
     return lines
 
 
-def build_tier3(snap: Dict[str, Any], kiro_root: Path, run_tests: bool, delta: List[str]) -> str:
-    """`30_TIER3_RUNTIME.md`: 12개 로스터 자산 매트릭스, Gen-IT/노벨챗 현황, 최근 일지/감사 요약, 드리프트."""
+def build_tier3(snap: Dict[str, Any]) -> str:
+    """`30_TIER3_RUNTIME.md`: 12개 로스터 자산 매트릭스, Gen-IT/노벨챗 현황, 최근 작업 기록."""
     matrix_md, _ = build_asset_matrix()
     genit_rows = collect_genit_status()
     novelchat_rows = collect_novelchat_status()
@@ -44,15 +41,10 @@ def build_tier3(snap: Dict[str, Any], kiro_root: Path, run_tests: bool, delta: L
     recent_journal: List[str] = []
     if journal_p.is_file():
         for line in journal_p.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line.startswith("### ") and "차" in line:
+            if line.startswith("### "):
                 recent_journal.append(f"- {line[4:].strip()}")
                 if len(recent_journal) >= 6:
                     break
-
-    audit_p = PLEPA_ROOT / "output" / "overnight_full_audit" / "REPORT.md"
-    audit_head = ""
-    if audit_p.is_file():
-        audit_head = "\n".join(audit_p.read_text(encoding="utf-8", errors="replace").splitlines()[:25])
 
     out: List[str] = [
         "# 📊 TIER 3: 런타임 자산 매트릭스 · Gen-IT 현황 · 최근 작업 로그",
@@ -67,42 +59,26 @@ def build_tier3(snap: Dict[str, Any], kiro_root: Path, run_tests: bool, delta: L
 
     out.extend(["", "## 3. 최근 개발일지 요약 (`docs/개발일지.md`)"])
     out.extend(recent_journal or ["- 기록 없음"])
-    if audit_head:
-        out.extend(["", "## 4. 최근 야간 전수 감사 상단 요약 (`overnight_full_audit/REPORT.md`)", "```markdown", audit_head, "```"])
-    out.extend(["", "## 5. 형제 저장소(`kiro`) 드리프트 & 런타임 설정", build_drift(kiro_root)])
     return "\n".join(out) + "\n"
 
 
 def build_refactoring_plan(snap: Dict[str, Any]) -> str:
-    """`50_REFACTORING_PLAN.md`: Wave 0~5 진행 트래커, AST 크기/래칫 실시간 텔레메트리 및 협업 지시서 템플릿."""
+    """`50_REFACTORING_PLAN.md`: 코드 크기 현황과 협업 지시서 틀."""
     mods = get_live_modules(snap)
     tel = ast_telemetry(mods)
-    waves = parse_refactoring_progress()
 
     out: List[str] = [
-        "# 🧭 Wave 0~5 리팩토링 현황 & Live AST 텔레메트리 (`50_REFACTORING_PLAN.md`)",
-        "",
-        "## 1. Wave 0~5 마스터 진척도 (`docs/archive/plepa_refactoring_analysis.md` 기반)",
-        "| Wave 단계 | 상태 | 핵심 내역 요약 |",
-        "| :--- | :---: | :--- |",
+        "# 🧭 코드 크기 현황과 작업 지시서 틀 (`50_REFACTORING_PLAN.md`)",
     ]
-    for w in waves:
-        status = "✅ 완료" if w["todo"] == 0 and w["done"] > 0 else ("⏳ 진행중" if w["done"] > 0 else "🕒 대기")
-        detail = (w.get("detail") or f"완료 {w['done']} / 잔여 {w['todo']}")[:140]
-        out.append(f"| **{w['wave']}** | {status} | {detail} |")
-
-    q_counts = count_quarantined_scripts()
-    q_total = sum(q_counts.values())
     over_mod_cnt = len(tel["oversized_modules"])
     over_fn_cnt = len(tel["oversized_functions"])
 
     out.extend([
         "",
-        f"## 2. Live AST 래칫 텔레메트리 (활성 `{tel['total_modules']}`모듈 / `{tel['total_lines']:,}`줄)",
-        f"- **격리/아카이브 스크립트 (`scripts/{{archive,benchmarks,ml}}`)**: 총 `{q_total}`개 (`archive` {q_counts.get('archive', 0)} · `benchmarks` {q_counts.get('benchmarks', 0)} · `ml` {q_counts.get('ml', 0)} — 활성 AST 부채 제외)",
+        f"## 1. Live AST 래칫 텔레메트리 (활성 `{tel['total_modules']}`모듈 / `{tel['total_lines']:,}`줄)",
     ])
     if over_mod_cnt == 0 and over_fn_cnt == 0:
-        out.append("- ✅ **활성 코드베이스 `>350L` 0건 · `>120L` 0건 · Allowlist 0건 (Wave 0~5 완결)**")
+        out.append("- ✅ **활성 코드베이스 `>350L` 0건 · `>120L` 0건 · Allowlist 0건**")
     else:
         out.extend([
             f"- **350줄 초과 비대 모듈 (`{over_mod_cnt}`개)** — 분해 대상 목록:",
@@ -122,12 +98,12 @@ def build_refactoring_plan(snap: Dict[str, Any]) -> str:
 
     out.extend([
         "",
-        "## 3. 외부 Gemini 노트북 ➔ 로컬 Antigravity 표준 지시서 템플릿",
+        "## 2. 외부 Gemini 노트북 ➔ 로컬 Antigravity 표준 지시서 템플릿",
         "```text",
         "[PLEPA 작업 지시서]",
         "1. 대상 작업: (예: 신규 포즈 추가·라벨 동기화 / GENERATION_OPTION_SPECS CLI·GUI 옵션 확장)",
         "2. 활성화할 스킬: .agents/skills/<skill-name>/SKILL.md 준수",
-        "3. 제약 조건: 활성 모듈 <=350줄 / 함수 <=120줄, projects/*/assets/ 무접촉, legacy·archive 열람 금지",
+        "3. 제약 조건: 활성 모듈 <=350줄 / 함수 <=120줄, projects/*/assets/ 무접촉",
         "4. 완료 검증 게이트: ..\\plepa\\.venv\\Scripts\\python.exe -m pytest -q && ..\\plepa\\.venv\\Scripts\\python.exe -m plepa_engine.precheck -r campus && ..\\plepa\\.venv\\Scripts\\python.exe scripts/validate_genit_work.py --force && ..\\plepa\\.venv\\Scripts\\python.exe scripts/export_context.py",
         "```",
     ])

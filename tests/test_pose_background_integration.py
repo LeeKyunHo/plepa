@@ -97,8 +97,6 @@ def test_generation_service_dynamic_background_batch(tmp_path: Path):
         roster="campus",
         out_dir=str(tmp_path),
         mock=True,
-        censor=False,
-        no_ref=True,
     )
     results = svc.run_batch(params, quiet=True)
     assert len(results) == 3

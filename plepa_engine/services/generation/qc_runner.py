@@ -1,6 +1,6 @@
 """
 plepa_engine.services.generation.qc_runner
-ComfyUI 생성 실행, Auto-QC 및 strict_censor_qc 재시도 루프, 최선 시도 보존·재검사 헬퍼.
+ComfyUI 생성 실행, Auto-QC 재시도 루프, 최선 시도 보존·재검사 헬퍼.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def _build_qc_diagnostic_hint(fail_reason: str, qc_is_solo: bool) -> str:
             else "2인 씬에서 허용된 인원·머리·얼굴 상한을 초과했습니다. mob_tier/partner_pos 및 모브 얼굴 차단 네거티브를 점검하세요."
         )
     if "손 증식" in fail_reason or "손" in fail_reason:
-        return "손이 비정상 증식하고 있습니다. 스킨십/손 태그 가중치를 낮추거나 Hand Detailer를 활성화하세요."
+        return "손이 비정상 증식하고 있습니다. 스킨십/손 태그 가중치를 낮추거나 손을 가리는 구도로 바꾸세요."
     if "화각 드리프트" in fail_reason:
         return "상반신 씬인데 전신 롱샷으로 이탈했습니다. 네거티브 (full body:1.4)를 점검하세요."
     return f"프롬프트 키워드 간의 충돌 가능성을 점검하세요: {fail_reason}"
@@ -64,16 +64,12 @@ def _run_qc_checks_for_attempt(
     *,
     item: PoseWorkItem,
     char: CharacterConfig,
-    actual_roster: str = "",
-    should_censor: bool = False,
-    is_char_otokonoko: bool = False,
     attempt: int,
     params: Any,
     validate_fn: Callable[..., Any],
-    is_censor_req_fn: Optional[Callable[..., bool]] = None,
     quiet: bool,
 ) -> Tuple[Optional[str], Optional[str]]:
-    """단일 생성 시도에 대해 Auto-QC 및 strict_censor_qc를 실행하고 (불량 사유, 미검사 사유)를 반환합니다."""
+    """단일 생성 시도에 대해 Auto-QC를 실행하고 (불량 사유, 미검사 사유)를 반환합니다."""
     pose: PoseEntry = item.pose
     pose_mob_tier = getattr(pose, "mob_tier", None)
     if pose_mob_tier == 0:
@@ -106,7 +102,6 @@ def _run_qc_checks_for_attempt(
         allow_partner_head=qc_allow_partner_head,
         allow_partner_shadow_face=qc_allow_partner_shadow_face,
         expected_girls=expected_girls,
-        char_hair_descs=tuple(getattr(item, "char_hair_descs", ()) or ()),
         section=item.target.section,
         prompt=qc_prompt,
     )
@@ -126,24 +121,6 @@ def _run_qc_checks_for_attempt(
     if not quiet and attempt > 0:
         print(f" [Auto-QC 통과(재시도 {attempt}회)]", end="", flush=True)
 
-    censor_needed = should_censor or (
-        is_censor_req_fn(
-            pose_code=item.code, pose=pose, is_nude=item.is_nude,
-            file_path=item.out_path, roster=actual_roster, is_otokonoko=is_char_otokonoko,
-        )
-        if is_censor_req_fn else False
-    )
-    if getattr(params, "strict_censor_qc", False) and getattr(pose, "mob_tier", None) not in (0, 1, 2) and censor_needed:
-        from plepa_engine.censor import POSE_SAFE_ANCHORS, detect_genitals, get_pose_category
-        code_norm = str(item.target.code).strip()
-        if get_pose_category(code_norm, roster=actual_roster) in POSE_SAFE_ANCHORS:
-            c_targets = [t.strip() for t in params.censor_targets.split(",") if t.strip()]
-            boxes = detect_genitals(str(item.out_path), targets=c_targets, pose_code=code_norm, roster=actual_roster)
-            if not boxes:
-                if not quiet:
-                    msg = f"재시도 {attempt+1}/{params.max_retries}" if attempt < params.max_retries else "최대 재시도 초과"
-                    print(f" [검열 QC 불량({msg}): 성기 미탐지]" if attempt >= params.max_retries else f" [검열 QC 불량: 성기 미탐지 -> {msg}]", end="", flush=True)
-                return "필수 성인 씬 성기 미탐지(구도 불량)", None
     return None, None
 
 
@@ -230,47 +207,16 @@ def _restore_best_attempt_if_needed(
     return final_qc_fail
 
 
-def _apply_post_censor_if_needed(
-    *,
-    should_censor: bool,
-    apply_censor_fn: Optional[Callable[..., bool]],
-    item: PoseWorkItem,
-    char: CharacterConfig,
-    actual_roster: str,
-    is_char_otokonoko: bool,
-    params: Any,
-    quiet: bool,
-) -> None:
-    if not should_censor or apply_censor_fn is None:
-        return
-    origin_path = item.sub_origin_dir / item.out_path.name
-    try:
-        applied = apply_censor_fn(
-            origin_path, item.out_path, item.sub_origin_dir, params, item.pose.code, actual_roster,
-            overwrite_origin=True, is_nude=item.is_nude, is_otokonoko=is_char_otokonoko,
-        )
-        if applied and not quiet:
-            print(f" [검열본 적용: assets/{char.prefix}/{item.out_path.name} (원본: {char.prefix}_origin/)]", end="")
-    except Exception as ce:
-        if not quiet:
-            print(f" [검열 실패: {ce}]", end="")
-
-
-def execute_comfy_with_qc_and_censor(
+def execute_comfy_with_qc(
     *,
     client: Any,
     item: PoseWorkItem,
     char: CharacterConfig,
-    actual_roster: str = "",
-    should_censor: bool = False,
-    is_char_otokonoko: bool = False,
     params: Any,
     validate_fn: Callable[..., Any],
-    is_censor_req_fn: Optional[Callable[..., bool]] = None,
-    apply_censor_fn: Optional[Callable[..., bool]] = None,
     quiet: bool = False,
 ) -> GenerationResult:
-    """실제 ComfyUI 워크플로우 실행, Auto-QC 리롤 루프(최선 시도 보존), 사후 검열 적용을 수행합니다."""
+    """실제 ComfyUI 워크플로우 실행, Auto-QC 리롤 루프(최선 시도 보존)를 수행합니다."""
     item_start = time.time()
     try:
         max_attempts = (params.max_retries + 1) if params.auto_qc else 1
@@ -295,10 +241,7 @@ def execute_comfy_with_qc_and_censor(
                     break
 
                 final_qc_fail, unchecked = _run_qc_checks_for_attempt(
-                    item=item, char=char, actual_roster=actual_roster,
-                    should_censor=should_censor, is_char_otokonoko=is_char_otokonoko,
-                    attempt=attempt, params=params, validate_fn=validate_fn,
-                    is_censor_req_fn=is_censor_req_fn, quiet=quiet,
+                    item=item, char=char, attempt=attempt, params=params, validate_fn=validate_fn, quiet=quiet,
                 )
                 if final_qc_fail is None and unchecked is None:
                     final_qc_fail = _content_mismatch_reason(item, attempt, max_attempts, quiet)
@@ -321,14 +264,7 @@ def execute_comfy_with_qc_and_censor(
         apply_face_mole(item, char, quiet)
         duration = time.time() - item_start
         if not quiet:
-            print(f" [완료: {duration:.1f}초]", end="")
-        _apply_post_censor_if_needed(
-            should_censor=should_censor, apply_censor_fn=apply_censor_fn,
-            item=item, char=char, actual_roster=actual_roster,
-            is_char_otokonoko=is_char_otokonoko, params=params, quiet=quiet,
-        )
-        if not quiet:
-            print()
+            print(f" [완료: {duration:.1f}초]")
 
         return GenerationResult(
             target=item.target, success=True, image_path=item.out_path, duration_sec=duration,
@@ -345,6 +281,3 @@ def execute_comfy_with_qc_and_censor(
         if not quiet:
             print(f" [예외 발생: {ge}]")
         return GenerationResult(target=item.target, success=False, duration_sec=duration, error_message=str(ge))
-
-
-execute_comfy_with_qc = execute_comfy_with_qc_and_censor

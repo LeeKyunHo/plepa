@@ -1,6 +1,6 @@
 """
 plepa_engine.services.health_checks_ops
-10단계 시스템 통합 무결성 진단 중 6~10단계(검열/QC/에셋감사/삼위일체/ComfyUI) 및 결과 포맷터 모듈.
+공통 진단 가운데 자동 검사, 에셋 감사, 화면 연결, ComfyUI 연결과 결과 표를 맡습니다.
 """
 
 from __future__ import annotations
@@ -34,58 +34,8 @@ _GUI_VERIFY_MODULES = (
 )
 
 
-def run_stage_6_censor_engine() -> DiagnosticResult:
-    """6단계: 2D 애니 검열 엔진 및 모델 가중치(MobileSAM/YOLO) 상태 점검."""
-    t0 = time.perf_counter()
-    details: List[str] = []
-    try:
-        from plepa_engine.censor import HAS_IMGUTILS, censor_image, get_sam_model
-
-        details.append(f"imgutils 검열 감지 라이브러리 탑재 여부: {HAS_IMGUTILS}")
-        dummy_img = Image.new("RGB", (200, 200), color=(255, 255, 255))
-        censored, _ = censor_image(dummy_img, style="white_silhouette", targets=["penis"])
-        if censored is None:
-            raise ValueError("censor_image 반환 이미지가 None임")
-        details.append("censor_image 파이프라인 실행 테스트 통과")
-
-        sam_model = get_sam_model()
-        elapsed = (time.perf_counter() - t0) * 1000.0
-        if sam_model is None:
-            details.append("주의: MobileSAM 가중치(mobile_sam.pt)가 없어 바/모자이크/컨투어 폴백으로 동작")
-            return DiagnosticResult(
-                stage_index=6,
-                category="검열 엔진",
-                name="2D 애니 성기 실루엣 검열 엔진 및 모델 가중치",
-                status="WARN",
-                message="검열 엔진 작동 가능 (MobileSAM 미설치로 폴백 모드 대기)",
-                duration_ms=elapsed,
-                details=details,
-            )
-
-        details.append("MobileSAM 실루엣 분할 모델 싱글톤 정상 로드")
-        return DiagnosticResult(
-            stage_index=6,
-            category="검열 엔진",
-            name="2D 애니 성기 실루엣 검열 엔진 및 모델 가중치",
-            status="PASS",
-            message="MobileSAM 및 7종 검열 스타일 엔진 정상 가동",
-            duration_ms=elapsed,
-            details=details,
-        )
-    except Exception as e:
-        return DiagnosticResult(
-            stage_index=6,
-            category="검열 엔진",
-            name="2D 애니 성기 실루엣 검열 엔진 및 모델 가중치",
-            status="FAIL",
-            message=f"검열 엔진 진단 실패: {e}",
-            duration_ms=(time.perf_counter() - t0) * 1000.0,
-            details=details + [str(e)],
-        )
-
-
-def run_stage_7_auto_qc_manifest(validate_fn: Callable[..., Any]) -> DiagnosticResult:
-    """7단계: Auto-QC 품질 검증기 및 매니페스트 원자적 병합(Merge) 무결성 검증."""
+def run_auto_qc_check(validate_fn: Callable[..., Any]) -> DiagnosticResult:
+    """Auto-QC 품질 검증기 및 매니페스트 원자적 병합(Merge) 무결성 검증."""
     t0 = time.perf_counter()
     details: List[str] = []
     try:
@@ -121,7 +71,7 @@ def run_stage_7_auto_qc_manifest(validate_fn: Callable[..., Any]) -> DiagnosticR
             details.append("매니페스트 증분 병합(Merge) 및 골든 시드 보존 시뮬레이션 통과")
 
         return DiagnosticResult(
-            stage_index=7,
+            stage_index=4,
             category="Auto-QC & 매니페스트",
             name="품질 검증기 및 매니페스트 원자적 병합(골든 시드)",
             status="WARN" if qc_error else "PASS",
@@ -131,7 +81,7 @@ def run_stage_7_auto_qc_manifest(validate_fn: Callable[..., Any]) -> DiagnosticR
         )
     except Exception as e:
         return DiagnosticResult(
-            stage_index=7,
+            stage_index=4,
             category="Auto-QC & 매니페스트",
             name="품질 검증기 및 매니페스트 원자적 병합(골든 시드)",
             status="FAIL",
@@ -141,8 +91,8 @@ def run_stage_7_auto_qc_manifest(validate_fn: Callable[..., Any]) -> DiagnosticR
         )
 
 
-def run_stage_8_audit_genit() -> DiagnosticResult:
-    """8단계: 에셋 완비율 감사기(--audit) 및 Genit 프롬프트 시트 내보내기 검증."""
+def run_audit_check() -> DiagnosticResult:
+    """에셋 완비율 감사기(--audit) 및 Genit 프롬프트 시트 내보내기 검증."""
     t0 = time.perf_counter()
     details: List[str] = []
     try:
@@ -163,10 +113,10 @@ def run_stage_8_audit_genit() -> DiagnosticResult:
 
         if not hasattr(default_asset_service, "restore_from_origin"):
             raise AttributeError("AssetService에 restore_from_origin 메서드가 없습니다.")
-        details.append("무검열 원본 복원(restore_from_origin) API 확인")
+        details.append("손질 전 원본 복원(restore_from_origin) API 확인")
 
         return DiagnosticResult(
-            stage_index=8,
+            stage_index=5,
             category="에셋 감사 & Genit",
             name="에셋 완비율 전수 감사기 및 Genit 프롬프트 시트 익스포터",
             status="PASS",
@@ -176,7 +126,7 @@ def run_stage_8_audit_genit() -> DiagnosticResult:
         )
     except Exception as e:
         return DiagnosticResult(
-            stage_index=8,
+            stage_index=5,
             category="에셋 감사 & Genit",
             name="에셋 완비율 전수 감사기 및 Genit 프롬프트 시트 익스포터",
             status="FAIL",
@@ -186,8 +136,8 @@ def run_stage_8_audit_genit() -> DiagnosticResult:
         )
 
 
-def run_stage_9_gui_trinity_sync() -> DiagnosticResult:
-    """9단계: CLI · Engine · GUI 삼위일체 동기화 및 FLUX 완전 배제 검증."""
+def run_gui_sync_check() -> DiagnosticResult:
+    """CLI · Engine · GUI 삼위일체 동기화 검증."""
     t0 = time.perf_counter()
     details: List[str] = []
     try:
@@ -202,31 +152,20 @@ def run_stage_9_gui_trinity_sync() -> DiagnosticResult:
             importlib.import_module(mod_name)
         details.append("Web GUI 전체 페이지 모듈 임포트 성공")
 
-        gui_dir = Path("plepa_gui")
-        flux_mentions = []
-        for py_file in gui_dir.rglob("*.py"):
-            text = py_file.read_text(encoding="utf-8")
-            for idx, line in enumerate(text.splitlines(), start=1):
-                if "FLUX" in line and not line.strip().startswith(("#", '"""', "'''")):
-                    flux_mentions.append(f"{py_file.name}:{idx} -> {line.strip()[:60]}")
-        if flux_mentions:
-            raise ValueError(f"GUI 코드 내 FLUX 레거시 키워드 잔류: {flux_mentions}")
-        details.append("GUI 내 FLUX UI 및 잔재 0건 (SDXL 단일 파이프라인 정제 완료)")
-
         return DiagnosticResult(
-            stage_index=9,
+            stage_index=6,
             category="삼위일체 동기화",
-            name="CLI · Engine · GUI 삼위일체 동기화 및 SDXL 정제",
+            name="CLI · Engine · GUI 삼위일체 동기화",
             status="PASS",
-            message="파라미터-CLI-GUI 100% 동기화 및 FLUX UI 배제 완료",
+            message="파라미터-CLI-GUI 100% 동기화",
             duration_ms=(time.perf_counter() - t0) * 1000.0,
             details=details,
         )
     except Exception as e:
         return DiagnosticResult(
-            stage_index=9,
+            stage_index=6,
             category="삼위일체 동기화",
-            name="CLI · Engine · GUI 삼위일체 동기화 및 SDXL 정제",
+            name="CLI · Engine · GUI 삼위일체 동기화",
             status="FAIL",
             message=f"삼위일체 동기화 진단 실패: {e}",
             duration_ms=(time.perf_counter() - t0) * 1000.0,
@@ -234,8 +173,8 @@ def run_stage_9_gui_trinity_sync() -> DiagnosticResult:
         )
 
 
-def run_stage_10_comfy_connection(comfy_host: str, client_cls: Any) -> DiagnosticResult:
-    """10단계: ComfyUI 서버(127.0.0.1:8188) 실시간 연결 상태 점검."""
+def run_comfy_check(comfy_host: str, client_cls: Any) -> DiagnosticResult:
+    """ComfyUI 서버(127.0.0.1:8188) 실시간 연결 상태 점검."""
     t0 = time.perf_counter()
     details: List[str] = []
     try:
@@ -244,7 +183,7 @@ def run_stage_10_comfy_connection(comfy_host: str, client_cls: Any) -> Diagnosti
         if online:
             details.append(f"ComfyUI 서버 정상 응답 확인 ({comfy_host})")
             return DiagnosticResult(
-                stage_index=10,
+                stage_index=7,
                 category="ComfyUI 연결",
                 name="ComfyUI 로컬 API 인스턴스 실시간 연결",
                 status="PASS",
@@ -253,9 +192,9 @@ def run_stage_10_comfy_connection(comfy_host: str, client_cls: Any) -> Diagnosti
                 details=details,
             )
         details.append(f"ComfyUI 서버({comfy_host}) 응답 없음")
-        details.append("안내: ComfyUI가 오프라인이어도 모의 생성(--mock), 에셋 감사(--audit), 검열(--censor-only), Genit 내보내기는 정상 동작합니다.")
+        details.append("안내: ComfyUI가 오프라인이어도 모의 생성(--mock), 에셋 감사(--audit), Genit 내보내기는 정상 동작합니다.")
         return DiagnosticResult(
-            stage_index=10,
+            stage_index=7,
             category="ComfyUI 연결",
             name="ComfyUI 로컬 API 인스턴스 실시간 연결",
             status="WARN",
@@ -265,7 +204,7 @@ def run_stage_10_comfy_connection(comfy_host: str, client_cls: Any) -> Diagnosti
         )
     except Exception as e:
         return DiagnosticResult(
-            stage_index=10,
+            stage_index=7,
             category="ComfyUI 연결",
             name="ComfyUI 로컬 API 인스턴스 실시간 연결",
             status="WARN",

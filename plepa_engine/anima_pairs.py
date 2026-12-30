@@ -276,12 +276,12 @@ def assemble_pair_prompts(cast: Sequence[Any], pose: Any, *, bg_prompt: str = ""
 
 
 def item_prompts(char: Any, pose: Any, co_chars: Sequence[Any], params: Any, bg_prompt: str) -> Tuple[Any, ...]:
-    """배치 항목 1개분: (긍정, 추가 네거티브, 누드 여부, PairPrompts, 보정 문구, 인원, 파일 이름 앞부분)."""
+    """배치 항목 1개분: (긍정, 추가 네거티브, 누드 여부, PairPrompts, 인원, 파일 이름 앞부분)."""
     cast, _ = resolve_cast(char, co_chars, pose)
     pair = assemble_pair_prompts(cast, pose, bg_prompt=bg_prompt, custom_pos=params.custom_pos)
     pair = replace(pair, file_label=pair_file_label(char, cast, pose))
     negative = ", ".join(t for t in (pair.negative_add, params.custom_neg) if t)
-    return pair.positive, negative, False, pair, None, len(cast), char.prefix
+    return pair.positive, negative, False, pair, len(cast), char.prefix
 
 
 def prepare_guides(prompts: PairPrompts, pose: Any, params: Any, client: Any) -> PairGuides:

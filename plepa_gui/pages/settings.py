@@ -1,6 +1,6 @@
 """
 plepa_gui.pages.settings
-플에파 전역 환경 설정(ComfyUI, SDXL, 해상도, 스텝, 업스케일러 등) 편집 및 저장 페이지.
+플에파 전역 환경 설정(ComfyUI, 애니마 모델, 해상도, 스텝, 업스케일러 등) 편집 및 저장 페이지.
 """
 
 from __future__ import annotations
@@ -13,51 +13,10 @@ from plepa_engine.anima_profiles import DEFAULT, profile_for
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.config import (
     COMFY_HOST,
-    DEFAULT_ENGINE,
     DEFAULT_ROSTER,
-    DEFAULT_SDXL_CFG,
-    DEFAULT_SDXL_CKPT,
-    DEFAULT_SDXL_HEIGHT,
-    DEFAULT_SDXL_SAMPLER,
-    DEFAULT_SDXL_SCHEDULER,
-    DEFAULT_SDXL_STEPS,
-    DEFAULT_SDXL_WIDTH,
 )
 from plepa_engine.services.config_service import DEFAULT_CONFIG, default_config_service
 from plepa_gui.components.header import get_available_rosters, render_header
-
-
-def apply_settings_preset(
-    preset_key: str,
-    form: Dict[str, Any],
-    config_svc: Any = default_config_service,
-) -> Dict[str, Any]:
-    """원클릭 체크포인트 프리셋을 폼에 반영하고 즉시 설정 파일(.plepa_state/config.json)에 영구 저장합니다."""
-    if preset_key == "unholy":
-        updates: Dict[str, Any] = {
-            "sdxl_ckpt": DEFAULT_SDXL_CKPT,
-            "sdxl_width": DEFAULT_SDXL_WIDTH,
-            "sdxl_height": DEFAULT_SDXL_HEIGHT,
-            "sdxl_steps": DEFAULT_SDXL_STEPS,
-            "sdxl_cfg": DEFAULT_SDXL_CFG,
-            "sdxl_sampler": DEFAULT_SDXL_SAMPLER,
-            "sdxl_scheduler": DEFAULT_SDXL_SCHEDULER,
-        }
-    elif preset_key == "wai":
-        updates = {
-            "sdxl_ckpt": "waiIllustriousSDXL_v160.safetensors",
-            "sdxl_width": 896,
-            "sdxl_height": 1152,
-            "sdxl_steps": 28,
-            "sdxl_cfg": 6.0,
-            "sdxl_sampler": "euler_ancestral",
-            "sdxl_scheduler": "normal",
-        }
-    else:
-        raise ValueError(f"알 수 없는 프리셋 키입니다: {preset_key}")
-
-    form.update(updates)
-    return config_svc.save_config(form)
 
 
 def _get_select_options(discovered: list, current_val: str) -> List[str]:
@@ -84,13 +43,6 @@ def _render_runtime_section(form: Dict[str, Any], available_rosters: List[str]) 
         ).props("outlined dense").classes("flex-1")
 
         ui.select(
-            options={"anima": "애니마", "sdxl": "SDXL"},
-            value=form["default_engine"] if form.get("default_engine") in ("anima", "sdxl") else DEFAULT_ENGINE,
-            label="기본 생성 엔진",
-            on_change=lambda e: form.update({"default_engine": e.value}),
-        ).props("outlined dense options-dense").classes("w-48")
-
-        ui.select(
             options=available_rosters,
             value=form["default_roster"],
             label="기본 로스터",
@@ -99,8 +51,8 @@ def _render_runtime_section(form: Dict[str, Any], available_rosters: List[str]) 
 
 
 def _render_anima_section(form: Dict[str, Any], ckpt_options: List[str]) -> None:
-    """2. 애니마 엔진 파라미터 섹션을 렌더링합니다."""
-    ui.label("🌸 애니마 엔진 파라미터").classes("text-sm font-bold text-pink-700 mt-4 mb-2")
+    """2. 애니마 모델 설정 섹션을 렌더링합니다."""
+    ui.label("🌸 애니마 모델 설정").classes("text-sm font-bold text-pink-700 mt-4 mb-2")
     best = profile_for(form["anima_ckpt"])
     ui.label(
         f"기본값(샘플러 {DEFAULT.sampler}, 스케줄러 {DEFAULT.scheduler} 등)을 그대로 두면 모델별 권장값을 씁니다. "
@@ -134,69 +86,9 @@ def _render_anima_section(form: Dict[str, Any], ckpt_options: List[str]) -> None
                 ).props("outlined dense").classes("flex-1")
 
 
-def _render_sdxl_section(
-    form: Dict[str, Any],
-    ckpt_options: List[str],
-    discovered_models: Dict[str, Any],
-) -> None:
-    """2. SDXL 엔진 파라미터 및 원클릭 프로필 프리셋 바를 렌더링합니다."""
-    with ui.row().classes("w-full items-center justify-between mt-4 mb-2"):
-        with ui.row().classes("items-center gap-2"):
-            ui.label("🏷️ SDXL 엔진 파라미터").classes("text-sm font-bold text-emerald-700")
-        if discovered_models.get("checkpoints"):
-            ui.label(f"✓ ComfyUI 체크포인트 {len(discovered_models['checkpoints'])}종 감지됨").classes("text-xs text-emerald-700/80")
-        else:
-            ui.label("⚠️ ComfyUI 미가동 (직접 입력 가능)").classes("text-xs text-indigo-700/80")
-
-    with ui.row().classes("w-full items-center gap-2 p-2 bg-emerald-50 border border-emerald-700/40 rounded-lg mb-3"):
-        ui.label("⚡ 원클릭 프로필 프리셋:").classes("text-xs font-bold text-emerald-700 mr-1")
-
-        def apply_unholy():
-            apply_settings_preset("unholy", form)
-            ui.notify(f"🔥 Unholy Desire v9.0 프로필 저장 완료 ({DEFAULT_SDXL_WIDTH}x{DEFAULT_SDXL_HEIGHT}, CFG {DEFAULT_SDXL_CFG}, {DEFAULT_SDXL_STEPS}스텝)", type="positive")
-            ui.navigate.reload()
-
-        def apply_wai():
-            apply_settings_preset("wai", form)
-            ui.notify("✨ WAI-Illustrious v16 프로필 저장 완료 (896x1152, CFG 6.0, 28스텝)", type="positive")
-            ui.navigate.reload()
-
-        ui.button("🔥 Unholy Desire v9.0 (기본)", icon="bolt", on_click=apply_unholy).props(
-            "unelevated dense size=xs color=emerald-600 text-white font-bold"
-        ).tooltip(f"{DEFAULT_SDXL_WIDTH}x{DEFAULT_SDXL_HEIGHT} | {DEFAULT_SDXL_STEPS}스텝 | CFG {DEFAULT_SDXL_CFG} | {DEFAULT_SDXL_SAMPLER} {DEFAULT_SDXL_SCHEDULER}")
-        ui.button("✨ WAI-Illustrious v16", icon="auto_awesome", on_click=apply_wai).props(
-            "unelevated dense size=xs color=indigo-600 text-white font-bold"
-        ).tooltip("896x1152 | 28스텝 | CFG 6.0 | euler_ancestral normal")
-
-    with ui.column().classes("w-full gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 mb-4"):
-        if ckpt_options:
-            ui.select(
-                options=ckpt_options,
-                value=form.get("sdxl_ckpt", DEFAULT_SDXL_CKPT),
-                label="SDXL 체크포인트 모델 선택 (models/checkpoints)",
-                on_change=lambda e: form.update({"sdxl_ckpt": e.value}),
-            ).props("outlined dense options-dense use-input new-value-mode=add-unique").classes("w-full").tooltip("드롭다운에서 선택하거나 직접 입력할 수 있습니다.")
-        else:
-            ui.input(
-                "SDXL 체크포인트 모델명 (확장자 포함)",
-                value=form.get("sdxl_ckpt", DEFAULT_SDXL_CKPT),
-                on_change=lambda e: form.update({"sdxl_ckpt": e.value}),
-            ).props("outlined dense").classes("w-full")
-
-        with ui.row().classes("w-full gap-4"):
-            ui.number("기본 가로 해상도 (width)", value=form.get("sdxl_width", DEFAULT_SDXL_WIDTH), on_change=lambda e: form.update({"sdxl_width": int(e.value) if e.value is not None else DEFAULT_SDXL_WIDTH})).props("outlined dense").classes("w-1/4")
-            ui.number("기본 세로 해상도 (height)", value=form.get("sdxl_height", DEFAULT_SDXL_HEIGHT), on_change=lambda e: form.update({"sdxl_height": int(e.value) if e.value is not None else DEFAULT_SDXL_HEIGHT})).props("outlined dense").classes("w-1/4")
-            ui.number("샘플링 스텝 수 (steps)", value=form.get("sdxl_steps", DEFAULT_SDXL_STEPS), on_change=lambda e: form.update({"sdxl_steps": int(e.value) if e.value is not None else DEFAULT_SDXL_STEPS})).props("outlined dense").classes("w-1/4")
-            ui.number("CFG 스케일 (cfg)", value=form.get("sdxl_cfg", DEFAULT_SDXL_CFG), step=0.1, on_change=lambda e: form.update({"sdxl_cfg": float(e.value) if e.value is not None else DEFAULT_SDXL_CFG})).props("outlined dense").classes("w-1/4")
-
-        with ui.row().classes("w-full gap-4"):
-            ui.input("샘플러 (sampler)", value=form.get("sdxl_sampler", DEFAULT_SDXL_SAMPLER), on_change=lambda e: form.update({"sdxl_sampler": e.value})).props("outlined dense").classes("w-1/2")
-            ui.input("스케줄러 (scheduler)", value=form.get("sdxl_scheduler", DEFAULT_SDXL_SCHEDULER), on_change=lambda e: form.update({"sdxl_scheduler": e.value})).props("outlined dense").classes("w-1/2")
-
-
 def _render_upscaler_section(form: Dict[str, Any], upscaler_options: List[str]) -> None:
-    """4. AI 보정 및 업스케일러 섹션을 렌더링합니다."""
-    ui.label("✨ AI 보정 및 업스케일러").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
+    """3. 업스케일러 섹션을 렌더링합니다."""
+    ui.label("✨ 업스케일러").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
     with ui.row().classes("w-full gap-4 mb-4"):
         if upscaler_options:
             ui.select(
@@ -222,7 +114,6 @@ def render_settings_page() -> None:
     form = dict(config)
     available_rosters = _resolve_roster_options(form, get_available_rosters())
 
-    ckpt_options = _get_select_options(discovered_models.get("checkpoints", []), form.get("sdxl_ckpt", DEFAULT_SDXL_CKPT))
     anima_options = _get_select_options(
         [c for c in discovered_models.get("checkpoints", []) if is_anima_checkpoint(c)], form["anima_ckpt"]
     )
@@ -258,7 +149,4 @@ def render_settings_page() -> None:
 
             _render_runtime_section(form, available_rosters)
             _render_anima_section(form, anima_options)
-            opened = form.get("default_engine", DEFAULT_ENGINE) == "sdxl"
-            with ui.expansion("SDXL 설정 (엔진을 SDXL로 바꿨을 때만 사용)", icon="inventory_2", value=opened).classes("w-full"):
-                _render_sdxl_section(form, ckpt_options, discovered_models)
             _render_upscaler_section(form, upscaler_options)

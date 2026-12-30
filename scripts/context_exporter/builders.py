@@ -6,7 +6,6 @@ scripts.context_exporter.builders
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from plepa_engine.config import ROOT_DIR as PLEPA_ROOT
@@ -115,22 +114,18 @@ def build_readme(snap: Dict[str, Any], delta: List[str], prev_id: Optional[str],
         "- **Changed Since Prev**: " + (", ".join(f"`{d}`" for d in delta[:20]) if delta else "변경 없음 또는 최초 스냅샷"),
         "",
         "## 0. 📖 외부 AI 읽기 규칙 (Reading Guide)",
-        "- **단일 진실 공급원(SSOT)**: 이 `context_snapshot/` 5개 고정 파일(`00~30` + `50_REFACTORING_PLAN.md`)만 읽고, `docs/archive/`는 절대 참조하지 마십시오.",
+        "- **단일 진실 공급원(SSOT)**: 이 `context_snapshot/` 5개 고정 파일(`00~30` + `50_REFACTORING_PLAN.md`)만 읽으십시오.",
         "- **로컬 변경 요청 작성 시**: `50_REFACTORING_PLAN.md` 하단의 표준 지시서 템플릿(`<=350L` / `<=120L` 제약)을 사용하십시오.",
         "",
-        "## 1. ⛔ 폐지 목록 (Deprecation Ledger) — V3 기준 (절대 참조·제안 금지 레거시)",
-        "| 폐기/격리 항목 | 현행 V3 단일 진실 공급원(SSOT) | 비고 |",
-        "| :--- | :--- | :--- |",
-        "| `FLUX` / `flux_pose_database.json` | SDXL 단일 (`data/sdxl_pose_database.json`) | 애니마 폴더에서 지움 |",
-        "| `docs/POSE_MAPPING_V2.md`, `POSE_CATALOG.md` | 루트 **`POSE_MAPPING.md`** (단일 매핑 SSOT) | `docs/archive/` 이관 완료 |",
-        "| `scripts/sync_to_kiro.py` | **기본 실행 차단(`exit 2`)** | 최신 Kiro 보호 (`--force-unsafe` 전용) |",
-        "| 중복 봉사 `096~102,117,120,125~127` / `169~172,187,191,195~197` | 공통 봉사 **`064~079`** (`romance`) 통합 | DB `status=deprecated` 호환 보존 |",
-        "| 코어 DB `200~202`, `#121`, `#128/#198` | `133~135` (단 로스터 `events.json`은 `200~202`), `#079` | `#128/#198` 공식 폐기(ADR-107) |",
-        "| `bald` / `faceless` / `male hair over eyes` | **`_MOB_SHADOW_EYES_POS`** (상안부 그림자 음영) | 마네킹·앞머리 이염 방지 (ADR-105) |",
-        "| `ADR-01~79` / `1차~54차` 일지 원문 | **`docs/AI_HANDOVER_GUIDE.md`** & **`docs/개발일지.md`** | 과거 이력 `docs/archive/` 분리 |",
+        "## 1. ⛔ 폐지 목록 (Deprecation Ledger) — 애니마 판에 없는 것 (제안 금지)",
+        "| 없는 것 | 대신 쓰는 것 |",
+        "| :--- | :--- |",
+        "| SDXL 엔진, `--engine`, IP-Adapter, FreeU, FaceDetailer | 애니마 (`plepa_engine/anima.py`) |",
+        "| 검열 처리, SDXL LoRA 학습 | `main` 폴더에서 작업 |",
+        "| FLUX, Kiro 동기화, `docs/archive/` 옛 기록 | 없음 (`main` 저장소의 기록만 남음) |",
         "",
         "## 2. 🤖 Antigravity 미니 에이전트 & Hook 가드 (`.agents/`)",
-        "- **PreToolUse 물리 가드**: `.agents/hooks.json` ➔ `hooks/plepa_guard.py` (`projects/*/assets/`, `*_origin/`, `legacy/`, `sync_to_kiro.py`, 민감 커밋 자동 차단)",
+        "- **PreToolUse 물리 가드**: `.agents/hooks.json` ➔ `hooks/plepa_guard.py` (`projects/*/assets/`, `*_origin/` 수정, 대용량 폴더 열람, 민감 커밋 자동 차단)",
         "| 스킬 이름 | 경로 | 적용 도메인 & 트리거 |",
         "| :--- | :--- | :--- |",
     ]
@@ -139,7 +134,7 @@ def build_readme(snap: Dict[str, Any], delta: List[str], prev_id: Optional[str],
 
     out.extend([
         "",
-        "## 3. 📚 Active SSOT 문서 맵 (`docs/archive/` 제외)",
+        "## 3. 📚 Active SSOT 문서 맵",
         "| 경로 | 줄 수 | 역할 |",
         "| :--- | :---: | :--- |",
     ])
@@ -149,7 +144,7 @@ def build_readme(snap: Dict[str, Any], delta: List[str], prev_id: Optional[str],
 
 
 def build_tier1(snap: Dict[str, Any]) -> str:
-    """`10_TIER1_CONSTITUTION.md`: 헌법 규칙, Active ADR, V3 포즈 대역, 전체 모듈 맵(>350L 뱃지 포함)."""
+    """`10_TIER1_CONSTITUTION.md`: 헌법 규칙, 결정 요약, 번호 포즈 대역, 전체 모듈 맵(>350L 뱃지 포함)."""
     mods = get_live_modules(snap)
     adrs = snap.get("adrs") or extract_adrs(max_items=28)
     gemini_p = PLEPA_ROOT / "GEMINI.md"
@@ -164,7 +159,7 @@ def build_tier1(snap: Dict[str, Any]) -> str:
         "## 1. `GEMINI.md` 최상위 규칙 목차",
     ]
     out.extend(f"- {h}" for h in gemini_headings)
-    out.extend(["", "## 2. Active ADR 결정 요약 (`docs/AI_HANDOVER_GUIDE.md` 기반)"])
+    out.extend(["", "## 2. 지켜야 할 결정 요약 (`docs/AI_HANDOVER_GUIDE.md`)"])
     for title, body in adrs:
         short_b = body[:1200] + ("..." if len(body) > 1200 else "")
         out.append(f"### {title}\n{short_b}\n")
@@ -190,20 +185,19 @@ def build_tier1(snap: Dict[str, Any]) -> str:
 
 
 def build_tier2(snap: Dict[str, Any], include_prompts: bool = False) -> str:
-    """`20_TIER2_CORE_LOGIC.md`: 7대 Mutator, Trinity Sync 매트릭스, FastAPI/GUI 라우트, P2.5 검열 & QC, 포즈 요약."""
+    """`20_TIER2_CORE_LOGIC.md`: 7대 Mutator, Trinity Sync 매트릭스, FastAPI/GUI 라우트, 자동 검사, 포즈 요약."""
     pp_dir = PLEPA_ROOT / "plepa_engine" / "pipeline"
     pp_const_path = pp_dir / "constants.py"
     pp_ctx_path = pp_dir / "context.py"
     gs_path = PLEPA_ROOT / "plepa_engine" / "services" / "generation_service.py"
-    ce_dir = PLEPA_ROOT / "plepa_engine" / "censor"
     qa_path = PLEPA_ROOT / "plepa_engine" / "qa_validator.py"
     p_stats = snap.get("pose_stats") or summarize_pose_db()
 
     out: List[str] = [
-        "# ⚙️ TIER 2: 코어 파이프라인 · 삼위일체 동기화 · 검열/QC 로직",
+        "# ⚙️ TIER 2: 코어 파이프라인 · 삼위일체 동기화 · 자동 검사",
         f"> **Snapshot ID**: `{snap.get('snapshot_id', 'LIVE')}` | **Generated**: `{snap.get('generated_at', '')}`",
         "",
-        "## 1. SDXL 7단계 Mutator 체인 (`plepa_engine/pipeline/` + `prompt_pipeline.py` 파사드)",
+        "## 1. 문구 조립 Mutator 체인 (`plepa_engine/pipeline/`) 뒤 애니마 변환 (`plepa_engine/anima.py`)",
         "- 실행 순서: `PoseTagPreparationMutator` ➔ `PositiveAssemblyMutator` ➔ `NegativeBaseMutator` ➔ `DefectDefenseMutator` ➔ `TwoPersonMobMutator` ➔ `CompositionAntiDriftMutator` ➔ `SanitizerMutator`",
     ]
     if pp_const_path.is_file():
@@ -221,23 +215,7 @@ def build_tier2(snap: Dict[str, Any], include_prompts: bool = False) -> str:
         fields = extract_dataclass_fields(gs_path, "GenerationParams")
         out.append(f"- `GenerationParams` fields ({len(fields)}): " + ", ".join(f"`{f[0]}`" for f in fields))
 
-    out.extend(["", "## 3. `plepa_engine/censor/` (Phase P2.5 동결) & Auto-QC 파라미터 (`qa_validator.py`)"])
-    ce_const_path = ce_dir / "constants.py"
-    if ce_const_path.is_file():
-        ce_const = format_constants_snippet(ce_const_path, ["NON_EXPOSURE_H_POSES", "POSE_SAFE_ANCHORS"])
-        if ce_const:
-            out.append("```python\n" + ce_const + "\n```")
-    ce_sigs: List[str] = []
-    for sub_name, fn_names in (
-        ("pipeline.py", ["censor_image", "censor_file"]),
-        ("policy.py", ["is_pose_censor_required"]),
-        ("models.py", ["unload_censor_models"]),
-    ):
-        sub_path = ce_dir / sub_name
-        if sub_path.is_file():
-            ce_sigs.extend(extract_signatures(sub_path, fn_names))
-    if ce_sigs:
-        out.append("- Censor 공개 API: " + ", ".join(f"`{s}`" for s in ce_sigs))
+    out.extend(["", "## 3. Auto-QC 파라미터 (`qa_validator.py`)"])
     if qa_path.is_file():
         out.append("- Auto-QC API: " + ", ".join(f"`{s}`" for s in extract_signatures(qa_path, ["validate_generated_image", "configure_qa_runtime"])))
 
