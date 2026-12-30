@@ -66,7 +66,7 @@
 # 애니마 세계관 포즈: 전용은 fantasy, modern, noir, historical / 범용을 옮긴 것은 fantasy_general 등. docs/세계관_포즈_가이드.md
 .\.venv\Scripts\python.exe batch_generator.py -r wardrobe_test -c kar -p fantasy --out-dir output/test
 
-# 애니마 2~3인 포즈: P01~P28, 전체는 -p pairs. 자세한 규칙은 docs/ANIMA_BRANCH.md 5절
+# 애니마 2~3인 포즈: P01~P30, 전체는 -p pairs. 자세한 규칙은 docs/ANIMA_BRANCH.md 5절
 .\.venv\Scripts\python.exe batch_generator.py -r wardrobe_test -c kar -p P01,P05 --out-dir output/test
 
 # SDXL 다인 포즈(139/209) 페어 생성: --co-char로 2번째 캐릭터 지정 (미지정 시 자동 스킵, -p all에는 미포함)
