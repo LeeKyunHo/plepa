@@ -17,6 +17,7 @@ from .runtime_and_telemetry import (
     DEFAULT_BASE_TOTAL_BUDGET,
     build_asset_matrix,
     build_drift,
+    collect_babechat_status,
     collect_genit_status,
     collect_novelchat_status,
     parse_refactoring_progress,
@@ -63,6 +64,8 @@ def build_tier3(snap: Dict[str, Any], kiro_root: Path, run_tests: bool, delta: L
         *_format_chatbot_doc_table("## 2. Gen-IT 상용 패키지 현황 (`docs/genit/`)", genit_rows),
         "",
         *_format_chatbot_doc_table("## 2-1. 노벨챗(NovelChat) 패키지 현황 (`docs/novelchat/`)", novelchat_rows),
+        "",
+        *_format_chatbot_doc_table("## 2-2. 베이비챗 문서 현황 (`docs/babechat/`)", collect_babechat_status()),
     ]
 
     out.extend(["", "## 3. 최근 개발일지 요약 (`docs/개발일지.md`)"])

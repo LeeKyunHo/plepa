@@ -1,5 +1,6 @@
 # Gen-IT 스튜디오 브라우저 확장프로그램 자동 입력 지시서 (`dungeon_tavern v2.0`)
 
+> ⚠️ **v2.8 원고용 입력 지시서입니다.** 현재 원고는 [`dungeon_tavern_v2.9.md`](../../docs/genit/dungeon_tavern_v2.9.md)이며, v2.9용 입력 지시서는 아직 없습니다.
 > **참조 원본 파일**: [`docs/genit/dungeon_tavern_v2.0_완성본.md`](../../docs/genit/dungeon_tavern_v2.0_완성본.md)
 > **기획 기준서**: [`projects/dungeon_tavern/economy_spec.md`](economy_spec.md)
 

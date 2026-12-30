@@ -7,7 +7,7 @@ purpose: Gen-IT v3.0 다테마 신규 로스터 마스터 패키지 표준 청�
 # 🧩 Gen-IT 다테마 캐릭터 채팅 v3.0 마스터 패키지 템플릿 (v3.0 Blueprint)
 
 > **문서 목적**: 신규 로스터의 Gen-IT 5탭 작품을 제작할 때 **복제 즉시 v3.0 실전 검증 표준(인라인 DM 답장창 · 1:1 비밀 격리 · 유연 장면 호흡 800~1,200자 · 70% 스포트라이트 · 선물 정합성 · Prefix 백업)**을 100% 충족하도록 설계된 최우선 마스터 청사진입니다.
-> * **공식 SSOT**: [`docs/젠잇_캐릭터채팅_제작법.md`](../%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) | **실전 레퍼런스**: [`oto_v3_0.md`](oto_v3_0.md) (`status: frozen`) | **구버전**: [`GENIT_MULTI_THEME_TEMPLATE_v2.2.md`](GENIT_MULTI_THEME_TEMPLATE_v2.2.md)
+> * **지난 버전 템플릿(참고용)**: 새 작품은 [`젠잇_캐릭터채팅_제작법_v3.2.md`](%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95_v3.2.md)를 따릅니다. 특히 이 템플릿의 JSX `ASSET_BASE_URL = "{{url}}"`은 쓰지 않습니다. | **실전 레퍼런스**: [`oto_v3_0.md`](oto_v3_0.md) (`status: frozen`) | **구버전**: [`GENIT_MULTI_THEME_TEMPLATE_v2.2.md`](GENIT_MULTI_THEME_TEMPLATE_v2.2.md)
 
 ---
 

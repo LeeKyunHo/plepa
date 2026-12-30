@@ -1,7 +1,7 @@
 # 🟢 젠잇(Gen-IT) 플랫폼 어댑터 (`genit_adapter`)
 
 > **역할**: [`CORE_SPEC.md`](CORE_SPEC.md)의 공통 코어를 **젠잇(genit.ai) 2026 규격**에 매핑하는 기준 레퍼런스 어댑터입니다.  
-> **상세 기술 SSOT**: [`docs/젠잇_캐릭터채팅_제작법.md`](../%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) *(v3.0)* · [`GENIT_MULTI_THEME_TEMPLATE_v3.0.md`](../genit/GENIT_MULTI_THEME_TEMPLATE_v3.0.md) · [`oto_v3_0.md`](../genit/oto_v3_0.md) *(구 템플릿: `GENIT_MULTI_THEME_TEMPLATE_v2.2.md`)*
+> **상세 기술 SSOT**: [`젠잇_캐릭터채팅_제작법_v3.2.md`](../genit/%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95_v3.2.md). **아래 표와 다르면 제작법이 맞습니다**(아래 표는 v3.0 때 정리). 참고용: [`oto_v3_0.md`](../genit/oto_v3_0.md), [`GENIT_MULTI_THEME_TEMPLATE_v3.0.md`](../genit/GENIT_MULTI_THEME_TEMPLATE_v3.0.md)
 
 ---
 
@@ -65,4 +65,4 @@
   ```powershell
   .\.venv\Scripts\python.exe scripts/validate_genit_work.py --force
   ```
-- **상세 트러블슈팅(TS-1~12) 및 12항목 체크리스트**: [`docs/젠잇_캐릭터채팅_제작법.md`](../%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) PART 5~6 참조.
+- **문제 해결과 최종 점검표**: [`젠잇_캐릭터채팅_제작법_v3.2.md`](../genit/%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95_v3.2.md) PART 9, PART 11 참조.

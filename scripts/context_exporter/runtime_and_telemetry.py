@@ -134,7 +134,8 @@ def collect_active_ssot_docs() -> List[Dict[str, Any]]:
         ("docs/DOCUMENTATION_GUIDE.md", "Diataxis 문서 계층 & Push 전 5단계 게이트"),
         ("docs/플에파_기능명세.md", "엔진 아키텍처·7대 Mutator·REST API 명세"),
         ("docs/캐릭터_포즈_제작_규칙.md", "JSON·프롬프트 불변식·남캐 음영·7단계 precheck"),
-        ("docs/젠잇_캐릭터채팅_제작법.md", "Gen-IT v2.2 5탭 시스템·Status/Line JSX 명세"),
+        ("docs/genit/젠잇_캐릭터채팅_제작법_v3.2.md", "젠잇 8탭 작품 제작의 현재 기준 (v3.2)"),
+        ("docs/babechat/베이비챗_캐릭터채팅_제작법_v1.1.md", "베이비챗 7탭 작품 제작의 현재 기준"),
         ("docs/노벨챗_캐릭터채팅_제작법.md", "노벨챗 6탭·500장·`_` 자동 파싱·변수 제작 가이드"),
         ("docs/platforms/CORE_SPEC.md", "멀티플랫폼 공통 챗봇 핵심 스펙"),
         ("docs/REMOTE_INSPECTION_GUIDE.md", ":8080/mobile 단일 원격 터널·수동 덧칠·보안 런북"),
@@ -172,6 +173,11 @@ def collect_chatbot_docs_status(subdir: str) -> List[Dict[str, Any]]:
 def collect_genit_status() -> List[Dict[str, Any]]:
     """`docs/genit/*.md` 현행 상용 챗봇 문서 및 템플릿 상태를 수집합니다."""
     return collect_chatbot_docs_status("genit")
+
+
+def collect_babechat_status() -> List[Dict[str, Any]]:
+    """`docs/babechat/*.md` 베이비챗 문서 상태를 수집합니다."""
+    return collect_chatbot_docs_status("babechat")
 
 
 def collect_novelchat_status() -> List[Dict[str, Any]]:

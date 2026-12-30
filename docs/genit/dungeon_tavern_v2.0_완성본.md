@@ -1,6 +1,6 @@
 ---
 roster: dungeon_tavern
-status: active
+status: frozen
 version: v2.8
 title: 던전과 주점 : 낮에는 미궁, 밤에는 미식 주점 v2.8 완성본 (5개 탭 마스터 패키지)
 min_lorebooks: 6
