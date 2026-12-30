@@ -28,6 +28,9 @@ class AnimaProfile:
     negative: str = "worst quality, low quality, blurry, jpeg artifacts, artist name, text, watermark"
     # 모든 그림에 기본으로 붙는 작가 태그. 프롬프트에 작가 태그가 이미 있으면 그쪽을 쓰고, `artist:none`이면 뺍니다.
     artists: str = ""
+    # 젖은 듯한 피부 광택. 옷이 젖거나 비치지 않게 부정 문구와 짝으로 씁니다. `skin:none`이나 직접 적은 광택 문구가 있으면 뺍니다.
+    skin: str = ""
+    skin_negative: str = ""
 
 
 DEFAULT = AnimaProfile()
@@ -46,6 +49,9 @@ NOVA = AnimaProfile(
         "lowres, censor, text, watermark"
     ),
     artists="(@ratatatat74:0.9), (@marushin:0.95)",
+    # tan과 함께 쓰면 진하게 타고, 더 강하게 하거나 반사광 문구를 넣으면 옷 위에도 반짝이는 점이 찍힙니다(2026-12-30 비교).
+    skin="shiny skin, glistening skin, dewy skin",
+    skin_negative="wet clothes, see-through, (shiny clothes:1.3), clothes highlights, rain, water drops",
 )
 
 PROFILES: Tuple[Tuple[str, AnimaProfile], ...] = (("novaanime", NOVA),)

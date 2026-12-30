@@ -31,6 +31,18 @@
     "rooftop": {
       "label": "야경 옥상",
       "prompt": "outdoors, rooftop at night, railing, city lights"
+    },
+    "office": {
+      "label": "사무실",
+      "prompt": "indoors, office, desk, bookshelf, window, daylight"
+    },
+    "stairs": {
+      "label": "도시 계단",
+      "prompt": "outdoors, stone stairs, railing, city, daylight"
+    },
+    "music": {
+      "label": "음악실",
+      "prompt": "indoors, music room, grand piano, window, daylight"
     }
   },
   "general_places": {
@@ -99,11 +111,161 @@
     "M06": {
       "label": "소파에서 쿠션",
       "place": "home",
-      "prompt": "sitting on a sofa, both arms around a cushion on own lap, relaxed, looking at viewer, upper body",
+      "prompt": "sitting on a sofa, holding a large square pillow against own chest with both arms, pillow in front of body, relaxed, looking at viewer, upper body",
       "scenes": [
         "집 데이트",
         "영화 보기",
         "투정"
+      ]
+    },
+    "M07": {
+      "label": "책 읽기",
+      "place": "home",
+      "prompt": "sitting on a sofa, reading, holding an open book on lap, looking down, calm, cowboy shot",
+      "scenes": [
+        "휴식",
+        "공부",
+        "기다림"
+      ]
+    },
+    "M08": {
+      "label": "헤드폰으로 음악",
+      "place": "home",
+      "prompt": "wearing large over-ear headphones, headband on top of head, both hands on headphones, closed eyes, soft smile, facing viewer, upper body",
+      "scenes": [
+        "음악",
+        "휴식",
+        "혼자시간"
+      ]
+    },
+    "M09": {
+      "label": "노트북 작업",
+      "place": "office",
+      "prompt": "sitting behind a desk, laptop on the desk in front, typing, facing viewer, looking at laptop screen, serious, upper body",
+      "scenes": [
+        "업무",
+        "야근",
+        "조사"
+      ]
+    },
+    "M10": {
+      "label": "꽃다발 들기",
+      "place": "park",
+      "prompt": "holding a bouquet with both hands, looking at viewer, gentle smile, upper body",
+      "scenes": [
+        "고백",
+        "축하",
+        "기념일"
+      ]
+    },
+    "M11": {
+      "label": "선물 내밀기",
+      "place": "home",
+      "prompt": "holding out a gift box with both hands toward viewer, blush, smile, cowboy shot",
+      "scenes": [
+        "생일",
+        "고백",
+        "사과"
+      ]
+    },
+    "M12": {
+      "label": "글쓰기",
+      "place": "office",
+      "prompt": "sitting behind a desk, open notebook lying on the desk in front, writing with a pen, looking down at notebook, facing viewer, upper body",
+      "scenes": [
+        "공부",
+        "편지",
+        "기록"
+      ]
+    },
+    "M13": {
+      "label": "곰인형 안기",
+      "place": "home",
+      "prompt": "sitting on a sofa, holding a large teddy bear against own chest with both arms, big teddy bear in front of body, looking at viewer, upper body",
+      "scenes": [
+        "외로움",
+        "투정",
+        "위로"
+      ]
+    },
+    "M14": {
+      "label": "계단에 앉기",
+      "place": "stairs",
+      "prompt": "sitting on stairs, elbows on knees, chin rest, looking at viewer, full body",
+      "scenes": [
+        "기다림",
+        "고민",
+        "휴식"
+      ]
+    },
+    "M15": {
+      "label": "셀카",
+      "place": "park",
+      "prompt": "selfie, reaching towards viewer, foreshortening, v sign with other hand, smile, looking at viewer, upper body",
+      "scenes": [
+        "데이트",
+        "여행",
+        "자랑"
+      ]
+    },
+    "M16": {
+      "label": "책상에 엎드려 자기",
+      "place": "office",
+      "prompt": "sleeping, head on desk, arms on desk, closed eyes, upper body",
+      "scenes": [
+        "야근",
+        "피곤",
+        "낮잠"
+      ]
+    },
+    "M17": {
+      "label": "케이크 먹기",
+      "place": "cafe",
+      "prompt": "sitting at a table, eating cake, holding a fork, happy, upper body",
+      "scenes": [
+        "디저트",
+        "데이트",
+        "생일"
+      ]
+    },
+    "M18": {
+      "label": "기타 치기",
+      "place": "home",
+      "prompt": "sitting on a chair, playing an acoustic guitar, looking down, cowboy shot",
+      "scenes": [
+        "연주",
+        "취미",
+        "위로"
+      ]
+    },
+    "M19": {
+      "label": "피아노 치기",
+      "place": "music",
+      "prompt": "playing piano, sitting on a piano bench, from side, closed eyes, cowboy shot",
+      "scenes": [
+        "연주",
+        "추억",
+        "공연"
+      ]
+    },
+    "M20": {
+      "label": "고양이 쓰다듬기",
+      "place": "park",
+      "prompt": "squatting, petting a cat, smile, looking at animal, full body",
+      "scenes": [
+        "산책",
+        "다정함",
+        "우연한만남"
+      ]
+    },
+    "M21": {
+      "label": "의자에서 한숨",
+      "place": "office",
+      "prompt": "sitting on a chair, head in hands, elbows on knees, looking down, tired, full body",
+      "scenes": [
+        "좌절",
+        "피로",
+        "고민"
       ]
     }
   }

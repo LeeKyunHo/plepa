@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from plepa_engine.anima_grades import resolve_grade_expr
 from plepa_engine.anima_worlds import resolve_world_expr
 from plepa_engine.config import DEFAULT_ROSTER
 from plepa_engine.models import PoseEntry
@@ -195,7 +196,8 @@ def _resolve_section_alias(expr_lower: str, db: Dict[str, PoseEntry]) -> Optiona
                 if e.is_active and (e.section in sections or (prefix is not None and c.startswith(prefix)))
             ]
             return sorted(matched, key=lambda k: pose_display_sort_key(k, db.get(k)))
-    return resolve_world_expr(expr_lower, db)
+    graded = resolve_grade_expr(expr_lower, db)
+    return graded if graded is not None else resolve_world_expr(expr_lower, db)
 
 
 def _resolve_range_expr(expr: str, db: Dict[str, PoseEntry]) -> Optional[List[str]]:

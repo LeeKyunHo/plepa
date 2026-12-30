@@ -43,6 +43,10 @@ _SDXL_ONLY_TAGS = {"unholy-aesthetic", "unholy-detailing"}
 _ARTIST_PREFIX_RE = re.compile(r"\bartist\s*:\s*@?", re.IGNORECASE)
 _ARTIST_TAG_RE = re.compile(r"\(*@")
 _NO_ARTIST = "@none"  # `artist:none`: 기본 작가 태그도 쓰지 않음
+_NO_SKIN = "skin:none"  # 기본 피부 광택을 쓰지 않음
+_OWN_SKIN_RE = re.compile(r"skin:none|\b(?:shiny|glistening|wet|matte|dewy|oiled|oily) skin\b", re.IGNORECASE)
+_WET_SCENE_RE = re.compile(r"\b(?:rain\w*|umbrella|water|swim\w*|bath|shower|pool|beach|onsen)\b", re.IGNORECASE)
+_SHINY_CLOTH_RE = re.compile(r"\b(?:leather|latex|satin|silk\w*|glossy|shiny|metallic|swimsuit)\b", re.IGNORECASE)
 
 
 def is_anima(engine: Any) -> bool:
@@ -142,15 +146,26 @@ def build_negative(
     return ", ".join(parts)
 
 
+def _skin_gloss(positive: str, profile: AnimaProfile) -> Tuple[str, str]:
+    """모델의 기본 피부 광택 (긍정, 부정). 비 오는 장면과 윤기 있는 옷감은 부정 문구에서 막지 않습니다."""
+    text = positive or ""
+    if not profile.skin or _OWN_SKIN_RE.search(text):
+        return "", ""
+    dropped = ({"rain", "water drops"} if _WET_SCENE_RE.search(text) else set()) | (
+        {"(shiny clothes:1.3)", "clothes highlights"} if _SHINY_CLOTH_RE.search(text) else set())
+    return profile.skin, ", ".join(t for t in _split_top_level(profile.skin_negative) if t not in dropped)
+
+
 def convert_prompts(
     positive: str, custom_neg: Optional[str], gender: str, is_nude: bool, ckpt_name: str = "",
 ) -> Tuple[str, str]:
     """SDXL 조립 결과를 애니마용 (긍정, 부정) 프롬프트로 바꿉니다."""
     profile = profile_for(ckpt_name)
-    return (
-        convert_positive(positive, is_nude=is_nude, profile=profile),
-        build_negative(custom_neg, is_nude=is_nude, gender=gender, profile=profile),
-    )
+    skin, skin_negative = _skin_gloss(positive, profile) if not is_nude else ("", "")
+    pos = convert_positive(", ".join(t for t in (positive, skin) if t), is_nude=is_nude, profile=profile)
+    extra_neg = ", ".join(t for t in (skin_negative, custom_neg) if t)
+    neg = build_negative(extra_neg, is_nude=is_nude, gender=gender, profile=profile)
+    return ", ".join(t for t in _split_top_level(pos) if t.lower() != _NO_SKIN), neg
 
 
 def filter_loras(loras: Sequence[Tuple[str, float]]) -> Tuple[List[Tuple[str, float]], List[str]]:

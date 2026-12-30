@@ -121,7 +121,7 @@
     "U12": {
       "label": "눈물",
       "group": "감정",
-      "prompt": "looking at viewer, (crying:1.2), (streaming tears:1.3), teardrops on cheeks, wet eyes, sad, furrowed brow, parted lips, upper body, simple background, soft lighting",
+      "prompt": "close-up, face focus, crying, (tears:1.4), (streaming tears:1.4), teardrops on cheeks, sad, furrowed brow, looking at viewer, portrait, simple background, soft lighting",
       "scenes": [
         "화해",
         "고백",
@@ -255,7 +255,7 @@
     "U25": {
       "label": "떠나는 뒷모습",
       "group": "동작",
-      "prompt": "(from behind:1.3), (back turned:1.2), facing away, face not visible, walking away, full body, simple background, soft lighting",
+      "prompt": "(from behind:1.3), (back turned:1.3), back of head, facing away, looking away from viewer, face not visible, walking away, full body, simple background, soft lighting",
       "scenes": [
         "이별",
         "장면 전환",
@@ -337,7 +337,7 @@
     "U33": {
       "label": "무릎 안고 앉기",
       "group": "동작",
-      "prompt": "sitting on the floor, knees to chest, arms around own legs, looking down, full body, simple background, soft lighting",
+      "prompt": "sitting on the floor, knees up, knees to chest, both arms wrapped around own legs, chin on knees, from side, full body, simple background, soft lighting",
       "scenes": [
         "상처",
         "외로움",
@@ -364,6 +364,226 @@
         "휴식",
         "간호",
         "평온"
+      ]
+    },
+    "U36": {
+      "label": "볼 감싸기",
+      "group": "감정",
+      "prompt": "looking at viewer, excited, sparkling eyes, hands on own cheeks, smile, upper body, simple background, soft lighting",
+      "scenes": [
+        "설렘",
+        "두근거림",
+        "감탄"
+      ]
+    },
+    "U37": {
+      "label": "손하트",
+      "group": "동작",
+      "prompt": "looking at viewer, heart hands, hands in front of chest, smile, upper body, simple background, soft lighting",
+      "scenes": [
+        "애정표현",
+        "응원",
+        "팬서비스"
+      ]
+    },
+    "U38": {
+      "label": "브이",
+      "group": "동작",
+      "prompt": "looking at viewer, v, peace sign beside face, grin, upper body, simple background, soft lighting",
+      "scenes": [
+        "사진",
+        "자랑",
+        "승리"
+      ]
+    },
+    "U39": {
+      "label": "입 가리고 웃기",
+      "group": "감정",
+      "prompt": "laughing, closed eyes, hand over own mouth, upper body, simple background, soft lighting",
+      "scenes": [
+        "농담",
+        "폭소",
+        "즐거운대화"
+      ]
+    },
+    "U40": {
+      "label": "기지개",
+      "group": "동작",
+      "prompt": "stretching, arms up, own hands clasped above head, yawning, closed eyes, cowboy shot, simple background, soft lighting",
+      "scenes": [
+        "아침",
+        "휴식",
+        "일끝"
+      ]
+    },
+    "U41": {
+      "label": "머리 넘기기",
+      "group": "동작",
+      "prompt": "tucking hair behind ear, looking to the side, soft smile, upper body, simple background, soft lighting",
+      "scenes": [
+        "설렘",
+        "첫만남",
+        "산책"
+      ]
+    },
+    "U42": {
+      "label": "기도",
+      "group": "동작",
+      "prompt": "own hands together, praying, closed eyes, head bowed, upper body, simple background, soft lighting",
+      "scenes": [
+        "소원",
+        "간절함",
+        "부탁"
+      ]
+    },
+    "U43": {
+      "label": "달리기",
+      "group": "동작",
+      "prompt": "running, side view, leaning forward, arms bent, one leg lifted behind, hair flowing back, motion, full body, simple background, soft lighting",
+      "scenes": [
+        "지각",
+        "추격",
+        "마중"
+      ]
+    },
+    "U44": {
+      "label": "점프",
+      "group": "동작",
+      "prompt": "jumping, arms up, happy, open mouth, full body, simple background, soft lighting",
+      "scenes": [
+        "합격",
+        "기쁜소식",
+        "축하"
+      ]
+    },
+    "U45": {
+      "label": "춤추기",
+      "group": "동작",
+      "prompt": "dancing, spinning, arms outstretched, smile, full body, simple background, soft lighting",
+      "scenes": [
+        "축제",
+        "신남",
+        "공연"
+      ]
+    },
+    "U46": {
+      "label": "경멸",
+      "group": "감정",
+      "prompt": "disgust, contempt, looking down at viewer, chin raised, half-closed eyes, frown, crossed arms, upper body, simple background, soft lighting",
+      "scenes": [
+        "거절",
+        "갈등",
+        "무시"
+      ]
+    },
+    "U47": {
+      "label": "팔 벌리기",
+      "group": "동작",
+      "prompt": "spread arms, both arms raised out to the sides, open palms facing viewer, welcoming, smile, looking at viewer, cowboy shot, simple background, soft lighting",
+      "scenes": [
+        "환영",
+        "포옹직전",
+        "재회"
+      ]
+    },
+    "U48": {
+      "label": "엄지척",
+      "group": "동작",
+      "prompt": "thumbs up, looking at viewer, smile, upper body, simple background, soft lighting",
+      "scenes": [
+        "칭찬",
+        "동의",
+        "응원"
+      ]
+    },
+    "U49": {
+      "label": "얼굴 가리기",
+      "group": "감정",
+      "prompt": "embarrassed, covering own face with both hands, peeking through fingers, full-face blush, upper body, simple background, soft lighting",
+      "scenes": [
+        "고백받음",
+        "실수",
+        "부끄러움"
+      ]
+    },
+    "U50": {
+      "label": "눈물 닦기",
+      "group": "감정",
+      "prompt": "crying, (tears:1.4), (streaming tears:1.3), teardrops on cheeks, wiping tears, hand on own cheek, sad, furrowed brow, upper body, simple background, soft lighting",
+      "scenes": [
+        "감동",
+        "화해",
+        "이별"
+      ]
+    },
+    "U51": {
+      "label": "경례",
+      "group": "동작",
+      "prompt": "salute, serious, looking at viewer, cowboy shot, simple background, soft lighting",
+      "scenes": [
+        "명령수락",
+        "장난",
+        "출발"
+      ]
+    },
+    "U52": {
+      "label": "귓속말",
+      "group": "동작",
+      "prompt": "whispering, hand beside own mouth, leaning forward, looking at viewer, upper body, simple background, soft lighting",
+      "scenes": [
+        "비밀",
+        "소문",
+        "장난"
+      ]
+    },
+    "U53": {
+      "label": "질투",
+      "group": "감정",
+      "prompt": "jealous, pouting, puffed cheeks, furrowed brow, blush, looking to the side, head turned slightly, crossed arms, upper body, simple background, soft lighting",
+      "scenes": [
+        "질투",
+        "서운함",
+        "밀당"
+      ]
+    },
+    "U54": {
+      "label": "울먹임",
+      "group": "감정",
+      "prompt": "close-up, face focus, about to cry, teary eyes, trembling lips, furrowed brow, looking at viewer, portrait, simple background, soft lighting",
+      "scenes": [
+        "서운함",
+        "사과",
+        "이별직전"
+      ]
+    },
+    "U55": {
+      "label": "졸림",
+      "group": "감정",
+      "prompt": "sleepy, half-closed eyes, yawning, hand over own mouth, tired, upper body, simple background, soft lighting",
+      "scenes": [
+        "아침",
+        "밤샘",
+        "나른함"
+      ]
+    },
+    "U56": {
+      "label": "심쿵",
+      "group": "감정",
+      "prompt": "close-up, face focus, wide eyes, heavy blush, parted lips, flustered, hand on own chest, looking at viewer, portrait, simple background, soft lighting",
+      "scenes": [
+        "고백받음",
+        "눈맞춤",
+        "설렘"
+      ]
+    },
+    "U57": {
+      "label": "아픔",
+      "group": "감정",
+      "prompt": "pain, wincing, one eye closed, clenched teeth, hand on own shoulder, hunched, upper body, simple background, soft lighting",
+      "scenes": [
+        "부상",
+        "피로",
+        "위기"
       ]
     }
   }
