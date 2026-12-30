@@ -16,7 +16,7 @@ description: >-
 - `projects/{roster}/characters/*.json`
 - `projects/{roster}/background.json`, `projects/{roster}/pose_background_mapping.json`, `projects/{roster}/pose_overrides.json`, `projects/{roster}/genit_map.json`
 - `docs/genit/*.md`
-- [`docs/SDXL/캐릭터_포즈_제작_규칙.md`](../../../docs/SDXL/캐릭터_포즈_제작_규칙.md), [`docs/platforms/젠잇_캐릭터채팅_제작법.md`](../../../docs/platforms/젠잇_캐릭터채팅_제작법.md)
+- [`docs/운영/번호_포즈_규칙.md`](../../../docs/운영/번호_포즈_규칙.md), [`docs/platforms/젠잇_캐릭터채팅_제작법.md`](../../../docs/platforms/젠잇_캐릭터채팅_제작법.md)
 
 ## 2. 절대 금지 (Blacklist)
 - `projects/*/assets/` 및 `*_origin/` 기존 에셋 직접 열람·수정·이동·삭제 금지.

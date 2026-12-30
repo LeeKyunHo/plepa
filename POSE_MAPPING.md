@@ -1,7 +1,7 @@
 # 🗺️ 플에파(PLEPA) 전체 포즈 매핑 & 라벨 단일 규격서 (V3 Single SSOT)
 
 > **단일 진실 공급원 (SSOT)**: 본 문서가 포즈 번호·라벨·권장 배치·폐기 이관의 **유일한 공식 매핑 기준**입니다.  
-> 실제 프롬프트 원문은 [`data/sdxl_pose_database.json`](data/sdxl_pose_database.json) 및 로스터별 `projects/{roster}/events.json`에 정의되며, 구형 V2 분리 문서(`POSE_CATALOG.md`, `POSE_MAPPING_V2.md`)는 [`docs/archive/`](docs/archive/)로 이관되었습니다.
+> 실제 프롬프트 원문은 [`data/sdxl_pose_database.json`](data/sdxl_pose_database.json) 및 로스터별 `projects/{roster}/events.json`에 있습니다. 애니마 전용 포즈(`U`, `P` 등)는 [`포즈_등급표.md`](docs/애니마/포즈_등급표.md)를 봅니다.
 
 ---
 
@@ -45,7 +45,7 @@
 | `250` | `024` | 뒤태 | `default` *(스탠딩)* | `410` | `036` | 공주님안기 | `default` · `mob_tier: 2` (`carry`) |
 | `260` | `047` | 쓰다듬기 | `default` *(스탠딩)* | `420` | `049` | 전라 | `nude` (배경 `none`) |
 | `270` | `025` | 소파유혹 | `default` *(유혹/동선)* | `430` | `030` | 전라스탠딩 | `nude` |
-| `280` | `029` | 엎드려유혹 | `default` *(유혹/동선)* | `440` | `037` | 붓카케 | `nude` (일상 검열 대상) |
+| `280` | `029` | 엎드려유혹 | `default` *(유혹/동선)* | `440` | `037` | 붓카케 | `nude` |
 | `290` | `026` | 양손결박 | `default` *(유혹/동선)* | `450` | `038` | 샤워뒤태 | `nude` · `mob_tier: 0` |
 | `300` | `041` | 이끌기 | `default` *(유혹/동선)* | `460` | `039` | 샤워창밀착 | `nude` |
 | `310` | `042` | 끌려감 | `default` *(유혹/동선)* | `470` | `044` | 목욕중 | `nude` |
@@ -186,7 +186,7 @@
 | `172` | 딥스로트 | `067` | `197` | 책상밑펠라_강 | `069` |
 | `187` | 누드대딸 | `071` | `200` / `201` / `202` | 층계참/차안/화장실 *(코어 DB)* | `133` / `134` / `135` *(단 로스터 `events.json`은 `200~202` 유지)* |
 
-- **공식 완전 폐기(DB 제거)**: `#121` 뒷스마타(`→ 079`), `#128` / `#198` 복합 봉사 포즈(ADR-107).
+- **공식 완전 폐기(DB 제거)**: `#121` 뒷스마타(`→ 079`), `#128` / `#198` 복합 포즈.
 
 ---
 
@@ -204,9 +204,9 @@
 
 ---
 
-## 📁 6. 에셋 저장 서브폴더 & 검열 원본 규격 (ADR-81 / ADR-86)
+## 📁 6. 에셋 저장 서브폴더 & 원본 보관
 
 - **`projects/{roster}/assets/{prefix}/01_normal/`**: `000 ~ 059` (감정 · 일상 · 일상 이벤트)
 - **`projects/{roster}/assets/{prefix}/02_h_scenes/`**: `060 ~ 209+` (로맨스 · 봉사 · 성인 H-씬 · 특수 이벤트)
-- **`projects/{roster}/assets/{prefix}_origin/`**: 무검열 원본 영구 무손실 백업 (자동/수동 검열 및 원본 복원의 단일 소스)
+- **`projects/{roster}/assets/{prefix}_origin/`**: 화면에서 직접 고치기 전 그림. `원본 복원`이 씁니다
 - 구형 6대 서브폴더(`01_emotions`~`06_special_h`)는 `GenerationService`의 3-Track 탐색기 및 `audit_asset_alignment.py`가 무손실 하위 호환으로 인식합니다.

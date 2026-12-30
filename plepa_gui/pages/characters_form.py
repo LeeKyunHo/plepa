@@ -81,7 +81,7 @@ def _render_char_form_inputs(char: CharacterSchema, fields: Dict[str, Any]) -> N
         ui.input("캐릭터 이름 (한글/영문)", value=fields["name"], on_change=lambda e: update("name", e.value)).props("outlined dense").classes("w-1/3")
         ui.select(options=["female", "male", "otokonoko"], value=fields["gender"], on_change=lambda e: update("gender", e.value)).props("outlined dense").classes("w-1/4")
 
-    ui.label("🎨 외형 (머리색 검사와 문구 만들기에 씀)").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
+    ui.label("🎨 외형 (문구 만들기와 채팅 원고에 씀)").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
     with ui.column().classes("w-full gap-3"):
         area("머리·눈·얼굴 특징 (face_and_hair)", "face_and_hair")
         area("피부색·몸매 (physique)", "physique")

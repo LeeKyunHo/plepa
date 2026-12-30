@@ -23,7 +23,7 @@ description: >-
 - `GENERATION_OPTION_SPECS` / `GenerationParams` / `batch_generator.py` / `plepa_gui` 중 어느 한쪽에만 옵션을 방치하지 마십시오.
 - GUI 코드에서 `GlobalJobManager`를 우회해 `default_generation_service.run_batch`를 직접 스레드로 실행하지 마십시오.
 - `/characters` 저장·복제 시 확장 필드 누락 및 `/settings` 프리셋 적용 시 `save_config()` 누락 금지.
-- `plepa_gui/`에 FLUX 레거시 UI 잔재 재유입 금지.
+- `plepa_gui/`에 SDXL·검열·FLUX 옵션 재유입 금지.
 
 ## 3. 고정 실행 절차 (Step-by-Step)
 1. 생성 옵션 추가·수정 시 ① `GenerationParams` & `GENERATION_OPTION_SPECS` ➔ ② `batch_generator.py` argparse ➔ ③ `plepa_gui/pages/generate.py` 및 `mobile_viewer.py` 연동 ➔ ④ `tests/test_cli_gui_sync.py` 순서로 동시 반영합니다.

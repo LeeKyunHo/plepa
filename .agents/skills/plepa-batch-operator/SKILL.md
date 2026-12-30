@@ -2,9 +2,8 @@
 name: plepa-batch-operator
 description: >-
   Use this skill when running Anima image generation batches, --dry-run checks,
-  reviewing generated images with scripts/review_sheet.py, SDXL-only
-  --censor-only runs and asset audits, or launching the mobile inspection
-  tunnel server.
+  reviewing generated images with scripts/review_sheet.py, asset audits, or
+  launching the mobile inspection tunnel server.
 ---
 
 # 이미지 생성과 검수 담당
@@ -15,14 +14,12 @@ description: >-
 - 생성: `..\plepa\.venv\Scripts\python.exe batch_generator.py ... --out-dir agent_runs\<이름>`
 - 묶어 보기: [`scripts/review_sheet.py`](../../../scripts/review_sheet.py)
 - 원격 검수 서버: [`scripts/start_remote.py`](../../../scripts/start_remote.py). 주소는 누를 수 있는 링크로 줍니다.
-- SDXL 작품 점검(조회만): `plepa_engine.precheck`, `scripts/audit_asset_alignment.py`, `scripts/audit_sector_assets.py`, `scripts/validate_genit_work.py`
+- 작품 점검(조회만): `plepa_engine.precheck`, `scripts/audit_asset_alignment.py`, `scripts/validate_genit_work.py`
 
 ## 2. 절대 금지
 - 사용자가 직접 시키지 않은 `--overwrite`(`-f`).
 - `projects/*/assets/`, `*_origin/` 그림의 열람·수정·이동·삭제.
-- `scripts/sync_to_kiro.py` 실행.
 - 생성이 끝나기 전의 수치로 결론 내기.
-- SDXL `--anchor-fallback`으로 채운 건수를 탐지 성공과 섞어 보고하기.
 
 ## 3. 순서
 1. `http://127.0.0.1:8188/system_stats`와 `/queue`를 확인합니다. 꺼져 있거나 다른 작업이 있으면 알리고 멈춥니다.
@@ -31,7 +28,7 @@ description: >-
 4. 생성합니다. 끝나면 `_batch_manifest.json`에서 성공, 불량, 시드, 실제 문구(`assembled_prompt`)를 읽습니다.
 5. 시트로 묶어 판정하고 보고합니다.
 
-`plepa_engine.precheck`는 SDXL 작품용이라 애니마 시험 작품에서는 위반이 나옵니다. 애니마 생성을 막는 기준으로 쓰지 않습니다.
+`plepa_engine.precheck`는 번호 포즈 작품용이라 애니마 시험 작품에서는 위반이 나옵니다. 애니마 생성을 막는 기준으로 쓰지 않습니다.
 
 ## 4. 종료 검증
 ```powershell

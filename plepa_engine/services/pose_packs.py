@@ -4,7 +4,7 @@ plepa_engine.services.pose_packs
 
 작품 폴더에 pose_pack.json이 있으면 그 팩만 불러오고, 코어 DB·전역 테마·작품 이벤트는 합치지 않는다.
 팩 포즈의 명시 필드는 PoseEntry.flags["pack"]에 담는다(기존 flags 키와 이름 공간 분리).
-설계: docs/예정/작품별_포즈팩_설계.md
+쓰는 법: docs/운영/포즈_팩_안내.md
 """
 
 from __future__ import annotations

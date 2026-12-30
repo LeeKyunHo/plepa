@@ -3,7 +3,7 @@ name: plepa-claude-bridge
 description: >-
   Use this skill proactively before technical architecture/design, new pipeline
   or training parameter decisions, experiments of 32+ images or 1+ hour,
-  multi-file code construction, or censor/security/concurrency work, to consult
+  multi-file code construction, or security/concurrency work, to consult
   Claude via scripts/ask_claude.py or delegate isolated patch drafts via
   scripts/delegate_claude.py.
 ---
@@ -16,8 +16,8 @@ description: >-
 ## 1. 두 레일과 선제 호출 조건
 | 레일 | 도구 | 언제 **먼저** 부르는가 | 부르지 않는다 |
 | :--- | :--- | :--- | :--- |
-| **자문 (`ask`)** | `scripts/ask_claude.py` | 새 파이프라인·학습 파라미터·아키텍처 설계(착수 전), 32장+/1h+ 실험 설계, 검열·보안·동시성 감사, 실측 결과 해석, 서드파티 노드 분석 | 단순 편집·문서·배치 실행, 이미지 육안 판정 |
-| **구축 위임 (`delegate`)** | `scripts/delegate_claude.py` | 신규 모듈(80줄+)·2파일+ 설계+구현 초안, 검열·보안·동시성 코드 초안, Antigravity가 1회 수정에 실패한 구현(Single-Retry Rule 준수) | 차단 경로(`data/`, `projects/` 등), 콘텐츠/프롬프트 작성, 단순 1줄 오타 |
+| **자문 (`ask`)** | `scripts/ask_claude.py` | 새 파이프라인·학습 파라미터·아키텍처 설계(착수 전), 32장+/1h+ 실험 설계, 보안·동시성 감사, 실측 결과 해석, 서드파티 노드 분석 | 단순 편집·문서·배치 실행, 이미지 육안 판정 |
+| **구축 위임 (`delegate`)** | `scripts/delegate_claude.py` | 신규 모듈(80줄+)·2파일+ 설계+구현 초안, 보안·동시성 코드 초안, Antigravity가 1회 수정에 실패한 구현(Single-Retry Rule 준수) | 차단 경로(`data/`, `projects/` 등), 콘텐츠/프롬프트 작성, 단순 1줄 오타 |
 
 ## 2. 고정 실행 절차
 

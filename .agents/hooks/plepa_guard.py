@@ -45,7 +45,6 @@ _BLOCKED_READ_SUBTREES = (
     "output/",
     "temp/",
     "models/",
-    "benchmarks/",
 )
 _FILE_READ_TOOLS = {"read_file", "view_file"}
 _FILE_WRITE_TOOLS = {"write_file", "edit_file", "write_to_file", "replace_file_content", "multi_replace_file_content"}

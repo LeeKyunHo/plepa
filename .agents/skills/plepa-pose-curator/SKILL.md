@@ -2,24 +2,24 @@
 name: plepa-pose-curator
 description: >-
   Use this skill when adding or modifying Anima poses in data/anima_poses, or
-  when adding, modifying, or renaming SDXL poses, prompt tags,
+  when adding, modifying, or renaming numbered poses, prompt tags,
   mob_tier/partner_pos/mob_shadow flags, required_outfit slots, theme packs, or
   roster event poses in PLEPA.
 ---
 
 # PLEPA Pose Curator (포즈 · 프롬프트 DB 전담)
 
-**먼저 어느 엔진의 포즈인지 가릅니다.** `U`, `P`, `R`, `K`, `M`, `L` 코드는 애니마, 숫자 세 자리는 SDXL입니다.
+**먼저 어느 자료의 포즈인지 가릅니다.** `U`, `P`, `R`, `K`, `M`, `L` 코드는 애니마 전용, 숫자 세 자리는 본진과 함께 쓰는 번호 포즈입니다.
 
 ## 0. 애니마 포즈 (이 폴더의 기본)
 - 허용 파일: `data/anima_poses/`, `docs/ANIMA_BRANCH.md`, `docs/애니마/세계관_포즈_가이드.md`, `docs/애니마/애니마_다인포즈_제작가이드.md`
 - 만드는 법과 피할 말은 [`포즈_제작법.md`](../../../docs/애니마/포즈_제작법.md)를 먼저 봅니다.
 - 새 포즈는 캐릭터 3명, 시드 2개로 6장을 보고 `scripts/build_pose_grades.py --add 코드 성공/장수`로 적습니다. 포즈를 고쳐도 다시 적습니다.
 - 자세가 어색하거나 대화에 쓸 일이 적으면 등록하지 않습니다.
-- **아래 1~3절은 SDXL 포즈용입니다.** 애니마 상대역은 `faceless male`과 앞머리 문구로 눈을 가리므로 2절의 금지어를 적용하지 않습니다.
+- **아래 1~3절은 번호 포즈용입니다.** 애니마 상대역은 `faceless male`과 앞머리 문구로 눈을 가리므로 2절의 금지어를 적용하지 않습니다.
 - 검증: `..\plepa\.venv\Scripts\python.exe -m pytest tests/test_anima_solo.py tests/test_anima_pairs.py tests/test_anima_worlds.py tests/test_anima_grades.py tests/test_anima_prompt_rules.py -q`
 
-## 1. SDXL 허용 파일 (Whitelist)
+## 1. 번호 포즈 허용 파일 (Whitelist)
 - [`data/sdxl_pose_database.json`](../../../data/sdxl_pose_database.json) (단, 전체 열람 금지 — 타겟 라인 범위 250줄 이하 또는 Python 키 추출만 허용)
 - [`data/themes/*.json`](../../../data/themes)
 - `projects/*/events.json`
@@ -33,7 +33,7 @@ description: >-
 
 ## 3. 고정 실행 절차 (Step-by-Step)
 1. 수정할 포즈 엔트리만 Python 스니펫으로 조회해 기존 의미·`mob_tier`·`partner_pos`·`mob_shadow`를 확인합니다.
-2. 2인 포즈에서 파트너 머리가 프레임에 노출될 경우 [`docs/SDXL/캐릭터_포즈_제작_규칙.md`](../../../docs/SDXL/캐릭터_포즈_제작_규칙.md)에 따라 뒤통수·상안부 음영 + 주 캐릭터 눈 보호(여성 한정) + `negative_add` 눈/측면 차단 3종 세트를 반영합니다.
+2. [`docs/운영/번호_포즈_규칙.md`](../../../docs/운영/번호_포즈_규칙.md)의 번호 대역과 칸을 지킵니다. 상대가 나오는 포즈는 `mob_tier`와 `partner_pos`를 적습니다.
 3. `data/sdxl_pose_database.json` 수정 직후 [`POSE_MAPPING.md`](../../../POSE_MAPPING.md)를 즉시 함께 갱신합니다.
 4. `prompt_otokonoko` 대칭 또는 영향 범위를 확인한 뒤 종료 검증 커맨드를 실행합니다.
 

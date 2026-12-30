@@ -1,7 +1,7 @@
 # 플에파-애니마 안내 (anima 브랜치)
 
 이 폴더는 플에파를 애니마(Anima) 모델용으로 나눈 판입니다. SDXL 판은 `main` 브랜치와 `plepa` 폴더에 그대로 있습니다.
-**이 브랜치의 기본 엔진은 애니마입니다. SDXL로 되돌리지 마십시오.** 다른 문서에 "SDXL 단일"이라고 적힌 내용은 `main`에서 이어받은 설명이며, 엔진에 관해서는 이 문서가 우선합니다.
+**이 폴더의 엔진은 애니마 하나입니다.** 두 판은 합치지 않고, 각자 잘하는 것을 [`두_폴더_나눔_안내.md`](운영/두_폴더_나눔_안내.md)의 방법으로 나눕니다.
 
 ## 1. 두 판의 차이
 
@@ -22,7 +22,7 @@
 ..\plepa\.venv\Scripts\python.exe batch_generator.py -r wardrobe_test -c kar -p 000 --out-dir output/test
 ```
 
-SDXL이 필요하면 `--engine sdxl`을 붙이거나 설정 화면에서 엔진을 바꿉니다.
+SDXL이 필요하면 본진 `plepa` 폴더에서 뽑습니다.
 
 생성이 끝나도 탐색기 창은 열지 않고 저장 위치만 출력합니다. 창을 열려면 `--open-folder`를 붙입니다.
 
@@ -33,18 +33,18 @@ SDXL이 필요하면 `--engine sdxl`을 붙이거나 설정 화면에서 엔진�
 | 체크포인트 | `NovaAnimeAL_v80_29B_Anima.safetensors` (2026-12-30부터. 이전: `UnholyDesireMixDarkSerenity_V3_Anima.safetensors`) |
 | 텍스트 인코더 / VAE | `qwen_3_06b_base.safetensors` / `qwen_image_vae.safetensors` |
 | 스텝, CFG, 샘플러 | 30, 4.0, euler_ancestral / normal (다크세레니티는 euler / simple) |
-| 크기 | 832x1216 (포즈에 따라 가로형 자동 전환은 SDXL 판과 같음) |
+| 크기 | 832x1216 (포즈에 따라 가로형으로 자동 전환) |
 
 LoRA와 깊이 가이드는 2.9B용 변환본(`_29b`)이 있어야 합니다. 새 LoRA는 `python scripts/convert_anima_29b.py <파일>`로 먼저 변환합니다. 이전 모델로 뽑으려면 `--ckpt UnholyDesireMixDarkSerenity_V3_Anima.safetensors`를 붙입니다.
 
-값의 우선순위는 명령에 직접 준 값, 작품의 `generation.json`(`anima_*`), 전역 설정(`anima_*`), 기본값 순서입니다. `sdxl_*` 설정은 애니마에 영향을 주지 않습니다.
+값의 우선순위는 명령에 직접 준 값, 작품의 `generation.json`(`anima_*`), 전역 설정(`anima_*`), 기본값 순서입니다. 예전 설정 파일에 남은 `sdxl_*` 값은 읽지 않습니다.
 
 ## 4. 코드 구조
 
-- 애니마 로직은 `plepa_engine/anima.py`에 모여 있습니다. 기존 파일에는 갈림길만 넣어 `main`의 수정분을 합치기 쉽게 했습니다.
-- 옛 FLUX 엔진, 실행 파일, 포즈 자료는 2026-12-31에 이 브랜치에서 지웠습니다. `main`을 합치다가 그 파일에서 충돌이 나면 지운 상태를 고릅니다.
-- 포즈 DB와 캐릭터 JSON은 SDXL 판과 같은 형식입니다. SDXL 프롬프트를 조립한 뒤 마지막에 애니마용으로 바꿉니다: `BREAK` 제거, 중복 태그 제거, 품질 → 인원수 → 나머지 순서. 작가 태그 `(artist:이름:0.9)`는 `(@이름:0.9)`로 바꿉니다. 같은 시드 3쌍 비교에서 `artist:` 형식은 그림체가 거의 그대로였고 `@` 형식에서만 바뀌었습니다.
-- 네거티브는 SDXL용 긴 문구 대신 모델별 문구(`plepa_engine/anima_profiles.py`)를 씁니다. 오토코노코는 작은 가슴을 지키도록 큰 가슴을 막는 말을 더합니다.
+- 애니마 로직은 `plepa_engine/anima*.py`에 모여 있습니다.
+- SDXL 엔진, 검열, FLUX, SDXL LoRA 학습은 2026-12-31에 지웠습니다. 무엇을 왜 지웠는지는 [`개발일지.md`](개발일지.md)에 있고, 원본은 `main`에 그대로 있습니다.
+- 번호 포즈와 캐릭터 JSON은 본진과 같은 형식입니다. 그래서 칸 이름에 `sdxl_`이 남아 있습니다. `pipeline/`이 문구를 조립하고 마지막에 애니마용으로 바꿉니다: `BREAK` 제거, 중복 태그 제거, 품질 → 인원수 → 나머지 순서. 작가 태그 `(artist:이름:0.9)`는 `(@이름:0.9)`로 바꿉니다. 같은 시드 3쌍 비교에서 `artist:` 형식은 그림체가 거의 그대로였고 `@` 형식에서만 바뀌었습니다.
+- 네거티브는 긴 문구 대신 모델별 짧은 문구(`plepa_engine/anima_profiles.py`)를 씁니다. 오토코노코는 작은 가슴을 지키도록 큰 가슴을 막는 말을 더합니다.
 - 이름에 `anima`가 없는 체크포인트는 생성 전에 막습니다. LoRA도 파일 이름에 `anima`가 있어야 적용되며, 나머지는 안내하고 뺍니다.
 
 ## 5. 2~3인 포즈
@@ -222,18 +222,8 @@ LoRA와 깊이 가이드는 2.9B용 변환본(`_29b`)이 있어야 합니다. �
 - [x] 1단계: 폴더 분리와 1인 생성
 - [x] 2단계: 2~3인 구도와 깊이 가이드(`anima-lllite-depth-1`)
 - [x] 3단계: 캐릭터 LoRA를 애니마용으로 학습. `sra` 완료(`docs/애니마/애니마_LoRA_학습가이드.md`), `mna`는 학습 완료(눈물점은 `face_mole` 후처리로 해결, 가슴점은 미해결), `mob`은 학습 완료(6에포크, 세기 0.8). 기본 상대역은 문구만으로도 충분해 LoRA를 자동으로 걸지 않음
-- [ ] 4단계: 얼굴 보정과 대량 생성 검증. 지금은 얼굴·손 보정을 적용하지 않습니다. 시험할 생성 팁은 [`예정/이미지_생성_시험_항목.md`](예정/이미지_생성_시험_항목.md)에 모아 둡니다.
-
-IP-Adapter, FreeU, CLIP skip, SDXL ControlNet은 애니마에서 쓰지 않습니다.
+- [ ] 4단계: 얼굴 보정과 대량 생성 검증. 지금은 얼굴·손 보정이 없습니다. 시험할 생성 팁은 [`예정/이미지_생성_시험_항목.md`](예정/이미지_생성_시험_항목.md)에 모아 둡니다.
 
 ## 7. 원래 있던 검사 실패
 
-`main`에서 아직 커밋하지 않은 레퍼런스 생성 스크립트(make_references)가 `scripts/`에 없어서 생깁니다. **이 목록에 없는 실패만 새 문제로 봅니다.** 파일이 `main`에 올라오면 합친 뒤 이 절을 지웁니다.
-
-| 검사 | 실패 |
-|---|---|
-| `check_doc_sync.py --strict` | `make_references.py`를 가리키는 2건(`AI_HANDOVER_GUIDE.md`, `scripts/README.md`) |
-| `tests/test_outfit_references.py` | 파일 전체 |
-| `tests/test_doc_sync_guard.py` | `test_real_repo_has_zero_doc_sync_drift` |
-
-`tests/test_delegate_claude.py`의 3개는 Claude Code 안에서 돌릴 때만 실패합니다. 환경변수 `ANTHROPIC_BASE_URL`을 막는 규칙이 걸리기 때문이며, 다른 터미널에서는 통과해야 합니다.
+`tests/test_delegate_claude.py`의 3개는 **Claude Code 안에서 돌릴 때만** 실패합니다. 환경변수 `ANTHROPIC_BASE_URL`을 막는 규칙이 걸리기 때문이며, 다른 터미널에서는 통과해야 합니다. 이 3개가 아닌 실패는 모두 새 문제로 봅니다.

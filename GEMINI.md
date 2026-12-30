@@ -11,7 +11,8 @@
 | 아쉬운 그림 한 장 고치기 | [`docs/애니마/양산_수정_카드.md`](docs/애니마/양산_수정_카드.md) |
 | 원인을 모르는 문제 | [`docs/애니마/문제_해결_방법.md`](docs/애니마/문제_해결_방법.md) |
 | 2~3인 포즈 만들기·고치기 | [`docs/애니마/애니마_다인포즈_제작가이드.md`](docs/애니마/애니마_다인포즈_제작가이드.md), [`docs/애니마/어려운_포즈_제작법.md`](docs/애니마/어려운_포즈_제작법.md) |
-| `--engine sdxl` 작업 | [`docs/SDXL/SDXL_전용_규칙.md`](docs/SDXL/SDXL_전용_규칙.md) |
+| 번호 포즈, 작품 이벤트, 배경 고치기 | [`docs/운영/번호_포즈_규칙.md`](docs/운영/번호_포즈_규칙.md) |
+| 본진(`plepa`)과 좋은 점 나누기 | [`docs/운영/두_폴더_나눔_안내.md`](docs/운영/두_폴더_나눔_안내.md) |
 
 ## 1. 언어
 - 대화, 계획, 보고는 모두 **한국어**로 씁니다. 코드 이름, 파일명, 명령어는 원래 표기를 둡니다.
@@ -23,8 +24,8 @@
 - 커밋과 푸시는 사용자가 맡겼을 때만 합니다. 올리는 곳은 `anima` 브랜치입니다. `main`에는 올리지 않습니다.
 
 ## 3. 엔진과 자료
-- **기본 엔진은 애니마입니다.** SDXL로 되돌리지 않습니다. `--engine sdxl` 경로는 `main`과 합치기 쉽게 그대로 둡니다.
-- **애니마 포즈의 기준은 `data/anima_poses/`입니다.** `data/sdxl_pose_database.json`은 SDXL 포즈의 기준입니다. 어느 쪽인지 먼저 확인합니다.
+- **엔진은 애니마 하나입니다.** SDXL, 검열, FLUX 코드는 2026-12-31에 지웠습니다. 다시 넣지 않습니다. 본진과 합치지 않고 좋은 것만 옮깁니다.
+- **애니마 포즈의 기준은 `data/anima_poses/`입니다.** 숫자 세 자리 포즈는 본진과 함께 쓰는 `data/sdxl_pose_database.json`에 있습니다. 이름과 칸은 바꾸지 않습니다.
 - 포즈를 고치거나 더할 때는 [`포즈_제작법.md`](docs/애니마/포즈_제작법.md), 캐릭터 문구는 [`캐릭터_조립법.md`](docs/애니마/캐릭터_조립법.md)를 따릅니다.
 - 포즈를 시험한 결과는 `scripts/build_pose_grades.py --add 코드 성공/장수`로 적습니다. `grades.json`의 수와 등급표를 직접 고치지 않습니다.
 - 애니마 로직은 `plepa_engine/anima*.py`에 둡니다. 특정 포즈 번호, 파일명, 작품 이름을 코드에 박지 않고 JSON으로 늘립니다.
@@ -39,7 +40,7 @@
 - 이 폴더에는 `.venv`가 없습니다. **`..\plepa\.venv\Scripts\python.exe`를 씁니다.**
 - 코드나 문서를 고쳤으면 커밋 전에 `scripts/check_doc_sync.py --strict`와 `-m pytest -q`를 돌립니다. 그림만 뽑았다면 필요 없습니다.
 - **기준은 "새로 생긴 실패 0건"입니다.** 원래 있던 실패는 [`docs/ANIMA_BRANCH.md`](docs/ANIMA_BRANCH.md) 7절에 있습니다. 숨기지 말고 함께 보고합니다.
-- 새 문서는 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 표에 등록합니다. 애니마에서 알게 된 것은 애니마 문서에 적고, `docs/개발일지.md`는 `main` 작업용으로 둡니다.
+- 새 문서는 [`docs/DOCUMENTATION_GUIDE.md`](docs/DOCUMENTATION_GUIDE.md) 표에 등록합니다. 그림을 만들며 알게 된 것은 `docs/애니마/`에, 코드와 폴더를 크게 바꾼 일은 `docs/개발일지.md`에 적습니다.
 
 ## 6. 완성 그림 보존
 - 완성된 그림의 이름 변경, 삭제, 덮어쓰기, 불필요한 재생성을 하지 않습니다. `--overwrite`는 사용자가 직접 시켰을 때만 씁니다.
@@ -69,8 +70,8 @@
 ## 11. 안전장치와 스킬 (`.agents/`)
 - [`.agents/hooks.json`](.agents/hooks.json)이 **자동으로 막는 것**:
   - `projects/*/assets/`와 `*_origin/`의 수정·삭제
-  - `output/`, `temp/`, `models/`, `benchmarks/`, `scripts/archive/`, `scripts/benchmarks/`, `legacy/` 열람
-  - `scripts/sync_to_kiro.py` 실행, 민감한 말이 든 커밋
+  - `output/`, `temp/`, `models/` 열람
+  - 민감한 말이 든 커밋
 - **자동으로 막지 못해 스스로 지켜야 하는 것**: `assets` 그림 열람, `--overwrite`, 셸 명령으로 우회한 열람, `agent_runs/` 삭제. 막힌 일을 다른 방법으로 돌아가지 않습니다.
 - 스킬(`.agents/skills/<이름>/SKILL.md`)은 해당 작업을 할 때 켭니다:
 
