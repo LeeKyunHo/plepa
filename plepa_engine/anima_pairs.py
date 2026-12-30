@@ -52,6 +52,9 @@ _HAIR_UP_NEGATIVE = "long hair, hair down, ponytail"
 _HAIR_UP_RE = re.compile(r"\b(?:(?:hair|chignon|low|high|side|single) bun|in an? (?:[\w-]+ )?bun|chignon|updo|hair up)\b", re.IGNORECASE)
 _HAIR_DOWN_RE = re.compile(r"\b(?:half[- ]up|half[- ]updo|hair down|ponytail|twintails|double bun)\b", re.IGNORECASE)
 _LONG_HAIR_RE = re.compile(r"\blong (?:[\w-]+ ){0,3}hair\b", re.IGNORECASE)
+# 기본 상대역의 눈도 영역 문구만으로는 자주 드러납니다. 다른 남자·오토코노코가 있으면 그 눈까지 가려지므로 넣지 않습니다.
+_HIDDEN_EYES = "faceless male, male eyes covered by hair"
+_HIDDEN_EYES_NEGATIVE = "male eyes"
 _BODY_NOUNS = {"female": "woman", "male": "man", "otokonoko": "otokonoko"}
 # 다리가 치마에 가려진 가이드에 짧은 하의를 입히면 다리가 꼬입니다. 긴 하의가 아니면 다리가 보이는 가이드로 바꿉니다.
 _LONG_BOTTOM_RE = re.compile(
@@ -211,6 +214,12 @@ def _all_hair_up(cast: Sequence[Any]) -> bool:
     return any(tied) and not loose
 
 
+def _only_default_men(cast: Sequence[Any]) -> bool:
+    """남자가 있고, 그 남자가 모두 기본 상대역인지."""
+    men = [c for c in cast if _body(c) != "female"]
+    return bool(men) and all(c.prefix == DEFAULT_PARTNER_PREFIX for c in men)
+
+
 def _guide_files(meta: Dict[str, Any], cast: Sequence[Any]) -> Tuple[str, List[str]]:
     """쓸 깊이 그림과 자리별 영역 그림. 짧은 하의용 가이드가 따로 있으면 옷에 맞춰 고릅니다."""
     masks = [slot["mask"] for slot in meta["slots"]]
@@ -231,13 +240,16 @@ def assemble_pair_prompts(cast: Sequence[Any], pose: Any, *, bg_prompt: str = ""
     hair_up = _all_hair_up(cast)
     if hair_up:
         extras.append(_HAIR_UP)
+    hide_eyes = _only_default_men(cast)
+    if hide_eyes:
+        extras.append(_HIDDEN_EYES)
     positive = ", ".join(["masterpiece, best quality, safe", _count_text(cast), action] + extras)
     depth, masks = _guide_files(meta, cast)
     regions = tuple(
         (", ".join(t for t in (slot["action"], region_action, _look(person)) if t), base / mask)
         for slot, person, mask in zip(slots, cast, masks)
     )
-    negative = [_NEGATIVE] + ([_HAIR_UP_NEGATIVE] if hair_up else [])
+    negative = [_NEGATIVE] + ([_HAIR_UP_NEGATIVE] if hair_up else []) + ([_HIDDEN_EYES_NEGATIVE] if hide_eyes else [])
     if not any(_ANIMAL_EARS_RE.search(text) for text, _ in regions):
         negative.append("animal ears")
     if any(_body(c) == "otokonoko" for c in cast) and not any(_OPEN_OUTFIT_RE.search(_look(c)) for c in cast):

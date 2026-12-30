@@ -201,3 +201,13 @@ def test_hair_up_goes_to_whole_prompt_only_when_everyone_wears_it(hair, partner,
     prompts = ap.assemble_pair_prompts(ap.resolve_cast(_char("aaa", tags=hair), others, pose)[0], pose)
     assert ("hair bun, hair up" in prompts.positive) is applied
     assert ("hair down" in prompts.negative_add) is applied
+
+
+@pytest.mark.parametrize("others, applied", [([], True), ([("bbb", "male")], False), ([("bbb", "otokonoko")], False)])
+def test_eyes_are_hidden_only_for_the_default_partner(others, applied):
+    """기본 상대역의 눈이 자주 드러나던 문제(2026-12-30). 정식 남자 캐릭터의 눈까지 가리면 안 된다."""
+    pose = _code("princess_carry")
+    cast = ap.resolve_cast(_char("aaa"), [_char(p, gender=g) for p, g in others], pose)[0]
+    prompts = ap.assemble_pair_prompts(cast, pose)
+    assert ("male eyes covered by hair" in prompts.positive) is applied
+    assert ("male eyes" in prompts.negative_add) is applied
