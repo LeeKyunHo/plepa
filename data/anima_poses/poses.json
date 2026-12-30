@@ -893,7 +893,7 @@
     832,
     1216
    ],
-   "prompt": "The woman faces the viewer. The man stands behind her and hugs her waist with both arms. She raises both arms and reaches back, wrapping her arms around his neck behind her, elbows up. She turns her head back and they kiss, closed eyes, cowboy shot",
+   "prompt": "The woman faces the viewer. The man stands behind her and hugs her waist with both arms. She raises both arms and reaches back, wrapping her arms around his neck behind her, elbows up. She smiles at the viewer, his head close beside hers, cowboy shot",
    "region_prompt": "",
    "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
    "depth": "anima_P29_depth.png",
@@ -901,46 +901,18 @@
     {
      "role": "뒤에서 안는 사람",
      "body": "male",
-     "action": "hugging the woman from behind, both arms around her waist, kissing, closed eyes",
+     "action": "hugging the woman from behind, both arms around her waist, his head close beside hers",
      "mask": "anima_P29_mask_A.png"
     },
     {
      "role": "앞에 선 사람",
      "body": "female",
-     "action": "standing in front, facing the viewer, arms up, reaching back, own hands behind his neck, elbows up, turning her head back, kissing, closed eyes",
+     "action": "standing in front, facing the viewer, arms up, reaching back, own hands behind his neck, elbows up, facing the viewer, gentle smile",
      "mask": "anima_P29_mask_B.png"
     }
    ],
    "status": "check",
-   "note": "관절 스케치로 만든 포즈. 자세 6/6. 두 얼굴이 겹쳐 붙은 장이 있어 확대해 고른다. P31을 먼저 쓴다."
-  },
-  "P31": {
-   "id": "back_hug_cheek",
-   "label": "목에 팔 감는 백허그, 볼 입맞춤",
-   "size": [
-    832,
-    1216
-   ],
-   "prompt": "The woman faces the viewer. The man stands behind her and hugs her waist with both arms. She raises both arms and reaches back, wrapping her arms around his neck behind her, elbows up. He kisses her on the cheek, she smiles happily with closed eyes, her face toward the viewer, cowboy shot",
-   "region_prompt": "",
-   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
-   "depth": "anima_P31_depth.png",
-   "slots": [
-    {
-     "role": "뒤에서 안는 사람",
-     "body": "male",
-     "action": "hugging the woman from behind, both arms around her waist, kissing her cheek",
-     "mask": "anima_P31_mask_A.png"
-    },
-    {
-     "role": "앞에 선 사람",
-     "body": "female",
-     "action": "standing in front, facing the viewer, arms up, reaching back, own hands behind his neck, elbows up, smile, blush, closed eyes, being kissed on the cheek",
-     "mask": "anima_P31_mask_B.png"
-    }
-   ],
-   "status": "check",
-   "note": "P29와 같은 가이드. 자세와 얼굴 6/6. 여자 표정이 잘 보여 P29보다 먼저 쓴다."
+   "note": "관절 스케치로 만든 포즈. 입맞춤은 얼굴이 겹쳐 붙어 뺐다."
   }
  }
 }
