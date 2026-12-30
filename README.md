@@ -2,16 +2,18 @@
 
 ComfyUI 로컬 API(`127.0.0.1:8188`)를 기반으로 캐릭터 챗봇용 고화질 2D 애니메이션 스탠딩·일상·성인 에셋을 일관성 있게 대량 생산하는 **데이터 주도형 AI 에셋 파이프라인 & 웹 스튜디오**입니다.
 
-> **이 브랜치는 플에파-애니마입니다.** 기본 엔진, 실행 방법, 진행 상태는 [`docs/ANIMA_BRANCH.md`](docs/ANIMA_BRANCH.md)에 있습니다. 아래 SDXL 설명은 `main`에서 이어받은 내용입니다.
+> **이 브랜치는 플에파-애니마입니다.** 기본 엔진, 실행 방법, 진행 상태는 [`docs/ANIMA_BRANCH.md`](docs/ANIMA_BRANCH.md)에 있습니다. 문서는 [`docs/README.md`](docs/README.md)에서 찾습니다. SDXL은 `--engine sdxl`을 붙였을 때만 씁니다.
 
 ---
 
-## 🚀 1. 프로젝트 개요 및 기술 스택 (SDXL 단일 표준)
+## 🚀 1. 프로젝트 개요 및 기술 스택 (기본 애니마, 선택 SDXL)
 
-- **생성 엔진**: ComfyUI 로컬 API (`http://127.0.0.1:8188`) + SDXL Illustrious 단일 파이프라인
-- **기본 체크포인트 & 사양**: `UnholyDesireMixSinisterAesthetic_V9_Illustrious.safetensors` (`CFG 4.0`, `Steps 28`, `dpmpp_2m / karras`, `CLIP Skip -2`, `FreeU` 활성)
+- **생성 엔진**: ComfyUI 로컬 API (`http://127.0.0.1:8188`). 기본은 애니마, `--engine sdxl`이면 SDXL Illustrious
+- **애니마 기본값**: `NovaAnimeAL_v80_29B_Anima.safetensors` (`CFG 4.0`, `Steps 30`, `euler_ancestral / normal`)
+- **SDXL 기본값**: `UnholyDesireMixSinisterAesthetic_V9_Illustrious.safetensors` (`CFG 4.0`, `Steps 28`, `dpmpp_2m / karras`, `CLIP Skip -2`, `FreeU` 활성)
+- **애니마 포즈**: [`data/anima_poses/`](data/anima_poses) 124개. 목록과 성공률은 [`포즈_등급표.md`](docs/애니마/포즈_등급표.md)
 - **하이브리드 최적 해상도**: `000~024` 세로형 (`832×1216`) / `025+` 가로형 (`1216×832`, `--width`/`--height` 지정 시 우선)
-- **후처리·검열**: `FaceDetailer` (기본 활성) / `HandDetailer` (선택) / `4x-UltraSharp` 업스케일 / **Phase P2.5 하이브리드 검열** (`deepghs` + `censor_seg.pt` YOLO11s-seg + `sam2.1_s.pt`, 기본 `white_silhouette` 총 11종, `{char}_origin/` 100% 무손실 보존)
+- **후처리·검열 (SDXL 전용)**: `FaceDetailer` (기본 활성) / `HandDetailer` (선택) / `4x-UltraSharp` 업스케일 / **Phase P2.5 하이브리드 검열** (`deepghs` + `censor_seg.pt` YOLO11s-seg + `sam2.1_s.pt`, 기본 `white_silhouette` 총 11종, `{char}_origin/` 100% 무손실 보존)
 - **V3 포즈 데이터베이스 ([`data/sdxl_pose_database.json`](data/sdxl_pose_database.json))**:
   - 코어 DB `184`개 키(활성 `160`종 + 호환 보존 `24`종) · 포즈 단일 매핑 SSOT: **[`POSE_MAPPING.md`](POSE_MAPPING.md)**
   - `000~019` 감정(20) · `020~050` 일상(31) · `051~055` 로스터 이벤트(`events.json`) · `060~079` 로맨스/공통 봉사(20) · `080~127` 여성 성인(활성 35) · `130~132` 여성 특수(3) · `150~197` 오토코노코 성인(활성 39) · `133~135`/`200~202` 오토 특수
@@ -24,27 +26,27 @@ ComfyUI 로컬 API(`127.0.0.1:8188`)를 기반으로 캐릭터 챗봇용 고화�
 ### A. 웹 스튜디오 (`:8090`) & 원격 모바일 접속
 ```powershell
 # PC 로컬 스튜디오 기동 (http://localhost:8090)
-.\.venv\Scripts\python.exe -m plepa_gui.app
+..\plepa\.venv\Scripts\python.exe -m plepa_gui.app
 
 # 원격 모바일 터널 & 토큰 보안 URL 자동 발급 (/mobile?token=...)
-.\.venv\Scripts\python.exe scripts/start_remote.py
+..\plepa\.venv\Scripts\python.exe scripts/start_remote.py
 ```
 
 ### B. CLI 배치 생성 & 사전 무결성 검증
 ```powershell
 # 등록 캐릭터 목록 및 로스터 사전 점검 (착의·누드·테마·매핑·문서 7단계 검증)
-.\.venv\Scripts\python.exe batch_generator.py -r campus -l
-.\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
+..\plepa\.venv\Scripts\python.exe batch_generator.py -r campus -l
+..\plepa\.venv\Scripts\python.exe -m plepa_engine.precheck -r campus
 
 # 10대 대표 골든 샘플 생성 / 특정 캐릭터 누락분 채우기 / 소급 재검열
-.\.venv\Scripts\python.exe batch_generator.py -r campus -c aya -p sample10 --censor
-.\.venv\Scripts\python.exe batch_generator.py -r campus --all-chars -p all --censor
-.\.venv\Scripts\python.exe batch_generator.py -r oto --all-chars -p all --censor-only
+..\plepa\.venv\Scripts\python.exe batch_generator.py -r campus -c aya -p sample10 --censor
+..\plepa\.venv\Scripts\python.exe batch_generator.py -r campus --all-chars -p all --censor
+..\plepa\.venv\Scripts\python.exe batch_generator.py -r oto --all-chars -p all --censor-only
 
 # 전체 계약·단위 회귀 테스트 (800+종) · 서류 정합성 엄격 검증 · Gemini 노트북 스냅샷 갱신
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe scripts/check_doc_sync.py --strict
-.\.venv\Scripts\python.exe scripts/export_context.py
+..\plepa\.venv\Scripts\python.exe -m pytest -q
+..\plepa\.venv\Scripts\python.exe scripts/check_doc_sync.py --strict
+..\plepa\.venv\Scripts\python.exe scripts/export_context.py
 ```
 
 ---

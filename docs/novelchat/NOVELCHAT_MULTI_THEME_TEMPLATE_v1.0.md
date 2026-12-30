@@ -9,7 +9,7 @@ purpose: 노벨챗(NovelChat) 6탭 다테마 캐릭터 채팅 제작 표준 청�
 
 # 🧩 노벨챗(NovelChat) 다테마 캐릭터 채팅 표준 마스터 템플릿 (v1.0 Blueprint)
 
-> **문서 목적**: [`노벨챗_캐릭터채팅_제작법.md`](../%EB%85%B8%EB%B2%A8%EC%B1%97_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md)의 6탭 고정 헌법과 `validate_novelchat_work.py` 표준 파서 규격을 100% 충족하는 복붙용 마스터 템플릿입니다.  
+> **문서 목적**: [`노벨챗_캐릭터채팅_제작법.md`](../platforms/노벨챗_캐릭터채팅_제작법.md)의 6탭 고정 헌법과 `validate_novelchat_work.py` 표준 파서 규격을 100% 충족하는 복붙용 마스터 템플릿입니다.  
 > 아래 `1~6` 섹션의 코드블록 구조와 헤딩을 유지한 채 치환 변수만 교체하면 즉시 자동 검증 통과 후 노벨챗에 업로드할 수 있습니다.
 
 ---
@@ -18,13 +18,13 @@ purpose: 노벨챗(NovelChat) 6탭 다테마 캐릭터 채팅 제작 표준 청�
 
 1. **에셋 자동 태깅 & 500장 예산 패키징**:
    ```powershell
-   .\.venv\Scripts\python.exe scripts/novelchat_asset_mapper.py --roster {ROSTER} --include-adult --trim-to-limit
+   ..\plepa\.venv\Scripts\python.exe scripts/novelchat_asset_mapper.py --roster {ROSTER} --include-adult --trim-to-limit
    ```
 2. **문서 복제 및 변수 치환**:
    - 본 파일을 `docs/novelchat/{작품명}_노벨챗_v1.0.md`로 복사하고 Frontmatter의 `status: active`, `roster: {ROSTER}`로 변경.
 3. **6탭 원고 작성 및 자동 검증**:
    ```powershell
-   .\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/novelchat/{작품명}_노벨챗_v1.0.md --manifest dist/novelchat/{ROSTER}/upload_manifest.json
+   ..\plepa\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/novelchat/{작품명}_노벨챗_v1.0.md --manifest dist/novelchat/{ROSTER}/upload_manifest.json
    ```
 4. **에셋 드래그 업로드 (`dist/novelchat/{ROSTER}/{prefix}/`)**:
    - `{호출어}_{코드}.webp` 파일을 캐릭터별로 드래그 업로드하면 첫 번째 `_` 앞 문자열이 호출어로 자동 등록됨.
@@ -175,7 +175,7 @@ purpose: 노벨챗(NovelChat) 6탭 다테마 캐릭터 채팅 제작 표준 청�
 ## 4. [탭 4: 캐릭터 에셋]
 ```text
 로스터 에셋 패키징 명령:
-.\.venv\Scripts\python.exe scripts/novelchat_asset_mapper.py --roster campus --include-adult --trim-to-limit
+..\plepa\.venv\Scripts\python.exe scripts/novelchat_asset_mapper.py --roster campus --include-adult --trim-to-limit
 ```
 
 ---

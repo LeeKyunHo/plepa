@@ -103,7 +103,7 @@ def test_diff_mapping_and_git_hook_installer(tmp_path: Path):
         "plepa_engine/censor/pipeline.py",
     ])
     assert "사용법.txt" in affected
-    assert "docs/GUI_GUIDE.md" in affected
+    assert "docs/운영/GUI_GUIDE.md" in affected
     assert "docs/AI_HANDOVER_GUIDE.md" in affected
 
     fake_git = tmp_path / ".git"
@@ -245,7 +245,7 @@ def test_scripts_readme_bidirectional_missing_and_ghost(tmp_path: Path):
 def test_runbook_archive_execution_check(tmp_path: Path):
     """RUNBOOK의 scripts/archive/*.py 실행 안내는 적발하고 주석/ignore 줄은 허용하는지 검증합니다."""
     _write(
-        tmp_path / "docs" / "RUNBOOK.md",
+        tmp_path / "docs" / "운영" / "RUNBOOK.md",
         "# scripts/archive/old_tool.py 제목은 허용\n"
         "python scripts/archive/legacy/run_old.py --x\n"
         "python scripts/archive/skip.py <!-- doc-sync:ignore -->\n"

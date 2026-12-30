@@ -1,6 +1,6 @@
 # [Project MAID] 심야 메이드 카페 & 지하 아이돌 육성기
 > **세계관 컨셉**: 낮에는 파산 직전의 지하 메이드 카페를 경영하는 타이쿤, 밤에는 메이드들을 프로듀스하여 지하 무대에서 라이브를 펼치는 아이돌 육성 시뮬레이션 하이브리드 인터랙티브 콘텐츠.  
-> **기반 엔진**: [`frameworks/genit/MASTER_FRAMEWORK.md`](file:///c:/Users/rbsgh/plepa/frameworks/genit/MASTER_FRAMEWORK.md) (Gen-IT Universal Framework v3.1)  
+> **기반 엔진**: [`docs/genit/젠잇_캐릭터채팅_제작법_v3.2.md`](../../docs/genit/젠잇_캐릭터채팅_제작법_v3.2.md) (Gen-IT Universal Framework v3.1)  
 > **제작 대상 플랫폼**: 젠잇 (genit.ai)
 
 ---

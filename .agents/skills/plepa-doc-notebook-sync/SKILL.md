@@ -11,7 +11,7 @@ description: >-
 이 스킬이 활성화되면 서류 정합성 동기화, 외부 Gemini 노트북 스냅샷 갱신, 무결성 검증 및 분할 커밋 절차를 수행합니다.
 
 ## 1. 허용 파일 (Whitelist)
-- Active SSOT 서류: [`GEMINI.md`](../../../GEMINI.md), [`POSE_MAPPING.md`](../../../POSE_MAPPING.md), [`사용법.txt`](../../../사용법.txt), [`README.md`](../../../README.md), [`docs/DOCUMENTATION_GUIDE.md`](../../../docs/DOCUMENTATION_GUIDE.md), [`docs/AI_HANDOVER_GUIDE.md`](../../../docs/AI_HANDOVER_GUIDE.md), [`docs/RUNBOOK.md`](../../../docs/RUNBOOK.md), [`docs/GUI_GUIDE.md`](../../../docs/GUI_GUIDE.md), [`docs/플에파_기능명세.md`](../../../docs/플에파_기능명세.md), [`docs/캐릭터_포즈_제작_규칙.md`](../../../docs/캐릭터_포즈_제작_규칙.md), [`docs/개발일지.md`](../../../docs/개발일지.md)
+- Active SSOT 서류: [`GEMINI.md`](../../../GEMINI.md), [`POSE_MAPPING.md`](../../../POSE_MAPPING.md), [`사용법.txt`](../../../사용법.txt), [`README.md`](../../../README.md), [`docs/DOCUMENTATION_GUIDE.md`](../../../docs/DOCUMENTATION_GUIDE.md), [`docs/AI_HANDOVER_GUIDE.md`](../../../docs/AI_HANDOVER_GUIDE.md), [`docs/운영/RUNBOOK.md`](../../../docs/운영/RUNBOOK.md), [`docs/운영/GUI_GUIDE.md`](../../../docs/운영/GUI_GUIDE.md), [`docs/플에파_기능명세.md`](../../../docs/플에파_기능명세.md), [`docs/SDXL/캐릭터_포즈_제작_규칙.md`](../../../docs/SDXL/캐릭터_포즈_제작_규칙.md), [`docs/개발일지.md`](../../../docs/개발일지.md)
 - 스냅샷·드리프트·훅 도구: [`scripts/export_context.py`](../../../scripts/export_context.py), `scripts/context_exporter/*.py`, [`scripts/check_doc_sync.py`](../../../scripts/check_doc_sync.py), [`scripts/doc_sync_rules.py`](../../../scripts/doc_sync_rules.py), [`scripts/install_git_hooks.py`](../../../scripts/install_git_hooks.py), `context_snapshot/*` (`.gitignore` 대상)
 - 운영 스크립트 인덱스: [`scripts/README.md`](../../../scripts/README.md)
 

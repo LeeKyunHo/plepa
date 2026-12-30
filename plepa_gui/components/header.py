@@ -11,6 +11,7 @@ from typing import List, Optional
 from nicegui import ui, run
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.config import COMFY_HOST, DEFAULT_ROSTER, PROJECTS_DIR
+from plepa_engine.folder_env import FOLDER_NAME
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.health_service import (
@@ -189,7 +190,7 @@ def render_header(current_page: str = "") -> None:
                 "click", lambda: ui.navigate.to("/")
             ):
                 ui.label("⚡ PLEPA").classes("text-base font-extrabold tracking-wider text-indigo-700")
-                ui.label("STUDIO").classes("text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white")
+                ui.label(FOLDER_NAME.upper()).classes("text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white")
 
         with ui.row().classes("items-center gap-1.5 border-l border-r border-slate-200 px-3 flex-wrap"):
             nav_items = [

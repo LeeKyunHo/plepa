@@ -20,7 +20,7 @@ GRADES: Dict[str, tuple] = {
 }
 MIN_TRIALS = 3
 MIN_PAIR_TRIALS = 7  # 2인은 옷과 몸이 섞이기 쉬워 A를 더 엄격하게 줍니다
-GRADE_DOC = DATA_DIR.parent / "docs" / "포즈_등급표.md"
+GRADE_DOC = DATA_DIR.parent / "docs" / "애니마" / "포즈_등급표.md"
 _KINDS = {"solo": ("general_poses", "world_poses"), "pairs": ("pair_poses",)}
 
 
@@ -62,7 +62,7 @@ def resolve_grade_expr(expr: str, db: Mapping[str, Any], path: Path = GRADE_FILE
 
 
 def grade_doc(db: Mapping[str, Any], path: Path = GRADE_FILE) -> str:
-    """기록으로 docs/포즈_등급표.md의 내용을 만듭니다. 문서는 손으로 고치지 않습니다."""
+    """기록으로 docs/애니마/포즈_등급표.md의 내용을 만듭니다. 문서는 손으로 고치지 않습니다."""
     grades = load_grades(path)
     lines = [
         "# 포즈 등급표 (애니마 Nova)", "",

@@ -173,4 +173,4 @@ def render_misc_controls(
                 ).props("dense outlined clearable debounce=250").classes("w-60 text-xs")
                 search_in.on_value_change(lambda e: (state.update({"misc_query": e.value or ""}), render_content_cb()))
                 ref_dir = PROJECTS_DIR / state["roster"] / "references"
-                ui.button("레퍼런스 폴더 열기", icon="folder", on_click=lambda: open_in_explorer(ref_dir)).props("outline dense size=sm color=purple-8 no-caps").classes("plepa-action-btn bg-purple-50")
+                ui.button("레퍼런스 폴더 열기", icon="folder", on_click=lambda: open_in_explorer(ref_dir)).props("outline dense size=sm color=purple-8 no-caps").classes("plepa-action-btn bg-purple-50").set_enabled(ref_dir.is_dir())

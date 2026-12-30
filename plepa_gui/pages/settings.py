@@ -9,6 +9,7 @@ from typing import Any, Dict, List
 
 from nicegui import ui
 from plepa_engine.anima import is_anima_checkpoint
+from plepa_engine.anima_profiles import DEFAULT, profile_for
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.config import (
     COMFY_HOST,
@@ -100,6 +101,11 @@ def _render_runtime_section(form: Dict[str, Any], available_rosters: List[str]) 
 def _render_anima_section(form: Dict[str, Any], ckpt_options: List[str]) -> None:
     """2. 애니마 엔진 파라미터 섹션을 렌더링합니다."""
     ui.label("🌸 애니마 엔진 파라미터").classes("text-sm font-bold text-pink-700 mt-4 mb-2")
+    best = profile_for(form["anima_ckpt"])
+    ui.label(
+        f"기본값(샘플러 {DEFAULT.sampler}, 스케줄러 {DEFAULT.scheduler} 등)을 그대로 두면 모델별 권장값을 씁니다. "
+        f"지금 모델의 권장값: {best.steps}스텝, CFG {best.cfg}, {best.sampler} / {best.scheduler}"
+    ).classes("text-xs text-slate-600 mb-2")
     with ui.column().classes("w-full gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 mb-4"):
         ui.select(
             options=ckpt_options,
@@ -137,7 +143,6 @@ def _render_sdxl_section(
     with ui.row().classes("w-full items-center justify-between mt-4 mb-2"):
         with ui.row().classes("items-center gap-2"):
             ui.label("🏷️ SDXL 엔진 파라미터").classes("text-sm font-bold text-emerald-700")
-            ui.label("(엔진을 SDXL로 바꿨을 때만 사용)").classes("text-xs text-slate-600")
         if discovered_models.get("checkpoints"):
             ui.label(f"✓ ComfyUI 체크포인트 {len(discovered_models['checkpoints'])}종 감지됨").classes("text-xs text-emerald-700/80")
         else:
@@ -253,5 +258,7 @@ def render_settings_page() -> None:
 
             _render_runtime_section(form, available_rosters)
             _render_anima_section(form, anima_options)
-            _render_sdxl_section(form, ckpt_options, discovered_models)
+            opened = form.get("default_engine", DEFAULT_ENGINE) == "sdxl"
+            with ui.expansion("SDXL 설정 (엔진을 SDXL로 바꿨을 때만 사용)", icon="inventory_2", value=opened).classes("w-full"):
+                _render_sdxl_section(form, ckpt_options, discovered_models)
             _render_upscaler_section(form, upscaler_options)

@@ -1,4 +1,4 @@
-"""포즈 시험 기록(grades.json)으로 docs/포즈_등급표.md를 다시 만듭니다."""
+"""포즈 시험 기록(grades.json)으로 docs/애니마/포즈_등급표.md를 다시 만듭니다."""
 
 from __future__ import annotations
 

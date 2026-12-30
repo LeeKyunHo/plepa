@@ -6,6 +6,7 @@ scripts/install_git_hooks.py
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
@@ -39,8 +40,14 @@ fi
 
 
 def _resolve_hook_path(git_dir: Optional[Path] = None) -> Path:
-    base = (git_dir or (ROOT_DIR / ".git")).resolve()
-    return base / "hooks" / "post-commit"
+    if git_dir is None:
+        # 워크트리에서는 .git이 폴더가 아니라 파일이라, 훅이 실제로 있는 곳을 git에 물어봅니다.
+        done = subprocess.run(
+            ["git", "rev-parse", "--git-path", "hooks"], cwd=ROOT_DIR, capture_output=True, text=True, encoding="utf-8", check=False
+        )
+        if done.returncode == 0 and done.stdout.strip():
+            return (ROOT_DIR / done.stdout.strip()).resolve() / "post-commit"
+    return (git_dir or (ROOT_DIR / ".git")).resolve() / "hooks" / "post-commit"
 
 
 def is_hook_installed(git_dir: Optional[Path] = None) -> bool:

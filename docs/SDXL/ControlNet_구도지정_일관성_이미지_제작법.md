@@ -209,5 +209,5 @@ MiDaS 전처리기 없이 **밝을수록 가까운 실루엣**을 직접 그리�
 
 | 파일 | 내용 |
 | :--- | :--- |
-| `scripts/render_controlnet_guides.py` *(원본 `guides.py`)* | OpenPose(controlnet_aux 규격)와 Depth(명암 층) 가이드를 관절 좌표에서 그리는 예시·공용 모듈. 구도 A(뒤에서 끌어안기), B(3인 소파), C(2인 침대) 포함. 실행: `.\.venv\Scripts\python.exe scripts/render_controlnet_guides.py <출력폴더>` (Pillow 필요) |
+| `scripts/render_controlnet_guides.py` *(원본 `guides.py`)* | OpenPose(controlnet_aux 규격)와 Depth(명암 층) 가이드를 관절 좌표에서 그리는 예시·공용 모듈. 구도 A(뒤에서 끌어안기), B(3인 소파), C(2인 침대) 포함. 실행: `..\plepa\.venv\Scripts\python.exe scripts/render_controlnet_guides.py <출력폴더>` (Pillow 필요) |
 | `guides_preview.jpg` | 제출 패키지 동봉 3종 구도 가이드 미리보기 |

@@ -10,7 +10,7 @@ purpose: Gen-IT 다테마 신규 로스터 마스터 패키지 표준 청사진 
 > **v3.0 마스터 템플릿 승격 안내**: 신규 로스터 제작 시에는 인라인 DM 답장창(`Status`), 상시 입력 바(`Talk`), 1:1 비밀 격리 3대 불변식, `[계속하기]` 800~1,200자·주 화자 70% 스포트라이트, 선물 정합성 및 Prefix 백업 테이블이 완비된 **[`GENIT_MULTI_THEME_TEMPLATE_v3.0.md`](GENIT_MULTI_THEME_TEMPLATE_v3.0.md)** 를 사용하세요. (본 문서는 기존 v2.2 참조 경로 하위 호환용으로 유지됩니다.)
 
 > **문서 목적**: 신규 로스터(캠퍼스, 오피스, 스파이, 오토코노코 마을 등)의 Gen-IT 5탭 작품을 제작할 때 **복제 즉시 프로덕션 규격을 충족하도록 표준화한 마스터 청사진**입니다.
-> * **공식 SSOT**: [`docs/젠잇_캐릭터채팅_제작법.md`](../%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) | **참고 구현본**: [`캠퍼스_완성본`](%EC%BA%A0%ED%8D%BC%EC%8A%A4_%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%B1%84%ED%8C%85_v2.2_%EC%99%84%EC%84%B1%EB%B3%B8.md) · [`오토코노코_마스터(frozen)`](oto_v3_0.md)
+> * **공식 SSOT**: [`docs/platforms/젠잇_캐릭터채팅_제작법.md`](../platforms/젠잇_캐릭터채팅_제작법.md) | **참고 구현본**: [`캠퍼스_완성본`](%EC%BA%A0%ED%8D%BC%EC%8A%A4_%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%B1%84%ED%8C%85_v2.2_%EC%99%84%EC%84%B1%EB%B3%B8.md) · [`오토코노코_마스터(frozen)`](oto_v3_0.md)
 
 ---
 
@@ -20,7 +20,7 @@ purpose: Gen-IT 다테마 신규 로스터 마스터 패키지 표준 청사진 
 2. **문서 복제 및 Frontmatter 설정**: `docs/genit/{테마}_젠잇_캐릭터_채팅_v2.2_완성본.md` 생성 (`roster: {로스터명}`, `status: active`).
 3. **고정 인원수 배제 & 동적 확장 설계**: 프롬프트·설정집·HTML·JSX 어디에도 `"N인방"`, `"N명 전원"`을 하드코딩하지 않고 **`CHAR_META` 1줄 추가 + `roster_stats` 동적 파싱**으로 설계.
 4. **CDN URL 확보 & JSX 3종 탑재**: 본문 정상 이미지에서 `ASSET_BASE_URL` 추출 ➔ `Status` · `Talk` · `Board` 3종 JSX에 붙여넣고 `failedUrls` 모노그램 폴백 동작 확인.
-5. **검증 및 실전 점검**: `.\.venv\Scripts\python.exe scripts/validate_genit_work.py --force` 실행 후 인트로 HTML·4탭 `Status`·D20·1:1 `Talk`·`Board` 동작 점검.
+5. **검증 및 실전 점검**: `..\plepa\.venv\Scripts\python.exe scripts/validate_genit_work.py --force` 실행 후 인트로 HTML·4탭 `Status`·D20·1:1 `Talk`·`Board` 동작 점검.
 
 ---
 

@@ -4,7 +4,7 @@ plepa_engine.anima_story
 
 이야기 파일은 등장인물(옷 포함), 장소, 장면 목록을 갖습니다. 장면에는 포즈 코드를 직접 적거나(`pose`)
 상황 낱말만 적습니다(`scene`: "추궁", "이별"). 낱말은 포즈 자료의 '어울리는 장면'에서 찾습니다.
-형식과 예시는 docs/스토리_이미지_가이드.md에 있습니다. 그리기는 anima_story_render가 맡습니다.
+형식과 예시는 docs/애니마/스토리_이미지_가이드.md에 있습니다. 그리기는 anima_story_render가 맡습니다.
 """
 
 from __future__ import annotations

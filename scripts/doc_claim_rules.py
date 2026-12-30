@@ -17,9 +17,9 @@ CLAIM_DOCS: Tuple[str, ...] = (
     "README.md",
     "docs/AI_HANDOVER_GUIDE.md",
     "docs/플에파_기능명세.md",
-    "docs/GUI_GUIDE.md",
+    "docs/운영/GUI_GUIDE.md",
     "docs/DOCUMENTATION_GUIDE.md",
-    "docs/RUNBOOK.md",
+    "docs/운영/RUNBOOK.md",
 )
 IGNORE_MARKER = "<!-- doc-sync:ignore -->"
 DOC_LINE_BUDGETS: Tuple[Tuple[str, int], ...] = (
@@ -131,7 +131,7 @@ def check_scripts_readme_index(root_dir: Path, facts: DocFacts) -> List[DocDrift
 
 def check_runbook_archive_commands(root_dir: Path) -> List[DocDriftIssue]:
     """RUNBOOK에서 scripts/archive/ 하위 스크립트 실행 안내를 금지합니다."""
-    rel = "docs/RUNBOOK.md"
+    rel = "docs/운영/RUNBOOK.md"
     lines = _read_lines(root_dir / rel)
     if lines is None:
         return []

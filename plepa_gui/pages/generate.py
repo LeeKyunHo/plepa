@@ -276,9 +276,12 @@ def render_generate_page() -> None:
                     ui.button("🌟 10대 골든 (sample10)", icon="star", on_click=lambda: cbs["select_genit_set"]("sample10", "10대 대표 골든 샘플러")).props("unelevated dense size=xs color=indigo-6 text-color=white font-bold").tooltip("000, 020, 034, 044, 048, 060, 067, 088, 130, 131 (10대 대표 골든 샘플러)")
                     ui.button("🏫 캠퍼스 108종", icon="school", on_click=lambda: cbs["select_genit_set"]("campus_108", "캠퍼스 108종 풀패키지")).props("unelevated dense size=xs color=amber-500/20 text-color=amber-300 border border-amber-500/40").tooltip("000~052, 060~079(활성), 080~124, 130~132 (108종 풀패키지, 오토코노코 자동 +70 대칭)")
 
-            render_pose_quick_pack_bar(cbs["select_genit_set"])
             if state["engine"] == "anima":
                 render_anima_pose_pickers(state, widgets, cbs["on_pose_mode_changed"])
+                with ui.expansion("SDXL용 포즈 세트 (애니마에서는 성공률을 재지 않음)", icon="inventory_2").classes("w-full mb-2 text-xs"):
+                    render_pose_quick_pack_bar(cbs["select_genit_set"])
+            else:
+                render_pose_quick_pack_bar(cbs["select_genit_set"])
 
             with ui.row().classes("w-full gap-4 mb-2"):
                 widgets["mode_set_btn"] = ui.radio(["포즈 세트 사용", "코드 직접 입력"], value="포즈 세트 사용", on_change=lambda e: cbs["on_pose_mode_changed"](e.value)).props("inline dense")

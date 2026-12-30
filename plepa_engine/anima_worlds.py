@@ -4,7 +4,7 @@ plepa_engine.anima_worlds
 
 - 전용 포즈: `R01`처럼 세계관 글자 + 번호. 표현식은 세계관 id (예: `fantasy`)
 - 옮긴 범용 포즈: `RU01`처럼 세계관 글자 + 범용 코드. 표현식은 `{id}_general` (예: `fantasy_general`)
-포즈 문구에는 동작과 소품만 두고 배경은 장소 이름으로 따로 고릅니다. 만드는 법은 docs/세계관_포즈_가이드.md에 있습니다.
+포즈 문구에는 동작과 소품만 두고 배경은 장소 이름으로 따로 고릅니다. 만드는 법은 docs/애니마/세계관_포즈_가이드.md에 있습니다.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
 plepa_engine.anima_compare
-같은 시드로 "한 가지만 바꾼 그림"을 나란히 뽑아 문제의 원인을 가립니다. 쓰는 순서는 docs/문제_해결_방법.md에 있습니다.
+같은 시드로 "한 가지만 바꾼 그림"을 나란히 뽑아 문제의 원인을 가립니다. 쓰는 순서는 docs/애니마/문제_해결_방법.md에 있습니다.
 """
 
 from __future__ import annotations

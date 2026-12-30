@@ -31,7 +31,7 @@ _REGION_ACTIONS = {
     "read_together": "sitting side by side on a sofa, looking down, upper body",
     "kneel": "holding hands, full body, from side",
 }
-# 애니마로 만들 수 없다고 확인한 포즈. 이유는 docs/애니마_다인포즈_제작가이드.md에 있습니다.
+# 애니마로 만들 수 없다고 확인한 포즈. 이유는 docs/애니마/애니마_다인포즈_제작가이드.md에 있습니다.
 _EXCLUDED = {"feed"}
 MASK_DILATE_PX = 25
 MASK_BLUR_SIGMA = 12

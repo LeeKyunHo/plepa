@@ -15,10 +15,10 @@
 - 모든 데이터셋·학습 결과·평가 시트는 공개 저장소 오염 방지를 위해 **저장소 밖 경로**(예: `C:\Users\rbsgh\lora_runs\<char>\`)에만 저장합니다.
 
 ## 2. 데이터셋 준비 (`scripts/prepare_lora_dataset.py`)
-1. [`scripts/lora_tools/examples/character.example.json`](../scripts/lora_tools/examples/character.example.json)을 복사해 캐릭터 설정 JSON을 만듭니다(`trigger_token`, `identity_tags_to_strip`, `always_keep_tags`, `drop_quality_tags`, `core_eval_tags`).
+1. [`scripts/lora_tools/examples/character.example.json`](../../scripts/lora_tools/examples/character.example.json)을 복사해 캐릭터 설정 JSON을 만듭니다(`trigger_token`, `identity_tags_to_strip`, `always_keep_tags`, `drop_quality_tags`, `core_eval_tags`).
 2. 먼저 `--dry-run`으로 캡션 분리 결과와 경고(저해상도·중복·미제거 외형 태그·단일 의상 40% 초과)를 확인합니다.
    ```powershell
-   .\.venv\Scripts\python.exe scripts/prepare_lora_dataset.py `
+   ..\plepa\.venv\Scripts\python.exe scripts/prepare_lora_dataset.py `
      --input-dir "C:\path\to\selected_15_to_25_images" `
      --char-config "C:\Users\rbsgh\lora_runs\oc1\char.json" `
      --out-dir "C:\Users\rbsgh\lora_runs\oc1\dataset" `
@@ -31,13 +31,13 @@
 
 ```powershell
 # 1) 설정 미리보기 (--dry-run)
-.\.venv\Scripts\python.exe scripts/train_lora.py `
+..\plepa\.venv\Scripts\python.exe scripts/train_lora.py `
   --dataset-dir "C:\Users\rbsgh\lora_runs\oc1\dataset" `
   --output-dir "C:\Users\rbsgh\lora_runs\oc1\out" `
   --output-name "oc1_v1" --profile standard --dry-run
 
 # 2) 실제 VRAM·속도 측정 리허설 (20 step)
-.\.venv\Scripts\python.exe scripts/train_lora.py `
+..\plepa\.venv\Scripts\python.exe scripts/train_lora.py `
   --dataset-dir "C:\Users\rbsgh\lora_runs\oc1\dataset" `
   --output-dir "C:\Users\rbsgh\lora_runs\oc1\out_rehearsal" `
   --output-name "oc1_reh" --profile standard --rehearsal 20
@@ -48,13 +48,13 @@
 ## 4. 본 학습 및 중단 재개
 ```powershell
 # 본 학습 (기본 10 epoch, 2 epoch마다 저장, state 저장 활성)
-.\.venv\Scripts\python.exe scripts/train_lora.py `
+..\plepa\.venv\Scripts\python.exe scripts/train_lora.py `
   --dataset-dir "C:\Users\rbsgh\lora_runs\oc1\dataset" `
   --output-dir "C:\Users\rbsgh\lora_runs\oc1\out" `
   --output-name "oc1_v1" --profile standard
 
 # 중단 후 재개
-.\.venv\Scripts\python.exe scripts/train_lora.py `
+..\plepa\.venv\Scripts\python.exe scripts/train_lora.py `
   --dataset-dir "C:\Users\rbsgh\lora_runs\oc1\dataset" `
   --output-dir "C:\Users\rbsgh\lora_runs\oc1\out" `
   --output-name "oc1_v1" --resume "C:\Users\rbsgh\lora_runs\oc1\out\oc1_v1-state"
@@ -67,7 +67,7 @@
 1. 생성된 `oc1_v1-000004.safetensors` ~ `000010.safetensors`를 ComfyUI `models\loras\`에 복사합니다.
 2. ComfyUI를 켠 뒤 동일 시드·4종 프롬프트(정면/측면/새 의상/전신) 비교 시트를 생성합니다.
    ```powershell
-   .\.venv\Scripts\python.exe scripts/eval_lora_grid.py `
+   ..\plepa\.venv\Scripts\python.exe scripts/eval_lora_grid.py `
      --lora-dir "C:\Users\rbsgh\ComfyUI_windows_portable\ComfyUI\models\loras" `
      --output-name "oc1_v1" `
      --char-config "C:\Users\rbsgh\lora_runs\oc1\char.json" `

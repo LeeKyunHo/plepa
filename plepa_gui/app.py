@@ -1,7 +1,7 @@
 """
 plepa_gui.app
 플에파(PLEPA) NiceGUI 웹 인터페이스 메인 진입점.
-로컬 호스트(127.0.0.1:8090)에 바인딩되어 동작합니다.
+folder.env의 PLEPA_PORT(애니마 폴더는 8090)에서 동작합니다.
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ mimetypes.add_type("image/jpeg", ".jpeg")
 from fastapi.responses import HTMLResponse
 from nicegui import app, ui
 from plepa_engine.config import PROJECTS_DIR
+from plepa_engine.folder_env import GUI_PORT
 from plepa_gui.api_routes import api_router
 from plepa_engine.services.job_manager import global_job_manager
 from plepa_gui.components.header import enable_roster_memory, get_active_roster
@@ -115,20 +116,6 @@ def setup_routes():
         target_roster = roster or get_active_roster()
         return get_mobile_gallery_data(target_roster)
 
-    @app.get("/otoko")
-    @app.get("/o")
-    def api_otoko_benchmark():
-        """오토코노코 40인 화풍 5대 H씬 벤치마크 뷰어 즉시 이동."""
-        from fastapi.responses import RedirectResponse
-        return RedirectResponse(url="/projects_static/maid/otoko_benchmark/index.html")
-
-    @app.get("/compare")
-    @app.get("/c")
-    def api_compare_benchmark():
-        """검열 방식 3대 모드 비교 뷰어 즉시 이동."""
-        from fastapi.responses import RedirectResponse
-        return RedirectResponse(url="/projects_static/maid/otoko_benchmark/compare.html")
-
     @ui.page("/settings")
     def page_settings():
         apply_light_studio_theme()
@@ -164,7 +151,7 @@ def setup_routes():
 setup_routes()
 
 
-def start_server(host: str = "0.0.0.0", port: int = 8090, reload: bool = False):
+def start_server(host: str = "0.0.0.0", port: int = GUI_PORT, reload: bool = False):
     """NiceGUI 서버 기동 (0.0.0.0 바인딩으로 동일 네트워크 모바일 접속 지원, 다른 기기는 토큰 필요)."""
     enable_lan_protection(host, port)
     enable_roster_memory()
@@ -183,7 +170,7 @@ def start_server(host: str = "0.0.0.0", port: int = 8090, reload: bool = False):
 if __name__ in {"__main__", "__mp_main__"}:
     parser = argparse.ArgumentParser(description="PLEPA NiceGUI Server")
     parser.add_argument("--host", default="0.0.0.0", help="바인딩 호스트 (기본: 0.0.0.0)")
-    parser.add_argument("--port", type=int, default=8090, help="포트 번호 (기본: 8090)")
+    parser.add_argument("--port", type=int, default=GUI_PORT, help=f"포트 번호 (기본: {GUI_PORT}, folder.env에서 바꿈)")
     parser.add_argument("--reload", action="store_true", help="자동 리로드 활성화")
     args = parser.parse_args()
 

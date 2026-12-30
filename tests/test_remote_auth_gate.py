@@ -10,6 +10,7 @@ from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from plepa_gui.api_security import _COOKIE_NAME
 from plepa_gui.token_middleware import register_optional_token_middleware
 from scripts import start_remote
 
@@ -56,7 +57,7 @@ def test_websocket_requires_token_and_same_origin(app, monkeypatch):
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect("/_nicegui_ws"):
             pass
-    client.cookies.set("plepa_token", TOKEN)
+    client.cookies.set(_COOKIE_NAME, TOKEN)
     with client.websocket_connect("/_nicegui_ws") as sock:
         assert sock.receive_text() == "ok"
     with pytest.raises(WebSocketDisconnect):

@@ -7,7 +7,7 @@ purpose: Gen-IT v3.0 다테마 신규 로스터 마스터 패키지 표준 청�
 # 🧩 Gen-IT 다테마 캐릭터 채팅 v3.0 마스터 패키지 템플릿 (v3.0 Blueprint)
 
 > **문서 목적**: 신규 로스터의 Gen-IT 5탭 작품을 제작할 때 **복제 즉시 v3.0 실전 검증 표준(인라인 DM 답장창 · 1:1 비밀 격리 · 유연 장면 호흡 800~1,200자 · 70% 스포트라이트 · 선물 정합성 · Prefix 백업)**을 100% 충족하도록 설계된 최우선 마스터 청사진입니다.
-> * **공식 SSOT**: [`docs/젠잇_캐릭터채팅_제작법.md`](../%EC%A0%A0%EC%9E%87_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) | **실전 레퍼런스**: [`oto_v3_0.md`](oto_v3_0.md) (`status: frozen`) | **구버전**: [`GENIT_MULTI_THEME_TEMPLATE_v2.2.md`](GENIT_MULTI_THEME_TEMPLATE_v2.2.md)
+> * **공식 SSOT**: [`docs/platforms/젠잇_캐릭터채팅_제작법.md`](../platforms/젠잇_캐릭터채팅_제작법.md) | **실전 레퍼런스**: [`oto_v3_0.md`](oto_v3_0.md) (`status: frozen`) | **구버전**: [`GENIT_MULTI_THEME_TEMPLATE_v2.2.md`](GENIT_MULTI_THEME_TEMPLATE_v2.2.md)
 
 ---
 
@@ -17,7 +17,7 @@ purpose: Gen-IT v3.0 다테마 신규 로스터 마스터 패키지 표준 청�
 2. **문서 복제 및 Frontmatter 설정**: `docs/genit/{테마}_젠잇_캐릭터_채팅_v3.0_완성본.md` 생성 (`roster: {로스터명}`, `status: active`).
 3. **고정 인원수 배제 & 선물 정합성 설계**: 프롬프트·설정집·HTML·JSX 어디에도 `"N인방"`, `"N명 전원"`을 하드코딩하지 않고 `CHAR_META` 1줄 확장으로 설계. 선호 선물(`CHAR_META.fav`)은 **캐릭터의 직업·종교·판매/수호 품목과 겹치지 않는 상보적 품목**으로 배정.
 4. **`{{url}}` 직연동 · Prefix 백업 · v3.0 JSX 3종 탑재**: JSX `ASSET_BASE_URL`은 **`"{{url}}"`** 직접 사용(스튜디오가 실제 CDN 경로로 자동 치환) ➔ `Status`(인라인 DM 답장창), `Talk`(상시 오픈 입력창), `Board` 탑재 + `[에셋 인덱스]` 바로 위 1줄 요약 `[캐릭터 접두사(prefix)]` 표 배치.
-5. **검증 및 실전 점검**: `.\.venv\Scripts\python.exe scripts/validate_genit_work.py --force` PASS 확인 + `items=` 누락·인라인 DM 답장(`dm_from=없음` 초기화)·`[계속하기]`·`Board` 강제 출력 테스트.
+5. **검증 및 실전 점검**: `..\plepa\.venv\Scripts\python.exe scripts/validate_genit_work.py --force` PASS 확인 + `items=` 누락·인라인 DM 답장(`dm_from=없음` 초기화)·`[계속하기]`·`Board` 강제 출력 테스트.
 
 ---
 

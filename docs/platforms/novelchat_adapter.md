@@ -1,7 +1,7 @@
 # 🟡 노벨챗(NovelChat) 플랫폼 어댑터 (`novelchat_adapter`)
 
 > **역할**: [`CORE_SPEC.md`](CORE_SPEC.md)의 공통 코어를 **노벨챗(NovelChat) 6탭 커스텀 모드 규격**에 매핑하는 공식 어댑터입니다.  
-> **상세 기술 SSOT**: [`docs/노벨챗_캐릭터채팅_제작법.md`](../%EB%85%B8%EB%B2%A8%EC%B1%97_%EC%BA%90%EB%A6%AD%ED%84%B0%EC%B1%84%ED%8C%85_%EC%A0%9C%EC%9E%91%EB%B2%95.md) · [`docs/novelchat/NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md`](../novelchat/NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md)
+> **상세 기술 SSOT**: [`docs/platforms/노벨챗_캐릭터채팅_제작법.md`](노벨챗_캐릭터채팅_제작법.md) · [`docs/novelchat/NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md`](../novelchat/NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md)
 
 ---
 
@@ -26,7 +26,7 @@
 - **업로드 파일명 규칙**: `{호출어}_{코드}.webp` (`_` 앞 문자열이 호출어로 자동 파싱됨)
 - **자동 패키징 CLI**:
   ```powershell
-  .\.venv\Scripts\python.exe scripts/novelchat_asset_mapper.py --roster {roster} --include-adult --trim-to-limit
+  ..\plepa\.venv\Scripts\python.exe scripts/novelchat_asset_mapper.py --roster {roster} --include-adult --trim-to-limit
   ```
 
 ---
@@ -34,5 +34,5 @@
 ## 3. 자동 검증 게이트
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/novelchat/{work}.md --manifest dist/novelchat/{roster}/upload_manifest.json
+..\plepa\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/novelchat/{work}.md --manifest dist/novelchat/{roster}/upload_manifest.json
 ```

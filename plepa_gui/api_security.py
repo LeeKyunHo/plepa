@@ -16,9 +16,11 @@ from fastapi import HTTPException, Request
 from starlette.requests import HTTPConnection
 
 from plepa_engine.config import PROJECTS_DIR
+from plepa_engine.folder_env import GUI_PORT
 
 _SAFE_ROSTER_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
-_COOKIE_NAME = "plepa_token"
+# 쿠키는 포트를 구분하지 않으므로, 폴더마다 이름을 달리해야 서로의 로그인을 덮어쓰지 않습니다.
+_COOKIE_NAME = f"plepa_token_{GUI_PORT}"
 TOKEN_ENV = "PLEPA_MOBILE_TOKEN"
 # run_gui.bat처럼 PC에서 직접 켠 경우에만 설정됩니다. 원격 터널 실행에서는 사용하지 않습니다.
 LOCAL_BYPASS_ENV = "PLEPA_LOCAL_BYPASS"

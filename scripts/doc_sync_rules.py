@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
+# docs/ 아래에서 검사할 폴더. 빈 문자열은 docs/ 바로 아래입니다.
+ACTIVE_DOC_DIRS = ("", "애니마", "안티그래피티", "운영", "SDXL", "platforms")
 ACTIVE_ROOT_DOCS = ("GEMINI.md", "README.md", "사용법.txt")
 _BACKTICK_PATH_RE = re.compile(r"`((?:plepa_engine|plepa_gui|scripts|docs|tests)/[^`\s\)]+)`")
 _DEPRECATION_CTX_WORDS = (
@@ -19,7 +21,7 @@ _DEPRECATION_CTX_WORDS = (
     "삭제", "제외", "stale", "deprecated", "archive/",
 )
 _DEPRECATED_TERMS: Tuple[Tuple[str, str], ...] = (
-    (":8085/inspect", "구 `:8085` 뷰어는 `scripts/archive/`로 은퇴 — `:8080/mobile`로 표기 통일"),
+    (":8085/inspect", "구 `:8085` 뷰어는 `scripts/archive/`로 은퇴 — `:8090/mobile`로 표기 통일"),
     ("POSE_MAPPING_V2.md", "포즈 단일 SSOT는 루트 `POSE_MAPPING.md`"),
     ("POSE_CATALOG.md", "포즈 단일 SSOT는 루트 `POSE_MAPPING.md`"),
     ("40_CORE_CODE.md", "`40_CORE_CODE.md`는 `--full-code` 임시 번들로 기본 5종에서 제외됨"),
@@ -27,21 +29,21 @@ _DEPRECATED_TERMS: Tuple[Tuple[str, str], ...] = (
 )
 
 _DIFF_DOC_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
-    ("plepa_engine/services/generation_options.py", ("사용법.txt", "docs/GUI_GUIDE.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
+    ("plepa_engine/services/generation_options.py", ("사용법.txt", "docs/운영/GUI_GUIDE.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
     ("plepa_engine/services/generation/", ("docs/AI_HANDOVER_GUIDE.md", "docs/플에파_기능명세.md")),
-    ("batch_generator.py", ("사용법.txt", "docs/RUNBOOK.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
+    ("batch_generator.py", ("사용법.txt", "docs/운영/RUNBOOK.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
     ("plepa_engine/censor/", ("docs/AI_HANDOVER_GUIDE.md", "docs/플에파_기능명세.md", ".agents/skills/plepa-pipeline-qc-tuner/SKILL.md")),
     ("plepa_engine/pipeline/", ("docs/AI_HANDOVER_GUIDE.md", "docs/플에파_기능명세.md", ".agents/skills/plepa-pipeline-qc-tuner/SKILL.md")),
     ("plepa_engine/qa_", ("docs/AI_HANDOVER_GUIDE.md", ".agents/skills/plepa-pipeline-qc-tuner/SKILL.md")),
-    ("plepa_gui/", ("docs/GUI_GUIDE.md", "docs/REMOTE_INSPECTION_GUIDE.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
+    ("plepa_gui/", ("docs/운영/GUI_GUIDE.md", "docs/운영/REMOTE_INSPECTION_GUIDE.md", ".agents/skills/plepa-trinity-gui-sync/SKILL.md")),
     ("data/sdxl_pose_database.json", ("POSE_MAPPING.md", ".agents/skills/plepa-pose-curator/SKILL.md")),
-    ("data/themes/", ("POSE_MAPPING.md", "docs/GUI_GUIDE.md")),
-    ("data/pose_sets.json", ("사용법.txt", "docs/GUI_GUIDE.md")),
-    ("projects/", ("docs/캐릭터_포즈_제작_규칙.md", ".agents/skills/plepa-roster-character/SKILL.md")),
+    ("data/themes/", ("POSE_MAPPING.md", "docs/운영/GUI_GUIDE.md")),
+    ("data/pose_sets.json", ("사용법.txt", "docs/운영/GUI_GUIDE.md")),
+    ("projects/", ("docs/SDXL/캐릭터_포즈_제작_규칙.md", ".agents/skills/plepa-roster-character/SKILL.md")),
     (".agents/hooks/plepa_guard.py", ("GEMINI.md", "docs/DOCUMENTATION_GUIDE.md")),
-    ("scripts/", ("scripts/README.md", "docs/RUNBOOK.md")),
-    ("docs/genit/", ("docs/젠잇_캐릭터채팅_제작법.md",)),
-    ("docs/novelchat/", ("docs/노벨챗_캐릭터채팅_제작법.md",)),
+    ("scripts/", ("scripts/README.md", "docs/운영/RUNBOOK.md")),
+    ("docs/genit/", ("docs/platforms/젠잇_캐릭터채팅_제작법.md",)),
+    ("docs/novelchat/", ("docs/platforms/노벨챗_캐릭터채팅_제작법.md",)),
 )
 
 
@@ -54,6 +56,10 @@ class DocDriftIssue:
     fix_hint: str
 
 
+def _active_doc_files(root_dir: Path) -> List[Path]:
+    return [p for name in ACTIVE_DOC_DIRS for p in sorted((root_dir / "docs" / name).glob("*.md"))]
+
+
 def iter_ssot_markdown_files(root_dir: Path, include_journal: bool = True) -> List[Path]:
     """Active SSOT 문서 및 `.agents/skills/*/SKILL.md` 목록을 정렬 반환합니다."""
     files: List[Path] = []
@@ -61,12 +67,7 @@ def iter_ssot_markdown_files(root_dir: Path, include_journal: bool = True) -> Li
         p = root_dir / rel
         if p.is_file():
             files.append(p)
-    docs_dir = root_dir / "docs"
-    if docs_dir.is_dir():
-        for p in sorted(docs_dir.glob("*.md")):
-            if not include_journal and p.name == "개발일지.md":
-                continue
-            files.append(p)
+    files += [p for p in _active_doc_files(root_dir) if include_journal or p.name != "개발일지.md"]
     skills_dir = root_dir / ".agents" / "skills"
     if skills_dir.is_dir():
         for p in sorted(skills_dir.glob("*/SKILL.md")):
@@ -187,17 +188,15 @@ def check_inventory_and_adr_sync(root_dir: Path) -> List[DocDriftIssue]:
         return [DocDriftIssue("MISSING_GUIDE", "docs/DOCUMENTATION_GUIDE.md", 1, "문서 가이드 파일 누락", "docs/DOCUMENTATION_GUIDE.md 복원")]
 
     guide_text = guide_path.read_text(encoding="utf-8", errors="replace")
-    docs_dir = root_dir / "docs"
-    if docs_dir.is_dir():
-        for doc_file in sorted(docs_dir.glob("*.md")):
-            if doc_file.name not in guide_text:
-                issues.append(DocDriftIssue(
-                    rule="INVENTORY_GAP",
-                    file_path="docs/DOCUMENTATION_GUIDE.md",
-                    line_no=1,
-                    message=f"활성 문서 `{doc_file.name}`이(가) 인벤토리 표에서 누락됨",
-                    fix_hint=f"`docs/DOCUMENTATION_GUIDE.md` Active SSOT 표에 `{doc_file.name}`을 추가하세요.",
-                ))
+    for doc_file in _active_doc_files(root_dir):
+        if doc_file.name not in guide_text:
+            issues.append(DocDriftIssue(
+                rule="INVENTORY_GAP",
+                file_path="docs/DOCUMENTATION_GUIDE.md",
+                line_no=1,
+                message=f"활성 문서 `{doc_file.name}`이(가) 인벤토리 표에서 누락됨",
+                fix_hint=f"`docs/DOCUMENTATION_GUIDE.md` Active SSOT 표에 `{doc_file.name}`을 추가하세요.",
+            ))
 
     max_adr = _find_max_adr_number(root_dir / "docs" / "AI_HANDOVER_GUIDE.md")
     m_range = re.search(r"ADR-80~(\d+)\+?", guide_text)

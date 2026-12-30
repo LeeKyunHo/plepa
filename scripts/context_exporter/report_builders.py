@@ -128,7 +128,7 @@ def build_refactoring_plan(snap: Dict[str, Any]) -> str:
         "1. 대상 작업: (예: 신규 포즈 추가·라벨 동기화 / GENERATION_OPTION_SPECS CLI·GUI 옵션 확장)",
         "2. 활성화할 스킬: .agents/skills/<skill-name>/SKILL.md 준수",
         "3. 제약 조건: 활성 모듈 <=350줄 / 함수 <=120줄, projects/*/assets/ 무접촉, legacy·archive 열람 금지",
-        "4. 완료 검증 게이트: .\\.venv\\Scripts\\python.exe -m pytest -q && .\\.venv\\Scripts\\python.exe -m plepa_engine.precheck -r campus && .\\.venv\\Scripts\\python.exe scripts/validate_genit_work.py --force && .\\.venv\\Scripts\\python.exe scripts/export_context.py",
+        "4. 완료 검증 게이트: ..\\plepa\\.venv\\Scripts\\python.exe -m pytest -q && ..\\plepa\\.venv\\Scripts\\python.exe -m plepa_engine.precheck -r campus && ..\\plepa\\.venv\\Scripts\\python.exe scripts/validate_genit_work.py --force && ..\\plepa\\.venv\\Scripts\\python.exe scripts/export_context.py",
         "```",
     ])
     return "\n".join(out) + "\n"

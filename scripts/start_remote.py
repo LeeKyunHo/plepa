@@ -1,6 +1,6 @@
 """
 scripts/start_remote.py
-NiceGUI 서버(8090)와 Cloudflare Quick Tunnel을 기동하고 모바일 접속 링크를 반환합니다.
+NiceGUI 서버(folder.env의 포트)와 Cloudflare Quick Tunnel을 기동하고 모바일 접속 링크를 반환합니다.
 """
 
 import os
@@ -26,12 +26,14 @@ if sys.stderr and hasattr(sys.stderr, "reconfigure"):
         pass
 
 ROOT = Path(__file__).resolve().parent.parent
-_VENV_PY = ROOT / ".venv" / "Scripts" / "python.exe"
-PY = _VENV_PY if _VENV_PY.is_file() else Path(sys.executable)
+sys.path.insert(0, str(ROOT))
+from plepa_engine.folder_env import FOLDER_NAME, GUI_PORT, folder_python  # noqa: E402
+
+PY = folder_python()
 CF = ROOT / "cloudflared.exe"
 
 
-def is_port_open(port: int = 8090) -> bool:
+def is_port_open(port: int = GUI_PORT) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.settimeout(1.0)
         return s.connect_ex(("127.0.0.1", port)) == 0
@@ -50,14 +52,14 @@ def _http_status(url: str, token: str = "") -> int:
         return 0
 
 
-def find_auth_problem(token: str, base_url: str = "http://127.0.0.1:8090") -> str:
+def find_auth_problem(token: str, base_url: str = f"http://127.0.0.1:{GUI_PORT}") -> str:
     """터널을 열어도 안전한지 확인하고, 문제가 있으면 사유를 반환합니다 (안전하면 빈 문자열)."""
     if not token:
-        return "이미 실행 중인 8090 서버의 접속 토큰을 알 수 없습니다."
+        return f"이미 실행 중인 {GUI_PORT} 서버의 접속 토큰을 알 수 없습니다."
     if _http_status(f"{base_url}/") != 401:
-        return "8090 서버가 토큰 없이 열리거나 응답하지 않습니다."
+        return f"{GUI_PORT} 서버가 토큰 없이 열리거나 응답하지 않습니다."
     if _http_status(f"{base_url}/mobile", token) != 200:
-        return "8090 서버가 현재 토큰을 받아들이지 않습니다."
+        return f"{GUI_PORT} 서버가 현재 토큰을 받아들이지 않습니다."
     return ""
 
 
@@ -68,16 +70,16 @@ def main():
 
     mobile_token = os.environ.get("PLEPA_MOBILE_TOKEN", "").strip()
 
-    # 1. 8090 서버 기동 확인
-    if not is_port_open(8090):
+    # 1. 화면 서버 기동 확인
+    if not is_port_open(GUI_PORT):
         if not mobile_token:
             mobile_token = secrets.token_urlsafe(24)
         launch_env = os.environ.copy()
         launch_env["PLEPA_MOBILE_TOKEN"] = mobile_token
         launch_env.pop("PLEPA_LOCAL_BYPASS", None)  # 원격 실행에서는 이 PC도 예외 없이 토큰 필요
-        print("[기동] NiceGUI 웹 서버 (포트 8090, 원격 토큰 인증 활성)...")
+        print(f"[기동] NiceGUI 웹 서버 (포트 {GUI_PORT}, 원격 토큰 인증 활성)...")
         subprocess.Popen(
-            [str(PY), "-m", "plepa_gui.app", "--host", "0.0.0.0", "--port", "8090"],
+            [str(PY), "-m", "plepa_gui.app", "--host", "0.0.0.0", "--port", str(GUI_PORT)],
             cwd=str(ROOT),
             env=launch_env,
             stdout=subprocess.DEVNULL,
@@ -86,13 +88,13 @@ def main():
         )
         for _ in range(30):
             time.sleep(1)
-            if is_port_open(8090):
-                print("[성공] 8090 서버 기동 완료.")
+            if is_port_open(GUI_PORT):
+                print(f"[성공] {GUI_PORT} 서버 기동 완료.")
                 break
         else:
-            print("[경고] 8090 포트 바인딩이 지연되고 있습니다.")
+            print(f"[경고] {GUI_PORT} 포트 바인딩이 지연되고 있습니다.")
     else:
-        print("[재사용] 8090 포트 서버가 이미 실행 중입니다.")
+        print(f"[재사용] {GUI_PORT} 포트 서버가 이미 실행 중입니다.")
 
     # 인증이 확인되지 않으면 외부 주소를 열지 않습니다.
     problem = find_auth_problem(mobile_token)
@@ -103,7 +105,7 @@ def main():
 
     # 2. Cloudflare Tunnel 기동
     print("[기동] Cloudflare Quick Tunnel 개설 중...")
-    log_file = Path(os.environ.get("TEMP", ".")) / "plepa_tunnel.log"
+    log_file = Path(os.environ.get("TEMP", ".")) / f"plepa_tunnel_{FOLDER_NAME}.log"
     if log_file.exists():
         try:
             log_file.unlink()
@@ -112,7 +114,7 @@ def main():
 
     with open(log_file, "w", encoding="utf-8") as log_fp:
         cf_proc = subprocess.Popen(
-            [str(CF), "tunnel", "--url", "http://127.0.0.1:8090"],
+            [str(CF), "tunnel", "--url", f"http://127.0.0.1:{GUI_PORT}"],
             cwd=str(ROOT),
             stdout=subprocess.DEVNULL,
             stderr=log_fp,
@@ -138,11 +140,9 @@ def main():
     if tunnel_url:
         token_suffix = f"?token={mobile_token}"
         mobile_url = f"{tunnel_url}/mobile{token_suffix}"
-        otoko_url = f"{tunnel_url}/otoko{token_suffix}"
         studio_url = f"{tunnel_url}/{token_suffix}"
         print("\n" + "=" * 65)
         print("[Auth Token]       PLEPA_MOBILE_TOKEN 활성")
-        print(f"[Otoko 600 Viewer] {otoko_url}")
         print(f"[Mobile Link]      {mobile_url}")
         print(f"[PC Studio]        {studio_url}")
         print("=" * 65 + "\n")

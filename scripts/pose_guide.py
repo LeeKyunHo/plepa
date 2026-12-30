@@ -1,6 +1,6 @@
 """
 scripts/pose_guide.py
-다인 포즈의 깊이 그림과 사람별 영역 그림을 만듭니다. 쓰는 순서는 docs/어려운_포즈_제작법.md에 있습니다.
+다인 포즈의 깊이 그림과 사람별 영역 그림을 만듭니다. 쓰는 순서는 docs/애니마/어려운_포즈_제작법.md에 있습니다.
 
   python scripts/pose_guide.py sketch <설계.json> <출력폴더>            관절 좌표로 뼈대 가이드를 그립니다
   python scripts/pose_guide.py image <그림> <점.json> <출력폴더>        잘 나온 그림 한 장을 가이드로 바꿉니다

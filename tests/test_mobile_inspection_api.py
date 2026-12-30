@@ -27,6 +27,7 @@ import plepa_gui.app as gui_app_mod
 import plepa_gui.pages.mobile_viewer as mobile_viewer_mod
 import scripts.archive.generate_inspection_viewer as giv
 import scripts.archive.serve_benchmark_mobile as sbm
+from plepa_gui.api_security import _COOKIE_NAME
 
 
 def _webp_bytes(color=(120, 40, 200)) -> bytes:
@@ -308,7 +309,7 @@ def test_8080_api_reapply_restore_and_optional_token_auth(monkeypatch, tmp_path)
     # 3. ?token= 진입 시 HttpOnly 쿠키(plepa_token) 발급 및 후속 restore-origin 인증 허용
     r_login = client.get("/mobile?token=studio-secret-8080")
     assert r_login.status_code == 200
-    assert r_login.cookies.get("plepa_token") == "studio-secret-8080"
+    assert r_login.cookies.get(_COOKIE_NAME) == "studio-secret-8080"
 
     r_restore = client.post("/api/assets/restore-origin", json={"rel_path": rel})
     assert r_restore.status_code == 200
