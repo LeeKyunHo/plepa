@@ -26,6 +26,8 @@ class AnimaProfile:
     positive: str = "masterpiece, best quality"
     # 다크세레니티는 짧은 네거티브에서 옷과 자세가 가장 안정적이었습니다(2026-12-29 비교).
     negative: str = "worst quality, low quality, blurry, jpeg artifacts, artist name, text, watermark"
+    # 모든 그림에 기본으로 붙는 작가 태그. 프롬프트에 작가 태그가 이미 있으면 그쪽을 쓰고, `artist:none`이면 뺍니다.
+    artists: str = ""
 
 
 DEFAULT = AnimaProfile()
@@ -43,6 +45,7 @@ NOVA = AnimaProfile(
         "extra fingers, extra digits, fewer digits, cropped, very displeasing, artist name, blurry, jpeg artifacts, "
         "lowres, censor, text, watermark"
     ),
+    artists="(@ratatatat74:0.9), (@marushin:0.95)",
 )
 
 PROFILES: Tuple[Tuple[str, AnimaProfile], ...] = (("novaanime", NOVA),)

@@ -58,6 +58,19 @@ def test_convert_positive_rewrites_artist_tags():
     assert out.endswith("1girl, (@ratatatat74:0.90), (@marushin:0.95), @foo bar, smile")
 
 
+@pytest.mark.parametrize("prompt, expected", [
+    ("1girl, smile", ["(@ratatatat74:0.9)", "(@marushin:0.95)"]),
+    ("1girl, (artist:foo:0.8)", ["(@foo:0.8)"]),
+    ("1girl, artist:none", []),
+])
+def test_nova_adds_default_artists_unless_prompt_chooses(prompt, expected):
+    """사용자가 고른 그림체(2026-12-30). 다른 모델에는 붙이지 않는다."""
+    nova, _ = anima.convert_prompts(prompt, None, "", False, "NovaAnimeAL_v80_29B_Anima.safetensors")
+    assert [t for t in nova.split(", ") if "@" in t] == expected
+    assert "ratatatat74" not in anima.convert_prompts(prompt, None, "", False, "other_Anima.safetensors")[0]
+
+
+
 def test_negative_is_short_and_keeps_small_chest_rule():
     assert "large breasts" in anima.build_negative(gender="otokonoko")
     assert "large breasts" not in anima.build_negative(gender="female")
@@ -161,7 +174,7 @@ def test_nova_gets_its_recommended_settings_unless_chosen_otherwise():
 def test_nova_quality_words_go_first_without_duplicates():
     pos, neg = anima.convert_prompts("absurdres, 1girl, smile", "hat", "female", False, NOVA_CKPT)
     assert pos.startswith("masterpiece, best quality, score_9, score_8, score_7") and pos.count("absurdres") == 1
-    assert pos.endswith("safe, 1girl, smile")
+    assert "safe, 1girl, smile, (@ratatatat74" in pos
     assert "score_1" in neg and "child" in neg and neg.endswith("hat")
     assert "score_" not in "".join(anima.convert_prompts("1girl", None, "female", False))
 
