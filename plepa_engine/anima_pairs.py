@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -29,6 +30,7 @@ PAIR_FLAG_KEY = "anima_pair"
 DEPTH_MODEL = "anima-lllite-depth-1.safetensors"
 DEPTH_STRENGTH = 1.0
 DEPTH_END = 0.6
+FULL_BODY_ENV = "PLEPA_PAIR_FULL"
 DEFAULT_PARTNER_PREFIX = "mob"
 MAX_CO_CHARS = 2
 
@@ -92,6 +94,16 @@ def _read_library(path: str, mtime_ns: int) -> Dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))["poses"]
 
 
+def with_framing(item: Dict[str, Any]) -> Dict[str, Any]:
+    """허벅지 위로 당긴 가이드(close)가 있으면 그것을 씁니다. 발끝까지 필요하면 환경 변수 PLEPA_PAIR_FULL=1로 끕니다."""
+    close = item.get("close")
+    if not close or os.environ.get(FULL_BODY_ENV) == "1":
+        return item
+    slots = [{**slot, "mask": mask} for slot, mask in zip(item["slots"], close["masks"])]
+    texts = {k: re.sub(r"\bfull body\b", "cowboy shot", item.get(k) or "") for k in ("prompt", "region_prompt")}
+    return {**item, **texts, "size": close["size"], "depth": close["depth"], "slots": slots}
+
+
 def load_pair_entries(library_dir: Path = PAIR_POSE_DIR) -> Dict[str, PoseEntry]:
     """애니마 다인 포즈를 {코드: PoseEntry}로 읽습니다. 자료가 없으면 빈 목록입니다."""
     path = Path(library_dir) / LIBRARY_FILE_NAME
@@ -99,6 +111,7 @@ def load_pair_entries(library_dir: Path = PAIR_POSE_DIR) -> Dict[str, PoseEntry]
         return {}
     entries: Dict[str, PoseEntry] = {}
     for code, item in _read_library(str(path), path.stat().st_mtime_ns).items():
+        item = with_framing(item)
         meta = {**item, "dir": str(library_dir)}
         entries[code] = PoseEntry.from_dict(code, PAIR_SECTION, {
             "label": item["label"], "prompt": item["prompt"], "description": item.get("note", ""),

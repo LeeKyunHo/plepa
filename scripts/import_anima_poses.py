@@ -73,8 +73,7 @@ def import_library(source: Path, dest: Path = PAIR_POSE_DIR) -> Dict[str, Any]:
             "depth": depth_name, "slots": slots,
             "status": old.get("status", "untested"), "note": old.get("note", pose["note"]),
         }
-        if "short_bottom" in old:
-            out[code]["short_bottom"] = old["short_bottom"]
+        out[code].update({key: old[key] for key in ("short_bottom", "close") if key in old})
     data = {
         "schema": 1,
         "status_rule": "애니마 실제 생성 결과를 눈으로 본 기록. ok 바로 사용, check 결과 확인 필요, untested 확인 전",

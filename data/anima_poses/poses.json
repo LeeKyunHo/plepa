@@ -28,7 +28,18 @@
     }
    ],
    "status": "check",
-   "note": "다리 옆에 비치는 천이 남거나 바지가 섞인다. P02를 먼저 쓴다."
+   "note": "다리 옆에 비치는 천이 남거나 바지가 섞인다. P02를 먼저 쓴다.",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P01_depth.png",
+    "masks": [
+     "anima_close_P01_mask_A.png",
+     "anima_close_P01_mask_B.png"
+    ]
+   }
   },
   "P02": {
    "id": "princess_carry_2",
@@ -56,7 +67,18 @@
     }
    ],
    "status": "ok",
-   "note": "오토코노코는 치마 대신 바지가 나올 수 있다."
+   "note": "오토코노코는 치마 대신 바지가 나올 수 있다.",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P02_depth.png",
+    "masks": [
+     "anima_close_P02_mask_A.png",
+     "anima_close_P02_mask_B.png"
+    ]
+   }
   },
   "P03": {
    "id": "piggyback",
@@ -84,7 +106,18 @@
     }
    ],
    "status": "check",
-   "note": "오토코노코에서 뒤에 머리 하나가 더 생겼다. 신발 수도 확인한다. 다리가 드러난 가이드라 긴 바지는 맨다리로 바뀌기 쉽다."
+   "note": "오토코노코에서 뒤에 머리 하나가 더 생겼다. 신발 수도 확인한다. 다리가 드러난 가이드라 긴 바지는 맨다리로 바뀌기 쉽다.",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P03_depth.png",
+    "masks": [
+     "anima_close_P03_mask_A.png",
+     "anima_close_P03_mask_B.png"
+    ]
+   }
   },
   "P04": {
    "id": "piggyback_2",
@@ -112,7 +145,18 @@
     }
    ],
    "status": "check",
-   "note": "셔츠나 치마 색이 상대 옷에 섞이는 장이 있다. 긴 바지는 맨다리로 바뀌기 쉽다."
+   "note": "셔츠나 치마 색이 상대 옷에 섞이는 장이 있다. 긴 바지는 맨다리로 바뀌기 쉽다.",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P04_depth.png",
+    "masks": [
+     "anima_close_P04_mask_A.png",
+     "anima_close_P04_mask_B.png"
+    ]
+   }
   },
   "P05": {
    "id": "walk_hands",
@@ -140,7 +184,18 @@
     }
    ],
    "status": "ok",
-   "note": ""
+   "note": "",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P05_depth.png",
+    "masks": [
+     "anima_close_P05_mask_A.png",
+     "anima_close_P05_mask_B.png"
+    ]
+   }
   },
   "P06": {
    "id": "walk_hands_2",
@@ -168,7 +223,18 @@
     }
    ],
    "status": "ok",
-   "note": "짧은 치마용. 오토코노코에서 뒤돌아선 장이 나왔다."
+   "note": "짧은 치마용. 오토코노코에서 뒤돌아선 장이 나왔다.",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P06_depth.png",
+    "masks": [
+     "anima_close_P06_mask_A.png",
+     "anima_close_P06_mask_B.png"
+    ]
+   }
   },
   "P07": {
    "id": "link_arms",
@@ -280,7 +346,18 @@
     }
    ],
    "status": "ok",
-   "note": ""
+   "note": "",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P10_depth.png",
+    "masks": [
+     "anima_close_P10_mask_A.png",
+     "anima_close_P10_mask_B.png"
+    ]
+   }
   },
   "P11": {
    "id": "side_profile",
@@ -494,7 +571,18 @@
     }
    ],
    "status": "check",
-   "note": "발밑에 신발 조각이 하나 더 생긴 장이 있다."
+   "note": "발밑에 신발 조각이 하나 더 생긴 장이 있다.",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P17_depth.png",
+    "masks": [
+     "anima_close_P17_mask_A.png",
+     "anima_close_P17_mask_B.png"
+    ]
+   }
   },
   "P18": {
    "id": "kneel_2",
@@ -583,7 +671,18 @@
     }
    ],
    "status": "check",
-   "note": "통 넓은 바지용. 짧은 치마를 입히면 다리 옆에 천이 남는다."
+   "note": "통 넓은 바지용. 짧은 치마를 입히면 다리 옆에 천이 남는다.",
+   "close": {
+    "size": [
+     1024,
+     1024
+    ],
+    "depth": "anima_close_P21_depth.png",
+    "masks": [
+     "anima_close_P21_mask_A.png",
+     "anima_close_P21_mask_B.png"
+    ]
+   }
   },
   "P22": {
    "id": "trio_shoulders_slim",

@@ -67,7 +67,7 @@ def test_cast_without_male_changes_action_words():
     pose = _code("princess_carry")
     cast, _ = ap.resolve_cast(_char("aaa"), [_char("bbb")], pose)
     text = ap.assemble_pair_prompts(cast, pose).positive
-    assert "2girls" in text and "woman carrying woman" in text and "boy" not in text
+    assert "2girls" in text and "woman carrying woman" in text and "1boy" not in text and "man carrying" not in text.replace("woman carrying", "")
 
 
 def test_looks_stay_in_own_region_only():
@@ -237,3 +237,21 @@ def test_outfit_phrase_names_each_woman_but_not_men_or_trios():
     assert "woman in pink mini dress" in both and "woman in black sweater and grey skirt" in both and both.count("another woman in") == 1
     assert "hoodie" not in positive("princess_carry", dress, [boy])
     assert "woman in" not in positive("trio_shoulders", dress, [knit])
+
+
+CLOSE = [c for c, p in LIBRARY.items() if "close" in ap.pair_meta(p)]
+
+
+@pytest.mark.parametrize("code", CLOSE)
+def test_full_body_pairs_are_drawn_closer_by_default(code, monkeypatch):
+    """발끝까지 보이면 얼굴이 작아진다(2026-12-30 사용자 기준). 원래 화각은 환경 변수로 남긴다."""
+    near = LIBRARY[code]
+    assert ap.pair_size(near) == (1024, 1024) and "full body" not in ap.pair_meta(near)["prompt"]
+    monkeypatch.setenv(ap.FULL_BODY_ENV, "1")
+    full = ap.load_pair_entries()[code]
+    assert ap.pair_size(full) == (832, 1216) and "full body" in ap.pair_meta(full)["prompt"]
+    assert ap.pair_meta(full)["depth"] != ap.pair_meta(near)["depth"]
+
+
+def test_poses_that_need_feet_stay_full_body():
+    assert CLOSE and not {"P18", "P27"} & set(CLOSE)

@@ -4,10 +4,12 @@ scripts/pose_guide.py
 
   python scripts/pose_guide.py sketch <설계.json> <출력폴더>            관절 좌표로 뼈대 가이드를 그립니다
   python scripts/pose_guide.py image <그림> <점.json> <출력폴더>        잘 나온 그림 한 장을 가이드로 바꿉니다
+  python scripts/pose_guide.py close P05 P06                            등록된 전신 포즈에 허벅지 위 화각을 추가합니다
 
 설계.json: {"size":[832,1216], "background":40, "people":[{"unit":95, "joints":{"nose":[x,y,z], "neck":..., "rsho":..., ...}}]}
   사람마다 "facing"에 front, left, right를 적으면 몸의 앞쪽을 볼록하게 그립니다. 빠지면 앞뒤가 뒤집힐 수 있습니다.
   "height":0.93처럼 적으면 발끝을 고정하고 키와 덩치를 함께 바꿉니다. "touch":[[0,"lwri",1,"rwri"]]는 맞잡은 손을 다시 붙입니다.
+  "view":[왼쪽, 위, 폭]은 그 자리만 화면 가득 당깁니다. 허벅지 위나 배꼽 위로 자를 때 씁니다.
   z는 0~255이며 클수록 카메라에 가깝습니다. 없는 관절은 그리지 않습니다.
 점.json: [[[x,y], ...], [[x,y], ...]]  사람마다 머리, 몸통, 팔, 다리 위에 하나씩 찍은 점입니다.
 image는 SAM 파일이 필요합니다(--sam 또는 환경 변수 PLEPA_SAM). 스스로 내려받지 않습니다.
@@ -85,9 +87,22 @@ def apply_heights(spec: Dict[str, Any]) -> Dict[str, Any]:
     return {**spec, "people": people}
 
 
+def apply_view(spec: Dict[str, Any]) -> Dict[str, Any]:
+    """view로 적은 자리만 화면 가득 보이게 당깁니다. 얼굴이 커지고 발은 화면 밖으로 나갑니다."""
+    if "view" not in spec:
+        return spec
+    left, top, width = spec["view"]
+    zoom = spec["size"][0] / width
+    people = [
+        {**p, "unit": p["unit"] * zoom, "joints": {k: [(x - left) * zoom, (y - top) * zoom, z] for k, (x, y, z) in p["joints"].items()}}
+        for p in spec["people"]
+    ]
+    return {**spec, "people": people}
+
+
 def render_sketch(spec: Dict[str, Any]) -> Tuple[Image.Image, List[Image.Image]]:
     """관절 설계에서 깊이 그림과 사람별 영역(흑백)을 만듭니다."""
-    spec = apply_heights(spec)
+    spec = apply_view(apply_heights(spec))
     width, height = spec["size"]
     z = np.linspace(spec.get("background", 40), spec.get("background", 40) + 25, height, dtype=np.float32)[:, None].repeat(width, 1)
     owner = np.full((height, width), -1)
@@ -164,6 +179,27 @@ def save_guide(depth: Image.Image, masks: Sequence[Image.Image], out_dir: Path, 
     sheet.resize((sheet.width // 2, sheet.height // 2)).save(out_dir / "check.png")
 
 
+def make_close_guides(library: Path, codes: Sequence[str], height: int, size: Tuple[int, int]) -> None:
+    """등록된 다인 포즈의 가이드 윗부분만 잘라 키워, 얼굴이 크게 나오는 화각을 추가합니다. 원래 가이드는 남깁니다."""
+    path = library / "poses.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    def cut(name: str) -> str:
+        new_name = name.replace("anima_", "anima_close_", 1)
+        with Image.open(library / name) as raw:
+            part = raw.convert("L").crop((0, 0, raw.width, height))
+        part.resize(size, Image.Resampling.LANCZOS).save(library / new_name, optimize=True)
+        return new_name
+
+    for code in codes:
+        item = data["poses"][code]
+        ratio = (item["size"][0] / height) / (size[0] / size[1])
+        if not 0.97 < ratio < 1.03:
+            raise ValueError(f"{code}: 자른 자리와 그림의 비율이 달라 인물이 찌그러집니다(차이 {ratio:.2f}배)")
+        item["close"] = {"size": list(size), "depth": cut(item["depth"]), "masks": [cut(s["mask"]) for s in item["slots"]]}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="다인 포즈의 깊이 그림과 사람별 영역 그림을 만듭니다.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -175,7 +211,16 @@ def main() -> int:
     image.add_argument("points", type=Path)
     image.add_argument("out", type=Path)
     image.add_argument("--sam", type=Path, default=Path(os.environ.get("PLEPA_SAM", "")))
+    close = commands.add_parser("close", help="등록된 포즈를 허벅지 위로 당긴 화각을 추가합니다")
+    close.add_argument("codes", nargs="+")
+    close.add_argument("--height", type=int, default=832, help="위에서부터 남길 높이(픽셀)")
+    close.add_argument("--size", type=int, nargs=2, default=(1024, 1024))
+    close.add_argument("--library", type=Path, default=Path(__file__).resolve().parent.parent / "data" / "anima_poses")
     args = parser.parse_args()
+    if args.command == "close":
+        make_close_guides(args.library, args.codes, args.height, tuple(args.size))
+        print(f"당긴 화각 추가: {', '.join(args.codes)}")
+        return 0
     if args.command == "sketch":
         depth, masks = render_sketch(json.loads(args.spec.read_text(encoding="utf-8")))
         save_guide(depth, masks, args.out, depth)

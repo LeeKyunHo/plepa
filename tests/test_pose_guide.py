@@ -49,6 +49,13 @@ def test_height_changes_only_that_person_and_keeps_feet_and_joined_hands():
     assert _top(short) - _top(tall) > 30
 
 
+def test_view_zooms_in_and_leaves_feet_outside():
+    wide = _spec(_person(100))
+    near = {**wide, "view": [35, 30, 130]}
+    assert pg.apply_view(near)["people"][0]["joints"]["rank"][1] > 304
+    assert (np.asarray(pg.render_sketch(near)[1][0]) > 0).sum() > (np.asarray(pg.render_sketch(wide)[1][0]) > 0).sum() * 1.3
+
+
 def test_side_facing_bulges_toward_the_front_of_the_body():
     """옆모습의 앞뒤가 없어 뒤에서 안는 자세가 마주 안기로 나오던 문제(2026-12-30)."""
     def edges(facing):
