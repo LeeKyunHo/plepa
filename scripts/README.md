@@ -25,6 +25,7 @@
 | `convert_anima_29b.py` | 애니마 2B용 LoRA·깊이 가이드의 블록 번호를 2.9B용으로 옮긴 사본을 만드는 CLI |
 | `compare_anima.py` | 같은 시드로 한 가지만 바꾼 애니마 그림을 나란히 뽑고 기록 틀을 만드는 비교 시험 CLI |
 | `build_pose_grades.py` | 포즈 시험 기록(`data/anima_poses/grades.json`)으로 `docs/포즈_등급표.md`를 다시 만드는 CLI |
+| `pose_guide.py` | 관절 설계(`data/anima_poses/sketches`)나 잘 나온 그림 한 장으로 다인 포즈의 깊이 그림과 사람별 영역을 만드는 CLI |
 | `face_mole_tool.py` | 얼굴 점 위치 재기(`measure`)와 이미 뽑은 그림에 미리 찍어 보기(`preview`) CLI |
 | `plepa_upscaler.py` | 단독 4x AI 업스케일 CLI 래퍼 |
 | `sync_to_kiro.py` | 레거시 `kiro` 덮어쓰기 브릿지 (**기본 `exit 2` 차단, `--force-unsafe` 전용**) |
