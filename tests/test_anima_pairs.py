@@ -79,11 +79,12 @@ def test_looks_stay_in_own_region_only():
     assert "large breasts" not in prompts.negative_add and "animal ears" in prompts.negative_add
 
 
-def test_otokonoko_keeps_flat_chest_text():
+def test_otokonoko_does_not_force_flat_chest_text():
     pose = _code("princess_carry")
     cast, _ = ap.resolve_cast(_char("oto", "otokonoko"), [], pose)
     prompts = ap.assemble_pair_prompts(cast, pose)
-    assert "flat chest" in prompts.regions[1][0] and "large breasts" in prompts.negative_add
+    assert "flat chest" not in prompts.regions[1][0] and "otokonoko" in prompts.regions[1][0]
+    assert "large breasts" in prompts.negative_add
     assert "man carrying otokonoko" in prompts.positive
 
 
@@ -160,9 +161,21 @@ def test_other_poses_keep_the_original_qc():
     ("sweater, long pleated skirt", False), ("floor-length dress", False), ("red evening gown", False),
 ])
 def test_kneel_guide_follows_skirt_length(outfit, short):
-    """긴 치마용 가이드에 짧은 치마를 입혀 다리가 꼬인 문제의 재발 방지."""
-    pose = _code("kneel_2")
-    meta = ap.pair_meta(pose)
+    """긴 치마용 가이드에 짧은 치마를 입혀 다리가 꼬인 문제의 재발 방지(P18 제거 후 규칙 자체 검증)."""
+    meta = {
+        "id": "kneel_synth",
+        "dir": str(ap.PAIR_POSE_DIR),
+        "size": [832, 1216],
+        "prompt": "proposal, man on one knee, holding hand of standing woman",
+        "background": "living room",
+        "depth": "anima_P18_depth.png",
+        "slots": [
+            {"role": "a", "body": "male", "action": "", "mask": "anima_P18_mask_A.png"},
+            {"role": "b", "body": "female", "action": "", "mask": "anima_P18_mask_B.png"},
+        ],
+        "short_bottom": {"slot": 1, "depth": "anima_P18_short_depth.png", "mask": "anima_P18_short_mask_B.png"},
+    }
+    pose = SimpleNamespace(flags={ap.PAIR_FLAG_KEY: meta})
     prompts = ap.assemble_pair_prompts([ap.default_partner(), _char("kar", tags=outfit)], pose)
     guides = ap.prepare_guides(prompts, pose, _params(), None)
     expected = meta["short_bottom"] if short else {"depth": meta["depth"], "mask": meta["slots"][1]["mask"]}
@@ -172,7 +185,8 @@ def test_kneel_guide_follows_skirt_length(outfit, short):
 
 
 def test_dropped_poses_stay_out():
-    assert "P20" not in LIBRARY and not {"feed", "lift_up"} & {ap.pair_meta(p)["id"] for p in LIBRARY.values()}
+    assert not {"P10", "P11", "P18", "P20", "P28"} & set(LIBRARY)
+    assert not {"feed", "lift_up"} & {ap.pair_meta(p)["id"] for p in LIBRARY.values()}
 
 
 def test_otokonoko_shirt_stays_closed_unless_outfit_is_open():
@@ -254,4 +268,4 @@ def test_full_body_pairs_are_drawn_closer_by_default(code, monkeypatch):
 
 
 def test_poses_that_need_feet_stay_full_body():
-    assert CLOSE and not {"P18", "P27"} & set(CLOSE)
+    assert CLOSE and not {"P27"} & set(CLOSE)

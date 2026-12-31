@@ -1,0 +1,39 @@
+{
+  "prefix": "jny",
+  "name": "Jenny (제니)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "소악마 메스가키(성인) · 장난기 갸루 거유형. 아담하고 가는 허리에 로스터 최강 볼륨감을 지닌, 당돌한 윙크와 장난기로 상대를 놀리는 발랄한 성인 여성",
+  "appearance": {
+    "face_and_hair": "honey brown wavy high ponytail, playful wispy bangs, bright violet eyes, cheeky playful gaze",
+    "physique": "petite young adult woman, narrow waist, wide curvy hips, huge breasts",
+    "outfit": "(white camisole, ultra-tight sheer white ribbed micro crop top, plunging low neckline, massive overflowing cleavage, bare midriff:1.15), (black bra strap visible on shoulder:1.15), (charcoal grey cardigan, loose dark charcoal knit cardigan falling off both shoulders:1.15), (dark grey shorts, very short tight dark grey micro shorts, black panty straps peeking over hips:1.15)"
+  },
+  "sdxl_negative": "lowres, bad quality, worst quality, worst detail, username, signature, bad hands, extra fingers, missing fingers, text, watermark, 3d, realistic, 1boy, male, masculine, beard, muscular, child, loli, chibi, school uniform, comic, multiple views, speech bubble, flat chest, small breasts, medium breasts, earrings, hoop earrings, belly chain, waist chain, necklace, gold chain, black camisole, white cardigan, pale skin, chalky white skin",
+  "signature_accessories": [],
+  "ref_weight": 0.45,
+  "faction": "mesugaki",
+  "sdxl_positive": "masterpiece, best quality, BREAK 1girl, solo, young adult, (shortstack, curvy petite woman:1.15), narrow waist, wide hips, (huge breasts, very large breasts, deep cleavage:1.15), (honey brown hair, warm chestnut wavy high ponytail, playful wispy bangs:1.15), (bright violet eyes:1.15), (warm natural skin, soft peach skin tone, healthy skin tone:1.10), (white camisole, ultra-tight sheer white ribbed micro crop top, plunging low neckline, massive overflowing cleavage, bare midriff:1.15), (black bra strap visible on shoulder:1.15), (charcoal grey cardigan, loose dark charcoal knit cardigan falling off both shoulders:1.15), (dark grey shorts, very short tight dark grey micro shorts, black panty straps peeking over hips:1.15)",
+  "sdxl_nude_positive": "masterpiece, best quality, BREAK 1girl, solo, young adult, (shortstack, curvy petite woman:1.15), narrow waist, wide hips, (huge breasts, very large breasts, deep cleavage:1.15), (honey brown hair, warm chestnut wavy high ponytail, playful wispy bangs:1.15), (bright violet eyes:1.15), (warm natural skin, soft peach skin tone, healthy skin tone:1.10)",
+  "character_negative": "(facial mark, mole, scratch on face:1.20), dark skin, tan, sunburn, backlit shadow, (pale skin, chalky white skin, ghostly pale, dead pale skin, grey skin, bleached skin:1.20), black hair, blonde hair, red hair, pink hair, blue hair, green hair, silver hair, white hair, purple hair, short hair, twintails, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "date": "completely nude, topless, bottomless, (black camisole, red cardigan, white cardigan, beige cardigan, blue jeans, sneakers, hoodie, brand logo, text print:1.20)",
+    "sexy_maid": "completely nude, jeans, bikini, bunny ears, kimono, long dress, school uniform, brand logo, text print",
+    "micro_bikini": "completely nude, dress, skirt, jeans, necktie, tie, black tie, shirt, collar, black bikini, dark blotchy skin, mottled skin, rough texture, film grain, muddy colors, orange stain, yellow stain, honey stain, glossy stain, orange reflection, oily skin, shiny chest, glossy chest, chest drip, droplet, syrup, honey, amber drop, cream mark, white mark, messy chest, wet chest",
+    "miko": "completely nude, bikini, bunny ears, maid headdress, jeans, shorts, sneakers, black skirt, school uniform, orange stain, yellow stain, honey stain, glossy stain, orange reflection, oily skin, shiny chest, glossy chest, chest drip, droplet, syrup, honey, amber drop, cream mark, white mark, messy chest, wet chest, red hair, auburn hair, orange hair",
+    "bunny": "completely nude, reverse bunny, cutout chest, harness, blue leotard, cyan leotard, teal leotard, green leotard, emerald leotard, jeans, sweater, skirt, apron, kimono, school uniform, brand logo, text print, oily skin, shiny chest, glossy chest, chest drip, droplet, syrup, honey, amber drop, orange stain, yellow stain, holding object",
+    "lingerie": "completely nude, jeans, sweater, jacket, coat, sneakers, school uniform, bunny ears, maid headdress, kimono, rough texture, film grain, blotchy skin, necktie, oily skin, shiny chest, glossy chest, chest drip, droplet, syrup, honey, amber drop, orange stain, yellow stain",
+    "yukata": "completely nude, jeans, sweater, bikini, bunny ears, maid headdress, miko hakama, red hakama, school uniform, rough texture, film grain, blotchy skin, necktie, oily skin, shiny chest, glossy chest, chest drip, droplet, syrup, honey, amber drop, orange stain, yellow stain"
+  },
+  "outfits": {
+    "date": "(white camisole, ultra-tight sheer white ribbed micro crop top, plunging low neckline, massive overflowing cleavage, bare midriff:1.15), (black bra strap visible on shoulder:1.15), (charcoal grey cardigan, loose dark charcoal knit cardigan falling off both shoulders:1.15), (dark grey shorts, very short tight dark grey micro shorts, black panty straps peeking over hips:1.15)",
+    "sexy_maid": "(black sexy maid dress, short fitted black and white frilled maid mini dress, deep open neckline, white lace maid headband, crisp white mini waist apron, black lace-top thighhighs:1.15)",
+    "micro_bikini": "(white micro bikini, minimal white string micro bikini, thin black strings, bare midriff:1.15), (sheer white open beach cover-up slipping off shoulders:1.10)",
+    "miko": "(sexy miko outfit, white shrine maiden top loosened off shoulders, red chest ribbon, short red pleated hakama mini skirt, wide detached white sleeves, red hair ribbon, white thighhighs:1.15)",
+    "bunny": "(black bunny suit, strapless glossy black high-leg playboy bunny leotard, deep sweetheart neckline cleavage, black velvet bunny ears headband, white collar with black bowtie, white detached wrist cuffs, sheer black pantyhose, black bunny tail:1.15)",
+    "lingerie": "(white sheer lace low-cut bra, huge breasts, deep cleavage, thin black string panties:1.15), (unbuttoned loose white silk shirt slipping off shoulders:1.10)",
+    "yukata": "(white floral yukata, loose white kimono with pink flower pattern, deeply parted front revealing huge cleavage, black obi sash:1.15)"
+  },
+  "is_adult": true
+}

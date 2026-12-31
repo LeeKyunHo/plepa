@@ -1,0 +1,41 @@
+{
+  "prefix": "hru",
+  "name": "Haru (하루)",
+  "gender": "otokonoko",
+  "default_mode": "sdxl",
+  "role": "오토코노코 · 햇살 애교계. 다정하고 밝은 성격으로 자연스럽게 스킨십을 유도하며 상대를 무장해제시키는 성인 미청년",
+  "appearance": {
+    "face_and_hair": "light blonde bob hair, wispy bangs, large round innocent emerald green eyes, soft pure delicate girlish face, shy gentle beauty",
+    "physique": "slender petite build, narrow waist, soft curves, small breasts, subtle A-cup breasts",
+    "outfit": "(pink sweater, plain pink off-shoulder knit top, bare shoulders and collarbone:1.15), (black pleated mini skirt:1.15), thin black ribbon choker, black lace-top thighhighs"
+  },
+  "sdxl_negative": "lowres, bad quality, worst quality, worst detail, username, signature, bad hands, extra fingers, missing fingers, text, watermark, 3d, realistic, 1girl, female, large breasts, huge breasts, muscular, manly, beard, exposed penis, erection, child, loli, shota, chibi, school uniform, comic, multiple views, speech bubble, shorts, cardigan, camisole, yellow tint, green tint, brown hair, dark blonde, white sweater, film grain, grain, noise, rough texture, weathered, paper texture, vignette, pale skin, chalky white skin",
+  "signature_accessories": [
+    "thin black ribbon choker"
+  ],
+  "ref_weight": 0.5,
+  "faction": "otokonoko",
+  "sdxl_positive": "masterpiece, best quality, BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy:1.15), delicate feminine face, innocent pure girlish face, slender petite build, narrow waist, soft curves, (small breasts, small soft breasts, subtle A-cup breasts:1.15), (subtle small bulge under clothing, slight crotch bulge:1.15), (blonde hair, light blonde bob hair, wispy bangs:1.15), large round emerald green eyes, long eyelashes, (warm natural skin, soft peach skin tone, healthy skin tone:1.10), (pink sweater, plain pink off-shoulder knit top, bare shoulders and collarbone:1.15), (black pleated mini skirt:1.15), thin black ribbon choker, black lace-top thighhighs",
+  "sdxl_nude_positive": "masterpiece, best quality, BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy:1.15), delicate feminine face, (innocent pure girlish face, soft rounded cheeks, fragile delicate beauty:1.15), slender petite build, narrow waist, soft curves, (small breasts, small soft breasts, subtle A-cup breasts:1.15), (blonde hair, light blonde bob hair, wispy bangs:1.15), (large round emerald green eyes, long eyelashes, soft sparkling eyes:1.15), (warm natural skin, soft peach skin tone, healthy skin tone:1.10)",
+  "character_negative": "facial mark, mole, dark skin, tan, (pale skin, chalky white skin, ghostly pale, dead pale skin, grey skin, bleached skin:1.20), brown hair, dark blonde, black hair, red hair, pink hair, purple hair, blue hair, green hair, silver hair, white hair, long hair, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "date": "completely nude, topless, bottomless, shorts, jeans, pants, sneakers, hoodie, green sweater, red sweater, black camisole, black tank top, inner strap, bra strap, brand logo, text print",
+    "sexy_maid": "completely nude, jeans, bikini, bunny ears, kimono, long dress, school uniform, brand logo, text print",
+    "micro_bikini": "completely nude, dress, skirt, jeans, green bikini, emerald bikini, blue bikini, dark blotchy skin, mottled skin, blue shadow on skin, rough texture, film grain, muddy colors, green bottom, green bikini bottom, neon green, lime green, yellow-green hair",
+    "miko": "completely nude, bikini, bunny ears, maid headdress, jeans, shorts, sneakers, black skirt, school uniform",
+    "bunny": "completely nude, reverse bunny, cutout chest, harness, blue leotard, cyan leotard, teal leotard, green leotard, emerald leotard, jeans, sweater, skirt, apron, kimono, school uniform, brand logo, text print",
+    "lingerie": "completely nude, jeans, sweater, jacket, coat, sneakers, school uniform, bunny ears, maid headdress, kimono, rough texture, film grain, blotchy skin, brown hair, dark blonde, blue slip, green slip, pink slip, pink negligee, plain cotton panties, white briefs",
+    "yukata": "completely nude, jeans, sweater, bikini, bunny ears, maid headdress, miko hakama, red hakama, school uniform, rough texture, film grain, blotchy skin, necktie, green kimono, brown hair, dark blonde"
+  },
+  "outfits": {
+    "date": "(pink sweater, plain pink off-shoulder knit top, bare shoulders and collarbone:1.15), (black pleated mini skirt:1.15), thin black ribbon choker, black lace-top thighhighs",
+    "sexy_maid": "(black sexy maid dress, short fitted black and white frilled maid mini dress, small soft breasts, subtle A-cup breasts, white lace maid headband, crisp white mini waist apron, black lace-top thighhighs:1.15)",
+    "micro_bikini": "(white cropped rashguard, white and pink zip-up short-sleeve rashguard, bare midriff, small soft breasts, subtle A-cup breasts:1.15), (black bikini bottom, matte black frilled bikini bottom, subtle small bulge under bikini bottom:1.15), thin black ribbon choker",
+    "miko": "(sexy miko outfit, white shrine maiden top slipping off one shoulder, small soft breasts, subtle A-cup breasts, short red pleated hakama mini skirt, wide detached white sleeves, white thighhighs:1.15)",
+    "bunny": "(black bunny suit, strapless glossy black high-leg playboy bunny leotard, small soft breasts, subtle A-cup breasts, narrow waist, subtle small bulge under leotard, black velvet bunny ears headband, white collar with black bowtie, white detached wrist cuffs, sheer black pantyhose, black bunny tail:1.15)",
+    "lingerie": "(sheer white lace babydoll slip, thin shoulder straps, translucent white negligee, small soft breasts, subtle A-cup breasts:1.15), (sheer white lace string panties, high-cut translucent lace panties, side-tie panties, subtle small bulge under panties:1.15), thin black ribbon choker",
+    "yukata": "(pastel pink floral yukata, loose off-shoulder pink kimono with white sakura print, dark navy obi sash, small soft breasts, subtle A-cup breasts:1.15), thin black ribbon choker"
+  },
+  "is_adult": true
+}

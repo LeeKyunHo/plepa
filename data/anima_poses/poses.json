@@ -62,21 +62,21 @@
     {
      "role": "안긴 사람",
      "body": "female",
-     "action": "being carried, arm around another's neck",
+     "action": "being carried, right arm draped over another's shoulder, left hand resting lightly on another's chest",
      "mask": "anima_P02_mask_B.png"
     }
    ],
    "status": "ok",
-   "note": "오토코노코는 치마 대신 바지가 나올 수 있다.",
+   "note": "close 화각은 s944202 재추출본(anima_P02_v2_*) 사용. 기존 anima_close_P02_*는 보관. 오토코노코는 깊이맵 영향으로 가슴이 B~C컵 정도로 나올 수 있음.",
    "close": {
     "size": [
      1024,
      1024
     ],
-    "depth": "anima_close_P02_depth.png",
+    "depth": "anima_P02_v2_depth.png",
     "masks": [
-     "anima_close_P02_mask_A.png",
-     "anima_close_P02_mask_B.png"
+     "anima_P02_v2_mask_A.png",
+     "anima_P02_v2_mask_B.png"
     ]
    }
   },
@@ -318,74 +318,15 @@
     }
    ],
    "status": "ok",
-   "note": ""
-  },
-  "P10": {
-   "id": "sit_and_stand",
-   "label": "한 명 서고 한 명 앉기",
-   "size": [
-    832,
-    1216
-   ],
-   "prompt": "woman sitting on a chair, man standing beside the chair, full body",
-   "region_prompt": "",
-   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
-   "depth": "anima_P10_depth.png",
-   "slots": [
-    {
-     "role": "서 있는 사람",
-     "body": "male",
-     "action": "standing beside a chair",
-     "mask": "anima_P10_mask_A.png"
-    },
-    {
-     "role": "의자에 앉은 사람",
-     "body": "female",
-     "action": "sitting on a chair, hands on own lap",
-     "mask": "anima_P10_mask_B.png"
-    }
-   ],
-   "status": "ok",
-   "note": "",
-   "close": {
-    "size": [
-     1024,
-     1024
-    ],
-    "depth": "anima_close_P10_depth.png",
+   "note": "작은 가슴·오토코노코는 소가슴 가이드(anima_P09_small_*)를 자동으로 쓴다(s934303 재추출).",
+   "small_chest": {
+    "slot": 1,
+    "depth": "anima_P09_small_depth.png",
     "masks": [
-     "anima_close_P10_mask_A.png",
-     "anima_close_P10_mask_B.png"
+     "anima_P09_small_mask_A.png",
+     "anima_P09_small_mask_B.png"
     ]
    }
-  },
-  "P11": {
-   "id": "side_profile",
-   "label": "2인 옆모습",
-   "size": [
-    832,
-    1216
-   ],
-   "prompt": "standing in line, one behind another, profile, from side, cowboy shot",
-   "region_prompt": "",
-   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
-   "depth": "anima_P11_depth.png",
-   "slots": [
-    {
-     "role": "뒤쪽 사람",
-     "body": "male",
-     "action": "facing right, looking right, profile",
-     "mask": "anima_P11_mask_A.png"
-    },
-    {
-     "role": "앞쪽 사람",
-     "body": "female",
-     "action": "facing right, looking right, back to another, profile",
-     "mask": "anima_P11_mask_B.png"
-    }
-   ],
-   "status": "ok",
-   "note": ""
   },
   "P12": {
    "id": "side_waist",
@@ -394,21 +335,21 @@
     832,
     1216
    ],
-   "prompt": "couple standing close together, arm around waist, hand on another's waist, cowboy shot",
-   "region_prompt": "",
+   "prompt": "couple standing close together, man's left arm around woman's waist, man's right hand in pocket, cowboy shot",
+   "region_prompt": "standing close together, cowboy shot",
    "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
    "depth": "anima_P12_depth.png",
    "slots": [
     {
      "role": "감싸는 사람",
      "body": "male",
-     "action": "arm around another's waist",
+     "action": "right hand in pocket, left arm behind another's back with hand on waist",
      "mask": "anima_P12_mask_A.png"
     },
     {
      "role": "감싸인 사람",
      "body": "female",
-     "action": "",
+     "action": "one hand resting lightly on own chest, leaning gently close",
      "mask": "anima_P12_mask_B.png"
     }
    ],
@@ -582,39 +523,6 @@
      "anima_close_P17_mask_A.png",
      "anima_close_P17_mask_B.png"
     ]
-   }
-  },
-  "P18": {
-   "id": "kneel_2",
-   "label": "한쪽 무릎 꿇고 손잡기, 키 비율 자연스러움",
-   "size": [
-    832,
-    1216
-   ],
-   "prompt": "proposal, (man on one knee:1.3), holding hand of standing woman, wide shot, full body, from side",
-   "region_prompt": "",
-   "background": "cozy warm sunlit living room interior, window with sheer curtain, clean simple room background",
-   "depth": "anima_P18_depth.png",
-   "slots": [
-    {
-     "role": "무릎 꿇은 사람",
-     "body": "male",
-     "action": "(kneeling on one knee:1.3), looking up",
-     "mask": "anima_P18_mask_A.png"
-    },
-    {
-     "role": "서 있는 사람",
-     "body": "female",
-     "action": "(standing:1.3), looking down",
-     "mask": "anima_P18_mask_B.png"
-    }
-   ],
-   "status": "ok",
-   "note": "짧은 하의는 다리가 보이는 가이드를 자동으로 쓴다.",
-   "short_bottom": {
-    "slot": 1,
-    "depth": "anima_P18_short_depth.png",
-    "mask": "anima_P18_short_mask_B.png"
    }
   },
   "P19": {
@@ -856,35 +764,7 @@
     }
    ],
    "status": "check",
-   "note": "허벅지를 짚거나 머리가 섞인다. P18을 먼저 쓴다."
-  },
-  "P28": {
-   "id": "cook",
-   "label": "함께 요리하기",
-   "size": [
-    832,
-    1216
-   ],
-   "prompt": "couple standing side by side in a kitchen, cooking together, holding a ladle, cutting board, upper body",
-   "region_prompt": "",
-   "background": "bright modern kitchen interior",
-   "depth": "anima_P28_depth.png",
-   "slots": [
-    {
-     "role": "왼쪽 사람",
-     "body": "male",
-     "action": "",
-     "mask": "anima_P28_mask_A.png"
-    },
-    {
-     "role": "오른쪽 사람",
-     "body": "female",
-     "action": "",
-     "mask": "anima_P28_mask_B.png"
-    }
-   ],
-   "status": "ok",
-   "note": ""
+   "note": "허벅지를 짚거나 머리가 섞인다."
   },
   "P29": {
    "id": "back_hug_neck",
@@ -913,6 +793,34 @@
    ],
    "status": "check",
    "note": "관절 스케치로 만든 포즈. 입맞춤은 얼굴이 겹쳐 붙어 뺐다."
+  },
+  "P30": {
+   "id": "leaning_breast_grope",
+   "label": "반탈의 가슴애무",
+   "size": [
+    832,
+    832
+   ],
+   "prompt": "two adult people, height difference, upper body, waist-up, tall adult male standing behind on right side wearing dark navy collared shirt, faceless male, male eyes covered by hair, left hand in pocket, right hand squeezing exposed bare right breast from the side, partner leaning back against male chest with chin lifted up, left arm raised behind male neck, right arm bent in small clenched fist, heavy blush, watery half-closed eyes looking at viewer, direct eye contact, sweat, simple dark grey background",
+   "region_prompt": "",
+   "background": "simple background, solid muted dark grey background, soft light on face",
+   "depth": "anima_P30_depth.png",
+   "slots": [
+    {
+     "role": "뒤에서 한 손으로 안는 사람",
+     "body": "male",
+     "action": "left hand in pocket, right hand squeezing exposed bare right breast from the side, faint smug smirk",
+     "mask": "anima_P30_mask_A.png"
+    },
+    {
+     "role": "기대어 올려다보는 사람",
+     "body": "female",
+     "action": "leaning back against male chest with chin lifted up, left arm raised behind male neck, right arm bent in small clenched fist, heavy blush, watery half-closed eyes looking at viewer, direct eye contact",
+     "mask": "anima_P30_mask_B.png"
+    }
+   ],
+   "status": "ok",
+   "note": "s414101 재사용 가이드(832x832). 검은 긴소매+흑발 인물은 상대역 셔츠를 밝은 색으로 바꿔 명도 대비 확보. 전 캐릭터 8인x2장 검증(16/16 구도·가슴·팔 유지, 15/16 정면 시선)."
   }
  }
 }

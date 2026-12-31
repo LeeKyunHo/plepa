@@ -36,13 +36,14 @@ MAX_CO_CHARS = 2
 
 _DEFAULT_PARTNER_TAGS = (
     "tall adult male, short messy black hair, clean jawline, dark casual jacket over black collared shirt, "
-    "dark trousers, natural healthy anime skin, (hair over eyes:1.25), (shaded face:1.2), bangs covering eyes, "
-    "very short hair, dark shadow over upper face, faceless male"
+    "dark trousers, natural healthy anime skin, (hair over eyes:1.45), (bangs covering eyes:1.4), "
+    "(shaded face:1.35), (dark shadow over upper face:1.3), (faceless male:1.35), "
+    "very short hair, eyes completely hidden by bangs, no visible eyes"
 )
 _BODY_TAGS = {
-    "female": "1girl, adult woman",
+    "female": "1girl",
     "male": "1boy, adult man",
-    "otokonoko": "1boy, adult, otokonoko, (flat chest:1.35), (slim flat male torso:1.2), barely noticeable chest",
+    "otokonoko": "1boy, adult, otokonoko",
 }
 _NEGATIVE = "see-through, wet clothes, hand on another's thigh"
 # 납작한 가슴 문구가 강해 재킷 안 셔츠가 벌어지기 쉽습니다. 일부러 풀어 입은 옷이 있으면 넣지 않습니다.
@@ -234,9 +235,20 @@ def _only_default_men(cast: Sequence[Any]) -> bool:
     return bool(men) and all(c.prefix == DEFAULT_PARTNER_PREFIX for c in men)
 
 
+_SMALL_CHEST_RE = re.compile(
+    r"\b(?:small breasts|small soft breasts|subtle a-cup|a-cup|petite chest|slender flat)\b",
+    re.IGNORECASE,
+)
+
+
 def _guide_files(meta: Dict[str, Any], cast: Sequence[Any]) -> Tuple[str, List[str]]:
-    """쓸 깊이 그림과 자리별 영역 그림. 짧은 하의용 가이드가 따로 있으면 옷에 맞춰 고릅니다."""
+    """쓸 깊이 그림과 자리별 영역 그림. 짧은 하의·소가슴 전용 가이드가 따로 있으면 체형·옷에 맞춰 고릅니다."""
     masks = [slot["mask"] for slot in meta["slots"]]
+    small = meta.get("small_chest")
+    if small:
+        target = cast[small["slot"]]
+        if _body(target) == "otokonoko" or _SMALL_CHEST_RE.search(_look(target)):
+            return small["depth"], list(small["masks"])
     short = meta.get("short_bottom")
     if not short or _LONG_BOTTOM_RE.search(_look(cast[short["slot"]])):
         return meta["depth"], masks

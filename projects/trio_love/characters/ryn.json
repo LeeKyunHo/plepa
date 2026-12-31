@@ -1,0 +1,41 @@
+{
+  "prefix": "ryn",
+  "name": "Rion (리온)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "섹시한 누님 · 다정 쉬운 살림꾼형. 적발 아닌 부드러운 초콜릿 브라운 머리에, 경계심 없이 다정하게 잘 받아주고 집안일도 능숙한 편안하고 관능적인 연상 여성",
+  "appearance": {
+    "face_and_hair": "dark chocolate brown hair, soft loose half-up wavy hair, warm gentle brown eyes, soft approachable mature beauty",
+    "physique": "voluptuous mature figure, soft curves, narrow waist, wide hips, large breasts",
+    "outfit": "(mocha beige dress, skin-tight warm beige ribbed knit off-shoulder bodycon mini dress, lace-trim deep neckline, soft generous cleavage:1.15), sheer black pantyhose, small pearl drop earrings"
+  },
+  "sdxl_negative": "lowres, bad quality, worst quality, worst detail, username, signature, bad hands, extra fingers, missing fingers, text, watermark, 3d, realistic, 1boy, male, masculine, beard, muscular, child, loli, chibi, school uniform, comic, multiple views, speech bubble, red hair, crimson hair, blue dress, green dress, black dress, smartphone, holding object, green tint, yellow tint",
+  "signature_accessories": [
+    "small pearl drop earrings"
+  ],
+  "ref_weight": 0.45,
+  "faction": "oneesan",
+  "sdxl_positive": "masterpiece, best quality, BREAK 1girl, solo, adult woman, mature female, (soft approachable mature figure:1.10), narrow waist, wide hips, (large breasts, generous soft cleavage:1.15), (dark chocolate brown hair, soft brunette loose half-up wavy hair, gentle side bangs:1.15), (warm light brown eyes:1.10), warm natural skin, soft peach skin tone, healthy skin tone, (mocha beige dress, skin-tight warm beige ribbed knit off-shoulder bodycon mini dress, lace-trim deep neckline, soft generous cleavage:1.15), sheer black pantyhose, small pearl drop earrings",
+  "sdxl_nude_positive": "masterpiece, best quality, BREAK 1girl, solo, adult woman, mature female, (soft approachable mature figure:1.10), narrow waist, wide hips, (large breasts, soft generous cleavage:1.15), (dark chocolate brown hair, soft brunette loose half-up wavy hair, gentle side bangs:1.15), (warm light brown eyes:1.10), warm natural skin, soft peach skin tone, healthy skin tone",
+  "character_negative": "(facial mark, mole, scratch on face:1.20), dark skin, tan, backlit shadow, (pale skin, chalky white skin, ghostly pale, dead pale skin, grey skin, bleached skin:1.20), red hair, burgundy hair, ginger hair, orange hair, blonde hair, pink hair, blue hair, green hair, silver hair, white hair, purple hair, short hair, twintails, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "date": "completely nude, topless, bottomless, (blue dress, sky blue, cyan dress, black dress, red dress, green dress, mint dress, white blouse, jeans, hoodie, sneakers, t-shirt, brand logo, text print:1.25)",
+    "sexy_maid": "completely nude, jeans, bikini, bunny ears, kimono, long dress, school uniform, brand logo, text print",
+    "micro_bikini": "completely nude, jeans, sweater, apron, red bikini, green bikini, blue bikini, dark blotchy skin, mottled skin, rough texture, film grain, muddy colors",
+    "miko": "completely nude, bikini, bunny ears, maid headdress, jeans, shorts, sneakers, black skirt, school uniform",
+    "bunny": "completely nude, reverse bunny, cutout chest, harness, blue leotard, cyan leotard, teal leotard, green leotard, emerald leotard, jeans, sweater, skirt, apron, kimono, school uniform, brand logo, text print",
+    "lingerie": "completely nude, jeans, sweater, jacket, coat, sneakers, school uniform, bunny ears, maid headdress, kimono, rough texture, film grain, blotchy skin, black dress, red dress, blue robe, apron",
+    "yukata": "completely nude, jeans, sweater, bikini, bunny ears, maid headdress, miko hakama, red hakama, school uniform, rough texture, film grain, blotchy skin, necktie, red kimono, black kimono, blue kimono"
+  },
+  "outfits": {
+    "date": "(mocha beige dress, skin-tight warm beige ribbed knit off-shoulder bodycon mini dress, lace-trim deep neckline, soft generous cleavage:1.15), sheer black pantyhose, small pearl drop earrings",
+    "sexy_maid": "(black sexy maid dress, short fitted black and white frilled maid mini dress, deep open neckline, white lace maid headband, crisp white mini waist apron, black lace-top thighhighs:1.15)",
+    "micro_bikini": "(warm beige bikini, fitted mocha beige halterneck bikini, deep cleavage:1.15), (sheer white sarong, translucent white beach wrap tied loosely around hips:1.15), small pearl drop earrings",
+    "miko": "(sexy miko outfit, white shrine maiden top loosened off shoulders, red chest ribbon, short red pleated hakama mini skirt, wide detached white sleeves, red hair ribbon, white thighhighs:1.15)",
+    "bunny": "(black bunny suit, strapless glossy black high-leg playboy bunny leotard, deep sweetheart neckline cleavage, black velvet bunny ears headband, white collar with black bowtie, white detached wrist cuffs, sheer black pantyhose, black bunny tail:1.15)",
+    "lingerie": "(champagne ivory silk slip dress, lace-trimmed sweetheart neckline, deep soft cleavage:1.15), (sheer beige silk robe slipping off one shoulder:1.10), small pearl drop earrings",
+    "yukata": "(warm cream yukata, soft ivory kimono with gold floral pattern, loose low neckline showing cleavage, mocha brown obi sash:1.15), small pearl drop earrings"
+  },
+  "is_adult": true
+}

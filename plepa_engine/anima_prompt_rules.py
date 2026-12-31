@@ -26,12 +26,10 @@ class Rule:
 
 CHARACTER_RULES: Tuple[Rule, ...] = (
     Rule("pale skin", r"\bpale skin\b", "창백하게 나옵니다", "하얀 피부는 피부색을 적지 않으면 됩니다"),
-    Rule("warm skin", r"\bwarm skin\b(?! tone)", "이름과 달리 태닝에 가까워집니다", "`fair skin, warm skin tone`"),
     Rule("gyaru", r"\bgyaru\b", "머리 모양과 손동작까지 바뀝니다", "색만 원하면 `tan`"),
     Rule("wet skin", r"\bwet skin\b", "배경이 비 오는 풍경으로 바뀌고 옷에 얼룩이 생깁니다", "기본 광택을 그대로 씁니다"),
     Rule("hourglass figure", r"\bhourglass\b", "엔진이 빼는 말이라 효과가 없습니다", "`large breasts, narrow waist, wide hips`"),
     Rule("long slender limbs", r"\blong slender limbs\b", "팔다리가 지나치게 길어집니다", "`balanced body proportions`"),
-    Rule("teenage", r"\b(?:teenage|teen|young girl|loli|child)\b", "성인 캐릭터만 만듭니다", "`adult woman`, `adult man`"),
     Rule("smile", r"\b(?:smil\w+|smile|expressionless|angry|crying|blush\w*)\b", "포즈가 넣는 표정과 부딪힙니다", "표정은 포즈에 맡깁니다"),
     Rule("looking at viewer", r"\blooking (?:at|away|back|down|up)\b", "포즈가 넣는 시선과 부딪힙니다", "시선은 포즈에 맡깁니다"),
     Rule("standing", r"\b(?:standing|sitting|kneeling|lying|full body|cowboy shot|upper body|close-up)\b",
@@ -40,7 +38,7 @@ CHARACTER_RULES: Tuple[Rule, ...] = (
     Rule("oversized shirt", r"\boversized shirt\b", "티셔츠로 나옵니다", "`oversized white dress shirt, buttoned shirt`"),
     Rule("(…:1.3)", r":\s*(?:1\.[3-9]\d*|[2-9](?:\.\d+)?)\s*\)", "세게 적어도 나아지지 않습니다", "숫자를 빼고 뜻이 가까운 낱말을 하나 더합니다"),
 )
-OTOKONOKO_RULE = Rule("large breasts", r"(?<!no )\b(?:large|huge|medium|big) breasts\b|\bwide hips\b", "오토코노코의 가슴과 골반이 커집니다", "`flat chest`")
+OTOKONOKO_RULE = Rule("large breasts", r"(?<!no )\b(?:large|huge|medium|big) breasts\b|\bwide hips\b", "오토코노코의 가슴과 골반이 커집니다", "캐릭터 설정에 맞는 크기(예: `small breasts`)를 적습니다")
 
 SOLO_POSE_RULES: Tuple[Rule, ...] = (
     Rule("hug", r"\b(?:hug\w*|carry\w*|grab\w*|kiss\w*|partner)\b", "엔진이 두 사람 장면으로 읽고 상대를 넣습니다",
@@ -97,7 +95,7 @@ def check_pose(pose: Any) -> List[str]:
 
 
 _PEOPLE = {
-    "female": "1girl, solo, adult woman", "male": "1boy, solo, adult man", "otokonoko": "1boy, solo, adult, otokonoko, flat chest",
+    "female": "1girl, solo", "male": "1boy, solo, adult man", "otokonoko": "1boy, solo, adult, otokonoko",
 }
 
 

@@ -1,0 +1,41 @@
+{
+  "prefix": "lna",
+  "name": "Luna (루나)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "소악마 메스가키(성인) · 다크 도도형. 아담한 체구에 당돌한 도발과 거만한 미소로 상대를 약 올리지만 틈 보이면 얼굴 붉히는 성인 여성",
+  "appearance": {
+    "face_and_hair": "jet black hair, half-up twintails with black satin ribbons, crimson red eyes, mischievous smug smile",
+    "physique": "petite slender young adult woman, narrow waist, small breasts",
+    "outfit": "(black crop top, matte black off-shoulder ribbed knit crop top, bare shoulders and midriff:1.15), (black skirt, very short tight matte black low-rise mini skirt:1.15), thin black ribbon choker, sheer black lace-top thighhighs"
+  },
+  "sdxl_negative": "lowres, bad quality, worst quality, worst detail, username, signature, bad hands, extra fingers, missing fingers, text, watermark, 3d, realistic, 1boy, male, masculine, beard, muscular, child, loli, chibi, school uniform, comic, multiple views, speech bubble, large breasts, leather skirt, chain belt, red skirt, white shirt, cosplay, gothic lolita, pale skin, chalky white skin, green hair, green tint, yellow tint, yellow lighting",
+  "signature_accessories": [
+    "thin black ribbon choker"
+  ],
+  "ref_weight": 0.45,
+  "faction": "mesugaki",
+  "sdxl_positive": "masterpiece, best quality, BREAK 1girl, solo, young adult, (petite slender woman:1.10), narrow waist, soft curves, small breasts, (jet black hair, glossy black half-up twintails, thin black satin ribbons:1.15), (crimson red eyes:1.15), (warm natural skin, soft peach skin tone, healthy skin tone:1.10), (black crop top, matte black off-shoulder ribbed knit crop top, bare shoulders and midriff:1.15), (black skirt, very short tight matte black low-rise mini skirt:1.15), thin black ribbon choker, sheer black lace-top thighhighs",
+  "sdxl_nude_positive": "masterpiece, best quality, BREAK 1girl, solo, young adult, (petite slender woman:1.10), narrow waist, soft curves, small breasts, (jet black hair, glossy black half-up twintails, thin black satin ribbons:1.15), (crimson red eyes:1.15), (warm natural skin, soft peach skin tone, healthy skin tone:1.10)",
+  "character_negative": "(facial mark, mole, scratch on face:1.20), dark skin, tan, backlit shadow, (pale skin, chalky white skin, ghostly pale, dead pale skin, grey skin, bleached skin:1.20), blonde hair, brown hair, red hair, pink hair, blue hair, green hair, silver hair, white hair, purple hair, short hair, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "date": "completely nude, topless, bottomless, (leather skirt, shiny skirt, red skirt, white shirt, blue skirt, jeans, hoodie, sneakers, brand logo, text print:1.25)",
+    "sexy_maid": "completely nude, jeans, bikini, bunny ears, kimono, long dress, school uniform, brand logo, text print",
+    "micro_bikini": "completely nude, dress, skirt, jeans, red bikini, white bikini, blue bikini, dark blotchy skin, mottled skin, rough texture, film grain, muddy colors",
+    "miko": "completely nude, bikini, bunny ears, maid headdress, jeans, shorts, sneakers, black skirt, school uniform",
+    "bunny": "completely nude, reverse bunny, cutout chest, harness, blue leotard, cyan leotard, teal leotard, green leotard, emerald leotard, jeans, sweater, skirt, apron, kimono, school uniform, brand logo, text print, green hair, green tint, yellow tint, yellow lighting",
+    "lingerie": "completely nude, jeans, sweater, jacket, coat, sneakers, school uniform, bunny ears, maid headdress, kimono, rough texture, film grain, blotchy skin, white lingerie, red lingerie, large breasts, huge breasts, green hair, green lingerie, green tint, yellow tint, yellow lighting",
+    "yukata": "completely nude, jeans, sweater, bikini, bunny ears, maid headdress, miko hakama, red hakama, school uniform, rough texture, film grain, blotchy skin, necktie, white kimono, large breasts, huge breasts"
+  },
+  "outfits": {
+    "date": "(black crop top, matte black off-shoulder ribbed knit crop top, bare shoulders and midriff:1.15), (black skirt, very short tight matte black low-rise mini skirt:1.15), thin black ribbon choker, sheer black lace-top thighhighs",
+    "sexy_maid": "(black sexy maid dress, short fitted black and white frilled maid mini dress, deep open neckline, white lace maid headband, crisp white mini waist apron, black lace-top thighhighs:1.15)",
+    "micro_bikini": "(black micro bikini, dark black frilled string micro bikini with small ribbon ties, narrow waist, small breasts:1.15), thin black ribbon choker",
+    "miko": "(sexy miko outfit, white shrine maiden top loosened off shoulders, red chest ribbon, short red pleated hakama mini skirt, wide detached white sleeves, red hair ribbon, white thighhighs:1.15)",
+    "bunny": "(black bunny suit, strapless glossy black high-leg playboy bunny leotard, deep sweetheart neckline cleavage, black velvet bunny ears headband, white collar with black bowtie, white detached wrist cuffs, sheer black pantyhose, black bunny tail:1.15)",
+    "lingerie": "(black sheer mesh crop lingerie set, small breasts, narrow waist:1.15), (black ribbon garter belt, black lace-top thighhighs:1.15), thin black ribbon choker",
+    "yukata": "(black and crimson yukata, short mini black kimono with red floral pattern, loose off-shoulder, dark red obi sash, bare thighs:1.15), thin black ribbon choker"
+  },
+  "is_adult": true
+}

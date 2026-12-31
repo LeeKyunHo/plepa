@@ -177,7 +177,7 @@ def test_example_story_can_be_planned():
 
 def test_plan_warns_about_risky_pair_poses():
     svc = _Chars(amy=_char("amy"), oto=_char("oto", "otokonoko"))
-    story = _story({"who": ["oto", "amy"], "pose": "P11"}, {"who": ["oto", "mob"], "pose": "P05"}, {"who": ["amy", "mob"], "pose": "P03"},
+    story = _story({"who": ["oto", "amy"], "pose": "P05"}, {"who": ["oto", "mob"], "pose": "P05"}, {"who": ["amy", "mob"], "pose": "P03"},
                    {"who": "amy", "pose": "LU01"}, cast={"amy": {}, "oto": {}})
     cast = st.load_cast(story, svc)
     notes = [st.cut_notes(c, cast, DB) for c in st.plan_cuts(story, cast, DB)]

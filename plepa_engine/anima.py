@@ -42,9 +42,38 @@ REQUIRED_CUSTOM_NODES: Dict[str, str] = {
 _COMMON_NEGATIVE = "bad anatomy, extra arms, extra hands, extra person, child"
 _CLOTHED_NEGATIVE = "nsfw, nude"
 _OTOKONOKO_NEGATIVE = "large breasts, medium breasts"
+_OTOKONOKO_PENETRATION_RE = re.compile(r"\b(?:missionary|doggystyle|sex from behind)\b", re.IGNORECASE)
+_OTOKONOKO_SEX_POS = "anal, (otokonoko penis, visible small erect penis, testicles:1.25)"
+_OTOKONOKO_SEX_NEG = "pussy, vaginal, female genitalia"
 
 _COUNT_TAG_RE = re.compile(r"^(?:\d\+?(?:girl|boy)s?|solo)$", re.IGNORECASE)
 _SDXL_ONLY_TAGS = {"unholy-aesthetic", "unholy-detailing"}
+# SDXL 파이프라인이 착의 성인 포즈에 강제 주입하는 단추 셔츠 문구는 오프숄더·네글리제 의상을 변형시키므로 애니마에서 뺍니다.
+_SDXL_AUTO_BLOAT_RE = re.compile(
+    r"fully buttoned shirt|buttoned clothes,\s*covered breasts,\s*covered chest",
+    re.IGNORECASE,
+)
+_CLOSED_EYES_RE = re.compile(r"(?<!half[- ])\b(?:eyes closed|closed eyes)\b", re.IGNORECASE)
+_EYE_DESC_RE = re.compile(r"\beyes\b", re.IGNORECASE)
+_FROM_BEHIND_RE = re.compile(r"\b(?:from behind|back view)\b", re.IGNORECASE)
+_FRONT_CLEAVAGE_RE = re.compile(
+    r"\b(?:(?:generous|soft|deep|massive|overflowing)\s+)*(?:cleavage(?:\s+cutout)?|(?:deep(?:ly)?\s+)?(?:plunging|low)\s+neckline|sweetheart\s+neckline)\b",
+    re.IGNORECASE,
+)
+
+
+def _strip_front_cleavage(tag: str) -> str:
+    """뒤돌아보기 구도에서 앞면 가슴골/네크라인 강조 구절만 빼고 나머지 의상·체형 태그는 유지합니다."""
+    if not _FRONT_CLEAVAGE_RE.search(tag):
+        return tag
+    m = re.match(r"^\((.+)(:\s*[\d.]+)\)$", tag.strip())
+    inner, weight = (m.group(1), m.group(2)) if m else (tag, "")
+    cleaned = ", ".join(
+        p.strip() for p in inner.split(",") if p.strip() and not _FRONT_CLEAVAGE_RE.search(p)
+    )
+    if not cleaned:
+        return ""
+    return f"({cleaned}{weight})" if weight else cleaned
 # 애니마는 `artist:이름`을 거의 무시하고 `@이름`에만 반응합니다.
 _ARTIST_PREFIX_RE = re.compile(r"\bartist\s*:\s*@?", re.IGNORECASE)
 _ARTIST_TAG_RE = re.compile(r"\(*@")
@@ -118,13 +147,21 @@ def convert_positive(prompt: str, *, is_nude: bool = False, profile: AnimaProfil
     """
     prompt = _ARTIST_PREFIX_RE.sub("@", prompt or "")
     tags = _split_top_level(re.sub(r"\s*,?\s*\bBREAK\b\s*,?\s*", ", ", prompt or ""))
+    closed_eyes = bool(_CLOSED_EYES_RE.search(prompt or ""))
+    from_behind = bool(_FROM_BEHIND_RE.search(prompt or ""))
     quality = _split_top_level(profile.positive) + ([] if is_nude else ["safe"])
     seen = {t.lower() for t in quality} | _SDXL_ONLY_TAGS
     counts: List[str] = []
     rest: List[str] = []
     for tag in tags:
+        if from_behind:
+            tag = _strip_front_cleavage(tag)
+            if not tag:
+                continue
         key = tag.lower()
-        if key in seen:
+        if key in seen or _SDXL_AUTO_BLOAT_RE.search(tag):
+            continue
+        if closed_eyes and _EYE_DESC_RE.search(tag) and not _CLOSED_EYES_RE.search(tag):
             continue
         seen.add(key)
         (counts if _COUNT_TAG_RE.match(tag) else rest).append(tag)
@@ -165,7 +202,11 @@ def convert_prompts(
     profile = profile_for(ckpt_name)
     skin, skin_negative = _skin_gloss(positive, profile) if not is_nude else ("", "")
     pos = convert_positive(", ".join(t for t in (positive, skin) if t), is_nude=is_nude, profile=profile)
-    extra_neg = ", ".join(t for t in (skin_negative, custom_neg) if t)
+    is_oto_sex = str(gender or "").strip().lower() == "otokonoko" and bool(_OTOKONOKO_PENETRATION_RE.search(pos))
+    if is_oto_sex:
+        pos = f"{pos}, {_OTOKONOKO_SEX_POS}"
+    closed_neg = "open eyes" if _CLOSED_EYES_RE.search(pos) else ""
+    extra_neg = ", ".join(t for t in (skin_negative, closed_neg, _OTOKONOKO_SEX_NEG if is_oto_sex else "", custom_neg) if t)
     neg = build_negative(extra_neg, is_nude=is_nude, gender=gender, profile=profile)
     return ", ".join(t for t in _split_top_level(pos) if t.lower() != _NO_SKIN), neg
 

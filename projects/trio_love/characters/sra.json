@@ -1,0 +1,41 @@
+{
+  "prefix": "sra",
+  "name": "Sora (소라)",
+  "gender": "otokonoko",
+  "default_mode": "sdxl",
+  "role": "오토코노코 · 쿨 새침계. 도도한 태도로 튕기지만 칭찬이나 리드에 귀가 붉어지는 반전 매력의 성인 미청년",
+  "appearance": {
+    "face_and_hair": "pale lavender silver wolf-cut medium hair, side-swept bangs, sharp aqua blue eyes, delicate feminine face, cool slight smirk",
+    "physique": "slender lean build, narrow waist, soft curves, small breasts, subtle A-cup breasts",
+    "outfit": "(dark grey off-shoulder cropped knit sweater, long sleeves, bare shoulders and collarbone:1.15), (dark purple pleated mini skirt:1.15), silver pendant choker, black thighhigh socks"
+  },
+  "sdxl_negative": "lowres, bad quality, worst quality, worst detail, username, signature, bad hands, extra fingers, missing fingers, text, watermark, 3d, realistic, 1girl, female, large breasts, huge breasts, muscular, manly, beard, exposed penis, erection, child, loli, shota, chibi, school uniform, comic, multiple views, speech bubble, green tint, white shirt, white shorts, grey hair, mint hair, pale skin, chalky white skin",
+  "signature_accessories": [
+    "silver pendant choker"
+  ],
+  "ref_weight": 0.5,
+  "faction": "otokonoko",
+  "sdxl_positive": "masterpiece, best quality, BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy:1.15), delicate feminine face, pretty girlish face, slender lean build, narrow waist, soft curves, (small breasts, small soft breasts, subtle A-cup breasts:1.15), (subtle small bulge under clothing, slight crotch bulge:1.15), (lavender hair, pale lilac silver wolf-cut medium hair, side-swept bangs:1.15), (aqua blue eyes, long eyelashes:1.10), (warm natural skin, soft peach skin tone, healthy skin tone:1.10), (dark grey off-shoulder cropped knit sweater, long sleeves, bare shoulders and collarbone:1.15), (dark purple pleated mini skirt:1.15), silver pendant choker, black thighhigh socks",
+  "sdxl_nude_positive": "masterpiece, best quality, BREAK 1boy, solo, young adult, androgynous, (otokonoko, femboy:1.15), delicate feminine face, pretty girlish face, slender lean build, narrow waist, soft curves, (small breasts, small soft breasts, subtle A-cup breasts:1.15), (lavender hair, pale lilac silver wolf-cut medium hair, side-swept bangs:1.15), (aqua blue eyes, long eyelashes:1.10), (warm natural skin, soft peach skin tone, healthy skin tone:1.10)",
+  "character_negative": "(facial mark, mole, scratch on face:1.20), dark skin, tan, backlit shadow, heavy shadow on face, (pale skin, chalky white skin, ghostly pale, dead pale skin, grey skin, bleached skin:1.20), (grey hair, mint hair:1.20), black hair, blonde hair, brown hair, red hair, pink hair, green hair, long wavy hair, twintails, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "date": "completely nude, topless, bottomless, (shorts, jeans, pants, white shirt, blue shirt, red shirt, sheer shirt, inner strap, bra strap, sneakers, hoodie, brand logo, text print:1.20)",
+    "sexy_maid": "completely nude, jeans, bikini, bunny ears, kimono, long dress, school uniform, brand logo, text print",
+    "micro_bikini": "completely nude, dress, skirt, jeans, blue bikini, cyan bikini, white bikini, dark blotchy skin, mottled skin, purple shadow on skin, grey skin, rough texture, film grain, muddy colors",
+    "miko": "completely nude, bikini, bunny ears, maid headdress, jeans, shorts, sneakers, black skirt, school uniform",
+    "bunny": "completely nude, reverse bunny, cutout chest, harness, blue leotard, cyan leotard, teal leotard, green leotard, emerald leotard, jeans, sweater, skirt, apron, kimono, school uniform, brand logo, text print",
+    "lingerie": "completely nude, jeans, sweater, jacket, coat, sneakers, school uniform, bunny ears, maid headdress, kimono, rough texture, film grain, blotchy skin, white lingerie, blue lingerie, green tint, dark skin, tan",
+    "yukata": "completely nude, jeans, sweater, bikini, bunny ears, maid headdress, miko hakama, red hakama, school uniform, rough texture, film grain, blotchy skin, necktie, white kimono, blue kimono, dark skin, tan"
+  },
+  "outfits": {
+    "date": "(dark grey off-shoulder cropped knit sweater, long sleeves, bare shoulders and collarbone:1.15), (dark purple pleated mini skirt:1.15), silver pendant choker, black thighhigh socks",
+    "sexy_maid": "(black sexy maid dress, short fitted black and white frilled maid mini dress, small soft breasts, subtle A-cup breasts, white lace maid headband, crisp white mini waist apron, black lace-top thighhighs:1.15)",
+    "micro_bikini": "(black sheer mesh cover-up, open-front sheer black cropped beach cardigan, small soft breasts, subtle A-cup breasts:1.15), (black string bikini top, black high-cut bikini bottom, subtle small bulge under bikini bottom:1.15), silver pendant choker",
+    "miko": "(sexy miko outfit, white shrine maiden top slipping off one shoulder, small soft breasts, subtle A-cup breasts, short red pleated hakama mini skirt, wide detached white sleeves, white thighhighs:1.15)",
+    "bunny": "(black bunny suit, strapless glossy black high-leg playboy bunny leotard, small soft breasts, subtle A-cup breasts, narrow waist, subtle small bulge under leotard, black velvet bunny ears headband, white collar with black bowtie, white detached wrist cuffs, sheer black pantyhose, black bunny tail:1.15)",
+    "lingerie": "(sheer black lace bralette, small soft breasts, subtle A-cup breasts, narrow waist:1.15), (black garter belt, high-cut black lace panties, subtle small bulge under panties, black lace-top thighhighs:1.15), silver pendant choker",
+    "yukata": "(black floral yukata, sleek dark black kimono with silver floral pattern, deep lavender obi sash, loose open collar, small soft breasts, subtle A-cup breasts:1.15), silver pendant choker"
+  },
+  "is_adult": true
+}

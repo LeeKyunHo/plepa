@@ -1,0 +1,41 @@
+{
+  "prefix": "yri",
+  "name": "Yuri (유리)",
+  "gender": "female",
+  "default_mode": "sdxl",
+  "role": "미시 유부녀 · 청초 다정 새댁형. 온화한 미소와 살림꾼 분위기로 포근하게 챙겨주지만 은근히 몸매가 드러나는 매력적인 성인 유부녀",
+  "appearance": {
+    "face_and_hair": "warm ginger auburn brown hair, loose low bun, soft face-framing strands, gentle hazel eyes, warm soft mature beauty",
+    "physique": "soft voluptuous mature figure, curvy voluptuous figure, narrow waist, wide hips, large breasts",
+    "outfit": "(cream beige dress, plain simple fitted cream knit mini dress, modest round neckline, clinging smoothly to curves:1.15), (sheer black pantyhose, black tights emphasizing legs:1.15), thin gold wedding ring"
+  },
+  "sdxl_negative": "lowres, bad quality, worst quality, worst detail, username, signature, bad hands, extra fingers, missing fingers, text, watermark, 3d, realistic, 1boy, male, masculine, beard, muscular, child, loli, chibi, school uniform, comic, multiple views, speech bubble, flat chest, small breasts, apron, turtleneck, high neck, cleavage cutout, bare shoulders, hourglass, sandglass, cable knit, complex pattern",
+  "signature_accessories": [
+    "thin gold wedding ring"
+  ],
+  "ref_weight": 0.45,
+  "faction": "housewife",
+  "sdxl_positive": "masterpiece, best quality, BREAK 1girl, solo, mature female, adult woman, (housewife aesthetic, soft voluptuous mature figure:1.15), (extreme curvy voluptuous figure, narrow waist, wide curvy hips, voluptuous thighs:1.15), (large breasts, heavy full bust under clothes:1.15), (warm ginger auburn hair, soft copper brown hair, loose low bun, soft face-framing hair strands:1.15), (gentle hazel eyes, long eyelashes:1.10), warm natural skin, soft peach skin tone, healthy skin tone, (cream beige dress, plain simple fitted cream knit mini dress, modest round neckline, clinging smoothly to curves:1.15), (sheer black pantyhose, black tights emphasizing legs:1.15), thin gold wedding ring",
+  "sdxl_nude_positive": "masterpiece, best quality, BREAK 1girl, solo, mature female, adult woman, (housewife aesthetic, soft voluptuous mature figure:1.15), (extreme curvy voluptuous figure, narrow waist, wide curvy hips, voluptuous thighs:1.15), (large breasts:1.15), (warm ginger auburn hair, soft copper brown hair, loose low bun, soft face-framing hair strands:1.15), (gentle hazel eyes, long eyelashes:1.10), warm natural skin, soft peach skin tone, healthy skin tone",
+  "character_negative": "(facial mark, mole, scratch on face:1.20), dark skin, tan, backlit shadow, (pale skin, chalky white skin, ghostly pale, dead pale skin, grey skin, bleached skin:1.20), black hair, blonde hair, pink hair, purple hair, blue hair, green hair, silver hair, white hair, short hair, twintails, glasses",
+  "outfit_negative": "",
+  "outfit_negatives": {
+    "date": "completely nude, topless, bottomless, (apron, waist apron, kitchen apron, maid dress, maid headdress, jeans, hoodie, sneakers, brand logo, text print:1.25)",
+    "sexy_maid": "completely nude, jeans, bikini, bunny ears, kimono, long dress, school uniform, brand logo, text print",
+    "micro_bikini": "completely nude, dress, skirt, apron, turtleneck, black bikini, red bikini, dark blotchy skin, mottled skin, rough texture, film grain, muddy colors, oily skin, shiny chest, glossy chest, chest drip, droplet, syrup, honey, amber droplet, cream mark, white mark, messy chest, wet chest",
+    "miko": "completely nude, bikini, bunny ears, maid headdress, jeans, shorts, sneakers, black skirt, school uniform",
+    "bunny": "completely nude, reverse bunny, cutout chest, harness, blue leotard, cyan leotard, teal leotard, green leotard, emerald leotard, jeans, sweater, skirt, apron, kimono, school uniform, brand logo, text print",
+    "lingerie": "completely nude, jeans, sweater, jacket, coat, sneakers, school uniform, bunny ears, maid headdress, kimono, rough texture, film grain, blotchy skin, apron, turtleneck, oily skin, shiny chest, glossy chest, chest drip, droplet, white mark, cream mark, black lingerie",
+    "yukata": "completely nude, jeans, sweater, bikini, bunny ears, maid headdress, miko hakama, red hakama, school uniform, rough texture, film grain, blotchy skin, necktie, apron, turtleneck, oily skin, shiny chest, glossy chest, white mark, cream mark"
+  },
+  "outfits": {
+    "date": "(cream beige dress, plain simple fitted cream knit mini dress, modest round neckline, clinging smoothly to curves:1.15), (sheer black pantyhose, black tights emphasizing legs:1.15), thin gold wedding ring",
+    "sexy_maid": "(black sexy maid dress, short fitted black and white frilled maid mini dress, deep open neckline, white lace maid headband, crisp white mini waist apron, black lace-top thighhighs:1.15), thin gold wedding ring",
+    "micro_bikini": "(ivory swimsuit, skin-tight cream white one-piece swimsuit, deep sweetheart neckline, high-cut legs, clinging smoothly to curves:1.15), thin gold wedding ring",
+    "miko": "(sexy miko outfit, white shrine maiden top loosened off shoulders, red chest ribbon, short red pleated hakama mini skirt, wide detached white sleeves, red hair ribbon, white thighhighs:1.15), thin gold wedding ring",
+    "bunny": "(black bunny suit, strapless glossy black high-leg playboy bunny leotard, deep sweetheart neckline cleavage, black velvet bunny ears headband, white collar with black bowtie, white detached wrist cuffs, sheer black pantyhose, black bunny tail:1.15), thin gold wedding ring",
+    "lingerie": "(cream white sheer chiffon long negligee, translucent ivory gown over fitted white lace slip, clinging curves:1.15), thin gold wedding ring",
+    "yukata": "(soft cream beige yukata, fitted elegant pale beige kimono with warm floral pattern, neat deep neckline, dark brown obi sash:1.15), thin gold wedding ring"
+  },
+  "is_adult": true
+}
