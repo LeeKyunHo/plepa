@@ -15,7 +15,7 @@ from plepa_engine.services.pose_pack_selection import is_pack_db, pack_groups, r
 from plepa_engine.services.pose_packs import roster_has_pack
 from plepa_engine.services.pose_service import default_pose_service
 
-PACK_SET_HINT = "포즈 팩 작품은 코어 포즈 세트 대신 팩 그룹을 씁니다 (코드 직접 입력: 001,005 · 001..020 · all · group:이름)"
+PACK_SET_HINT = "포즈 팩 작품은 코어 포즈 세트 대신 팩 그룹을 씁니다 (코드 직접 입력: 001,005 · 001..020 · P05 · all · group:이름)"
 
 
 def pack_set_options(roster: Optional[str], include_unstable: bool = False) -> Optional[Dict[str, str]]:
@@ -49,16 +49,6 @@ def generate_set_options(roster: Optional[str], include_unstable: bool, notify: 
 
         ui.notify(PACK_SET_HINT, type="info")
     return options
-
-
-def block_core_set_on_pack(roster: Optional[str]) -> bool:
-    """팩 작품에서 코어 표준 세트 버튼을 누르면 안내하고 True(막음)를 돌려준다."""
-    if not roster_has_pack(roster):
-        return False
-    from nicegui import ui
-
-    ui.notify(PACK_SET_HINT, type="warning")
-    return True
 
 
 def resolve_pack_set_codes(roster: Optional[str], expr: str, include_unstable: bool = False) -> List[str]:

@@ -12,17 +12,22 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from fastapi import HTTPException
 from PIL import Image
 
+from plepa_engine.config import DEFAULT_ROSTER
+from plepa_engine.services.asset_scope import is_archived, pair_reroll_cast
+from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.generation_service import GenerationParams
 from plepa_gui.api_schemas import (
     FillMissingRequest,
+    ReapplyCensorAssetRequest,
     RerollRequest,
     RetouchAssetRequest,
 )
+from plepa_gui.api_security import extract_pose_code_from_name
 
 
 def atomic_copy_file(src: Path, dst: Path) -> None:
@@ -58,17 +63,49 @@ def resolve_auto_qc(conf: Dict[str, Any], auto_qc: Any) -> bool:
     return bool(conf.get("auto_qc", True)) if auto_qc is None else bool(auto_qc)
 
 
+def resolve_censor_opts(conf: Dict[str, Any], req: Any) -> Dict[str, Any]:
+    """요청 검열 옵션이 비어 있으면 전역 설정 기본값을 상속합니다."""
+    return {
+        "censor": bool(getattr(req, "censor", False)),
+        "censor_style": str(getattr(req, "censor_style", None) or conf.get("censor_style", "white_silhouette")),
+        "censor_targets": str(getattr(req, "censor_targets", None) or conf.get("censor_targets", "penis")),
+        "strict_censor_qc": (
+            bool(conf.get("strict_censor_qc", False))
+            if getattr(req, "strict_censor_qc", None) is None
+            else bool(req.strict_censor_qc)
+        ),
+    }
+
+
+def reroll_source_name(req: RerollRequest, safe_roster: str) -> Optional[str]:
+    """다시 뽑을 원래 그림의 파일 이름. 그 캐릭터의 그림이 아니거나 보관 폴더(_legacy, *_origin)면 400으로 막습니다."""
+    if not req.rel_path:
+        return None
+    parts = Path(req.rel_path.strip().replace("\\", "/")).parts
+    if parts[:3] != (safe_roster, "assets", req.char) or len(parts) < 4 or ".." in parts or is_archived(parts[2:]):
+        raise HTTPException(status_code=400, detail=f"다시 뽑을 수 없는 그림입니다: {req.rel_path}")
+    return parts[-1]
+
+
 def enqueue_reroll_job(req: RerollRequest, safe_roster: str, config_service: Any, job_manager: Any) -> Dict[str, Any]:
     """단일 컷 리롤 요청을 GlobalJobManager FIFO 큐에 등록하고 응답 페이로드를 반환합니다."""
     conf = config_service.get_config()
     auto_qc = resolve_auto_qc(conf, req.auto_qc)
+    c_opts = resolve_censor_opts(conf, req)
+    co_char, blocked = pair_reroll_cast(
+        safe_roster, req.char, req.code, reroll_source_name(req, safe_roster), default_character_service
+    )
+    if blocked:
+        raise HTTPException(status_code=400, detail=blocked)
     params = GenerationParams(
         character_expr=req.char,
         pose_expr=req.code,
         roster=safe_roster,
         overwrite=True,
+        co_char=co_char,
         auto_qc=auto_qc,
         reuse_seed=req.reuse_seed,
+        **c_opts,
     )
     started, queue_pos = job_manager.enqueue_job(params, label=f"리롤 {req.char}:{req.code}")
     msg = (
@@ -84,6 +121,7 @@ def enqueue_reroll_job(req: RerollRequest, safe_roster: str, config_service: Any
         "char": req.char,
         "code": req.code,
         "auto_qc": auto_qc,
+        "censor_style": c_opts["censor_style"],
     }
 
 
@@ -97,6 +135,7 @@ def enqueue_fill_missing_jobs(
     """누락된 포즈만 선별하여 캐릭터별 작업을 GlobalJobManager FIFO 큐에 등록합니다."""
     conf = config_service.get_config()
     auto_qc = resolve_auto_qc(conf, req.auto_qc)
+    c_opts = resolve_censor_opts(conf, req)
     missing_map = asset_service.get_missing_poses_by_character(safe_roster)
 
     target_chars = [req.char] if req.char else list(missing_map.keys())
@@ -115,6 +154,7 @@ def enqueue_fill_missing_jobs(
             roster=safe_roster,
             overwrite=False,
             auto_qc=auto_qc,
+            **c_opts,
         )
         job_manager.enqueue_job(params, label=f"누락채우기 {char_pfx} ({len(codes)}종)")
 
@@ -123,7 +163,48 @@ def enqueue_fill_missing_jobs(
         "tasks_queued": tasks_queued,
         "jobs_submitted": jobs_submitted,
         "auto_qc": auto_qc,
+        "censor_style": c_opts["censor_style"],
         "message": f"총 {tasks_queued}개의 누락 포즈 생성이 대기열({jobs_submitted}건)에 안전하게 등록되었습니다.",
+    }
+
+
+def execute_reapply_censor(
+    req: ReapplyCensorAssetRequest,
+    target_path: Path,
+    origin_path: Path,
+    projects_dir: Path,
+) -> Dict[str, Any]:
+    """원본(_origin)에서 CPU 자동 검열을 재실행하여 본체 WEBP 파일을 원자적으로 교체합니다."""
+    from plepa_engine.censor import censor_image
+
+    pose_code = (req.pose_code or "").strip() or extract_pose_code_from_name(target_path.name)
+    targets = tuple(t.strip() for t in (req.censor_targets or "penis").split(",") if t.strip()) or ("penis",)
+    roster_name = req.roster
+    if not roster_name:
+        try:
+            roster_name = target_path.resolve().relative_to(projects_dir.resolve()).parts[0]
+        except Exception:
+            roster_name = DEFAULT_ROSTER
+
+    with Image.open(origin_path) as raw_img:
+        src_img = raw_img.convert("RGB")
+
+    censored_img, det_count = censor_image(
+        src_img,
+        style=req.censor_style or "white_silhouette",
+        targets=targets,
+        min_confidence=req.min_confidence,
+        pose_code=pose_code or None,
+        enable_anchor_fallback=req.enable_anchor_fallback,
+        roster=roster_name,
+    )
+    atomic_save_webp(censored_img, target_path)
+    return {
+        "success": True,
+        "rel_path": req.rel_path,
+        "censor_style": req.censor_style,
+        "detected_count": int(det_count),
+        "message": f"{req.censor_style} 즉시 재검열 완료 (탐지 {int(det_count)}건)",
     }
 
 

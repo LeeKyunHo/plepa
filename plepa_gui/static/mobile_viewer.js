@@ -592,6 +592,51 @@
             }
         }
 
+        function getSelectedCensorOptions() {
+            const styleEl = document.getElementById('censorStyleSelect');
+            return {
+                censor_style: styleEl ? styleEl.value : 'white_silhouette',
+                censor_targets: 'penis',
+                min_confidence: 0.16,
+                enable_anchor_fallback: false
+            };
+        }
+
+        // 원본(_origin)에서 즉시 CPU 재검열
+        async function triggerReapplyCensor(e) {
+            if (e) e.stopPropagation();
+            if (filteredItems.length === 0) return;
+            const item = filteredItems[currentIndex];
+            const opts = getSelectedCensorOptions();
+
+            showToast('⚡ #' + item.code + ' ' + opts.censor_style + ' 재검열 중...');
+            try {
+                const res = await fetch('/api/assets/reapply-censor', {
+                    method: 'POST',
+                    headers: getPlepaAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({
+                        rel_path: item.rel_path,
+                        roster: rawData.roster,
+                        pose_code: item.code,
+                        censor_style: opts.censor_style,
+                        censor_targets: opts.censor_targets,
+                        min_confidence: opts.min_confidence,
+                        enable_anchor_fallback: opts.enable_anchor_fallback
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    item.url = item.url.split('?')[0] + '?t=' + Date.now();
+                    updateView();
+                    showToast('⚡ 재검열 완료 (' + opts.censor_style + ', 탐지 ' + (data.detected_count ?? 0) + '건)');
+                } else {
+                    showToast('❌ 재검열 실패: ' + (data.detail || '알 수 없는 오류'));
+                }
+            } catch (err) {
+                showToast('❌ 요청 오류: ' + err.message);
+            }
+        }
+
         // 그림 손질 편집기 열기
         function triggerRetouch(e) {
             if (e) e.stopPropagation();
@@ -627,8 +672,10 @@
                     body: JSON.stringify({
                         char: item.char,
                         code: item.code,
+                        rel_path: item.rel_path,
                         roster: rawData.roster,
                         reuse_seed: false,
+                        censor: false,
                         auto_qc: true
                     })
                 });
@@ -661,6 +708,7 @@
                     headers: getPlepaAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({
                         roster: rawData.roster,
+                        censor: false,
                         auto_qc: true
                     })
                 });

@@ -6,8 +6,9 @@ plepa_engine.services.asset_service
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
+from plepa_engine.anima_pairs import resolve_cast
 from plepa_engine.config import DEFAULT_ROSTER, PROJECTS_DIR
 from plepa_engine.services.asset_helpers import (
     build_character_audit_summary,
@@ -19,6 +20,7 @@ from plepa_engine.services.asset_helpers import (
     scan_misc_assets_in_roster,
 )
 from plepa_engine.services.asset_label_match import current_codes, pack_label_map
+from plepa_engine.services.asset_scope import confirmed_pair_entries
 from plepa_engine.services.repository import Repository, default_repo
 
 
@@ -156,23 +158,34 @@ class AssetService:
         pose_db = default_pose_service.load_pose_db(engine="sdxl", roster=roster)
         expected_base_codes = default_pose_service.resolve_pose_codes("all", pose_db, roster=roster)
 
-        missing_map: Dict[str, List[str]] = {}
+        people = []
         for char_item in chars:
             if isinstance(char_item, tuple):
                 char_obj = char_item[1]
                 prefix = getattr(char_obj, "prefix", str(char_item[0]))
             else:
                 prefix, char_obj = char_item.prefix, char_item
-            existing_codes = current_codes(self.list_character_assets(prefix, roster))
+            people.append((prefix, char_obj, current_codes(self.list_character_assets(prefix, roster))))
+
+        pairs = self.confirmed_pairs(roster, (codes for _, _, codes in people))
+        missing_map: Dict[str, List[str]] = {}
+        for prefix, char_obj, existing_codes in people:
             expected_codes = {
                 c for c in expected_base_codes
                 if default_pose_service.is_pose_allowed_for_character(
                     pose_db.get(c), char_obj, roster=roster, code=c
                 )
-            }
+            } | {c for c, pose in pairs.items() if resolve_cast(char_obj, [], pose)[0]}
             missing_map[prefix] = sorted(list(expected_codes - existing_codes))
 
         return missing_map
+
+    @staticmethod
+    def confirmed_pairs(roster: str, made_codes: Iterable[Iterable[str]]) -> Dict[str, Any]:
+        """누락 계산에 더할 확정 2~3인 포즈. 팩 작품에서만 쓰고, 번호 포즈 작품은 지금처럼 빈 목록입니다."""
+        from plepa_engine.services.pose_packs import roster_has_pack
+
+        return confirmed_pair_entries(c for codes in made_codes for c in codes) if roster_has_pack(roster) else {}
 
     def list_misc_assets(self, roster: str = DEFAULT_ROSTER) -> List[Dict[str, Any]]:
         """포즈 번호 규격에 묶이지 않은 비포즈 에셋(레퍼런스, 배경, 샘플, 비규격 이미지)을 모두 검색합니다."""
@@ -209,6 +222,7 @@ class AssetService:
         pose_db = default_pose_service.load_pose_db(engine="sdxl", roster=roster)
         expected_codes = default_pose_service.resolve_pose_codes("all", pose_db, roster=roster)
         results: List[Dict[str, Any]] = []
+        people = []
 
         for cf in sorted(char_dir.glob("*.json")):
             try:
@@ -216,14 +230,16 @@ class AssetService:
             except Exception:
                 continue
 
-            prefix = char_obj.prefix
+            people.append((char_obj, self.list_character_assets(char_obj.prefix, roster=roster)))
+
+        pairs = self.confirmed_pairs(roster, (current_codes(assets) for _, assets in people))
+        for char_obj, assets in people:
             char_expected_codes = [
                 c for c in expected_codes
                 if default_pose_service.is_pose_allowed_for_character(
                     pose_db.get(c), char_obj, roster=roster, code=c
                 )
-            ]
-            assets = self.list_character_assets(prefix, roster=roster)
+            ] + [c for c, pose in pairs.items() if resolve_cast(char_obj, [], pose)[0]]
             results.append(build_character_audit_summary(char_obj, char_expected_codes, assets, pose_db))
 
         return results

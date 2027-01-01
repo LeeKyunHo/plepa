@@ -12,6 +12,7 @@ import urllib.parse
 
 from nicegui import ui
 from plepa_engine.config import PROJECTS_DIR
+from plepa_engine.services.asset_scope import list_live_files
 from plepa_engine.services.pose_service import pose_display_sort_key
 from plepa_gui.components.header import get_active_roster, get_available_rosters
 from plepa_gui.pages.gallery_parts.cache import (
@@ -63,7 +64,7 @@ def detect_best_default_roster() -> str:
         assets_dir = PROJECTS_DIR / r_name / "assets"
         if not assets_dir.is_dir():
             continue
-        webp_count = len([f for f in assets_dir.rglob("*.webp") if "_origin" not in f.parts])
+        webp_count = len(list_live_files(assets_dir, "*.webp"))
         if webp_count > max_count:
             max_count = webp_count
             best_roster = r_name
@@ -98,6 +99,7 @@ def get_roster_gallery_pose_scope(roster: str, force_refresh: bool = False) -> D
         "char_profiles_map": dict(snap["char_profiles_map"]),
         "variant_groups_by_char": snap["variant_groups_by_char"],
         "all_poses": snap["all_poses"],
+        "expected_codes": list(snap["expected_codes"]),
         "blocked_codes_by_char": snap["blocked_codes_by_char"],
     }
 

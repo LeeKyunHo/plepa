@@ -17,6 +17,15 @@ from plepa_engine.services.pose_pack_selection import is_pack_db, pack_groups
 GROUP_KEY_PREFIX = "group:"
 UNGROUPED_KEY = GROUP_KEY_PREFIX
 UNGROUPED_LABEL = "미분류"
+ANIMA_CHIPS: List[Tuple[str, str]] = [("pairs", "2~3인 (P)"), ("general", "범용 (U)"), ("world", "세계관")]
+_ANIMA_SECTIONS = {
+    "pair_poses": "pairs", "general_poses": "general", "world_poses": "world", "world_general_poses": "world",
+}
+
+
+def anima_bucket(pose_entry: Optional[Any]) -> Optional[str]:
+    """애니마 포즈(data/anima_poses)면 `pairs`/`general`/`world` 칩 키, 아니면 None."""
+    return _ANIMA_SECTIONS.get(getattr(pose_entry, "section", "") or "")
 
 
 def pack_bucket(pose_entry: Optional[Any]) -> Optional[str]:
@@ -32,13 +41,14 @@ def pack_section_chips(codes: List[str], all_poses: Dict[str, Any]) -> Optional[
         return None
     counts: Dict[str, int] = {}
     for code in codes:
-        key = pack_bucket(all_poses.get(code))
+        key = pack_bucket(all_poses.get(code)) or anima_bucket(all_poses.get(code))
         if key is not None:
             counts[key] = counts.get(key, 0) + 1
     out = [("all", "전체", len(codes))]
     out.extend((GROUP_KEY_PREFIX + g, g, counts.get(GROUP_KEY_PREFIX + g, 0)) for g in pack_groups(all_poses))
     if counts.get(UNGROUPED_KEY):
         out.append((UNGROUPED_KEY, UNGROUPED_LABEL, counts[UNGROUPED_KEY]))
+    out.extend((key, label, counts[key]) for key, label in ANIMA_CHIPS if counts.get(key))
     return out
 
 

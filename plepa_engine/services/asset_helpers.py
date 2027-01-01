@@ -19,6 +19,7 @@ from plepa_engine.services.asset_label_match import (  # noqa: F401 - restore_fi
     pick_origin,
     restore_file_from_origin,
 )
+from plepa_engine.services.asset_scope import is_archived, list_live_files
 from plepa_engine.services.repository import Repository
 
 logger = logging.getLogger(__name__)
@@ -102,7 +103,7 @@ def scan_character_assets(
     """캐릭터 에셋 디렉터리를 스캔해 코드별 정렬된 메타데이터 목록을 반환합니다."""
     if not asset_dir.is_dir():
         return []
-    return _collect_code_items(sorted(asset_dir.rglob(f"{prefix}_*")), origin_dir, prefix, labels=labels)
+    return _collect_code_items(list_live_files(asset_dir, f"{prefix}_*"), origin_dir, prefix, labels=labels)
 
 
 def scan_character_variant_groups(
@@ -116,9 +117,7 @@ def scan_character_variant_groups(
     if not asset_dir.is_dir():
         return []
     buckets: Dict[str, List[Path]] = {}
-    for f in sorted(asset_dir.rglob(f"{prefix}_*")):
-        if not f.is_file():
-            continue
+    for f in list_live_files(asset_dir, f"{prefix}_*"):
         rel_parts = f.relative_to(asset_dir).parts
         v_key = rel_parts[0][5:] if (len(rel_parts) > 1 and rel_parts[0].startswith("ckpt_")) else ""
         buckets.setdefault(v_key, []).append(f)
@@ -265,7 +264,10 @@ def scan_misc_assets_in_roster(roster_dir: Path) -> List[Dict[str, Any]]:
     assets_dir = roster_dir / "assets"
     char_prefixes = {f.stem for f in (roster_dir / "characters").glob("*.json")}
     for f in _images(assets_dir):
-        kind = _classify_shared_asset(f.relative_to(assets_dir).parts, char_prefixes)
+        rel_parts = f.relative_to(assets_dir).parts
+        if is_archived(rel_parts):
+            continue
+        kind = _classify_shared_asset(rel_parts, char_prefixes)
         if kind is not None:
             _add(f, *kind)
 

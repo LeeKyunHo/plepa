@@ -18,6 +18,7 @@ from plepa_engine.services.health_service import (
     DiagnosticResult,
     default_health_service,
 )
+from plepa_engine.services.asset_scope import is_archive_folder
 from plepa_engine.services.job_manager import global_job_manager
 from plepa_gui.components.job_controls import open_resume_dialog
 
@@ -42,7 +43,7 @@ def detect_latest_generated_roster(rosters: Optional[List[str]] = None) -> str:
         if not assets_dir.is_dir():
             continue
         for root, dirs, files in os.walk(assets_dir):
-            dirs[:] = [d for d in dirs if d != "_origin" and not d.startswith(".")]
+            dirs[:] = [d for d in dirs if not is_archive_folder(d) and not d.startswith(".")]
             for fname in files:
                 if not fname.lower().endswith((".webp", ".png", ".jpg", ".jpeg")):
                     continue

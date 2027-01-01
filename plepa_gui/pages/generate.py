@@ -124,6 +124,7 @@ def _create_selection_callbacks(
     def on_roster_changed(new_r: str) -> None:
         switch_roster_state(state, new_r, ckpt_options, on_ckpt_change=lambda: render_model_selector())
         refresh_char_checkboxes()
+        widgets["sync_pose_pickers"]()
         on_pose_mode_changed(widgets["mode_set_btn"].value)
         new_opts = get_bg_options(new_r)
         widgets["bg_sel"].options = new_opts

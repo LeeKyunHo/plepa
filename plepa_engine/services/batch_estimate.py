@@ -5,11 +5,12 @@ plepa_engine.services.batch_estimate
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Any, Dict, Iterable, List, Optional
 
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine.services.asset_label_match import current_codes
+from plepa_engine.services.asset_scope import NEED_PARTNER_MESSAGE
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.generation.plan import prepare_batch_plan
@@ -31,6 +32,7 @@ class BatchEstimate:
     seconds: float
     overwrite: bool
     free: bool  # 미리보기·mock이라 ComfyUI 생성이 없음
+    needs_partner: List[str] = field(default_factory=list)  # 상대 캐릭터가 없어 빠지는 2~3인 포즈
 
 
 def average_seconds(completed_items: Iterable[Dict[str, Any]]) -> float:
@@ -64,13 +66,20 @@ def estimate_batch(params: GenerationParams, completed_items: Optional[List[Dict
     return BatchEstimate(
         char_count=sum(1 for codes in plan.char_pose_map.values() if codes),
         total=plan.total_items, existing=existing, to_make=to_make, seconds=seconds,
-        overwrite=bool(params.overwrite), free=free,
+        overwrite=bool(params.overwrite), free=free, needs_partner=plan.needs_partner,
     )
+
+
+def partner_notice(codes: List[str]) -> str:
+    """상대 캐릭터를 적지 않아 빠지는 포즈를 알리는 문구."""
+    return f"{NEED_PARTNER_MESSAGE}: {', '.join(codes)}은(는) 상대가 있어야 합니다. '다인 포즈 페어 캐릭터' 칸에 적으세요."
 
 
 def estimate_lines(est: BatchEstimate) -> List[str]:
     """확인 창 문구."""
     lines = [f"캐릭터 {est.char_count}명 · 대상 {est.total}장"]
+    if est.needs_partner:
+        lines.append(partner_notice(est.needs_partner))
     if est.overwrite:
         lines.append(f"이미 있는 {est.existing}장도 새로 만들어 덮어씁니다.")
     elif est.existing:

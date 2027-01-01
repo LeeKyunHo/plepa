@@ -40,7 +40,8 @@ def render_matrix_controls(
     char_asset_counts = roster_scope["char_counts"]
     all_poses = roster_scope.get("all_poses") or {}
     existing_codes = roster_scope.get("existing_codes") or []
-    section_pool = existing_codes if state.get("status_filter", "generated") == "generated" else list(all_poses.keys())
+    status = state.get("status_filter", "generated")
+    section_pool = {"generated": existing_codes, "missing": roster_scope.get("expected_codes")}.get(status) or list(all_poses)
     section_chips = get_available_section_chips(section_pool, all_poses)
     pinned_cnt = len(state.get("pinned_codes") or [])
     picked_cnt = len(state.get("picked_codes") or [])

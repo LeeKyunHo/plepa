@@ -14,7 +14,9 @@ from nicegui import ui
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.reporter import open_in_explorer
 from plepa_engine.services.asset_service import default_asset_service
+from plepa_engine.services.config_service import default_config_service
 from plepa_engine.services.generation_service import (
+    GENERATION_OPTION_SPECS,
     GenerationParams,
 )
 from plepa_engine.services.job_manager import global_job_manager
@@ -222,6 +224,12 @@ def _build_gallery_header_controls(
                 ui.select(options=available_rosters, value=state["roster"], on_change=lambda e: actions["on_roster_changed"](e.value)).props(
                     "dense outlined options-dense"
                 ).classes("w-44 text-xs font-semibold")
+            c_map = {s["field"]: s for s in GENERATION_OPTION_SPECS if s["field"] in ("censor_style", "censor_targets")}
+            with ui.row().classes("items-center gap-2"):
+                ui.label("재검열").classes("text-xs text-slate-600 font-bold").tooltip("그림을 연 창의 재검열 버튼에만 쓰입니다. 새로 뽑기와 누락 채우기는 검열 없이 만듭니다")
+                if "censor_style" in c_map:
+                    ui.select(options=c_map["censor_style"]["choices"], value=state["censor_style"], on_change=lambda e: state.update({"censor_style": e.value})).props("dense outlined options-dense").classes("w-40 text-xs")
+                ui.input(value=state["censor_targets"], on_change=lambda e: state.update({"censor_targets": e.value})).props("dense outlined placeholder='penis'").classes("w-28 text-xs")
     return queue_drawer_btn
 
 
@@ -230,8 +238,9 @@ def render_gallery_page() -> None:
     render_header("/gallery")
 
     default_roster = detect_best_default_roster()
+    conf = default_config_service.get_config()
     roster_scope = get_roster_gallery_pose_scope(default_roster)
-    state = build_initial_gallery_state(default_roster, roster_scope)
+    state = build_initial_gallery_state(default_roster, roster_scope, conf)
 
     active_lightbox_retouch_cb: Dict[str, Any] = {"fn": None}
     image_widgets_by_rel: Dict[str, Any] = {}

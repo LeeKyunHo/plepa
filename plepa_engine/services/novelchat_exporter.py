@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from PIL import Image
 
 from plepa_engine.config import DATA_DIR, PROJECTS_DIR, ROOT_DIR
+from plepa_engine.services.asset_scope import is_archive_folder, list_live_files
 
 NOVELCHAT_LIMITS: Dict[str, int] = {
     "MAX_TOTAL_ASSETS": 500,
@@ -137,13 +138,14 @@ class NovelchatExporter:
             prefix = char_dir.name
             if (
                 prefix.startswith(".")
-                or prefix.endswith(("_origin", "_trash", "_censor"))
-                or prefix in ("legacy_backups", "censor_backup")
+                or is_archive_folder(prefix)
+                or prefix.endswith(("_trash", "_censor"))
+                or prefix == "censor_backup"
                 or (char_filter and prefix not in char_filter)
             ):
                 continue
-            for webp_file in sorted(char_dir.rglob("*.webp")):
-                if any(s in webp_file.parts for s in ("_origin", "_trash", "legacy_backups")) or webp_file.name.startswith("."):
+            for webp_file in list_live_files(char_dir, "*.webp"):
+                if webp_file.name.startswith("."):
                     continue
                 parsed = parse_asset_filename(webp_file.name)
                 if not parsed:

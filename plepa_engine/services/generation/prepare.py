@@ -15,9 +15,11 @@ from plepa_engine.models import CharacterConfig, GenerationTarget, PoseEntry
 from plepa_engine.pipeline.pack_rules import pack_background_text, pack_subfolder
 from plepa_engine.prompt_builder import assemble_sdxl_prompt
 from plepa_engine.reporter import asset_filename, get_legacy_subfolder_for_code, get_subfolder_for_code
+from plepa_engine.services.asset_scope import stored_pair_label
 from plepa_engine.services.generation.plan import BatchPlan
 from plepa_engine.services.generation.qc_attempts import apply_regen_round, resolve_regen_round
 from plepa_engine.services.generation_options import resolve_workflow_loras
+from plepa_engine.services.pose_pack_selection import is_pack_db
 
 @dataclass
 class PoseWorkItem:
@@ -193,8 +195,13 @@ def build_pose_work_item(
     pos_prompt, neg_prompt = anima.convert_prompts(
         pos_prompt, neg_prompt if pair else anima_worlds.negative_for(pose, params.custom_neg), "" if pair else char.gender, is_nude, plan.ckpt_name
     )
+    subfolder, file_label = pack_subfolder(pose), pose.label
+    if pair:
+        subfolder = anima_pairs.PAIR_SUBFOLDER if is_pack_db(plan.db) else None
+        folder = output_dir / (subfolder or get_subfolder_for_code(code))
+        file_label = stored_pair_label(file_prefix, pose, pair.file_label, folder)
     out_path, legacy_path, sub_out_dir, sub_origin_dir = _resolve_3track_paths(
-        output_dir, origin_dir, file_prefix, code, getattr(pair, "file_label", pose.label), params.naming, subfolder_override=pack_subfolder(pose)
+        output_dir, origin_dir, file_prefix, code, file_label, params.naming, subfolder_override=subfolder
     )
     eff_w, eff_h = get_opt_res_fn(
         pose, plan.width, plan.height,

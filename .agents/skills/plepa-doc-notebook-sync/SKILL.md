@@ -16,7 +16,7 @@ description: >-
 - 운영 스크립트 인덱스: [`scripts/README.md`](../../../scripts/README.md)
 
 ## 2. 절대 금지 (Blacklist)
-- 지운 SDXL·검열·FLUX 자료를 되살리지 않습니다. 지난 내용은 `git show main:경로`로 봅니다.
+- 지운 SDXL·FLUX 자료를 되살리지 않습니다. 지난 내용은 `git show main:경로`로 봅니다.
 - 그림에서 알게 된 것은 `docs/애니마/`에 적습니다. `docs/개발일지.md`에는 코드와 폴더의 큰 변경만 적습니다(`GEMINI.md` 5조).
 - Git 커밋 메시지에 성인물·신체 부위·성적 행동 등 민감 어휘 포함 금지 (`GEMINI.md` 2조).
 - `check_doc_sync.py`, `pytest`에 **새로 생긴 실패**가 있으면 `git push` 금지. 원래 있던 실패는 [`docs/ANIMA_BRANCH.md`](../../../docs/ANIMA_BRANCH.md) 7절에 있습니다.

@@ -35,6 +35,7 @@ class BatchPlan:
     total_items: int
     client: Any
     co_chars: List[CharacterConfig] = field(default_factory=list)  # 2~3인 포즈에 함께 나올 캐릭터(최대 2명)
+    needs_partner: List[str] = field(default_factory=list)  # 상대 캐릭터를 적지 않아 건너뛴 2~3인 포즈 코드
     artist_tags: str = ""  # 작품 설정의 작가 태그 켬/끔("on"/"off", 빈 값은 기본 동작)
 
 
@@ -145,6 +146,7 @@ def prepare_batch_plan(
     co_chars = anima_pairs.resolve_co_chars(str(params.co_char or "").strip(), char_svc, params.roster)
 
     char_pose_map: Dict[str, List[str]] = {}
+    needs_partner: List[str] = []
     for char, actual_roster in target_chars:
         allowed_codes: List[str] = []
         for c in codes:
@@ -158,6 +160,8 @@ def prepare_batch_plan(
                     if cast:
                         allowed_codes.append(c)
                         continue
+                    if c not in needs_partner:
+                        needs_partner.append(c)
                 if not quiet:
                     print(f"  [안내] 다인 포즈 #{c} 스킵: {reason}.")
                 continue
@@ -178,6 +182,7 @@ def prepare_batch_plan(
         total_items=sum(len(poses) for poses in char_pose_map.values()),
         client=client,
         co_chars=co_chars,
+        needs_partner=needs_partner,
     )
     if not quiet:
         _print_batch_banner(plan, params)

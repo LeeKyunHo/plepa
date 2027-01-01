@@ -9,7 +9,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from plepa_gui.pages.gallery_parts.data_helpers import pose_sort_key
-from plepa_gui.pages.gallery_parts.pack_filters import pack_bucket, pack_section_chips, pack_section_keys
+from plepa_gui.pages.gallery_parts.pack_filters import ANIMA_CHIPS, anima_bucket, pack_bucket, pack_section_chips, pack_section_keys
 
 SECTION_LABELS: List[Tuple[str, str]] = [
     ("all", "전체"),
@@ -19,6 +19,7 @@ SECTION_LABELS: List[Tuple[str, str]] = [
     ("romance", "로맨스 (060~079)"),
     ("adult", "성인 (080~209)"),
     ("extra", "테마/장르"),
+    *ANIMA_CHIPS,
 ]
 
 _CODE_LIST_RE = re.compile(r"^[0-9a-zA-Z,\s]+$")
@@ -29,6 +30,9 @@ def resolve_pose_section_bucket(code: str, pose_entry: Optional[Any] = None) -> 
     pack_key = pack_bucket(pose_entry)
     if pack_key is not None:
         return pack_key
+    anima_key = anima_bucket(pose_entry)
+    if anima_key is not None:
+        return anima_key
     sec = (getattr(pose_entry, "section", "") or "").strip().lower()
     if sec in ("emotions", "daily_events", "romance"):
         return "events" if sec == "daily_events" else sec
@@ -113,7 +117,8 @@ def filter_matrix_pose_codes(
 
     pose_set_id = state.get("pose_set", "all")
     if status_filter in ("all", "missing"):
-        all_db_codes = sorted(all_poses.keys(), key=lambda c: pose_sort_key(c, all_poses))
+        pool = roster_scope.get("expected_codes") if status_filter == "missing" else None
+        all_db_codes = sorted(pool or all_poses, key=lambda c: pose_sort_key(c, all_poses))
         if pose_set_id != "all" and pose_set_id in roster_scope.get("matched_codes_by_set", {}):
             base_codes = list(roster_scope["matched_codes_by_set"][pose_set_id])
         else:

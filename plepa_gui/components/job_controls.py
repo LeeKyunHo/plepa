@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Callable, List, Optional
 
 from nicegui import ui
-from plepa_engine.services.batch_estimate import average_seconds, estimate_batch, estimate_lines, format_duration
+from plepa_engine.services.batch_estimate import average_seconds, estimate_batch, estimate_lines, format_duration, partner_notice
 from plepa_engine.services.generation_service import GenerationParams
 from plepa_engine.services.job_manager import global_job_manager
 
@@ -32,6 +32,9 @@ def confirm_batch_start(params: GenerationParams, on_ok: Callable[[], None]) -> 
         est = estimate_batch(params, global_job_manager.get_status()["completed_items"])
     except Exception as exc:  # noqa: BLE001 - 잘못된 포즈 표현식 등은 시작 전에 화면에 알린다
         ui.notify(f"시작할 수 없습니다: {exc}", type="negative", multi_line=True)
+        return
+    if est.total == 0 and est.needs_partner:
+        ui.notify(partner_notice(est.needs_partner), type="warning", multi_line=True)
         return
     if est.total == 0:
         ui.notify("선택한 캐릭터에게 쓸 수 있는 포즈가 없습니다.", type="warning")

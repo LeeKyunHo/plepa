@@ -103,11 +103,16 @@ class PoseService:
         db = load_pose_db_entries(
             self.repo, target_path, engine, roster, PROJECTS_DIR, THEMES_DIR, ROOT_DIR
         )
-        if with_pairs and not is_pack_db(db):  # 팩 작품은 팩 포즈만 씁니다.
-            db.update(load_general_entries())
-            db.update(load_world_entries())
+        if with_pairs:
+            if not is_pack_db(db):  # 팩 작품은 팩 포즈와 2~3인 포즈만 씁니다.
+                db.update(load_general_entries())
+                db.update(load_world_entries())
             db.update(load_pair_entries())
         return db
+
+    def load_label_db(self, roster: Optional[str] = None) -> Dict[str, PoseEntry]:
+        """이름 표시와 검색에 쓰는 목록: 작품의 포즈(번호 또는 팩)와 애니마 포즈 전체. 생성 가능 여부와는 상관없습니다."""
+        return {**load_general_entries(), **load_world_entries(), **self.load_pose_db(engine="anima", roster=roster)}
 
     @staticmethod
     def is_pose_allowed_for_character(

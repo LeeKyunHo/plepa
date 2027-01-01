@@ -15,6 +15,7 @@ import urllib.parse
 
 from nicegui import ui
 from plepa_engine.config import DEFAULT_ROSTER, PROJECTS_DIR
+from plepa_engine.services.asset_scope import is_archive_folder, list_live_files
 from plepa_engine.services.character_service import default_character_service
 from plepa_engine.services.pose_service import default_pose_service, pose_display_sort_key
 from plepa_gui.components.header import get_active_roster
@@ -77,6 +78,7 @@ def _collect_char_items(
     char_name_map: Dict[str, str],
     today_start: float,
     recent_start: float,
+    pose_db: Dict[str, Any],
 ) -> List[Dict[str, Any]]:
     char = c_info["id"]
     cdir = assets_dir / char
@@ -85,12 +87,12 @@ def _collect_char_items(
 
     manifest_qc_map = _load_manifest_qc_map(cdir)
     char_items: List[Dict[str, Any]] = []
-    for f in sorted(cdir.rglob("*.webp")):
-        if "_origin" in f.parts or "_censored" in f.name or "_trash" in f.parts:
+    for f in list_live_files(cdir, "*.webp"):
+        if "_censored" in f.name:
             continue
         parts = f.stem.split("_", 2)
         code = parts[1] if len(parts) >= 2 else ""
-        label = parts[2] if len(parts) >= 3 else ""
+        label = parts[2] if len(parts) >= 3 else getattr(pose_db.get(code), "label", "")
 
         mtime = f.stat().st_mtime
         rel_to_projects = f.relative_to(PROJECTS_DIR).as_posix()
@@ -170,18 +172,18 @@ def get_mobile_gallery_data(roster: Optional[str] = None) -> Dict[str, Any]:
     if not char_defs:
         discovered_dirs = sorted(
             d.name for d in assets_dir.iterdir()
-            if d.is_dir() and not d.name.endswith("_origin") and not d.name.startswith("_")
+            if d.is_dir() and not is_archive_folder(d.name) and not d.name.startswith("_")
         )
         char_defs = [{"id": pfx, "name": pfx, "short_name": pfx, "count": 0} for pfx in discovered_dirs]
 
-    pose_db = default_pose_service.load_pose_db(engine="sdxl", roster=target_roster)
+    pose_db = default_pose_service.load_label_db(target_roster)
     char_name_map = {c["id"]: c["name"] for c in char_defs}
     now_ts = time.time()
     today_start, recent_start = now_ts - (24 * 3600), now_ts - (7 * 24 * 3600)
 
     items: List[Dict[str, Any]] = []
     for c_info in char_defs:
-        c_items = _collect_char_items(c_info, assets_dir, char_name_map, today_start, recent_start)
+        c_items = _collect_char_items(c_info, assets_dir, char_name_map, today_start, recent_start, pose_db)
         c_items.sort(key=lambda it: pose_display_sort_key(str(it.get("code") or ""), pose_db.get(str(it.get("code") or ""))))
         items.extend(c_items)
 

@@ -9,6 +9,7 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from plepa_engine.anima_pairs import pair_meta, resolve_cast
 from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.character_service import default_character_service
@@ -47,12 +48,20 @@ def _build_roster_snapshot(roster: str) -> Dict[str, Any]:
                 if code and not item.get("stale"):
                     existing_codes_set.add(code)
 
-    all_poses = default_pose_service.load_pose_db(engine="sdxl", roster=roster)
+    # 미생성 목록은 작품 포즈(번호 또는 팩)와 확정 2~3인 포즈로만 잡고, 이름과 검색에는 애니마 포즈까지 쓴다
+    roster_poses = default_pose_service.load_pose_db(engine="sdxl", roster=roster)
+    pairs = default_asset_service.confirmed_pairs(roster, [existing_codes_set])
+    is_pack = is_pack_db(roster_poses)
+    all_poses = {
+        code: pose for code, pose in default_pose_service.load_label_db(roster).items()
+        if not is_pack or code in roster_poses or code in existing_codes_set or pair_meta(pose)
+    }
     # 캐릭터별 "대상 아님" 코드(성별·전용 포즈 범위 밖): 매트릭스에서 미생성과 구분해 보여 준다
     blocked_codes_by_char = {
         c.prefix: {
             code for code, pose in all_poses.items()
             if not default_pose_service.is_pose_allowed_for_character(pose, c, roster=roster, code=code)
+            or (code in pairs and not resolve_cast(c, [], pose)[0])
         }
         for _, c, _ in chars
     }
@@ -61,7 +70,7 @@ def _build_roster_snapshot(roster: str) -> Dict[str, Any]:
         key=lambda code: pose_display_sort_key(code, all_poses.get(code)),
     )
     # 포즈 팩 작품은 코어 포즈 세트(번호 목록)가 맞지 않으므로 세트 대신 그룹 칩을 쓴다
-    pose_sets = [] if is_pack_db(all_poses) else default_pose_service.load_pose_sets()
+    pose_sets = [] if is_pack else default_pose_service.load_pose_sets()
     has_otokonoko = "otokonoko" in char_genders
     otokonoko_only = char_genders == {"otokonoko"}
     roster_l = (roster or "").strip().lower()
@@ -97,6 +106,7 @@ def _build_roster_snapshot(roster: str) -> Dict[str, Any]:
         "existing_codes": existing_codes,
         "existing_codes_set": existing_codes_set,
         "all_poses": all_poses,
+        "expected_codes": [*roster_poses, *pairs],
         "blocked_codes_by_char": blocked_codes_by_char,
         "set_options": set_options,
         "matched_codes_by_set": matched_codes_by_set,

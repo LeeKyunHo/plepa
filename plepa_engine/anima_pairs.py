@@ -33,6 +33,7 @@ DEPTH_END = 0.6
 FULL_BODY_ENV = "PLEPA_PAIR_FULL"
 DEFAULT_PARTNER_PREFIX = "mob"
 MAX_CO_CHARS = 2
+PAIR_SUBFOLDER = "03_pairs"
 
 _DEFAULT_PARTNER_TAGS = (
     "tall adult male, short messy black hair, clean jawline, dark casual jacket over black collared shirt, "

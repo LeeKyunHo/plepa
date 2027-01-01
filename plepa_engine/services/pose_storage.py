@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from plepa_engine.models import PoseEntry
+from plepa_engine.services.asset_scope import ARCHIVE_FOLDERS, list_live_files
 from plepa_engine.services.pose_packs import PACKS_DIR_NAME, load_pinned_pack_entries
 from plepa_engine.services.pose_resolver import SECTION_NAMES, normalize_pose_code
 from plepa_engine.services.repository import Repository
@@ -182,7 +183,10 @@ def plan_pose_asset_renames(
     old_label: str,
     new_label: str,
 ) -> List[Tuple[Path, Path]]:
-    """라벨 변경 시 영향을 받는 에셋 파일들의 변경 전/후 경로 목록을 계산합니다."""
+    """라벨 변경 시 영향을 받는 에셋 파일들의 변경 전/후 경로 목록을 계산합니다.
+
+    `_legacy`와 휴지통은 뺍니다. `{캐릭터}_origin`은 본체와 이름이 같아야 원본 복원과 재검열이 짝을 찾으므로 함께 바꿉니다.
+    """
     plan: List[Tuple[Path, Path]] = []
     if not old_label or old_label == new_label:
         return plan
@@ -192,11 +196,9 @@ def plan_pose_asset_renames(
         if not assets_dir or not assets_dir.is_dir():
             continue
         for char_dir in assets_dir.iterdir():
-            if not char_dir.is_dir() or char_dir.name in ("_trash", "legacy_backups"):
+            if not char_dir.is_dir() or char_dir.name in ARCHIVE_FOLDERS:
                 continue
-            for f in sorted(char_dir.rglob(f"*_{code_str}_{old_label}*.webp")):
-                if any(skip in f.parts for skip in ("_trash", "legacy_backups", "_origin")):
-                    continue
+            for f in list_live_files(char_dir, f"*_{code_str}_{old_label}*.webp"):
                 new_name = f.name.replace(f"_{code_str}_{old_label}", f"_{code_str}_{new_label}")
                 plan.append((f, f.with_name(new_name)))
     return plan
