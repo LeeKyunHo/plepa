@@ -1,9 +1,9 @@
 """
 .agents/hooks/plepa_guard.py
 Antigravity PreToolUse 물리 가드레일:
-1. 생성 에셋 불가침: projects/*/assets/ 및 *_origin/ 직접 수정·삭제 차단 (단, read_file·Image.open 검수 시트·Move-Item 격리 이동 및 pytest/precheck/export_context/audit 등 검증 스크립트는 허용)
-2. 토큰 세이빙: 대용량 산출물, 워크플로우 JSON, 무범위 sdxl_pose_database.json 전문 열람 차단
-3. 깃 커밋 가이드라인: 민감 어휘 포함 커밋 메시지 차단
+1. 토큰 세이빙: 대용량 산출물, 워크플로우 JSON, 무범위 sdxl_pose_database.json 전문 열람 차단
+2. 깃 커밋 가이드라인: 민감 어휘 포함 커밋 메시지 차단
+참고: projects/*/assets/ 및 *_origin/ 수정·삭제·이동은 물리 차단 대신 GEMINI.md 11조 지침(사용자 요청 전 회피)으로 관리합니다.
 """
 
 from __future__ import annotations
@@ -158,11 +158,6 @@ def _check_file_tool(tool_name: str, args: Dict[str, Any], roots: List[Path]) ->
         # 워크스페이스 외부 경로(예: 사용자의 채팅 첨부 이미지)는 허용
         return _allow()
 
-    if _is_protected_asset_path(rel_lower) and tool_name in _FILE_WRITE_TOOLS:
-        return _deny(
-            f"[PLEPA Guard] 생성 에셋 보호 구역({rel_lower})에 대한 직접 수정·덮어쓰기는 금지되어 있습니다."
-        )
-
     if tool_name in _FILE_READ_TOOLS:
         ext = Path(rel_lower).suffix.lower()
         if any(rel_lower.startswith(sub) for sub in _BLOCKED_READ_SUBTREES):
@@ -213,14 +208,11 @@ def _check_run_command(args: Dict[str, Any]) -> Dict[str, str]:
                         "사무적이고 기술적인 표현으로 수정하세요."
                     )
 
-        # 안전한 읽기 전용 검증·감사 스크립트 및 git 조회 명령은 오탐 방지
+        # 안전한 읽기 전용 검증·감사 CLI 및 git 조회 명령은 오탐 방지
         if _SAFE_READONLY_TOOL_RE.search(seg):
             continue
 
-        if _ASSETS_OR_ORIGIN_RE.search(seg) and _DESTRUCTIVE_SHELL_RE.search(seg):
-            return _deny(
-                "[PLEPA Guard] 쉘 명령으로 projects/*/assets/ 또는 *_origin/ 파일을 직접 삭제·이동·변경할 수 없습니다."
-            )
+        # projects/*/assets/ 및 *_origin/ 조작은 물리 차단하지 않고 GEMINI.md 11조 지침으로 관리합니다.
 
     return _allow()
 

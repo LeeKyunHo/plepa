@@ -69,9 +69,12 @@
 
 ## 11. 안전장치와 스킬 (`.agents/`)
 - [`.agents/hooks.json`](.agents/hooks.json)이 **자동으로 막는 것**:
-  - `projects/*/assets/`와 `*_origin/`의 수정·삭제
   - `output/`, `temp/`, `models/` 열람
-- **자동으로 막지 못해 스스로 지켜야 하는 것**: `assets` 그림 열람, `--overwrite`, 셸 명령으로 우회한 열람, `agent_runs/` 삭제. 막힌 일을 다른 방법으로 돌아가지 않습니다.
+  - ComfyUI 워크플로우 JSON, `data/sdxl_pose_database.json` 전체(250줄 초과) 열람
+  - 민감 어휘가 포함된 `git commit` 메시지
+- **자동으로 막지 않고 지침으로 지켜야 하는 것**:
+  - **`projects/*/assets/` 및 `*_origin/`의 직접 수정·삭제·이동은 사용자가 명시적으로 요구하기 전에는 피합니다.**
+  - `assets` 그림 열람, `--overwrite`, 셸 명령으로 우회한 열람, `agent_runs/` 삭제. 막힌 일을 다른 방법으로 돌아가지 않습니다.
 - 스킬(`.agents/skills/<이름>/SKILL.md`)은 해당 작업을 할 때 켭니다:
 
 | 작업 | 스킬 |

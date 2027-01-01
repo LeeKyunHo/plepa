@@ -72,14 +72,14 @@ def test_all_six_mini_agent_skills_valid():
 @pytest.mark.parametrize(
     "payload,expected_decision",
     [
-        # 1. 생성 에셋 읽기(검수)는 허용, 직접 쓰기/덮어쓰기는 차단
+        # 1. 생성 에셋 읽기(검수) 및 직접 쓰기 허용 (물리 차단 해제, GEMINI.md 11조 지침 관리)
         (
             {"toolCall": {"name": "read_file", "args": {"Path": str(ROOT_DIR / "projects/campus/assets/aya/01_normal/aya_000_평상.webp")}}},
             "allow",
         ),
         (
             {"toolCall": {"name": "write_file", "args": {"Path": str(ROOT_DIR / "projects/campus/assets/aya_origin/test.webp")}}},
-            "deny",
+            "allow",
         ),
         # 2. 워크스페이스 외부 첨부 이미지는 정상 허용
         (
@@ -125,14 +125,14 @@ def test_all_six_mini_agent_skills_valid():
             {"toolCall": {"name": "run_command", "args": {"CommandLine": r".\.venv\Scripts\python.exe batch_generator.py -r campus -p 000 --dry-run"}}},
             "allow",
         ),
-        # 6. 쉘에서 assets 파괴 조작 차단
+        # 6. 쉘에서 assets 조작도 물리 차단 해제 (GEMINI.md 11조 지침으로 사용자 요청 전 회피)
         (
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "Remove-Item projects/campus/assets/aya/01_normal/*.webp"}}},
-            "deny",
+            "allow",
         ),
         (
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "pytest; rm -rf projects/spy/assets"}}},
-            "deny",
+            "allow",
         ),
         (
             {"toolCall": {"name": "run_command", "args": {"CommandLine": "Move-Item projects/dungeon_tavern/assets/v2_extra/mon/mon_f1_slime_hit.webp projects/dungeon_tavern/assets/v2_extra/_legacy_unused/mon/"}}},
