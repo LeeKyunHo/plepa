@@ -1,6 +1,6 @@
 # Gen-IT 스튜디오 브라우저 확장프로그램 자동 입력 지시서 (`dungeon_tavern v2.0`)
 
-> **참조 원본 파일**: [`docs/genit/dungeon_tavern_v2.0_완성본.md`](../../docs/genit/dungeon_tavern_v2.0_완성본.md)
+> **참조 원본 파일**: [`docs/platforms/지난버전/dungeon_tavern_v2.0_완성본.md`](../../docs/platforms/지난버전/dungeon_tavern_v2.0_완성본.md)
 > **기획 기준서**: [`projects/dungeon_tavern/economy_spec.md`](economy_spec.md)
 
 ---
@@ -11,7 +11,7 @@
 
 ```text
 지금 열려 있는 젠잇(genit.ai) 제작 스튜디오 화면의 각 탭 입력 필드에
-로컬 마스터 문서 `docs/genit/dungeon_tavern_v2.0_완성본.md` 의 내용을
+로컬 마스터 문서 `docs/platforms/지난버전/dungeon_tavern_v2.0_완성본.md` 의 내용을
 1:1로 누락 없이 자동 입력해 줘. (절대 임의로 요약·의역·축약하지 말고 코드 블록 원문 그대로 입력할 것!)
 
 [필수 작업 순서 및 탭별 매핑 규칙]

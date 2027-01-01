@@ -46,7 +46,7 @@ def test_precheck_includes_doc_sync():
 
 
 @pytest.mark.parametrize("rel_path", [
-    "flux_batch_generator.py", "plepa_engine/legacy", "data/legacy", "plepa_engine/censor", "plepa_engine/workflow_nodes.py",
+    "flux_batch_generator.py", "plepa_engine/legacy", "data/legacy", "plepa_engine/workflow_nodes.py",
     "plepa_engine/checkpoint_service.py", "scripts/archive", "scripts/ml", "scripts/sync_to_kiro.py", "docs/SDXL", "docs/archive",
 ])
 def test_removed_old_parts_stay_removed(rel_path):

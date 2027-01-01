@@ -32,11 +32,11 @@ def test_trinity_defaults_and_cli_parser_sync():
     assert dc["default_roster"] == "default"
     assert dc["anima_ckpt"] == cfg.DEFAULT_ANIMA_CKPT
     assert dc["comfy_host"] == cfg.COMFY_HOST
-    assert not [k for k in dc if k.startswith(("sdxl_", "censor_")) or k in ("default_engine", "unet_gguf", "steps", "guidance", "lora")]
+    assert not [k for k in dc if k.startswith(("sdxl_",)) or k in ("default_engine", "unet_gguf", "steps", "guidance", "lora")]
 
     parser = create_parser()
     parser.parse_args([])
-    for old in (["--engine", "sdxl"], ["--censor"], ["--face-detailer"], ["--use-ref"]):
+    for old in (["--engine", "sdxl"], ["--face-detailer"], ["--use-ref"]):
         with pytest.raises(SystemExit):
             parser.parse_args(old)
 
@@ -44,15 +44,15 @@ def test_trinity_defaults_and_cli_parser_sync():
 def test_old_settings_are_ignored_on_read_and_save(tmp_path, monkeypatch):
     """예전 폴더에서 복사한 설정 파일의 옛 키는 읽을 때도 저장할 때도 버립니다."""
     path = tmp_path / "config.json"
-    path.write_text(json.dumps({"sdxl_cfg": 9.0, "default_engine": "sdxl", "censor_style": "bar", "anima_steps": 24}), encoding="utf-8")
+    path.write_text(json.dumps({"sdxl_cfg": 9.0, "default_engine": "sdxl", "anima_steps": 24}), encoding="utf-8")
     monkeypatch.setattr(config_service, "CONFIG_FILE", path)
     monkeypatch.setattr(config_service.ConfigService, "_apply_runtime", lambda self, conf: None)
     service = config_service.ConfigService()
-    old = {"sdxl_cfg", "default_engine", "censor_style"}
+    old = {"sdxl_cfg", "default_engine"}
     assert service.get_config()["anima_steps"] == 24 and not old & set(service.get_config())
-    service.save_config({"anima_cfg": 4.5, "censor_targets": "all"})
+    service.save_config({"anima_cfg": 4.5, "sdxl_sampler": "euler"})
     saved = json.loads(path.read_text(encoding="utf-8"))
-    assert saved["anima_cfg"] == 4.5 and not (old | {"censor_targets"}) & set(saved)
+    assert saved["anima_cfg"] == 4.5 and not (old | {"sdxl_sampler"}) & set(saved)
 
 
 def test_global_job_manager_fifo_serialization_and_cancel(monkeypatch):

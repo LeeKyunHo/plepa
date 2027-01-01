@@ -21,11 +21,13 @@ from plepa_gui.api_file_ops import (
     atomic_save_webp as _atomic_save_webp,
     enqueue_fill_missing_jobs,
     enqueue_reroll_job,
+    execute_reapply_censor,
     execute_retouch_asset,
 )
 from plepa_gui.api_schemas import (
     DeleteAssetRequest,
     FillMissingRequest,
+    ReapplyCensorAssetRequest,
     RerollRequest,
     RestoreOriginAssetRequest,
     RetouchAssetRequest,
@@ -138,6 +140,21 @@ async def api_restore_origin(req: RestoreOriginAssetRequest) -> Dict[str, Any]:
     }
 
 
+@api_router.post("/reapply-censor")
+async def api_reapply_censor(req: ReapplyCensorAssetRequest) -> Dict[str, Any]:
+    """ComfyUI 재생성 없이 원본(_origin)에서 CPU 자동 검열을 재적용합니다."""
+    if req.roster:
+        _validate_roster_name(req.roster)
+    target_path = _resolve_safe_project_file(req.rel_path)
+    _ensure_not_origin_target(target_path)
+    origin_path = _find_project_origin_for_asset(target_path)
+    if origin_path is None:
+        raise HTTPException(status_code=404, detail=f"원본(_origin) 파일을 찾을 수 없습니다: {req.rel_path}")
+    result = execute_reapply_censor(req, target_path, origin_path, PROJECTS_DIR)
+    invalidate_roster_cache(req.roster or (req.rel_path.split("/")[0] if "/" in req.rel_path else None))
+    return result
+
+
 @api_router.post("/retouch")
 async def api_retouch_asset(req: RetouchAssetRequest) -> Dict[str, Any]:
     """직접 고친 그림을 본체 파일에 덮어씁니다. 고치기 전 그림은 _origin에 보관합니다."""
@@ -155,6 +172,7 @@ async def api_retouch_asset(req: RetouchAssetRequest) -> Dict[str, Any]:
 __all__ = [
     "DeleteAssetRequest",
     "FillMissingRequest",
+    "ReapplyCensorAssetRequest",
     "RerollRequest",
     "RestoreOriginAssetRequest",
     "RetouchAssetRequest",

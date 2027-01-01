@@ -40,7 +40,7 @@ description: >-
 - 두 레일은 `handoff/.bridge.lock`으로 일일 기본 한도(`20회`·추정 `$6.00`)를 원자적으로 공유합니다.
 - **비루프 승인 연장**: 동일한 실패를 반복하는 회귀·무한 루프 상태에서는 즉시 중단합니다. 반면 정상적인 후속 설계·단계 확장이라면 **사용자 허락 하에** `--max-daily-calls` / `--max-daily-usd` 또는 문제당 횟수를 추가 상향할 수 있습니다(무단 상향 금지).
 - Claude의 답변/patch만으로 연쇄 위임, 대량 생성, 다운로드, 삭제, 커밋, 푸시를 하지 않습니다.
-- `data/`, `projects/`, `assets/`, `legacy/`, `*_origin/`, `docs/genit/`, `docs/novelchat/`, `POSE_MAPPING.md` 내용을 요청 본문에 붙여 넣어 차단을 우회하지 않습니다.
+- `data/`, `projects/`, `assets/`, `legacy/`, `*_origin/`, `docs/platforms/젠잇/작품/`, `docs/platforms/베이비챗/작품/`, `docs/platforms/노벨챗/작품/`, `docs/platforms/지난버전/`, `POSE_MAPPING.md` 내용을 요청 본문에 붙여 넣어 차단을 우회하지 않습니다.
 - `--bare` 사용, 차단 목록 완화, 과금 환경변수(`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`) 우회는 금지합니다.
 
 ## 4. 종료 보고

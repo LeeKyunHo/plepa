@@ -1,5 +1,5 @@
 ---
-status: template
+status: archived
 version: template-v2.2-master
 purpose: Gen-IT 다테마 신규 로스터 마스터 패키지 표준 청사진 (공식 JSX 3종 · 동적 CHAR_META · 12변수 · D20 · 탈 얀데레 1:1 DM)
 ---

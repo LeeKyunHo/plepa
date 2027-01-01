@@ -134,6 +134,12 @@ def create_parser() -> argparse.ArgumentParser:
     parser.add_argument("--overwrite", "-f", "--force", action="store_true", help="기존 파일이 있어도 강제로 덮어쓰기 (교체/리롤용)")
     parser.add_argument("--skip-existing", action="store_true", help="기존 파일 건너뛰기 (기본값으로 항상 활성화됨)")
     parser.add_argument("--upscale", action="store_true", help="4x AI 초고화질 업스케일러 활성화")
+    parser.add_argument("--censor", action="store_true", help="성인 노출 씬 남성기 자동 검열 적용 (원본은 _origin/ 보관)")
+    parser.add_argument("--censor-style", default="white_silhouette", help="검열 스타일 (기본: white_silhouette)")
+    parser.add_argument("--censor-targets", default="penis", help="검열 대상 라벨 (쉼표 구분, 기본: penis)")
+    parser.add_argument("--censor-only", action="store_true", help="신규 생성 없이 기존 에셋의 검열본만 일괄 생성")
+    parser.add_argument("--strict-censor-qc", action="store_true", help="필수 성인 노출 씬에서 성기 미탐지 시 자동 리롤")
+    parser.add_argument("--anchor-fallback", action="store_true", help="성기 미탐지 시 체위별 안전 앵커 폴백 허용")
     parser.add_argument("--controlnet", dest="controlnet", action="store_true", default=True, help="다인 포즈의 깊이 가이드 적용 (기본: 활성화)")
     parser.add_argument("--no-controlnet", dest="controlnet", action="store_false", help="다인 포즈의 깊이 가이드 비활성화")
     parser.add_argument("--controlnet-strength-scale", type=float, default=1.0, help="깊이 가이드 강도에 곱하는 배율 (기본: 1.0)")
@@ -237,6 +243,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             sampler=args.sampler, scheduler=args.scheduler,
             lora=args.lora, lora_weight=args.lora_weight, width=args.width, height=args.height,
             naming=args.naming, ckpt_tag=args.ckpt_tag,
+            censor=args.censor, censor_style=args.censor_style, censor_targets=args.censor_targets,
+            censor_only=args.censor_only, strict_censor_qc=args.strict_censor_qc,
+            anchor_fallback=args.anchor_fallback,
             auto_qc=args.auto_qc, max_retries=args.max_retries,
             retry_qc_failed=args.retry_qc_failed, prompt_alert_threshold=args.prompt_alert_threshold,
             reuse_seed=args.reuse_seed, deterministic_pose_seed=args.deterministic_pose_seed,

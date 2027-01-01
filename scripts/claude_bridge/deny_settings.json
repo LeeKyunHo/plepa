@@ -8,8 +8,10 @@
       "Read({REPO}/handoff/**)",
       "Read({REPO}/legacy/**)",
       "Read({REPO}/.plepa_state/**)",
-      "Read({REPO}/docs/genit/**)",
-      "Read({REPO}/docs/novelchat/**)"
+      "Read({REPO}/docs/platforms/젠잇/작품/**)",
+      "Read({REPO}/docs/platforms/베이비챗/작품/**)",
+      "Read({REPO}/docs/platforms/노벨챗/작품/**)",
+      "Read({REPO}/docs/platforms/지난버전/**)"
     ]
   }
 }

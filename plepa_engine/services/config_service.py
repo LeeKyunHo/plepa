@@ -37,11 +37,15 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "anima_height": DEFAULT_ANIMA_HEIGHT,
     # 업스케일러
     "upscaler": "4x-UltraSharp.pth",
+    # 자동 남성기 검열 기본값 (CPU 기본 실행)
+    "censor_style": "white_silhouette",
+    "censor_targets": "penis",
+    "strict_censor_qc": False,
 }
 
 # 이 폴더가 더는 쓰지 않는 옛 SDXL 설정. 저장 파일에 남아 있으면 읽을 때 버립니다.
-_OLD_KEYS = frozenset({"default_engine", "strict_censor_qc"})
-_OLD_PREFIXES = ("sdxl_", "censor_")
+_OLD_KEYS = frozenset({"default_engine"})
+_OLD_PREFIXES = ("sdxl_",)
 
 
 def _drop_old(conf: Dict[str, Any]) -> Dict[str, Any]:

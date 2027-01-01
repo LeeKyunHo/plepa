@@ -167,3 +167,55 @@ def test_29b_checkpoint_uses_converted_files():
     assert matching_file(NOVA_CKPT, "mna_anima.safetensors") == "mna_anima_29b.safetensors"
     assert matching_file(NOVA_CKPT, "mna_anima_29b.safetensors") == "mna_anima_29b.safetensors"
     assert matching_file("UnholyDesireMixDarkSerenity_V3_Anima.safetensors", "mna_anima.safetensors") == "mna_anima.safetensors"
+
+
+def test_sdxl_auto_bloat_is_stripped_while_explicit_tags_stay():
+    """착의 성인 강제 단추 셔츠는 제거하고, 어두운 침실 무드 조명·땀·직접 적은 태그는 유지합니다."""
+    raw = (
+        "1girl, solo, light sweat, glistening skin, heavy blush, "
+        "(moist glistening skin, sweaty skin:1.15), "
+        "(dimly lit bedroom, moody intimate lighting, low-key atmospheric lighting:1.15), "
+        "((wearing clothes, top on, fully buttoned shirt, buttoned clothes, covered breasts, covered chest:1.35))"
+    )
+    out = anima.convert_positive(raw, is_nude=True)
+    assert "fully buttoned shirt" not in out
+    assert "buttoned clothes" not in out
+    for kept in ("light sweat", "glistening skin", "heavy blush", "moist glistening skin", "dimly lit bedroom"):
+        assert kept in out
+
+
+def test_closed_eyes_drops_open_eye_descriptions_only():
+    """eyes closed 포즈에서는 캐릭터의 눈 묘사 태그를 빼고 open eyes를 막되, half-closed eyes와 mole under eye는 지킵니다."""
+    closed_pos, closed_neg = anima.convert_prompts(
+        "1boy, solo, (eyes closed:1.15), mole under eye, (large round emerald green eyes, soft sparkling eyes:1.15)",
+        None, "otokonoko", False, NOVA_CKPT,
+    )
+    assert "eyes closed" in closed_pos and "mole under eye" in closed_pos
+    assert "emerald green eyes" not in closed_pos and "sparkling eyes" not in closed_pos
+    assert "open eyes" in closed_neg
+
+    half_pos, half_neg = anima.convert_prompts(
+        "1girl, solo, half-closed eyes, (rose red eyes:1.10)",
+        None, "female", False, NOVA_CKPT,
+    )
+    assert "half-closed eyes" in half_pos and "rose red eyes" in half_pos
+    assert "open eyes" not in half_neg
+
+
+def test_from_behind_strips_front_cleavage_only():
+    """뒤돌아보기 구도에서는 앞면 가슴골/네크라인 강조만 제거하고 의상·체형 태그는 유지합니다."""
+    out = anima.convert_positive(
+        "1girl, solo, (from behind:1.15), back view, looking back over shoulder, "
+        "(large breasts, generous soft cleavage:1.15), "
+        "(ivory blouse, sheer off-shoulder ivory silk blouse, deeply plunging neckline, generous cleavage:1.15)",
+        is_nude=False,
+    )
+    assert "ivory blouse" in out and "large breasts" in out
+    assert "deeply plunging neckline" not in out
+    assert "cleavage" not in out
+
+    front = anima.convert_positive(
+        "1girl, solo, (ivory blouse, deeply plunging neckline, generous cleavage:1.15)",
+        is_nude=False,
+    )
+    assert "deeply plunging neckline" in front and "generous cleavage" in front

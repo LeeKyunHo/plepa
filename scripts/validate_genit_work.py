@@ -2,7 +2,7 @@
 젠잇(Gen-IT) 5탭·8탭 완성본 무결성 및 연쇄 동기화 스마트 검증기 (validate_genit_work.py)
 
 [주요 기능]
-1. 디렉토리 기반 다각화: docs/genit/ 내 완성본만 자동 탐색 (설계서·보고서·제작법은 제외)
+1. 디렉토리 기반 다각화: docs/platforms/젠잇/작품/ 내 완성본만 자동 탐색 (설계서·보고서·제작법은 제외)
 2. 생애주기 관리 (Frontmatter): status: active(상시 검사) vs frozen/archived(스킵)
 3. 스마트 해시 캐싱 (.cache/genit_cache.json): 변경 없는 문서는 0.001초 만에 [Cached PASS] 스킵
 4. 에셋 연쇄 동기화: 로스터 실제 디스크 에셋 대비 오타/환각/404 포즈 실시간 전수 검출
@@ -40,7 +40,7 @@ from scripts.validate_genit_rules import (
 )
 from scripts.validate_genit_tabs8 import is_tab8_document, split_tabs, validate_tab8_prompts
 
-GENIT_DIR = ROOT_DIR / "docs" / "genit"
+GENIT_DIR = ROOT_DIR / "docs" / "platforms" / "젠잇" / "작품"
 PROJECTS_DIR = ROOT_DIR / "projects"
 CACHE_DIR = ROOT_DIR / ".cache"
 CACHE_FILE = CACHE_DIR / "genit_cache.json"
@@ -156,7 +156,7 @@ def validate_document(
 
 
 def list_finished_works(target_roster: Optional[str] = None) -> List[Path]:
-    """docs/genit/에서 완성본만 골라 반환합니다."""
+    """docs/platforms/젠잇/작품/에서 완성본만 골라 반환합니다."""
     works: List[Path] = []
     for path in sorted(GENIT_DIR.glob("*.md")):
         meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))

@@ -1,6 +1,6 @@
 """
 tests.test_genit_work_integrity
-Gen-IT 완성본(docs/genit/*.md, 5탭·8탭)의 글자 수 한도·통일 변수·이미지 참조 검사와 검사기 자체의 테스트.
+Gen-IT 완성본(docs/platforms/젠잇/작품/*.md, 5탭·8탭)의 글자 수 한도·통일 변수·이미지 참조 검사와 검사기 자체의 테스트.
 """
 
 import warnings
@@ -62,7 +62,7 @@ def _build_tab8_body(**change: str) -> str:
 @pytest.mark.works
 @pytest.mark.parametrize("path", list_finished_works(), ids=lambda p: p.stem)
 def test_finished_work_documents(path):
-    """docs/genit/의 완성본마다 글자 수·칸·변수 규칙을 검사합니다. 아직 없는 이미지는 실패가 아니라 경고로 알립니다."""
+    """docs/platforms/젠잇/작품/의 완성본마다 글자 수·칸·변수 규칙을 검사합니다. 아직 없는 이미지는 실패가 아니라 경고로 알립니다."""
     missing = []
     _, errors, _ = validate_document(path, use_cache=False, missing_assets=missing)
     if missing:

@@ -8,7 +8,7 @@ from pathlib import Path
 from plepa_engine.services.novelchat_validator import validate_novelchat_markdown
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-TEMPLATE_PATH = ROOT_DIR / "docs" / "novelchat" / "NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md"
+TEMPLATE_PATH = ROOT_DIR / "docs" / "platforms" / "노벨챗" / "템플릿.md"
 
 
 def _minimal_valid_doc(

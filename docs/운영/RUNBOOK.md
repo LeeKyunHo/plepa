@@ -31,7 +31,7 @@
 # 1-a. 빠른 점검 (평소): 예시 작품(tests/sample_works)으로 프로그램 동작만 확인
 ..\plepa\.venv\Scripts\python.exe -m pytest -q -m "not works and not slow"
 
-# 1-b. 작품 점검 (작품·완성본 문서를 고친 뒤): 실제 projects/·docs/genit 데이터 확인. 없는 이미지는 경고로만 표시
+# 1-b. 작품 점검 (작품·완성본 문서를 고친 뒤): 실제 projects/·docs/platforms/젠잇/작품 데이터 확인. 없는 이미지는 경고로만 표시
 ..\plepa\.venv\Scripts\python.exe -m pytest -q -m works
 
 # 1-c. 전체 점검 (커밋 전·큰 변경 뒤): 위 둘 + 오래 걸리는 테스트. 로컬 에셋 무변경 가드 포함

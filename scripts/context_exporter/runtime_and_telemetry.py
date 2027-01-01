@@ -138,8 +138,9 @@ def collect_active_ssot_docs() -> List[Dict[str, Any]]:
         ("docs/애니마/캐릭터_조립법.md", "캐릭터 문구를 적는 순서와 피할 말"),
         ("docs/애니마/포즈_제작법.md", "포즈 만들기·시험·등급 적기"),
         ("docs/운영/번호_포즈_규칙.md", "번호 포즈·작품 이벤트·사전 점검 규칙"),
-        ("docs/platforms/젠잇_캐릭터채팅_제작법.md", "Gen-IT v2.2 5탭 시스템·Status/Line JSX 명세"),
-        ("docs/platforms/노벨챗_캐릭터채팅_제작법.md", "노벨챗 6탭·500장·`_` 자동 파싱·변수 제작 가이드"),
+        ("docs/platforms/젠잇/제작법.md", "Gen-IT v3.2 8탭 시스템·변수·JSX·설정집 제작 표준"),
+        ("docs/platforms/베이비챗/제작법.md", "베이비챗 7탭·위젯·젠잇 이식 제작 가이드"),
+        ("docs/platforms/노벨챗/제작법.md", "노벨챗 6탭·500장·`_` 자동 파싱·변수 제작 가이드"),
         ("docs/platforms/CORE_SPEC.md", "멀티플랫폼 공통 챗봇 핵심 스펙"),
         ("docs/운영/REMOTE_INSPECTION_GUIDE.md", ":8090/mobile 단일 원격 터널·수동 덧칠·보안 런북"),
         ("docs/개발일지.md", "애니마 판 작업 기록"),
@@ -174,13 +175,18 @@ def collect_chatbot_docs_status(subdir: str) -> List[Dict[str, Any]]:
 
 
 def collect_genit_status() -> List[Dict[str, Any]]:
-    """`docs/genit/*.md` 현행 상용 챗봇 문서 및 템플릿 상태를 수집합니다."""
-    return collect_chatbot_docs_status("genit")
+    """`docs/platforms/젠잇/작품/*.md` 현행 상용 챗봇 문서 상태를 수집합니다."""
+    return collect_chatbot_docs_status("platforms/젠잇/작품")
+
+
+def collect_babechat_status() -> List[Dict[str, Any]]:
+    """`docs/platforms/베이비챗/작품/*.md` 베이비챗 문서 상태를 수집합니다."""
+    return collect_chatbot_docs_status("platforms/베이비챗/작품")
 
 
 def collect_novelchat_status() -> List[Dict[str, Any]]:
-    """`docs/novelchat/*.md` 노벨챗 6탭 문서 및 템플릿 상태를 수집합니다."""
-    return collect_chatbot_docs_status("novelchat")
+    """`docs/platforms/노벨챗/작품/*.md` 노벨챗 6탭 문서 상태를 수집합니다."""
+    return collect_chatbot_docs_status("platforms/노벨챗/작품")
 
 
 def _read_roster_status(rdir: Path) -> str:

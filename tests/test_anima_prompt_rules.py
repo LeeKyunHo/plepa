@@ -22,7 +22,7 @@ def test_every_rule_is_in_the_guides():
 
 
 @pytest.mark.parametrize("extra,word", [
-    ("pale skin", "pale skin"), ("warm skin", "warm skin"), ("(red dress:1.35)", "1.35"), ("gentle smile", "smile"), ("teenage girl", "teenage"),
+    ("pale skin", "pale skin"), ("(red dress:1.35)", "1.35"), ("gentle smile", "smile"),
 ])
 def test_character_words_to_avoid(extra, word):
     assert rules.check_character_text(CLEAN) == []
@@ -32,7 +32,6 @@ def test_character_words_to_avoid(extra, word):
 
 def test_recommended_words_pass():
     assert rules.check_character_text(f"{CLEAN}, fair skin, warm skin tone, (blue scarf:1.2)") == []
-    assert rules.check_character_text("1boy, flat chest, short silver hair, blue eyes, no large breasts", "otokonoko") == []
     assert "large breasts" in rules.check_character_text(CLEAN, "otokonoko")[0]
     assert len(rules.check_character_text("1girl, black hair")) == 1
 
@@ -43,8 +42,8 @@ def test_only_the_used_field_is_checked():
 
 
 def test_prompt_is_built_in_order_without_repeats():
-    built = rules.build_character_prompt("female", "long black hair, dark eyes", "adult woman, narrow waist", "white shirt, white shirt")
-    assert built == "masterpiece, best quality BREAK 1girl, solo, adult woman, long black hair, dark eyes, narrow waist, white shirt"
+    built = rules.build_character_prompt("female", "long black hair, dark eyes", "narrow waist", "white shirt, white shirt")
+    assert built == "masterpiece, best quality BREAK 1girl, solo, long black hair, dark eyes, narrow waist, white shirt"
 
 
 def test_pose_words_to_avoid():

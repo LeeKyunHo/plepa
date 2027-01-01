@@ -3,7 +3,7 @@ name: plepa-roster-character
 description: >-
   Use this skill when editing character JSON configs, background presets,
   pose_background_mapping.json, roster metadata, or Gen-IT 5-tab markdown docs
-  in docs/genit/.
+  in docs/platforms/젠잇/작품/.
 ---
 
 # PLEPA Roster & Character Specialist (캐릭터 · 로스터 · Gen-IT 전담)
@@ -15,8 +15,8 @@ description: >-
 ## 1. 허용 파일 (Whitelist)
 - `projects/{roster}/characters/*.json`
 - `projects/{roster}/background.json`, `projects/{roster}/pose_background_mapping.json`, `projects/{roster}/pose_overrides.json`, `projects/{roster}/genit_map.json`
-- `docs/genit/*.md`
-- [`docs/운영/번호_포즈_규칙.md`](../../../docs/운영/번호_포즈_규칙.md), [`docs/platforms/젠잇_캐릭터채팅_제작법.md`](../../../docs/platforms/젠잇_캐릭터채팅_제작법.md)
+- `docs/platforms/젠잇/작품/*.md`
+- [`docs/운영/번호_포즈_규칙.md`](../../../docs/운영/번호_포즈_규칙.md), [`docs/platforms/젠잇/제작법.md`](../../../docs/platforms/젠잇/제작법.md)
 
 ## 2. 절대 금지 (Blacklist)
 - `projects/*/assets/` 및 `*_origin/` 기존 에셋 직접 열람·수정·이동·삭제 금지.
@@ -27,7 +27,7 @@ description: >-
 ## 3. 고정 실행 절차 (Step-by-Step)
 1. 캐릭터 JSON 편집 시 `sdxl_positive`·`sdxl_nude_positive` 양쪽에 `BREAK` 구분자 및 필수 외형/소품(`signature_accessories`)이 보존되었는지 확인합니다.
 2. 배경 추가 시 색조 오염(`yellow tint`, `amber lighting` 등) 차단 네거티브가 캐릭터 JSON에 유지되는지 점검합니다.
-3. 신규 로스터 Gen-IT v3.0 완성본(`docs/genit/*.md`) 작성·수정 시 [`GENIT_MULTI_THEME_TEMPLATE_v3.0.md`](../../../docs/genit/GENIT_MULTI_THEME_TEMPLATE_v3.0.md) · [`docs/platforms/젠잇_캐릭터채팅_제작법.md`](../../../docs/platforms/젠잇_캐릭터채팅_제작법.md)와 `validate_genit_work.py` 일치를 확인합니다:
+3. 신규 로스터 Gen-IT 완성본(`docs/platforms/젠잇/작품/*.md`) 작성·수정 시 [`docs/platforms/젠잇/제작법.md`](../../../docs/platforms/젠잇/제작법.md) *(구 참고 템플릿: [`GENIT_MULTI_THEME_TEMPLATE_v3.0.md`](../../../docs/platforms/지난버전/GENIT_MULTI_THEME_TEMPLATE_v3.0.md))*와 `validate_genit_work.py` 일치를 확인합니다:
    - 메인+추가 `<= 12,000자` · 히든 `<= 2,000자`(독립 버퍼, 메인 분량 충돌 금지) · 경로 `{{url}}{prefix}/{prefix}_{code}.webp` + 1줄 Prefix 백업 · `%` 제외 정수 · `items=` 누락 점검.
    - **Web Studio 실전 제약**: 키워드 **2~15자** · 에셋 파일명(확장자 제외) **`[0-9A-Za-z가-힣\-_~]`만 허용(`·`/특수문자/이모지 금지)** · JSX `ASSET_BASE_URL = "{{url}}"` 직사용 · 설정집 분류 `지역`/`설정`/`모드`(`인물` 미지원) · 평면 소문자 폴더 업로드.
    - 고정 인원수 금지(`CHAR_META` 확장·모노그램 폴백), 상보적 선호 선물(직업/종교/자체 상품 충돌 금지), 0칸 HTML `<details>`/`[NEW RESIDENTS]`.

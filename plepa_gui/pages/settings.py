@@ -16,6 +16,7 @@ from plepa_engine.config import (
     DEFAULT_ROSTER,
 )
 from plepa_engine.services.config_service import DEFAULT_CONFIG, default_config_service
+from plepa_engine.services.generation_options import GENERATION_OPTION_SPECS
 from plepa_gui.components.header import get_available_rosters, render_header
 
 
@@ -86,6 +87,30 @@ def _render_anima_section(form: Dict[str, Any], ckpt_options: List[str]) -> None
                 ).props("outlined dense").classes("flex-1")
 
 
+def _render_censor_section(form: Dict[str, Any]) -> None:
+    """4. 자동 남성기 검열 기본값 섹션을 렌더링합니다."""
+    ui.label("🛡️ 자동 남성기 검열 기본값 (CPU 기본)").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
+    spec_map = {s["field"]: s for s in GENERATION_OPTION_SPECS}
+    style_choices = (spec_map.get("censor_style") or {}).get("choices") or {"white_silhouette": "화이트 실루엣"}
+    with ui.row().classes("w-full gap-4 items-center p-4 bg-slate-50 rounded-xl border border-slate-200 mb-2"):
+        ui.select(
+            options=style_choices,
+            value=form.get("censor_style", "white_silhouette"),
+            label="기본 검열 스타일",
+            on_change=lambda e: form.update({"censor_style": e.value}),
+        ).props("outlined dense options-dense").classes("w-56")
+        ui.input(
+            "기본 검열 대상 (쉼표 구분)",
+            value=form.get("censor_targets", "penis"),
+            on_change=lambda e: form.update({"censor_targets": e.value}),
+        ).props("outlined dense").classes("flex-1")
+        ui.checkbox(
+            "엄격 검열 리롤 (성기 미탐지 시 자동 리롤)",
+            value=bool(form.get("strict_censor_qc", False)),
+            on_change=lambda e: form.update({"strict_censor_qc": bool(e.value)}),
+        ).props("dense")
+
+
 def _render_upscaler_section(form: Dict[str, Any], upscaler_options: List[str]) -> None:
     """3. 업스케일러 섹션을 렌더링합니다."""
     ui.label("✨ 업스케일러").classes("text-sm font-bold text-indigo-700 mt-4 mb-2")
@@ -150,3 +175,4 @@ def render_settings_page() -> None:
             _render_runtime_section(form, available_rosters)
             _render_anima_section(form, anima_options)
             _render_upscaler_section(form, upscaler_options)
+            _render_censor_section(form)

@@ -1,7 +1,7 @@
 # 🟡 노벨챗(NovelChat) 플랫폼 어댑터 (`novelchat_adapter`)
 
 > **역할**: [`CORE_SPEC.md`](CORE_SPEC.md)의 공통 코어를 **노벨챗(NovelChat) 6탭 커스텀 모드 규격**에 매핑하는 공식 어댑터입니다.  
-> **상세 기술 SSOT**: [`docs/platforms/노벨챗_캐릭터채팅_제작법.md`](노벨챗_캐릭터채팅_제작법.md) · [`docs/novelchat/NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md`](../novelchat/NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md)
+> **상세 기술 SSOT**: [`docs/platforms/노벨챗/제작법.md`](노벨챗/제작법.md) · [`docs/platforms/노벨챗/템플릿.md`](노벨챗/템플릿.md)
 
 ---
 
@@ -34,5 +34,5 @@
 ## 3. 자동 검증 게이트
 
 ```powershell
-..\plepa\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/novelchat/{work}.md --manifest dist/novelchat/{roster}/upload_manifest.json
+..\plepa\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/platforms/노벨챗/작품/{work}.md --manifest dist/novelchat/{roster}/upload_manifest.json
 ```

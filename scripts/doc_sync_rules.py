@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
 # docs/ 아래에서 검사할 폴더. 빈 문자열은 docs/ 바로 아래입니다.
-ACTIVE_DOC_DIRS = ("", "애니마", "안티그래피티", "운영", "platforms")
+ACTIVE_DOC_DIRS = ("", "애니마", "안티그래피티", "운영", "platforms", "platforms/젠잇", "platforms/베이비챗", "platforms/노벨챗")
 ACTIVE_ROOT_DOCS = ("GEMINI.md", "README.md", "사용법.txt")
 _BACKTICK_PATH_RE = re.compile(r"`((?:plepa_engine|plepa_gui|scripts|docs|tests)/[^`\s\)]+)`")
 _DEPRECATION_CTX_WORDS = (
@@ -45,8 +45,9 @@ _DIFF_DOC_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("projects/", ("docs/운영/번호_포즈_규칙.md", ".agents/skills/plepa-roster-character/SKILL.md")),
     (".agents/hooks/plepa_guard.py", ("GEMINI.md", "docs/DOCUMENTATION_GUIDE.md")),
     ("scripts/", ("scripts/README.md", "docs/운영/RUNBOOK.md")),
-    ("docs/genit/", ("docs/platforms/젠잇_캐릭터채팅_제작법.md",)),
-    ("docs/novelchat/", ("docs/platforms/노벨챗_캐릭터채팅_제작법.md",)),
+    ("docs/platforms/젠잇/작품/", ("docs/platforms/젠잇/제작법.md",)),
+    ("docs/platforms/베이비챗/작품/", ("docs/platforms/베이비챗/제작법.md",)),
+    ("docs/platforms/노벨챗/작품/", ("docs/platforms/노벨챗/제작법.md",)),
 )
 
 

@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, List, Optional
 
+from plepa_engine.censor import censor_file, is_pose_censor_required, unload_censor_models
 from plepa_engine.comfy_client import ComfyClient
 from plepa_engine import anima
 from plepa_engine.config import DEFAULT_ROSTER, PROJECTS_DIR
@@ -41,6 +42,7 @@ from plepa_engine.services.generation.prepare import (
     resolve_char_workspace,
 )
 from plepa_engine.services.generation.runner import (
+    apply_censor_to_asset_atomic,
     dispatch_pose_work_item,
 )
 from plepa_engine.services.generation_options import (  # CLI·Engine·GUI 단일 진실 공급원(SSOT)
@@ -82,6 +84,12 @@ class GenerationParams:
     width: Optional[int] = None
     height: Optional[int] = None
     naming: str = "hybrid"
+    censor: bool = False
+    censor_style: str = "white_silhouette"
+    censor_targets: str = "penis"
+    censor_only: bool = False  # 신규 이미지 생성 없이 기존 에셋의 검열본만 일괄 생성
+    strict_censor_qc: bool = False  # 필수 성인 노출 씬에서 성기 미탐지 시 자동 리롤
+    anchor_fallback: bool = False  # 미탐지 시 체위별 안전 앵커 폴백 허용 여부
     ckpt_tag: Optional[str] = None  # 체크포인트 비교용 서브폴더 태그 (예: "nova")
     auto_qc: bool = True
     max_retries: int = 3
@@ -117,6 +125,27 @@ class GenerationService:
         self.asset_svc = asset_svc
         self.pose_bg_svc = pose_bg_svc
 
+    @staticmethod
+    def _apply_censor_to_asset(
+        origin_path: Path,
+        out_path: Path,
+        sub_origin_dir: Optional[Path],
+        params: GenerationParams,
+        pose_code: str,
+        roster: str,
+        src_for_backup: Optional[Path] = None,
+        overwrite_origin: bool = False,
+        is_nude: bool = False,
+        is_otokonoko: Optional[bool] = None,
+    ) -> bool:
+        """단일 무검열 원본(_origin) 백업을 보장한 뒤 검열본을 원자적으로 생성·교체합니다."""
+        del sub_origin_dir
+        return apply_censor_to_asset_atomic(
+            censor_file_fn=censor_file, origin_path=origin_path, out_path=out_path,
+            params=params, pose_code=pose_code, roster=roster, src_for_backup=src_for_backup,
+            overwrite_origin=overwrite_origin, is_nude=is_nude, is_otokonoko=is_otokonoko,
+        )
+
     def run_batch(
         self,
         params: GenerationParams,
@@ -131,7 +160,8 @@ class GenerationService:
         )
         current_item_index = 0
         all_results: List[GenerationResult] = []
-        session_cm = plan.client.session() if (not params.dry_run and not params.mock) else nullcontext()
+        censor_only = bool(getattr(params, "censor_only", False))
+        session_cm = plan.client.session() if (not params.dry_run and not params.mock and not censor_only) else nullcontext()
         total_batch_start = time.time()
 
         with session_cm:
@@ -166,7 +196,7 @@ class GenerationService:
 
                 work_iter = iter_pose_work_items(
                     char_codes=char_codes, build_item=_build_item, client=plan.client,
-                    enabled=self.prefetch_enabled,
+                    enabled=self.prefetch_enabled and not censor_only,
                     existing_manifest_qc_failed=manifest_qc_failed,
                     params=params, quiet=quiet,
                 )
@@ -180,6 +210,8 @@ class GenerationService:
                         res = dispatch_pose_work_item(
                             item=item, char=char, plan=plan, existing_manifest_qc_failed=manifest_qc_failed, params=params,
                             validate_fn=validate_generated_image, quiet=quiet, unchecked_codes=manifest_unchecked,
+                            origin_dir=origin_dir, actual_roster=actual_roster,
+                            is_censor_req_fn=is_pose_censor_required, apply_censor_fn=self._apply_censor_to_asset,
                         )
                         char_results.append(res)
                         unsaved.append(res)
@@ -193,6 +225,8 @@ class GenerationService:
                 if not quiet:
                     print_batch_summary(char.prefix, char_results, output_dir, time.time() - char_start, char_name=char.name)
 
+        if params.censor or params.censor_only or params.strict_censor_qc:
+            unload_censor_models()
         if not quiet and all_results:
             print_overall_batch_summary(all_results, time.time() - total_batch_start)
         return all_results

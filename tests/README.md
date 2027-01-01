@@ -3,7 +3,7 @@
 | 종류 | 표시 | 보는 것 | 언제 |
 | :--- | :--- | :--- | :--- |
 | 프로그램 점검 | (없음) | 고정된 예시 작품 `tests/sample_works/` | 평소 |
-| 작품 점검 | `@pytest.mark.works` | 실제 `projects/`, `docs/genit/` | 작품·문서를 고친 뒤 |
+| 작품 점검 | `@pytest.mark.works` | 실제 `projects/`, `docs/platforms/젠잇/작품/` | 작품·문서를 고친 뒤 |
 | 느린 테스트 | `@pytest.mark.slow` | 테스트마다 다름 | 커밋 전, 큰 변경 뒤 |
 
 실행 명령은 [RUNBOOK 2.1](../docs/운영/RUNBOOK.md)에 있습니다.

@@ -22,7 +22,13 @@ from plepa_engine import config, folder_env  # noqa: E402
 Result = Tuple[str, str, List[str]]  # (정상/주의/고칠 것, 항목, 자세한 내용)
 OK, WARN, BAD = "정상", "주의", "고칠 것"
 NEEDED_MODULES = ("nicegui", "PIL", "cv2", "websocket", "imgutils")
-SKIP_DOCS = ("docs/genit/", "docs/novelchat/")
+SKIP_DOCS = (
+    "docs/platforms/젠잇/작품/",
+    "docs/platforms/젠잇/설계/",
+    "docs/platforms/베이비챗/작품/",
+    "docs/platforms/노벨챗/작품/",
+    "docs/platforms/지난버전/",
+)
 _LINK = re.compile(r"\]\(<?([^)>\s]+)>?\)")
 _CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 _FILE_NAME = re.compile(r"\.[A-Za-z0-9]{1,5}$")

@@ -15,6 +15,7 @@ from .runtime_and_telemetry import (
     COLLECTED_FILE_BUDGETS,
     DEFAULT_BASE_TOTAL_BUDGET,
     build_asset_matrix,
+    collect_babechat_status,
     collect_genit_status,
     collect_novelchat_status,
 )
@@ -36,6 +37,7 @@ def build_tier3(snap: Dict[str, Any]) -> str:
     """`30_TIER3_RUNTIME.md`: 12개 로스터 자산 매트릭스, Gen-IT/노벨챗 현황, 최근 작업 기록."""
     matrix_md, _ = build_asset_matrix()
     genit_rows = collect_genit_status()
+    babechat_rows = collect_babechat_status()
     novelchat_rows = collect_novelchat_status()
     journal_p = PLEPA_ROOT / "docs" / "개발일지.md"
     recent_journal: List[str] = []
@@ -52,9 +54,11 @@ def build_tier3(snap: Dict[str, Any]) -> str:
         "## 1. 12개 로스터 메타 & 에셋 매트릭스",
         matrix_md,
         "",
-        *_format_chatbot_doc_table("## 2. Gen-IT 상용 패키지 현황 (`docs/genit/`)", genit_rows),
+        *_format_chatbot_doc_table("## 2. Gen-IT 상용 패키지 현황 (`docs/platforms/젠잇/작품/`)", genit_rows),
         "",
-        *_format_chatbot_doc_table("## 2-1. 노벨챗(NovelChat) 패키지 현황 (`docs/novelchat/`)", novelchat_rows),
+        *_format_chatbot_doc_table("## 2-1. 베이비챗(BabeChat) 패키지 현황 (`docs/platforms/베이비챗/작품/`)", babechat_rows),
+        "",
+        *_format_chatbot_doc_table("## 2-2. 노벨챗(NovelChat) 패키지 현황 (`docs/platforms/노벨챗/작품/`)", novelchat_rows),
     ]
 
     out.extend(["", "## 3. 최근 개발일지 요약 (`docs/개발일지.md`)"])

@@ -20,12 +20,12 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from plepa_engine.services.novelchat_validator import parse_frontmatter, validate_novelchat_markdown
 
-NOVELCHAT_DOCS_DIR = ROOT_DIR / "docs" / "novelchat"
+NOVELCHAT_DOCS_DIR = ROOT_DIR / "docs" / "platforms" / "노벨챗" / "작품"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="노벨챗(NovelChat) 6탭 원고 자동 검증기")
-    parser.add_argument("work", nargs="?", type=Path, help="검증할 마크다운 파일 경로 (생략 시 docs/novelchat/ active 스캔)")
+    parser.add_argument("work", nargs="?", type=Path, help="검증할 마크다운 파일 경로 (생략 시 docs/platforms/노벨챗/작품/ active 스캔)")
     parser.add_argument("--manifest", type=Path, help="upload_manifest.json 경로 (이미지 호출어 교차 검증)")
     parser.add_argument("--force", action="store_true", help="template/frozen 문서도 강제 검증")
     parser.add_argument("--strict", action="store_true", help="WARNING도 실패(ERROR)로 처리")

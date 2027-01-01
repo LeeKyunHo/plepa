@@ -131,7 +131,7 @@ def test_mobile_viewer_renders_restore_and_auth(monkeypatch):
     )
     mob_html = mobile_viewer_mod.generate_mobile_viewer_html(roster="campus")
     assert "triggerRestoreOrigin(" in mob_html
-    assert "eapplyCensor" not in mob_html and "reapply-censor" not in mob_html
+    assert "triggerReapplyCensor(" in mob_html and "/api/assets/reapply-censor" in mob_html
     assert "/api/assets/restore-origin" in mob_html
     assert "getPlepaAuthHeaders(" in mob_html
 

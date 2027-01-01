@@ -24,6 +24,41 @@ GENERATION_OPTION_SPECS: List[Dict[str, Any]] = [
         "widget": "checkbox",
     },
     {
+        "field": "censor", "cli_flag": "--censor", "label": "화이트 실루엣 검열",
+        "tooltip": "성인 노출 씬의 남성기를 자동 탐지해 검열본 적용 (원본은 _origin/ 보관)",
+        "default": False, "widget": "checkbox",
+    },
+    {
+        "field": "censor_style", "cli_flag": "--censor-style", "label": "검열 스타일",
+        "tooltip": "자동 검열 시 적용할 가림 스타일", "default": "white_silhouette", "widget": "select",
+        "choices": {
+            "white_silhouette": "화이트 실루엣", "black_silhouette": "블랙 실루엣",
+            "shadow_silhouette": "그림자 실루엣", "manga_bar": "만화 바",
+            "manga_glow": "만화 광선", "slim_bar": "얇은 검은 바",
+            "wide_bar": "넓은 검은 바", "mosaic": "모자이크",
+        },
+    },
+    {
+        "field": "censor_targets", "cli_flag": "--censor-targets", "label": "검열 대상",
+        "tooltip": "쉼표로 구분한 검열 대상 라벨 (기본: penis)",
+        "default": "penis", "widget": "text", "placeholder": "예: penis 또는 penis,pussy",
+    },
+    {
+        "field": "strict_censor_qc", "cli_flag": "--strict-censor-qc", "label": "엄격 검열 리롤 (Auto-QC)",
+        "tooltip": "필수 성인 노출 씬에서 성기 미탐지 시 자동 리롤",
+        "default": False, "widget": "checkbox",
+    },
+    {
+        "field": "censor_only", "cli_flag": "--censor-only", "label": "소급 검열 전용",
+        "tooltip": "신규 이미지 생성 없이 기존 에셋의 검열본만 생성",
+        "default": False, "widget": "checkbox",
+    },
+    {
+        "field": "anchor_fallback", "cli_flag": "--anchor-fallback", "label": "검열 안전 앵커 폴백",
+        "tooltip": "필수 성인 씬 성기 미탐지 시 체위별 안전 앵커 영역으로 폴백",
+        "default": False, "widget": "checkbox",
+    },
+    {
         "field": "naming",
         "cli_flag": "--naming",
         "label": "파일명 형식",

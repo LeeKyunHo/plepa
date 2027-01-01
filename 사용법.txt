@@ -156,7 +156,7 @@
     ..\plepa\.venv\Scripts\python.exe scripts/novelchat_asset_mapper.py --roster spy --include-adult --trim-to-limit --dry-run
 
   • NovelChat 6탭 원고 자동 검증:
-    ..\plepa\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/novelchat/NOVELCHAT_MULTI_THEME_TEMPLATE_v1.0.md
+    ..\plepa\.venv\Scripts\python.exe scripts/validate_novelchat_work.py docs/platforms/노벨챗/템플릿.md
     ..\plepa\.venv\Scripts\python.exe scripts/validate_novelchat_work.py [원고.md] --manifest dist/novelchat/{roster}/upload_manifest.json
 
   • 상세 가이드: docs/AI_HANDOVER_GUIDE.md | docs/운영/RUNBOOK.md | docs/운영/GUI_GUIDE.md

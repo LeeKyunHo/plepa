@@ -52,14 +52,18 @@ def mount_retouch_assets(active_lightbox_retouch_cb: Dict[str, Any]) -> None:
 def build_initial_gallery_state(
     roster: str,
     roster_scope: Dict[str, Any],
+    conf: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """로스터 크기(>120장 대형 로스터 경량 진입)에 맞춘 초기 갤러리 상태를 생성합니다."""
     char_counts = roster_scope["char_counts"]
     has_assets = [p for p, c in char_counts.items() if c > 0]
     init_chars = has_assets if 1 <= len(has_assets) <= 12 else []
+    c = conf or {}
     return {
         "view_mode": "matrix",
         "roster": roster,
+        "censor_style": c.get("censor_style", "white_silhouette"),
+        "censor_targets": c.get("censor_targets", "penis"),
         "single_char": has_assets[0] if has_assets else "",
         "selected_chars": init_chars,
         "selected_codes": list(roster_scope["existing_codes"]),
