@@ -984,7 +984,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "106": {
       "label": "바니_펠라",
@@ -1026,7 +1027,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "109": {
       "label": "바니_펠라_절정",
@@ -1110,7 +1112,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "206": {
       "label": "메이드_펠라",
@@ -1152,7 +1155,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "209": {
       "label": "메이드_펠라_절정",
@@ -1236,7 +1240,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "306": {
       "label": "비키니_펠라",
@@ -1278,7 +1283,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "309": {
       "label": "비키니_펠라_절정",
@@ -1362,7 +1368,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "406": {
       "label": "무녀_펠라",
@@ -1404,7 +1411,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "409": {
       "label": "무녀_펠라_절정",
@@ -1488,7 +1496,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "456": {
       "label": "유카타_펠라",
@@ -1530,7 +1539,8 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "required",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "male head, male face, boy head, black hair at edge, second male"
     },
     "459": {
       "label": "유카타_펠라_절정",
@@ -1643,8 +1653,8 @@
     "507": {
       "label": "속옷_애무",
       "group": "성인_애무",
-      "description": "침실 · 하반신 포커스, 속옷 안으로 손가락 애무·젖음",
-      "prompt": "close-up, lower body focus, lying on bed, panties pulled aside, hand sliding inside panties pressing gently, glistening thighs, wet stain, love juice splashing droplets, sweat, dim bedroom moonlight, (motion lines:1.2), vibration lines, twitch lines, (trembling:1.25), (twitching:1.25), (flinching:1.2), shuddering, jolting",
+      "description": "침실 · 하반신 줌인 포커스, 속옷 안으로 남자 손 애무·젖은 실루엣·물 튐 (T04 정식 레시피)",
+      "prompt": "close-up, lower body, thighs focus, crotch focus, head out of frame, sitting on bed with thighs parted slightly, (hand in panties:1.3), (hand under panties:1.25), male hand reaching from the side sliding deep inside the waistband of lace panties, fingers pressing beneath panties creating visible hand bulge under wet lace fabric, (wet panties, dark wet spot on panties:1.25), (clear liquid droplets splashing, flying water droplets, dripping down inner thighs, liquid string:1.25), glistening thighs, sweat, indoors, dim moonlit bedroom, dark blue night ambiance, dramatic soft lighting",
       "outfit": "lingerie",
       "scene": "adult",
       "people": "solo",
@@ -1652,7 +1662,10 @@
       "background_id": "bedroom_warm",
       "orientation": "portrait",
       "censor": "none",
-      "stability": "stable"
+      "stability": "stable",
+      "prompt_female": "1girl, 1boy, heterosexual, adult woman, curvy feminine hips, narrow waist, soft thighs, smooth healthy skin tone, close-up, lower body, thighs focus, crotch focus, head out of frame, sitting on bed with thighs parted slightly, (hand in panties:1.3), (hand under panties:1.25), male hand reaching from the side sliding deep inside the waistband of lace panties, fingers pressing beneath panties creating visible hand bulge under wet lace fabric, (wet panties, dark wet spot on panties:1.25), (clear liquid droplets splashing, flying water droplets, dripping down inner thighs, liquid string:1.25), glistening thighs, sweat, indoors, dim moonlit bedroom, dark blue night ambiance, dramatic soft lighting, love juices dripping down inner thighs",
+      "prompt_otokonoko": "1boy, adult otokonoko, slender waist, delicate slim hips, soft thighs, smooth peach skin tone, (small penis outline clearly visible under thin wet panties, petite soft bulge in panties:1.3), (small soft bulge pressed against fabric:1.25), (large masculine male forearm and hand reaching from side edge of frame:1.35), (larger tanned masculine hand contrasting with slender pale hips:1.25), close-up, lower body, thighs focus, crotch focus, head out of frame, sitting on bed with thighs parted slightly, (hand in panties:1.3), (hand under panties:1.25), male hand reaching from the side sliding deep inside the waistband of lace panties, fingers pressing beneath panties creating visible hand bulge under wet lace fabric, (wet panties, dark wet spot on panties:1.25), (clear liquid droplets splashing, flying water droplets, dripping down inner thighs, liquid string:1.25), glistening thighs, sweat, indoors, dim moonlit bedroom, dark blue night ambiance, dramatic soft lighting",
+      "negative_add": "face, head, eyes, portrait, full body, completely nude, jeans, skirt, dark blotchy skin, mottled skin, extra hands, extra fingers, floating hand, disembodied finger, disembodied thumb, own hand, masturbation, self fondling, rain"
     },
     "508": {
       "label": "샤워",
@@ -1699,8 +1712,8 @@
     "511": {
       "label": "착의_가슴애무",
       "group": "성인_애무",
-      "description": "라운지 · 옷을 벗기지 않고 밑단 안으로 손 넣는 은밀한 가슴 애무 (2인)",
-      "prompt": "two adult people, 1boy, tall adult male sitting closely beside wearing dark navy shirt, faceless male, male eyes covered by hair, lifted shirt hem revealing bare midriff, male hand sliding underneath shirt hem creating subtle hand silhouette under thin fabric, shy embarrassed blush, parted lips, sitting still unresisting, looking at viewer, (motion lines:1.2), vibration lines, twitch lines, (trembling:1.25), (twitching:1.25), (flinching:1.2), shuddering, jolting",
+      "description": "라운지 · 얇은 상의 밑단 속 남자 손 실루엣 가슴 애무 (T02 레시피, 착의 남자 2인)",
+      "prompt": "close-up, upper body, chest focus, sitting closely side by side on leather sofa, (arm under clothes:1.25), (hand under shirt:1.3), (visible hand silhouette under clothes:1.3), (outline of fingers visible beneath thin fabric:1.25), (stretched fabric, fabric deformation:1.2), (fully clothed tall faceless male in dark navy collared shirt and dark pants:1.2), short messy black hair, hair over eyes, leaning beside on sofa, his arm disappearing underneath the bottom hem of the top, dark soft silhouette and raised five-finger contour of his hand visibly groping chest inside the clothes fabric, shy flustered embarrassment, (heavy blush, flushed cheeks, watery half-closed eyes, parted lips:1.25), sweat, sitting still unresisting, looking at viewer, (motion lines:1.2), vibration lines, twitch lines, (trembling:1.25), (twitching:1.25), (flinching:1.2), indoors, dim upscale lounge bar, leather sofa, soft light on face",
       "outfit": "date",
       "scene": "adult",
       "people": "pair",
@@ -1708,7 +1721,8 @@
       "background_id": "lounge_evening",
       "orientation": "portrait",
       "censor": "none",
-      "stability": "stable"
+      "stability": "stable",
+      "negative_add": "completely nude, male eyes, naked male, penis, exposed crotch, groin, hand outside clothes, bare hand on chest, groping over clothes, hand on top of shirt, sitting apart, crossed arms, extra arms, extra hands"
     },
     "512": {
       "label": "반탈의_가슴애무",

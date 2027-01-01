@@ -16,6 +16,7 @@
 | `face_mole_tool.py` | 얼굴 점 위치를 재고 미리 찍어 봄 |
 | `convert_anima_29b.py` | 애니마 2B용 LoRA와 깊이 가이드를 2.9B용으로 바꾼 사본을 만듦 |
 | `plepa_upscaler.py` | 4배 업스케일 |
+| `sync_assets_legacy.py` | 겹치는 기존 에셋을 `_legacy/<보낸날짜>/`로 이동한 뒤 새 이미지를 반영(SHA-256 동일 건 건너뜀, `*_origin` 보호) |
 
 ## 2. 점검
 
