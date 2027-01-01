@@ -1770,7 +1770,7 @@
     "509": {
       "label": "샤워_후배위",
       "group": "성인_애무",
-      "description": "욕실 · 샤워실 유리벽 밀착 후배위 (2인)",
+      "description": "욕실 · 샤워실 유리벽 밀착 후배위 (2인, 검열 필수)",
       "prompt": "two adult people, 1boy, nude adult male behind, faceless male, sex from behind, standing doggystyle against glass shower wall, hands holding waist, running water, steam, soap foam, wet glistening skin, heavy blush, parted lips, looking back at viewer, steady calm male partner, motion only on receiving partner, (motion lines around partner:1.25), (speed lines:1.2), vibration lines, twitch lines, (partner trembling:1.3), (twitching:1.25), (flinching:1.25), shuddering, jolting, body arching",
       "outfit": "nude",
       "scene": "adult",
@@ -1778,7 +1778,7 @@
       "background": "always",
       "background_id": "bathroom",
       "orientation": "portrait",
-      "censor": "none",
+      "censor": "required",
       "stability": "stable"
     },
     "510": {
