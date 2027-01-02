@@ -34,7 +34,7 @@ from plepa_gui.pages.gallery_parts.gallery_persist import (
 from plepa_gui.pages.gallery_parts.html_grid import GRID_DELEGATION_JS
 from plepa_gui.pages.gallery_parts.lightbox import open_gallery_lightbox
 from plepa_gui.pages.gallery_parts.queue_panel import sync_queue_panel_state
-from plepa_gui.pages.gallery_parts.views import render_matrix_view, render_misc_view, render_single_char_view
+from plepa_gui.pages.gallery_parts.views import GALLERY_ARROW_NAV_JS, render_matrix_view, render_misc_view, render_single_char_view
 
 mimetypes.add_type("image/webp", ".webp")
 
@@ -246,6 +246,7 @@ def render_gallery_page() -> None:
     seen_file_sigs: Dict[Path, Tuple[int, int]] = {}
     queue_panel_state: Dict[str, Any] = {"open": False, "last_sig": None, "synced_done_keys": set()}
     mount_retouch_assets(active_lightbox_retouch_cb)
+    ui.add_body_html(GALLERY_ARROW_NAV_JS)
 
     def _refresh_single_thumbnail(rel_path: str, ts_val: int) -> None:
         retouched_versions[rel_path] = ts_val

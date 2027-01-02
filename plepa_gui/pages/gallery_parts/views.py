@@ -28,6 +28,30 @@ from plepa_gui.pages.gallery_parts.html_grid import (
 
 logger = logging.getLogger(__name__)
 
+GALLERY_ARROW_NAV_JS = """
+<script>
+(function () {
+  if (window.__plepaGalleryArrowNav) return;
+  window.__plepaGalleryArrowNav = true;
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (document.querySelector('.q-dialog')) return;
+    var rm = document.getElementById('plepaRetouchModal');
+    if (rm && rm.getAttribute('aria-hidden') === 'false') return;
+    var dir = e.key === 'ArrowLeft' ? 'prev' : 'next';
+    var btn = document.querySelector('[data-gallery-page="' + dir + '"]');
+    if (btn && !btn.disabled && !btn.classList.contains('disabled')) {
+      e.preventDefault();
+      btn.click();
+    }
+  });
+})();
+</script>
+"""
+
 
 def _render_pagination_bar(
     total_count: int,
@@ -76,9 +100,9 @@ def _render_pagination_bar(
     with ui.row().classes(
         "items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 border border-slate-300 shadow-lg"
     ).style("position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:40;backdrop-filter:blur(6px);"):
-        f_prev = ui.button("◀ 이전", on_click=lambda: _go_page(cur_page - 1, scroll_top=True)).props("flat dense size=sm color=grey-9 no-caps")
+        f_prev = ui.button("◀ 이전", on_click=lambda: _go_page(cur_page - 1, scroll_top=True)).props('flat dense size=sm color=grey-9 no-caps data-gallery-page="prev"')
         ui.badge(f"{cur_page} / {total_pages}", color="indigo-1").props("dense text-xs text-color=indigo-9 font-mono").classes("px-2")
-        f_next = ui.button("다음 ▶", on_click=lambda: _go_page(cur_page + 1, scroll_top=True)).props("flat dense size=sm color=grey-9 no-caps")
+        f_next = ui.button("다음 ▶", on_click=lambda: _go_page(cur_page + 1, scroll_top=True)).props('flat dense size=sm color=grey-9 no-caps data-gallery-page="next"')
         ui.button(
             icon="arrow_upward",
             on_click=lambda: ui.run_javascript("window.scrollTo({top: 0, behavior: 'smooth'});"),
