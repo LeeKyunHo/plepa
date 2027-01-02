@@ -17,6 +17,8 @@
 | `convert_anima_29b.py` | 애니마 2B용 LoRA와 깊이 가이드를 2.9B용으로 바꾼 사본을 만듦 |
 | `plepa_upscaler.py` | 4배 업스케일 |
 | `sync_assets_legacy.py` | 겹치는 기존 에셋을 `_legacy/<보낸날짜>/`로 이동한 뒤 새 이미지를 반영(SHA-256 동일 건 건너뜀, `*_origin` 보호) |
+| `scan_censor_ledger.py` | 미학습 캐릭터 원본(`*_origin`)을 탐지기 A+B(`conf=0.05`)로 스캔해 Case A 분모와 후보 장부·마스크·크롭을 생성 |
+| `eval_censor_verifier.py` | 라벨링된 후보 장부로 5가지 판정 방식(사전확률·DINOv2·WD-SwinV2 융합)을 캐릭터 단위(LOCO) 비교 평가 |
 
 ## 2. 점검
 

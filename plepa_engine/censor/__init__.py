@@ -93,6 +93,7 @@ from .protection import (
     _extract_hand_occlusion_mask,
     _extract_hand_outer_skin_point,
 )
+from .review_queue import append_review_queue_entry, is_case_a_review_only
 from .segmentation import _compute_prior_extension_corridor, _extract_semantic_sam_prompts
 from .silhouette import apply_silhouette
 from .styles import (
@@ -129,6 +130,7 @@ __all__ = [
     "apply_slim_black_bar",
     "apply_white_silhouette",
     "apply_wide_solid_bar",
+    "append_review_queue_entry",
     "censor_file",
     "censor_image",
     "detect_censors",
@@ -139,6 +141,7 @@ __all__ = [
     "get_pose_category",
     "get_sam_model",
     "get_skin_mask",
+    "is_case_a_review_only",
     "is_pose_censor_required",
     "logger",
     "run_batch_censor",

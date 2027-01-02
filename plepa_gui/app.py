@@ -48,6 +48,7 @@ from plepa_gui.components.theme import apply_light_studio_theme
 from plepa_gui.lan_access import enable_lan_protection
 from plepa_gui.thumb_cache import thumb_router
 from plepa_gui.pages.backgrounds import render_backgrounds_page
+from plepa_gui.pages.censor_ledger import register_censor_ledger_routes, render_censor_ledger_page
 from plepa_gui.pages.characters import render_characters_page
 from plepa_gui.pages.gallery import render_gallery_page
 from plepa_gui.pages.generate import render_generate_page
@@ -68,6 +69,7 @@ def setup_routes():
     app.add_static_files("/projects_static", str(PROJECTS_DIR), max_cache_age=0)
     app.include_router(api_router)
     app.include_router(thumb_router)
+    register_censor_ledger_routes(app)
     @ui.page("/")
     def index():
         apply_light_studio_theme()
@@ -102,6 +104,11 @@ def setup_routes():
     def page_gallery():
         apply_light_studio_theme()
         render_gallery_page()
+
+    @ui.page("/censor-ledger")
+    def page_censor_ledger():
+        apply_light_studio_theme()
+        render_censor_ledger_page()
 
     @app.get("/mobile", response_class=HTMLResponse)
     @app.get("/m", response_class=HTMLResponse)

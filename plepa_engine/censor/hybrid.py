@@ -6,23 +6,25 @@ Phase P2 Semantic-Guided Hybrid Gating 및 Residual Span 2-Way(Hand-Split / Unio
 from __future__ import annotations
 
 import os
-from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 from PIL import Image
 
-from ._runtime import HAS_IMGUTILS, facade_get
+from ._runtime import HAS_IMGUTILS, facade_get, logger
 from .constants import _normalize_censor_targets
 from .detection import _detect_target_candidates
 from .geometry import _box_iomin, _box_iou, _has_hand_between_boxes, get_skin_mask
 from .hybrid_gates import (
     _apply_case_a_rescue,
+    _bbox_skin_ratio,
     _is_valid_prior_match,
     _passes_case_a_rescue,
     _primary_rank,
     _should_reject_lower_secondary,
 )
 from .models import _infer_custom_censor_seg_items, _render_seg_items_mask, get_custom_censor_seg_model
+from .review_queue import build_case_a_queue_record, is_case_a_review_only, record_case_a_review_item
 
 
 def _merged_span(segs_rng: List[Tuple[int, int]]) -> int:
@@ -152,6 +154,35 @@ def _resolve_matched_prior_cluster(
         final_contexts.append(d_box)
 
 
+def _handle_solo_case_a(
+    seg_items: Sequence[Tuple[Tuple[int, int, int, int], str, float, np.ndarray]],
+    eff_skin: np.ndarray,
+    w: int,
+    h: int,
+    *,
+    case_a_review_only: Optional[bool],
+    review_sink: Optional[List[Dict[str, Any]]],
+    pose_code: Any,
+    roster: Optional[str],
+):
+    rescue_items = [it for it in seg_items if _passes_case_a_rescue(it, False, eff_skin, h)]
+    if not rescue_items:
+        return [], None, None, None, None
+    if is_case_a_review_only(case_a_review_only):
+        for s_box, s_lbl, s_score, _ in rescue_items:
+            entry = build_case_a_queue_record(
+                route="caseA_solo", bbox=s_box, label=str(s_lbl), conf_b=float(s_score),
+                img_w=w, img_h=h, skin_ratio=_bbox_skin_ratio(eff_skin, s_box, w, h),
+                pose_code=pose_code, roster=roster,
+            )
+            record_case_a_review_item(entry, review_sink=review_sink)
+            logger.info(f"[Censor] Case A(solo) 검수 큐 라우팅: box={s_box}, score={s_score:.2f}")
+        return [], None, None, None, None
+    rescue_boxes = [(it[0], it[1], float(it[2])) for it in rescue_items]
+    rescue_priors = [_render_seg_items_mask(w, h, [it]) for it in rescue_items]
+    return rescue_boxes, None, list(rescue_boxes), rescue_priors, [None] * len(rescue_items)
+
+
 def _resolve_hybrid_targets_with_priors(
     img_rgb: Image.Image,
     targets: Sequence[str] = ("penis",),
@@ -161,6 +192,8 @@ def _resolve_hybrid_targets_with_priors(
     skin_np: Optional[np.ndarray] = None,
     pose_cat: Optional[str] = None,
     hand_boxes: Optional[Sequence[Tuple[int, int, int, int]]] = None,
+    case_a_review_only: Optional[bool] = None,
+    review_sink: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[
     List[Tuple[Tuple[int, int, int, int], str, float]],
     Optional[np.ndarray],
@@ -206,12 +239,10 @@ def _resolve_hybrid_targets_with_priors(
         roster=roster, skin_np=eff_skin, pose_cat=pose_cat,
     )
     if not deep_cands:
-        rescue_items = [it for it in seg_items if _passes_case_a_rescue(it, False, eff_skin, h)]
-        if rescue_items:
-            rescue_boxes = [(it[0], it[1], float(it[2])) for it in rescue_items]
-            rescue_priors = [_render_seg_items_mask(w, h, [it]) for it in rescue_items]
-            return rescue_boxes, None, list(rescue_boxes), rescue_priors, [None] * len(rescue_items)
-        return [], None, None, None, None
+        return _handle_solo_case_a(
+            seg_items, eff_skin, w, h,
+            case_a_review_only=case_a_review_only, review_sink=review_sink, pose_code=pose_code, roster=roster,
+        )
 
     primary_cand = max(deep_cands, key=_primary_rank)
     primary_box, _, primary_score = primary_cand[0], primary_cand[1], float(primary_cand[2])
@@ -263,7 +294,8 @@ def _resolve_hybrid_targets_with_priors(
             final_contexts.append(None)
 
     _apply_case_a_rescue(
-        seg_items, consumed_seg_indices, final_boxes, final_priors, final_contexts, eff_skin, w, h, _get_hands_lazy
+        seg_items, consumed_seg_indices, final_boxes, final_priors, final_contexts, eff_skin, w, h, _get_hands_lazy,
+        case_a_review_only=case_a_review_only, review_sink=review_sink, pose_code=pose_code, roster=roster,
     )
     return final_boxes, None, list(final_boxes), final_priors, final_contexts
 

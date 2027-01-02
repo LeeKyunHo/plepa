@@ -5,13 +5,14 @@ Phase P2/P2.5 YOLO-seg & DeepGHS 합의 매칭, Case A 구제 및 Case B1/B2 하
 
 from __future__ import annotations
 
-from typing import Callable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
 from ._runtime import logger
 from .geometry import _box_iomin, _box_iou, _has_hand_between_boxes
 from .models import _render_seg_items_mask
+from .review_queue import build_case_a_queue_record, is_case_a_review_only, record_case_a_review_item
 
 
 def _primary_rank(cand: Tuple[Tuple[int, int, int, int], str, float]) -> Tuple[float, int]:
@@ -130,6 +131,12 @@ def _is_valid_prior_match(
     return True
 
 
+def _bbox_skin_ratio(eff_skin: np.ndarray, bbox: Sequence[int], img_w: int, img_h: int) -> float:
+    x1, y1, x2, y2 = [int(v) for v in bbox[:4]]
+    roi = eff_skin[max(0, y1):min(img_h, y2), max(0, x1):min(img_w, x2)]
+    return float(np.count_nonzero(roi)) / float(max(1, roi.size)) if roi.size else 0.0
+
+
 def _apply_case_a_rescue(
     seg_items: Sequence[Tuple[Tuple[int, int, int, int], str, float, np.ndarray]],
     consumed_seg_indices: set[int],
@@ -140,8 +147,13 @@ def _apply_case_a_rescue(
     img_w: int,
     img_h: int,
     get_hands_fn: Callable[[], List[Tuple[int, int, int, int]]],
+    case_a_review_only: Optional[bool] = None,
+    review_sink: Optional[List[Dict[str, Any]]] = None,
+    pose_code: Any = None,
+    roster: Optional[str] = None,
 ) -> None:
-    """DeepGHS가 놓친 독립 타겟을 YOLO-seg 합의로 추가 구제합니다."""
+    """DeepGHS가 놓친 독립 타겟을 YOLO-seg 합의로 추가 구제하거나 검수 큐로 라우팅합니다."""
+    review_only = is_case_a_review_only(case_a_review_only)
     for idx, it in enumerate(seg_items):
         if idx in consumed_seg_indices:
             continue
@@ -164,6 +176,16 @@ def _apply_case_a_rescue(
                 and not _has_hand_between_boxes(top_primary, s_box, get_hands_fn())
             ):
                 continue
+
+        if review_only:
+            entry = build_case_a_queue_record(
+                route="caseA_secondary", bbox=s_box, label=str(s_lbl), conf_b=float(s_score),
+                img_w=img_w, img_h=img_h, skin_ratio=_bbox_skin_ratio(eff_skin, s_box, img_w, img_h),
+                pose_code=pose_code, roster=roster,
+            )
+            record_case_a_review_item(entry, review_sink=review_sink)
+            logger.info(f"[Censor] Case A(secondary) 검수 큐 라우팅: box={s_box}, score={s_score:.2f}")
+            continue
 
         prior_mask = _render_seg_items_mask(img_w, img_h, [it])
         final_boxes.append((s_box, str(s_lbl), float(s_score)))
