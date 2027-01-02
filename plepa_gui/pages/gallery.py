@@ -23,6 +23,10 @@ from plepa_engine.services.job_manager import global_job_manager
 from plepa_gui.components.header import get_available_rosters, render_header, set_active_roster
 from plepa_gui.components.job_controls import confirm_missing_fill
 from plepa_gui.pages.gallery_parts.cache import invalidate_roster_cache
+from plepa_gui.pages.gallery_parts.censor_view import (
+    render_censor_controls,
+    render_censor_view,
+)
 from plepa_gui.pages.gallery_parts.controls import (
     render_matrix_controls,
     render_misc_controls,
@@ -77,6 +81,11 @@ def _create_gallery_actions(state: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[
                 ctx["content_container"], state, ctx["all_poses"],
                 ctx["retouched_versions"], ctx["active_view"], render_content,
             )
+        elif state["view_mode"] == "censor":
+            render_censor_view(
+                ctx["content_container"], state,
+                ctx["retouched_versions"], ctx["active_view"], render_content,
+            )
         else:
             render_misc_view(ctx["content_container"], state, ctx["retouched_versions"], ctx["active_view"])
         save_gallery_local_storage(state)
@@ -85,17 +94,21 @@ def _create_gallery_actions(state: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[
         ctx["matrix_controls"].clear()
         ctx["single_controls"].clear()
         ctx["misc_controls"].clear()
+        ctx["censor_controls"].clear()
         ctx["roster_scope"] = get_roster_gallery_pose_scope(state["roster"])
         roster_scope = ctx["roster_scope"]
 
         ctx["matrix_controls"].set_visibility(state["view_mode"] == "matrix")
         ctx["single_controls"].set_visibility(state["view_mode"] == "single")
-        ctx["misc_controls"].set_visibility(state["view_mode"] not in ("matrix", "single"))
+        ctx["censor_controls"].set_visibility(state["view_mode"] == "censor")
+        ctx["misc_controls"].set_visibility(state["view_mode"] not in ("matrix", "single", "censor"))
 
         if state["view_mode"] == "matrix":
             render_matrix_controls(ctx["matrix_controls"], state, roster_scope, actions)
         elif state["view_mode"] == "single":
             render_single_controls(ctx["single_controls"], state, roster_scope["char_counts"], render_content)
+        elif state["view_mode"] == "censor":
+            render_censor_controls(ctx["censor_controls"], state, lambda: (update_control_bars(), render_content()))
         else:
             render_misc_controls(ctx["misc_controls"], state, lambda: (update_control_bars(), render_content()), render_content)
 
@@ -205,7 +218,7 @@ def _build_gallery_header_controls(
             with ui.row().classes("items-center gap-3 flex-wrap"):
                 ui.label("🎨 에셋 갤러리").classes("text-xl font-extrabold text-slate-900 tracking-tight")
                 ui.toggle(
-                    {"matrix": "체형·의상 매트릭스", "single": "단일 캐릭터 갤러리", "misc": "✨ NPC·몬스터 / 비포즈"},
+                    {"matrix": "체형·의상 매트릭스", "single": "단일 캐릭터 갤러리", "censor": "🔍 검열 확인", "misc": "✨ NPC·몬스터 / 비포즈"},
                     value=state["view_mode"],
                     on_change=lambda e: actions["switch_view_mode"](e.value),
                 ).props("dense unelevated no-caps").classes("plepa-seg-toggle text-xs")
@@ -312,6 +325,7 @@ def render_gallery_page() -> None:
             )
             ctx["matrix_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")
             ctx["single_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")
+            ctx["censor_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")
             ctx["misc_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")
 
         queue_panel = ui.card().classes("w-full bg-white border border-sky-300 p-4 rounded-xl shadow-sm")
