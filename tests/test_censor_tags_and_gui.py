@@ -71,3 +71,27 @@ def test_censor_grid_html_badges(tmp_path: Path, monkeypatch):
     assert "미검열·확인" in html_out
     assert "data-cell-idx=\"0\"" in html_out
     assert "3P" in html_out
+
+
+def test_censor_target_section_chip_filters_matrix():
+    from types import SimpleNamespace
+    from plepa_gui.pages.gallery_parts.filter_logic import (
+        filter_matrix_pose_codes,
+        get_available_section_chips,
+    )
+    from plepa_gui.pages.gallery_parts.pack_filters import CENSOR_TARGET_KEY
+
+    all_poses = {
+        "001": SimpleNamespace(label="미소", section="pack_pose", flags={"pack": {"group": "사복", "censor": "none"}}),
+        "541": SimpleNamespace(label="알몸_후배위", section="pack_pose", flags={"pack": {"group": "성인_알몸", "censor": "required"}}),
+        "548": SimpleNamespace(label="알몸_파이즈리", section="pack_pose", flags={"pack": {"group": "성인_알몸", "censor": "required"}}),
+    }
+    chips = get_available_section_chips(["001", "541", "548"], all_poses)
+    chip_keys = [k for k, _, _ in chips]
+    assert chip_keys[0] == "all"
+    assert chip_keys[1] == CENSOR_TARGET_KEY
+    assert next(cnt for k, _, cnt in chips if k == CENSOR_TARGET_KEY) == 2
+
+    scope = {"existing_codes": ["001", "541", "548"], "expected_codes": ["001", "541", "548"], "matched_codes_by_set": {}}
+    filtered = filter_matrix_pose_codes({"status_filter": "generated", "pose_section": CENSOR_TARGET_KEY}, scope, all_poses)
+    assert filtered == ["541", "548"]

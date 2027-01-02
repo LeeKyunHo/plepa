@@ -67,7 +67,10 @@ def render_matrix_controls(
             ui.label("포즈 섹션").classes("text-xs font-bold text-slate-700 mr-1")
             for sec_key, sec_lbl, sec_cnt in section_chips:
                 is_active = state.get("pose_section", "all") == sec_key
-                c_props = "color=indigo-7 text-color=white" if is_active else "outline color=grey-7 text-color=grey-9"
+                if sec_key == "censor_target":
+                    c_props = "color=amber-8 text-color=white" if is_active else "outline color=amber-8 text-color=amber-9"
+                else:
+                    c_props = "color=indigo-7 text-color=white" if is_active else "outline color=grey-7 text-color=grey-9"
                 ui.chip(
                     f"{sec_lbl} ({sec_cnt})",
                     selectable=True,

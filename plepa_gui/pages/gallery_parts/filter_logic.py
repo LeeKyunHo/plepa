@@ -9,7 +9,16 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from plepa_gui.pages.gallery_parts.data_helpers import pose_sort_key
-from plepa_gui.pages.gallery_parts.pack_filters import ANIMA_CHIPS, anima_bucket, pack_bucket, pack_section_chips, pack_section_keys
+from plepa_gui.pages.gallery_parts.pack_filters import (
+    ANIMA_CHIPS,
+    CENSOR_TARGET_KEY,
+    CENSOR_TARGET_LABEL,
+    anima_bucket,
+    is_pose_censor_target,
+    pack_bucket,
+    pack_section_chips,
+    pack_section_keys,
+)
 
 SECTION_LABELS: List[Tuple[str, str]] = [
     ("all", "전체"),
@@ -99,9 +108,12 @@ def get_available_section_chips(codes: List[str], all_poses: Dict[str, Any]) -> 
         bucket = resolve_pose_section_bucket(code, all_poses.get(code))
         counts[bucket] = counts.get(bucket, 0) + 1
     out: List[Tuple[str, str, int]] = []
+    censor_cnt = sum(1 for code in codes if is_pose_censor_target(code, all_poses.get(code)))
     for key, label in SECTION_LABELS:
         if key == "all" or counts.get(key, 0) > 0:
             out.append((key, label, counts.get(key, 0)))
+        if key == "all" and censor_cnt > 0:
+            out.append((CENSOR_TARGET_KEY, CENSOR_TARGET_LABEL, censor_cnt))
     return out
 
 
@@ -130,7 +142,9 @@ def filter_matrix_pose_codes(
             base_codes = existing_codes
 
     section = state.get("pose_section", "all")
-    if section and section != "all":
+    if section == CENSOR_TARGET_KEY:
+        base_codes = [c for c in base_codes if is_pose_censor_target(c, all_poses.get(c))]
+    elif section and section != "all":
         base_codes = [c for c in base_codes if resolve_pose_section_bucket(c, all_poses.get(c)) == section]
 
     query = (state.get("search_query") or "").strip()
@@ -219,13 +233,14 @@ def apply_persisted_filter_state(state: Dict[str, Any], saved: Any, roster_scope
         filtered_chars = [str(c) for c in saved["selected_chars"] if str(c) in valid_chars]
         if filtered_chars or not valid_chars:
             state["selected_chars"] = filtered_chars
-    if saved.get("view_mode") in ("matrix", "single", "misc"):
+    if saved.get("view_mode") in ("matrix", "single", "censor", "misc"):
         state["view_mode"] = saved["view_mode"]
     if saved.get("single_char") in valid_chars:
         state["single_char"] = saved["single_char"]
     if saved.get("pose_set") in (roster_scope.get("set_options") or {}):
         state["pose_set"] = saved["pose_set"]
-    if saved.get("pose_section") in {k for k, _ in SECTION_LABELS} | pack_section_keys(roster_scope.get("all_poses") or {}):
+    valid_sections = {k for k, _ in SECTION_LABELS} | {CENSOR_TARGET_KEY} | pack_section_keys(roster_scope.get("all_poses") or {})
+    if saved.get("pose_section") in valid_sections:
         state["pose_section"] = saved["pose_section"]
     if isinstance(saved.get("search_query"), str):
         state["search_query"] = saved["search_query"]

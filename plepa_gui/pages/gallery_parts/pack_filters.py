@@ -17,10 +17,25 @@ from plepa_engine.services.pose_pack_selection import is_pack_db, pack_groups
 GROUP_KEY_PREFIX = "group:"
 UNGROUPED_KEY = GROUP_KEY_PREFIX
 UNGROUPED_LABEL = "미분류"
+CENSOR_TARGET_KEY = "censor_target"
+CENSOR_TARGET_LABEL = "🔍 검열 대상"
 ANIMA_CHIPS: List[Tuple[str, str]] = [("pairs", "2~3인 (P)"), ("general", "범용 (U)"), ("world", "세계관")]
 _ANIMA_SECTIONS = {
     "pair_poses": "pairs", "general_poses": "general", "world_poses": "world", "world_general_poses": "world",
 }
+
+
+def is_pose_censor_target(code: str, pose_entry: Optional[Any]) -> bool:
+    """검열할 대상·검열된 포즈(팩 `censor: required` 또는 코어 검열 의무 포즈)인지 판정합니다."""
+    if is_pack_pose(pose_entry):
+        return (pack_meta(pose_entry) or {}).get("censor") == "required"
+    if pose_entry is None and not code:
+        return False
+    try:
+        from plepa_engine.censor.policy import is_pose_censor_required
+        return bool(is_pose_censor_required(pose_code=code, pose=pose_entry))
+    except Exception:
+        return False
 
 
 def anima_bucket(pose_entry: Optional[Any]) -> Optional[str]:
@@ -45,6 +60,9 @@ def pack_section_chips(codes: List[str], all_poses: Dict[str, Any]) -> Optional[
         if key is not None:
             counts[key] = counts.get(key, 0) + 1
     out = [("all", "전체", len(codes))]
+    censor_cnt = sum(1 for code in codes if is_pose_censor_target(code, all_poses.get(code)))
+    if censor_cnt > 0:
+        out.append((CENSOR_TARGET_KEY, CENSOR_TARGET_LABEL, censor_cnt))
     out.extend((GROUP_KEY_PREFIX + g, g, counts.get(GROUP_KEY_PREFIX + g, 0)) for g in pack_groups(all_poses))
     if counts.get(UNGROUPED_KEY):
         out.append((UNGROUPED_KEY, UNGROUPED_LABEL, counts[UNGROUPED_KEY]))
