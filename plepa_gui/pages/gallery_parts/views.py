@@ -41,6 +41,14 @@ def _render_pagination_bar(
     on_thumb_size: Callable[[str], None] | None = None,
 ) -> None:
     """매트릭스·단일 캐릭터 뷰 상단 페이지네이션 바 및 미리보기 크기 토글을 렌더링합니다."""
+    def _go_page(target_page: int, scroll_top: bool = False) -> None:
+        on_page(target_page)
+        if scroll_top:
+            try:
+                ui.run_javascript("window.scrollTo({top: 0, behavior: 'smooth'});")
+            except Exception:
+                pass
+
     with ui.row().classes("w-full items-center justify-between mb-3 pb-2 border-b border-slate-200 flex-wrap gap-2"):
         with ui.row().classes("items-center gap-2"):
             ui.label(f"총 {total_count}{unit_label}").classes("text-xs font-extrabold text-indigo-800")
@@ -58,12 +66,27 @@ def _render_pagination_bar(
                     value=page_size if page_size in (4, 6, 9, 12, 16, 24) else 12,
                     on_change=lambda e: on_page_size(int(e.value)),
                 ).props("dense outlined options-dense").classes("w-28 text-xs")
-            prev_btn = ui.button("◀ 이전", on_click=lambda: on_page(cur_page - 1)).props("outline dense size=sm color=grey-8 no-caps").classes("plepa-action-btn bg-white")
-            next_btn = ui.button("다음 ▶", on_click=lambda: on_page(cur_page + 1)).props("outline dense size=sm color=grey-8 no-caps").classes("plepa-action-btn bg-white")
+            prev_btn = ui.button("◀ 이전", on_click=lambda: _go_page(cur_page - 1)).props("outline dense size=sm color=grey-8 no-caps").classes("plepa-action-btn bg-white")
+            next_btn = ui.button("다음 ▶", on_click=lambda: _go_page(cur_page + 1)).props("outline dense size=sm color=grey-8 no-caps").classes("plepa-action-btn bg-white")
             if cur_page <= 1:
                 prev_btn.disable()
             if cur_page >= total_pages:
                 next_btn.disable()
+
+    with ui.row().classes(
+        "items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 border border-slate-300 shadow-lg"
+    ).style("position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:40;backdrop-filter:blur(6px);"):
+        f_prev = ui.button("◀ 이전", on_click=lambda: _go_page(cur_page - 1, scroll_top=True)).props("flat dense size=sm color=grey-9 no-caps")
+        ui.badge(f"{cur_page} / {total_pages}", color="indigo-1").props("dense text-xs text-color=indigo-9 font-mono").classes("px-2")
+        f_next = ui.button("다음 ▶", on_click=lambda: _go_page(cur_page + 1, scroll_top=True)).props("flat dense size=sm color=grey-9 no-caps")
+        ui.button(
+            icon="arrow_upward",
+            on_click=lambda: ui.run_javascript("window.scrollTo({top: 0, behavior: 'smooth'});"),
+        ).props("flat round dense size=sm color=indigo-7").tooltip("맨 위로")
+        if cur_page <= 1:
+            f_prev.disable()
+        if cur_page >= total_pages:
+            f_next.disable()
 
 
 def render_single_char_view(

@@ -320,7 +320,7 @@ def render_gallery_page() -> None:
 
         queue_panel = ui.card().classes("w-full bg-white border border-sky-300 p-4 rounded-xl shadow-md sticky top-[62px] z-30 max-h-[65vh] overflow-y-auto")
         queue_panel.set_visibility(False)
-        ctx["content_container"] = ui.card().classes("w-full bg-white border border-slate-200 p-4 rounded-xl shadow-sm overflow-x-auto min-h-[500px]")
+        ctx["content_container"] = ui.card().classes("w-full bg-white border border-slate-200 p-4 pb-16 rounded-xl shadow-sm overflow-x-auto min-h-[500px]")
         ctx["content_container"].on("click", handler=_on_grid_container_click, js_handler=GRID_DELEGATION_JS)
 
     ui.timer(1.5, lambda: (
