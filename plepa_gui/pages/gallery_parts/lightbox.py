@@ -186,6 +186,17 @@ def _render_lightbox_header(
                 ui.button("시드 고정 리롤", icon="lock_reset", on_click=lambda: enqueue_lightbox_reroll(prefix_val, code_val, True, target_item_path, ctx)).props(
                     "unelevated dense size=sm color=amber-7 text-color=white font-bold"
                 ).tooltip("기존 골든 시드를 고정하여 구도는 유지하고 의상/태그만 다시 생성합니다").set_visibility(is_char_asset)
+                def _toggle_reroll_qc(e):
+                    ctx["state"]["reroll_auto_qc"] = bool(e.value)
+                    sync_sw = ctx["state"].get("_sync_reroll_qc_switch")
+                    if callable(sync_sw):
+                        sync_sw()
+                    ctx["state"].get("_save_persist", lambda: None)()
+                ui.switch("Auto-QC", value=bool(ctx["state"].get("reroll_auto_qc", False)), on_change=_toggle_reroll_qc).props(
+                    "dense size=xs color=blue-7"
+                ).classes("text-[11px] font-semibold text-slate-700").tooltip(
+                    "꺼짐(기본): 단건 1장만 생성 · 켜짐: Auto-QC 불량 시 최대 3회 자동 재시도"
+                ).set_visibility(is_char_asset)
                 ui.button("삭제", icon="delete", on_click=ctx["delete_current"]).props(
                     "unelevated dense size=sm color=negative text-color=white font-bold"
                 ).tooltip("해당 에셋(원본 포함)을 휴지통으로 안전하게 이동합니다 (단축키: Del)")

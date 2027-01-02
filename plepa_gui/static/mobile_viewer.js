@@ -653,6 +653,25 @@
             }
         }
 
+        const REROLL_AUTO_QC_KEY = 'plepa_mobile_reroll_auto_qc';
+
+        function getMobileRerollAutoQc() {
+            const el = document.getElementById('rerollAutoQcToggle');
+            if (el) return !!el.checked;
+            try { return localStorage.getItem(REROLL_AUTO_QC_KEY) === '1'; } catch (err) { return false; }
+        }
+
+        function saveMobileRerollAutoQc(enabled) {
+            try { localStorage.setItem(REROLL_AUTO_QC_KEY, enabled ? '1' : '0'); } catch (err) {}
+            showToast(enabled ? '리롤 Auto-QC 켜짐 (최대 3회 자동 재시도)' : '리롤 Auto-QC 꺼짐 (단건 1장 리롤)');
+        }
+
+        function initMobileRerollAutoQc() {
+            const el = document.getElementById('rerollAutoQcToggle');
+            if (!el) return;
+            try { el.checked = localStorage.getItem(REROLL_AUTO_QC_KEY) === '1'; } catch (err) { el.checked = false; }
+        }
+
         // 현재 포즈 단독 리롤 (실수 클릭 방지 확인 팝업 포함)
         async function triggerReroll(e) {
             if (e) e.stopPropagation();
@@ -676,7 +695,7 @@
                         roster: rawData.roster,
                         reuse_seed: false,
                         censor: false,
-                        auto_qc: true
+                        auto_qc: getMobileRerollAutoQc()
                     })
                 });
                 const data = await res.json();
@@ -912,6 +931,7 @@
         });
 
         // 초기화
+        initMobileRerollAutoQc();
         renderRosterSelect();
         renderCharChips();
         updateModeCounts();

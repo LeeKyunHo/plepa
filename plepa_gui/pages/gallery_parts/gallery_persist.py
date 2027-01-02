@@ -64,6 +64,7 @@ def build_initial_gallery_state(
         "roster": roster,
         "censor_style": c.get("censor_style", "white_silhouette"),
         "censor_targets": c.get("censor_targets", "penis"),
+        "reroll_auto_qc": False,
         "single_char": has_assets[0] if has_assets else "",
         "selected_chars": init_chars,
         "selected_codes": list(roster_scope["existing_codes"]),

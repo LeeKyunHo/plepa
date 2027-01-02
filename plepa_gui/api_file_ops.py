@@ -104,6 +104,7 @@ def enqueue_reroll_job(req: RerollRequest, safe_roster: str, config_service: Any
         overwrite=True,
         co_char=co_char,
         auto_qc=auto_qc,
+        max_retries=3 if auto_qc else 0,
         reuse_seed=req.reuse_seed,
         **c_opts,
     )

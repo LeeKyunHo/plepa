@@ -118,6 +118,10 @@ __CHAR_BUTTONS_HTML__
                 <option value="shadow_silhouette">shadow_silhouette</option>
             </select>
         </div>
+        <div class="sheet-row">
+            <label class="sheet-label" for="rerollAutoQcToggle">리롤 Auto-QC 재시도</label>
+            <input type="checkbox" id="rerollAutoQcToggle" onchange="saveMobileRerollAutoQc(this.checked)" title="꺼짐(기본): 단건 1장만 생성 · 켜짐: Auto-QC 불량 시 최대 3회 자동 재시도" />
+        </div>
         <div class="queue-section">
             <div class="queue-section-title">
                 <span>🎲 대기열 · 진행 현황</span>

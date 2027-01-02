@@ -15,53 +15,26 @@ from plepa_engine.config import PROJECTS_DIR
 from plepa_engine.reporter import open_in_explorer
 from plepa_engine.services.asset_service import default_asset_service
 from plepa_engine.services.config_service import default_config_service
-from plepa_engine.services.generation_service import (
-    GENERATION_OPTION_SPECS,
-    GenerationParams,
-)
+from plepa_engine.services.generation_service import GENERATION_OPTION_SPECS, GenerationParams
 from plepa_engine.services.job_manager import global_job_manager
 from plepa_gui.components.header import get_available_rosters, render_header, set_active_roster
 from plepa_gui.components.job_controls import confirm_missing_fill
 from plepa_gui.pages.gallery_parts.cache import invalidate_roster_cache
-from plepa_gui.pages.gallery_parts.censor_view import (
-    render_censor_controls,
-    render_censor_view,
-)
-from plepa_gui.pages.gallery_parts.controls import (
-    render_matrix_controls,
-    render_misc_controls,
-    render_single_controls,
-)
+from plepa_gui.pages.gallery_parts.censor_view import render_censor_controls, render_censor_view
+from plepa_gui.pages.gallery_parts.controls import render_matrix_controls, render_misc_controls, render_single_controls
 from plepa_gui.pages.gallery_parts.data_helpers import (
-    build_thumb_web_url,
-    detect_best_default_roster,
-    get_character_asset_counts,
-    get_roster_gallery_pose_scope,
-    parse_manifest_items_map,
-    safe_notify as _safe_notify,
+    build_thumb_web_url, detect_best_default_roster, get_character_asset_counts,
+    get_roster_gallery_pose_scope, parse_manifest_items_map, safe_notify as _safe_notify,
 )
-from plepa_gui.pages.gallery_parts.dialogs import (
-    open_audit_dialog,
-    open_genit_export_dialog,
-)
-from plepa_gui.pages.gallery_parts.file_watch import (
-    mark_path_seen,
-    sync_visible_file_changes,
-)
+from plepa_gui.pages.gallery_parts.dialogs import open_audit_dialog, open_genit_export_dialog
+from plepa_gui.pages.gallery_parts.file_watch import mark_path_seen, sync_visible_file_changes
 from plepa_gui.pages.gallery_parts.gallery_persist import (
-    build_initial_gallery_state,
-    mount_retouch_assets,
-    save_gallery_local_storage,
-    schedule_gallery_hydration,
+    build_initial_gallery_state, mount_retouch_assets, save_gallery_local_storage, schedule_gallery_hydration,
 )
 from plepa_gui.pages.gallery_parts.html_grid import GRID_DELEGATION_JS
 from plepa_gui.pages.gallery_parts.lightbox import open_gallery_lightbox
 from plepa_gui.pages.gallery_parts.queue_panel import sync_queue_panel_state
-from plepa_gui.pages.gallery_parts.views import (
-    render_matrix_view,
-    render_misc_view,
-    render_single_char_view,
-)
+from plepa_gui.pages.gallery_parts.views import render_matrix_view, render_misc_view, render_single_char_view
 
 mimetypes.add_type("image/webp", ".webp")
 
@@ -102,6 +75,9 @@ def _create_gallery_actions(state: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[
         ctx["single_controls"].set_visibility(state["view_mode"] == "single")
         ctx["censor_controls"].set_visibility(state["view_mode"] == "censor")
         ctx["misc_controls"].set_visibility(state["view_mode"] not in ("matrix", "single", "censor"))
+        sync_sw = state.get("_sync_reroll_qc_switch")
+        if callable(sync_sw):
+            sync_sw()
 
         if state["view_mode"] == "matrix":
             render_matrix_controls(ctx["matrix_controls"], state, roster_scope, actions)
@@ -139,7 +115,7 @@ def _create_gallery_actions(state: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[
             "single_char": has_assets[0] if has_assets else "",
             "pose_set": "all", "pose_section": "all", "search_query": "", "picked_codes": [],
             "pinned_codes": [], "pin_only": False, "status_filter": "generated", "matrix_page": 1,
-            "single_page": 1, "thumb_size": "md", "_hydrated": False,
+            "single_page": 1, "thumb_size": "md", "reroll_auto_qc": False, "_hydrated": False,
         })
         ctx.update({"all_poses": new_scope["all_poses"], "roster_scope": new_scope})
         update_control_bars()
@@ -243,6 +219,11 @@ def _build_gallery_header_controls(
                 if "censor_style" in c_map:
                     ui.select(options=c_map["censor_style"]["choices"], value=state["censor_style"], on_change=lambda e: state.update({"censor_style": e.value})).props("dense outlined options-dense").classes("w-40 text-xs")
                 ui.input(value=state["censor_targets"], on_change=lambda e: state.update({"censor_targets": e.value})).props("dense outlined placeholder='penis'").classes("w-28 text-xs")
+            def _on_reroll_qc_toggle(e):
+                state["reroll_auto_qc"] = bool(e.value)
+                state.get("_save_persist", lambda: None)()
+            reroll_qc_switch = ui.switch("리롤 Auto-QC", value=bool(state.get("reroll_auto_qc", False)), on_change=_on_reroll_qc_toggle).props("dense color=blue-7").classes("text-xs font-semibold text-slate-700 ml-auto").tooltip("꺼짐(기본): 단건 1장만 생성 · 켜짐: Auto-QC 불량 시 최대 3회 자동 재시도")
+            state["_sync_reroll_qc_switch"] = lambda: (reroll_qc_switch.set_value(bool(state.get("reroll_auto_qc", False))) if reroll_qc_switch.value != bool(state.get("reroll_auto_qc", False)) else None)
     return queue_drawer_btn
 
 
@@ -342,9 +323,4 @@ def render_gallery_page() -> None:
     schedule_gallery_hydration(state, ctx, lambda: (actions["update_control_bars"](), actions["render_content"]()), delay=0.08)
 
 
-__all__ = [
-    "detect_best_default_roster",
-    "get_roster_gallery_pose_scope",
-    "parse_manifest_items_map",
-    "render_gallery_page",
-]
+__all__ = ["detect_best_default_roster", "get_roster_gallery_pose_scope", "parse_manifest_items_map", "render_gallery_page"]

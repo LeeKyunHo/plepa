@@ -220,6 +220,7 @@ def extract_persisted_filter_state(state: Dict[str, Any]) -> Dict[str, Any]:
         "matrix_page": int(state.get("matrix_page", 1)),
         "single_page": int(state.get("single_page", 1)),
         "thumb_size": state.get("thumb_size", "md"),
+        "reroll_auto_qc": bool(state.get("reroll_auto_qc", False)),
         "custom_presets": dict(state.get("custom_presets") or {}),
     }
 
@@ -259,6 +260,8 @@ def apply_persisted_filter_state(state: Dict[str, Any], saved: Any, roster_scope
         state["page_size"] = saved["page_size"]
     if saved.get("thumb_size") in ("sm", "md", "lg"):
         state["thumb_size"] = saved["thumb_size"]
+    if isinstance(saved.get("reroll_auto_qc"), bool):
+        state["reroll_auto_qc"] = saved["reroll_auto_qc"]
     for page_key in ("matrix_page", "single_page"):
         if isinstance(saved.get(page_key), int) and saved[page_key] >= 1:
             state[page_key] = saved[page_key]

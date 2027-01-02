@@ -105,15 +105,11 @@ async def enqueue_lightbox_reroll(
             ui.notify(blocked, type="warning", multi_line=True)
             return
         prof_tag = _extract_profile_tag(target_item_path)
+        use_auto_qc = bool(state.get("reroll_auto_qc", False))
         r_params = GenerationParams(
-            character_expr=prefix_val,
-            pose_expr=code_val,
-            roster=state["roster"],
-            profile=prof_tag,
-            ckpt_tag=prof_tag,
-            overwrite=True,
-            co_char=co_char,
-            reuse_seed=reuse_seed,
+            character_expr=prefix_val, pose_expr=code_val, roster=state["roster"],
+            profile=prof_tag, ckpt_tag=prof_tag, overwrite=True, co_char=co_char,
+            reuse_seed=reuse_seed, auto_qc=use_auto_qc, max_retries=3 if use_auto_qc else 0,
         )
         done_event = threading.Event()
         callback_holder: Dict[str, Any] = {"results": [], "error": None}
@@ -127,8 +123,9 @@ async def enqueue_lightbox_reroll(
             r_params, label=f"갤러리 리롤 {prefix_val}:{code_val}", on_complete=_on_reroll_done
         )
         ctx["sync_queue_panel"](True)
+        mode_tag = "Auto-QC" if use_auto_qc else "단건"
         ui.notify(
-            f"🔄 #{code_val} {'골든 시드 고정' if reuse_seed else '새 시드'} 리롤 시작..."
+            f"🔄 #{code_val} {'골든 시드 고정' if reuse_seed else '새 시드'} ({mode_tag}) 리롤 시작..."
             if started
             else f"⏳ #{code_val} 리롤이 대기열 #{queue_pos}에 등록되었습니다.",
             type="info",

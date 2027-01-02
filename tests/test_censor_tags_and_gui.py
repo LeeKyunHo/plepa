@@ -95,3 +95,76 @@ def test_censor_target_section_chip_filters_matrix():
     scope = {"existing_codes": ["001", "541", "548"], "expected_codes": ["001", "541", "548"], "matched_codes_by_set": {}}
     filtered = filter_matrix_pose_codes({"status_filter": "generated", "pose_section": CENSOR_TARGET_KEY}, scope, all_poses)
     assert filtered == ["541", "548"]
+
+
+def test_gallery_reroll_auto_qc_defaults_off_and_persists(monkeypatch, tmp_path: Path):
+    import asyncio
+    from plepa_gui.pages.gallery_parts import filter_logic, gallery_persist, lightbox_actions
+
+    scope = {"char_counts": {"hru": 1}, "existing_codes": ["001"], "set_options": {"all": "전체"}, "all_poses": {}}
+    state = gallery_persist.build_initial_gallery_state("fake_work", scope, {})
+    assert state["reroll_auto_qc"] is False
+
+    state["reroll_auto_qc"] = True
+    saved = filter_logic.extract_persisted_filter_state(state)
+    assert saved["reroll_auto_qc"] is True
+    restored = gallery_persist.build_initial_gallery_state("fake_work", scope, {})
+    assert filter_logic.apply_persisted_filter_state(restored, saved, scope) is True
+    assert restored["reroll_auto_qc"] is True
+
+    saved["reroll_auto_qc"] = False
+    assert filter_logic.apply_persisted_filter_state(restored, saved, scope) is True
+    assert restored["reroll_auto_qc"] is False
+
+    asset_path = tmp_path / "fake_work" / "assets" / "hru" / "01_normal" / "hru_001_인사.webp"
+    asset_path.parent.mkdir(parents=True)
+    asset_path.write_bytes(b"img")
+    monkeypatch.setattr(lightbox_actions, "PROJECTS_DIR", tmp_path)
+    monkeypatch.setattr(lightbox_actions, "pair_reroll_cast", lambda *a, **k: (None, ""))
+    monkeypatch.setattr(lightbox_actions.ui, "notify", lambda *a, **k: None)
+
+    captured = []
+
+    def _fake_enqueue(params, label="", on_complete=None):
+        captured.append(params)
+        on_complete([], "stop")
+        return True, 1
+
+    async def _direct(fn, *a, **k):
+        return fn(*a, **k)
+
+    monkeypatch.setattr(lightbox_actions.global_job_manager, "enqueue_job", _fake_enqueue)
+    monkeypatch.setattr(lightbox_actions.run, "io_bound", _direct)
+
+    for st_val, exp_qc, exp_retries in (({}, False, 0), ({"reroll_auto_qc": False}, False, 0), ({"reroll_auto_qc": True}, True, 3)):
+        ctx = {"state": {"roster": "fake_work", **st_val}, "sync_queue_panel": lambda *_: None}
+        asyncio.run(lightbox_actions.enqueue_lightbox_reroll("hru", "001", False, asset_path, ctx))
+        assert captured[-1].auto_qc is exp_qc
+        assert captured[-1].max_retries == exp_retries
+
+
+def test_mobile_reroll_auto_qc_toggle_and_api_override(monkeypatch):
+    from types import SimpleNamespace
+    from plepa_gui import api_file_ops
+    from plepa_gui.api_schemas import RerollRequest
+    from plepa_gui.pages import mobile_viewer
+
+    monkeypatch.setattr(
+        mobile_viewer,
+        "get_mobile_gallery_data",
+        lambda roster="fake": {"roster": roster, "rosters": [roster], "chars": [], "items": [], "total_missing": 0},
+    )
+    html_out = mobile_viewer.generate_mobile_viewer_html("fake")
+    assert 'id="rerollAutoQcToggle"' in html_out
+    assert "getMobileRerollAutoQc()" in html_out
+
+    jobs = []
+    manager = SimpleNamespace(enqueue_job=lambda params, label="": (jobs.append(params) or True, 1))
+    conf = SimpleNamespace(get_config=lambda: {"auto_qc": True})
+    monkeypatch.setattr(api_file_ops, "pair_reroll_cast", lambda *a, **k: (None, ""))
+
+    api_file_ops.enqueue_reroll_job(RerollRequest(char="hru", code="001", roster="fake", auto_qc=False), "fake", conf, manager)
+    assert jobs[-1].auto_qc is False and jobs[-1].max_retries == 0
+
+    api_file_ops.enqueue_reroll_job(RerollRequest(char="hru", code="001", roster="fake", auto_qc=True), "fake", conf, manager)
+    assert jobs[-1].auto_qc is True and jobs[-1].max_retries == 3
