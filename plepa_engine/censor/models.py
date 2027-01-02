@@ -285,6 +285,12 @@ def unload_censor_models() -> None:
     with seg_lock:
         _CENSOR_SEG_MODEL = None
         facade_set("_CENSOR_SEG_MODEL", None)
+    try:
+        from .verifier_runtime import unload_verifier_models
+
+        unload_verifier_models()
+    except Exception:
+        pass
     gc.collect()
     try:
         import torch

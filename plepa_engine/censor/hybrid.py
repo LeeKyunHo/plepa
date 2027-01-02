@@ -25,6 +25,7 @@ from .hybrid_gates import (
 )
 from .models import _infer_custom_censor_seg_items, _render_seg_items_mask, get_custom_censor_seg_model
 from .review_queue import build_case_a_queue_record, is_case_a_review_only, record_case_a_review_item
+from .verifier_runtime import maybe_log_shadow_decisions
 
 
 def _merged_span(segs_rng: List[Tuple[int, int]]) -> int:
@@ -230,6 +231,7 @@ def _resolve_hybrid_targets_with_priors(
     # 극고신뢰(>=0.92) 직결 Fast Path (모조/고신뢰 단위 테스트 호환 유지, 0.85 장벽 제거)
     fast_path_conf = float(os.environ.get("PLEPA_YOLO_FASTPATH_CONF", "0.92"))
     if any(float(item[2]) >= fast_path_conf for item in seg_items):
+        maybe_log_shadow_decisions(img_rgb, seg_items, [], eff_skin, pose_code=pose_code, pose_cat=pose_cat, roster=roster, fastpath_conf=fast_path_conf)
         selected_seg = [item for item in seg_items if float(item[2]) >= 0.25]
         seg_mask = _render_seg_items_mask(w, h, selected_seg)
         return [(item[0], item[1], float(item[2])) for item in selected_seg], seg_mask, [], None, None
@@ -238,6 +240,7 @@ def _resolve_hybrid_targets_with_priors(
         img_rgb, targets=targets, min_confidence=min_confidence, pose_code=pose_code,
         roster=roster, skin_np=eff_skin, pose_cat=pose_cat,
     )
+    maybe_log_shadow_decisions(img_rgb, seg_items, deep_cands, eff_skin, pose_code=pose_code, pose_cat=pose_cat, roster=roster, fastpath_conf=fast_path_conf)
     if not deep_cands:
         return _handle_solo_case_a(
             seg_items, eff_skin, w, h,

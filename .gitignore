@@ -52,6 +52,8 @@ projects/*/assets/*_censor/
 *.pth
 *.ckpt
 *.pt
+models/*.pkl
+models/*.joblib
 scratch/
 
 # Plepa GUI Backups & State
