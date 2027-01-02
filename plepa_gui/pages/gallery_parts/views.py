@@ -54,8 +54,8 @@ def _render_pagination_bar(
                 ).props("dense unelevated no-caps").classes("plepa-seg-toggle text-xs")
             if on_page_size is not None:
                 ui.select(
-                    options={12: "12열/쪽", 16: "16열/쪽", 24: "24열/쪽"},
-                    value=page_size if page_size in (12, 16, 24) else 12,
+                    options={4: "4열/쪽", 6: "6열/쪽", 9: "9열/쪽", 12: "12열/쪽", 16: "16열/쪽", 24: "24열/쪽"},
+                    value=page_size if page_size in (4, 6, 9, 12, 16, 24) else 12,
                     on_change=lambda e: on_page_size(int(e.value)),
                 ).props("dense outlined options-dense").classes("w-28 text-xs")
             prev_btn = ui.button("◀ 이전", on_click=lambda: on_page(cur_page - 1)).props("outline dense size=sm color=grey-8 no-caps").classes("plepa-action-btn bg-white")
@@ -140,7 +140,11 @@ def render_matrix_view(
     codes = filter_matrix_pose_codes(state, roster_scope, all_poses)
     char_profiles_map = roster_scope.get("char_profiles_map") or {}
     rows = default_asset_service.get_variant_matrix_rows(
-        prefixes, codes, roster=state["roster"], char_profiles_map=char_profiles_map
+        prefixes,
+        codes,
+        roster=state["roster"],
+        char_profiles_map=char_profiles_map,
+        cached_groups_by_char=roster_scope.get("variant_groups_by_char"),
     )
 
     status_filter = state.get("status_filter", "generated")
@@ -152,7 +156,11 @@ def render_matrix_view(
         with content_container:
             with ui.column().classes("w-full py-12 items-center justify-center text-slate-500"):
                 ui.icon("photo_library", size="40px").classes("text-slate-400 mb-2")
-                ui.label("선택한 필터 조건에 표시할 포즈/이미지가 없습니다.").classes("text-sm font-semibold text-slate-600")
+                if state.get("pin_only") and not (state.get("pinned_codes") or []):
+                    ui.label("📌 핀만 보기 필터가 켜져 있습니다 (고정된 포즈 0개).").classes("text-sm font-semibold text-amber-800")
+                    ui.button("핀 필터 해제", on_click=lambda: (state.update({"pin_only": False}), on_rerender())).props("unelevated dense size=sm color=amber-7 text-color=white no-caps").classes("mt-2")
+                else:
+                    ui.label("선택한 필터 조건에 표시할 포즈/이미지가 없습니다.").classes("text-sm font-semibold text-slate-600")
         return
 
     code_mtime_map: Dict[str, float] = {}

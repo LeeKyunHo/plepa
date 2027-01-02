@@ -185,15 +185,15 @@ def open_diagnostics_dialog() -> None:
 
 def render_header(current_page: str = "") -> None:
     """공통 상단 네비게이션 헤더 렌더링 (화이트 스튜디오 & 명확한 버튼 구분)."""
-    with ui.header().classes("plepa-header-bar px-4 py-1.5 items-center justify-between"):
-        with ui.row().classes("items-center gap-3"):
-            with ui.row().classes("items-center gap-2 cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200").on(
+    with ui.header().classes("plepa-header-bar px-3 py-1.5 items-center justify-between gap-2"):
+        with ui.row().classes("items-center gap-2 shrink-0"):
+            with ui.row().classes("items-center gap-1.5 cursor-pointer px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200").on(
                 "click", lambda: ui.navigate.to("/")
             ):
                 ui.label("⚡ PLEPA").classes("text-base font-extrabold tracking-wider text-indigo-700")
                 ui.label(FOLDER_NAME.upper()).classes("text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white")
 
-        with ui.row().classes("items-center gap-1.5 border-l border-r border-slate-200 px-3 flex-wrap"):
+        with ui.row().classes("items-center gap-1 border-l border-r border-slate-200 px-2 flex-wrap"):
             nav_items = [
                 ("캐릭터 관리", "/characters", "person"),
                 ("포즈 DB", "/poses", "accessibility_new"),
@@ -209,7 +209,7 @@ def render_header(current_page: str = "") -> None:
                 cls_name = "plepa-nav-btn-active text-xs" if is_active else "plepa-nav-btn text-xs"
                 ui.button(label, icon=icon, on_click=lambda r=route: ui.navigate.to(r)).props("flat no-caps dense").classes(cls_name)
 
-        with ui.row().classes("items-center gap-2.5"):
+        with ui.row().classes("items-center gap-1.5 shrink-0"):
             ui.button("🩺 진단", on_click=open_diagnostics_dialog).props("outline dense color=indigo-7 no-caps").classes(
                 "plepa-action-btn text-xs bg-white"
             ).tooltip("포즈 자료, 모델 파일, 문구 변환 등 통합 진단")
@@ -230,11 +230,25 @@ def render_header(current_page: str = "") -> None:
                     options=available_rosters,
                     value=current_r,
                     on_change=on_roster_changed
-                ).props("dense outlined options-dense").classes("w-36 text-xs font-bold").tooltip("전역 활성 로스터 선택 (페이지 공통 적용)")
+                ).props("dense outlined options-dense").classes("w-32 text-xs font-bold").tooltip("전역 활성 로스터 선택 (페이지 공통 적용)")
                 try:
                     setattr(ui.context.client, "_plepa_header_roster_select", header_roster_select)
                 except Exception:
                     pass
+
+            def _on_header_queue_click():
+                try:
+                    cb = getattr(ui.context.client, "_plepa_toggle_queue_cb", None)
+                except Exception:
+                    cb = None
+                if callable(cb):
+                    cb()
+                else:
+                    ui.navigate.to("/gallery?open_queue=1")
+
+            header_queue_btn = ui.button(
+                "리롤·대기열 (0)", icon="history", on_click=_on_header_queue_click
+            ).props("outline no-caps color=blue-7 dense size=sm").classes("plepa-action-btn bg-white text-xs").tooltip("어디서든 리롤·대기열 열기/닫기")
 
             job_badge = ui.badge("", color="amber-6").props("rounded").classes("px-3 py-1 text-xs cursor-pointer font-bold").on(
                 "click", lambda: ui.navigate.to("/generate")
@@ -248,17 +262,26 @@ def render_header(current_page: str = "") -> None:
             def update_job_status():
                 status = global_job_manager.get_status()
                 left = len(status["resumable_jobs"])
+                q_len = status.get("queue_length", 0)
+                done_len = len(status.get("completed_items") or [])
                 resume_badge.set_text(f"⏸ 남은 작업 {left}건 · 눌러서 이어 하기")
                 resume_badge.set_visibility(left > 0)
                 if status["is_running"]:
                     pct = int(status["percentage"] * 100)
-                    q_len = status.get("queue_length", 0)
                     q_txt = f" · 대기 {q_len}" if q_len > 0 else ""
                     job_badge.set_text(f"⚡ 생성 진행 중: {status['current']}/{status['total']} ({pct}%){q_txt}")
                     job_badge.props("color=primary text-color=white font-bold")
                     job_badge.set_visibility(True)
+                    header_queue_btn.set_text(f"진행 1 · 대기 {q_len} · 완료 {done_len}" if q_len > 0 else f"진행 1 · 완료 {done_len}")
+                    header_queue_btn.props(remove="outline", add="unelevated color=blue-7 text-color=white dense size=sm")
                 else:
                     job_badge.set_visibility(False)
+                    if done_len > 0:
+                        header_queue_btn.set_text(f"새 완성 {done_len}건")
+                        header_queue_btn.props(remove="outline", add="unelevated color=teal-7 text-color=white dense size=sm")
+                    else:
+                        header_queue_btn.set_text("리롤·대기열 (0)")
+                        header_queue_btn.props(remove="unelevated text-color", add="outline color=blue-7 dense size=sm")
 
             ui.timer(1.0, update_job_status)
 

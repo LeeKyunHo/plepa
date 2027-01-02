@@ -137,7 +137,11 @@ def _create_gallery_actions(state: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[
         "on_search_changed": lambda q: (state.update({"search_query": q, "matrix_page": 1}), render_content()),
         "on_picked_codes": lambda codes: (state.update({"picked_codes": list(codes), "pose_set": "all", "matrix_page": 1}), update_control_bars(), render_content()),
         "on_status_changed": lambda st: (state.update({"status_filter": st, "matrix_page": 1}), update_control_bars(), render_content()),
-        "toggle_pin_only": lambda: (state.update({"pin_only": not state.get("pin_only", False), "matrix_page": 1}), update_control_bars(), render_content()),
+        "toggle_pin_only": lambda: (
+            (_safe_notify("먼저 포즈 열의 📌 버튼으로 포즈를 고정해 주세요.", type="info"), None)[1]
+            if (not state.get("pin_only", False) and not (state.get("pinned_codes") or []))
+            else (state.update({"pin_only": not state.get("pin_only", False), "matrix_page": 1}), update_control_bars(), render_content())
+        ),
         "select_has_assets": lambda: (state.update({"selected_chars": [p for p, c in get_character_asset_counts(state["roster"]).items() if c > 0], "matrix_page": 1}), update_control_bars(), render_content()),
         "select_all_chars": lambda sel: (state.update({"selected_chars": list(get_character_asset_counts(state["roster"]).keys()) if sel else [], "matrix_page": 1}), update_control_bars(), render_content()),
         "select_murim_all_preset": lambda: _apply_preset("🏮 무협 10인 전원 선택!", ["aa", "bb", "cc", "dd", "ee", "ff", "gg", "hh", "ii", "jj"]),
@@ -276,6 +280,11 @@ def render_gallery_page() -> None:
         queue_panel.set_visibility(queue_panel_state["open"])
         sync_queue_panel(True)
 
+    try:
+        setattr(ui.context.client, "_plepa_toggle_queue_cb", toggle_queue_panel)
+    except Exception:
+        pass
+
     ctx["open_lightbox"] = lambda img_url, file_path, item_paths=None, current_idx=-1, nav_grid=None: open_gallery_lightbox(
         img_url, file_path, state, retouched_versions, image_widgets_by_rel,
         active_lightbox_retouch_cb, _refresh_single_thumbnail, sync_queue_panel, actions["render_content"],
@@ -309,7 +318,7 @@ def render_gallery_page() -> None:
             ctx["censor_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")
             ctx["misc_controls"] = ui.column().classes("w-full gap-3 pt-3 border-t border-slate-200")
 
-        queue_panel = ui.card().classes("w-full bg-white border border-sky-300 p-4 rounded-xl shadow-sm")
+        queue_panel = ui.card().classes("w-full bg-white border border-sky-300 p-4 rounded-xl shadow-md sticky top-[62px] z-30 max-h-[65vh] overflow-y-auto")
         queue_panel.set_visibility(False)
         ctx["content_container"] = ui.card().classes("w-full bg-white border border-slate-200 p-4 rounded-xl shadow-sm overflow-x-auto min-h-[500px]")
         ctx["content_container"].on("click", handler=_on_grid_container_click, js_handler=GRID_DELEGATION_JS)

@@ -249,14 +249,14 @@ def apply_persisted_filter_state(state: Dict[str, Any], saved: Any, roster_scope
         if isinstance(saved.get(list_key), list):
             state[list_key] = [str(x) for x in saved[list_key] if str(x)]
     if isinstance(saved.get("pin_only"), bool):
-        state["pin_only"] = saved["pin_only"]
+        state["pin_only"] = bool(saved["pin_only"]) and bool(state.get("pinned_codes"))
     if saved.get("status_filter") in ("all", "generated", "missing", "recent"):
         state["status_filter"] = saved["status_filter"]
     if saved.get("matrix_sort") in ("code_asc", "mtime_desc"):
         state["matrix_sort"] = saved["matrix_sort"]
     if saved.get("single_sort") in ("code_asc", "mtime_desc"):
         state["single_sort"] = saved["single_sort"]
-    if isinstance(saved.get("page_size"), int) and saved["page_size"] in (12, 16, 24):
+    if isinstance(saved.get("page_size"), int) and saved["page_size"] in (4, 6, 9, 12, 16, 24):
         state["page_size"] = saved["page_size"]
     if saved.get("thumb_size") in ("sm", "md", "lg"):
         state["thumb_size"] = saved["thumb_size"]

@@ -102,6 +102,7 @@ class AssetService:
         codes: List[str],
         roster: str = DEFAULT_ROSTER,
         char_profiles_map: Optional[Dict[str, Dict[str, Any]]] = None,
+        cached_groups_by_char: Optional[Dict[str, List[tuple[str, List[Dict[str, Any]]]]]] = None,
     ) -> List[Dict[str, Any]]:
         """매트릭스 뷰용 행 목록을 구성합니다 (`ckpt_*` 다중 프로필 보유 시 의상별 행으로 자동 전개)."""
         rows: List[Dict[str, Any]] = []
@@ -110,9 +111,12 @@ class AssetService:
 
         for prefix in prefixes:
             prof_dict = profiles_by_char.get(prefix, {})
-            groups = self.list_character_variant_groups(
-                prefix, roster=roster, profile_order=list(prof_dict.keys())
-            )
+            if cached_groups_by_char is not None and prefix in cached_groups_by_char:
+                groups = cached_groups_by_char[prefix]
+            else:
+                groups = self.list_character_variant_groups(
+                    prefix, roster=roster, profile_order=list(prof_dict.keys())
+                )
             if not groups:
                 rows.append({
                     "prefix": prefix,

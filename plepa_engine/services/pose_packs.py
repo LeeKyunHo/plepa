@@ -21,6 +21,7 @@ from plepa_engine.pipeline.pack_rules import PACK_FLAG_KEY
 from plepa_engine.prompt_builder import DEFAULT_THEME_OUTFITS
 
 logger = logging.getLogger(__name__)
+_LOGGED_PACK_KEYS: set = set()
 
 PIN_FILE_NAME = "pose_pack.json"
 LOCK_FILE_NAME = "versions.lock.json"
@@ -254,10 +255,19 @@ def load_pinned_pack_entries(
         raise PosePackError(f"작품 {roster}가 지정한 팩 파일이 없습니다: {path}")
     published = verify_pack_lock(packs_dir, pack_id, version)
     data = _read_json(path)
-    for msg in validate_pack(data, pack_id, version):
-        logger.warning("[PosePack] %s v%s %s", pack_id, version, msg)
-    if not published:
-        logger.warning("[PosePack] %s v%s는 발행 잠금에 없는 초안입니다(수정 감지 안 됨).", pack_id, version)
+    st = path.stat()
+    log_key = (pack_id, version, st.st_mtime_ns, st.st_size, published)
+    if log_key not in _LOGGED_PACK_KEYS:
+        _LOGGED_PACK_KEYS.add(log_key)
+        pack_warns = validate_pack(data, pack_id, version)
+        if pack_warns:
+            sample = ", ".join(w.split(":", 1)[0] for w in pack_warns[:6])
+            more = f" 외 {len(pack_warns) - 6}건" if len(pack_warns) > 6 else ""
+            logger.warning("[PosePack] %s v%s 검증 주의 %d건 (%s%s)", pack_id, version, len(pack_warns), sample, more)
+        if not published:
+            logger.warning("[PosePack] %s v%s는 발행 잠금에 없는 초안입니다(수정 감지 안 됨).", pack_id, version)
+    else:
+        validate_pack(data, pack_id, version)
     return build_pack_entries(data, pack_id, version, engine=engine, background_overrides=pin["background_overrides"])
 
 
